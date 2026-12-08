@@ -42,3 +42,17 @@ export function markShown(p: Preferences, ids: string[], today: string): Prefere
   }
   return { ...p, shown };
 }
+
+/** «Сегодня не хочется»: временное исключение до конца дня. Старые отметки убираем. */
+export function notToday(p: Preferences, id: string, today: string): Preferences {
+  const nt: Record<string, string> = {};
+  for (const [k, d] of Object.entries(p.notToday ?? {})) if (d === today) nt[k] = d;
+  nt[id] = today;
+  return { ...p, notToday: nt };
+}
+export const isNotToday = (p: Preferences, id: string, today: string) => p.notToday?.[id] === today;
+
+/** Сбросить обучение (оценки, показанное, тёплое/холодное), но не любимое и не постоянные исключения. */
+export function resetLearning(p: Preferences): Preferences {
+  return { ...p, scores: {}, shown: {}, hotPreference: 0, notToday: {} };
+}

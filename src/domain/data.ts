@@ -49,6 +49,8 @@ export function migrate(raw: any): AppData {
     settings: { ...base.settings, ...(d.settings ?? {}) },
     prefs: { ...base.prefs, ...(d.prefs ?? {}) },
     profile: d.profile ? { ...d.profile, equipment: { ...defaultEquipment(), ...(d.profile.equipment ?? {}) } } : null,
+    // Старое название категории с оценкой еды заменено нейтральным
+    userProducts: Array.isArray(d.userProducts) ? d.userProducts.map((p: any) => (p && p.category === 'Вредности' ? { ...p, category: 'Чипсы и снеки' } : p)) : base.userProducts,
     schemaVersion: SCHEMA_VERSION,
   };
 }

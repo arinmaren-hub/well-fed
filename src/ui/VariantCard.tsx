@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { logCombo } from '../app/actions';
 import { useStore } from '../app/store';
 import { nutrientsFor, portionLabel } from '../domain/nutrition';
-import { chosen, dislike, toggleFavorite } from '../domain/prefs';
+import { chosen, dislike, notToday, toggleFavorite } from '../domain/prefs';
+import { todayISO } from '../domain/dates';
 import type { ComboItem, MealType } from '../domain/types';
 import { TIER_LABEL, type Combo, type Tier } from '../recommend/engine';
 import { alternativesFor } from '../recommend/planner';
@@ -17,14 +18,14 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
   const { product, update, toast, ctx, data, commit } = useStore();
   const [details, setDetails] = useState(false);
   const [replaceIdx, setReplaceIdx] = useState<number | null>(null);
-  const [dislikeMode, setDislikeMode] = useState(false);
+  const [dislikeMode, setDislikeMode] = useState<false | 'today' | 'never'>(false);
   const [chosenState, setChosen] = useState(false);
   const [more, setMore] = useState(false);
   const items = combo.items.map((i) => ({ i, p: product(i.productId)! })).filter((x) => x.p);
   const ids = combo.items.map((i) => i.productId);
   const allFav = ids.every((id) => data.prefs.favorites.includes(id));
   const [logged, setLogged] = useState(false); // защита от двойного нажатия: один вариант записывается один раз
-  const logIt = () => { if (logged) return; setLogged(true); commit((d) => logCombo(d, combo.items, meal, product)); };
+  const logIt = () => { if (logged) return; setLogged(true); commit((d) => logCombo(d, combo.items, meal, product), undefined, `combo:${todayISO()}:${meal}:${combo.key}`); };
   const toShopping = () => { update((d) => ({ ...d, shoppingExtra: [...d.shoppingExtra, ...combo.items.filter((i) => !combo.fromFridge.includes(i.productId))] })); toast('Добавлено в список покупок'); };
   const toggleFav = () => { update((d) => ({ ...d, prefs: ids.reduce((pr, id) => (allFav || !pr.favorites.includes(id) ? toggleFavorite(pr, id) : pr), d.prefs) })); toast(allFav ? 'Убрала из любимого' : 'Запомнила на будущее'); };
   const hot = items.filter((x) => x.p.heating !== 'none');
@@ -88,8 +89,10 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
               <Action title="Хочу другое" hint={items.length > 1 ? `Например, заменить «${shortName(items[items.length - 1].p)}» на похожее. Остальное в варианте останется.` : 'Подберу похожий продукт с близкой калорийностью.'}
                 onClick={() => { setMore(false); setReplaceIdx(0); }} />
             )}
-            <Action title="Не нравится продукт" hint="Уберу его из рекомендаций и больше не буду предлагать. Вернуть можно в настройках."
-              onClick={() => { setMore(false); setDislikeMode(true); }} />
+            <Action title="Сегодня не хочется" hint="Сегодня не буду предлагать этот продукт. Завтра он снова может появиться, на обучение это не влияет."
+              onClick={() => { setMore(false); setDislikeMode('today'); }} />
+            <Action title="Не предлагать это" hint="Уберу продукт из рекомендаций насовсем. Вернуть можно в настройках."
+              onClick={() => { setMore(false); setDislikeMode('never'); }} />
             <Action title="Добавить в список покупок" hint="Продукты, которых нет дома, попадут в список покупок (он есть в «Магазине»)."
               onClick={() => { setMore(false); toShopping(); }} />
             {!chosenState && (
@@ -122,11 +125,18 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
       )}
 
       {dislikeMode && (
-        <Sheet title="Что не нравится?" onClose={() => setDislikeMode(false)}>
-          <p className="small muted">Этот продукт больше не появится в рекомендациях. Вернуть можно в настройках.</p>
+        <Sheet title={dislikeMode === 'today' ? 'Что сегодня не хочется?' : 'Что не предлагать?'} onClose={() => setDislikeMode(false)}>
+          <p className="small muted">{dislikeMode === 'today' ? 'До конца дня не буду это предлагать.' : 'Этот продукт больше не появится в рекомендациях. Вернуть можно в настройках.'}</p>
           <div className="stack">
             {items.map(({ p }) => (
-              <button key={p.id} className="btn ghost block" onClick={() => { update((d) => ({ ...d, prefs: dislike(d.prefs, p.id) })); setDislikeMode(false); toast('Поняла, больше не предлагаю'); onAnother?.(); }}>{shortName(p)}</button>
+              <button key={p.id} className="btn ghost block" onClick={() => {
+                const mode = dislikeMode;
+                const prev = data.prefs;
+                update((d) => ({ ...d, prefs: mode === 'today' ? notToday(d.prefs, p.id, todayISO()) : dislike(d.prefs, p.id) }));
+                setDislikeMode(false);
+                toast(mode === 'today' ? 'Поняла, сегодня не предлагаю' : 'Поняла, больше не предлагаю', () => update((d) => ({ ...d, prefs: { ...d.prefs, disliked: prev.disliked, notToday: prev.notToday, favorites: prev.favorites } })));
+                onAnother?.();
+              }}>{shortName(p)}</button>
             ))}
           </div>
         </Sheet>

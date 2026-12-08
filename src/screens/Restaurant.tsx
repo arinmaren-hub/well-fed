@@ -10,6 +10,8 @@ import { Sheet } from '../ui/Sheet';
 import { venues, VenueMenu } from './Venue';
 import { ChainMenu } from './ChainVenue';
 import { chains } from '../recommend/venueCombo';
+import { orderVenues, toggleVenueFavorite, touchVenue } from '../domain/venuePrefs';
+import { Icon } from '../ui/Icon';
 
 interface Dish { id: string; name: string; portion: string; kcal: number[]; protein: number[]; meals: string[]; hot: boolean; alcohol?: boolean }
 const DISHES = restaurant.dishes as Dish[];
@@ -17,6 +19,15 @@ const ADDONS = restaurant.addons as { id: string; name: string; kcal: number[]; 
 const SIZES = [{ id: 's', label: 'Небольшая', k: 0.8 }, { id: 'm', label: 'Обычная', k: 1 }, { id: 'l', label: 'Большая', k: 1.25 }];
 
 const OTHER = 'other';
+/** Группы общего меню: компактный список вместо облака кнопок. */
+const GROUPS: { name: string; ids: string[] }[] = [
+  { name: 'Мясо и птица', ids: ['r-steak', 'r-shashlik', 'r-shashlik-chicken'] },
+  { name: 'Рыба, суши, поке', ids: ['r-fish', 'r-sushi', 'r-poke'] },
+  { name: 'Салаты и супы', ids: ['r-salad', 'r-caesar', 'r-soup'] },
+  { name: 'Паста, пицца, уличная еда', ids: ['r-pasta', 'r-pizza', 'r-burger', 'r-shawarma', 'r-khinkali'] },
+  { name: 'Десерты и напитки', ids: ['r-dessert', 'r-latte', 'r-wine', 'r-beer', 'r-cocktail'] },
+];
+const norm = (x: string) => x.toLowerCase().replace(/ё/g, 'е');
 const EATEN = [{ k: 1, label: 'Всё' }, { k: 0.8, label: 'Почти всё' }, { k: 0.5, label: 'Половину' }, { k: 0.25, label: 'Четверть' }];
 
 /** Просьба добавить заведение: текст уходит через «Поделиться» или копируется. Личных данных в нём нет. */
@@ -62,7 +73,7 @@ function pairingTips(d: Dish, addons: string[]): string[] {
 }
 
 export function RestaurantSheet({ onClose }: { onClose: () => void }) {
-  const { data, ctx, commit, venues: venuesState, retryVenues } = useStore();
+  const { data, ctx, commit, update, venues: venuesState, retryVenues } = useStore();
   const [dish, setDish] = useState<Dish | null>(null);
   const [addons, setAddons] = useState<string[]>([]);
   const [size, setSize] = useState(SIZES[1]);
@@ -70,6 +81,13 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
   const [meal, setMeal] = useState<MealType>(currentMeal());
   const [venueId, setVenueId] = useState<string | null>(null);
   const [requesting, setRequesting] = useState(false);
+  const [gq, setGq] = useState('');
+  const [custom, setCustom] = useState(false);
+  const [customName, setCustomName] = useState('');
+  const [customKcal, setCustomKcal] = useState('');
+  const [customProtein, setCustomProtein] = useState('');
+  const openVenue = (id: string) => { setVenueId(id); update((d) => ({ ...d, venuePrefs: touchVenue(d.venuePrefs, id, new Date().toISOString()) })); };
+  const toggleFavVenue = (id: string) => update((d) => ({ ...d, venuePrefs: toggleVenueFavorite(d.venuePrefs, id) }));
   const draftCount = (id: string) => data.mealDrafts?.[id]?.lines.length ?? 0;
   const venue = venues().find((v) => v.id === venueId) ?? null;
   const chain = chains().find((v) => v.id === venueId) ?? null;
@@ -91,7 +109,18 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
     commit((d) => ({
       ...d,
       diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name, grams: null, nutrients: { kcal: Math.round(range.kmid), protein: Math.round(range.pmid), fat: null, carbs: null, fiber: null }, approximate: true, source: 'restaurant' }],
-    }), 'Записала как примерную оценку');
+    }), 'Записала как примерную оценку', `rest:${name}:${meal}`);
+    onClose();
+  };
+
+  const addCustom = () => {
+    const kcal = Number(customKcal);
+    if (!customName.trim() || !Number.isFinite(kcal) || kcal <= 0 || kcal > 5000) return;
+    const protein = customProtein ? Number(customProtein) : null;
+    commit((d) => ({
+      ...d,
+      diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name: `${customName.trim()} (своё блюдо, оценка)`, grams: null, nutrients: { kcal: Math.round(kcal), protein: protein ?? 0, fat: null, carbs: null, fiber: null, ...(protein == null ? { proteinUnknown: true } : {}) }, approximate: true, source: 'restaurant' }],
+    }), 'Записала своё блюдо', `custom:${customName.trim()}:${kcal}:${meal}`);
     onClose();
   };
 
@@ -102,18 +131,18 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
         {venueId === null ? (
           <>
             <div role="list" aria-label="Заведения" className="stack" style={{ gap: 8 }}>
-              {chains().map((v) => (
-                <div key={v.id} role="listitem"><button className="card venue-row" onClick={() => setVenueId(v.id)}>
-                  <b>{v.name}</b>{draftCount(v.id) ? <span className="small muted"> · в трапезе {draftCount(v.id)}</span> : null}
-                  <div className="tiny muted">{v.city} · меню и примерные КБЖУ</div>
-                </button></div>
-              ))}
-              {venues().map((v) => (
-                <div key={v.id} role="listitem"><button className="card venue-row" onClick={() => setVenueId(v.id)}>
-                  <b>{v.name}</b>
-                  <div className="tiny muted">{v.city}{v.inDevelopment ? ' · в разработке' : ''}</div>
-                </button></div>
-              ))}
+              {orderVenues([...chains().map((v) => ({ id: v.id, name: v.name, sub: `${v.city} · меню и примерные КБЖУ` })), ...venues().map((v) => ({ id: v.id, name: v.name, sub: `${v.city}${v.inDevelopment ? ' · в разработке' : ''}` }))], data.venuePrefs).map((v) => {
+                const fav = !!data.venuePrefs?.favorites.includes(v.id);
+                return (
+                  <div key={v.id} role="listitem" className="row" style={{ gap: 6, alignItems: 'stretch' }}>
+                    <button className="card venue-row" style={{ flex: 1 }} onClick={() => openVenue(v.id)}>
+                      <b>{v.name}</b>{draftCount(v.id) ? <span className="small muted"> · в трапезе {draftCount(v.id)}</span> : null}
+                      <div className="tiny muted">{v.sub}{!fav && data.venuePrefs?.recent[v.id] ? ' · недавно' : ''}</div>
+                    </button>
+                    <button className={`fav-btn${fav ? ' on' : ''}`} aria-pressed={fav} aria-label={fav ? `Убрать из любимых: ${v.name}` : `В любимые: ${v.name}`} onClick={() => toggleFavVenue(v.id)}><Icon name="heart" filled={fav} /></button>
+                  </div>
+                );
+              })}
               <div role="listitem"><button className="card venue-row" onClick={() => setVenueId(OTHER)}>
                 <b>Другое заведение</b>
                 <div className="tiny muted">Примерная оценка по типу блюда</div>
@@ -131,9 +160,45 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
         {venueId === null ? null : chain ? <ChainMenu key={chain.id} venue={chain} onDone={onClose} /> : venue ? <VenueMenu key={venue.id} venue={venue} onDone={onClose} /> : (
         <>
         <p className="small muted" style={{ margin: 0 }}>{restaurant.note}</p>
-        <div className="chips wrap">
-          {DISHES.map((d) => <button key={d.id} className="chip" aria-pressed={dish?.id === d.id} onClick={() => { setDish(d); setAddons([]); }}>{d.name}</button>)}
-        </div>
+        <input className="input" type="search" name="wf-generic-search" autoComplete="off" placeholder="Найти блюдо" aria-label="Найти блюдо" value={gq} onChange={(e) => setGq(e.target.value)} />
+        {GROUPS.map((g) => {
+          const list = g.ids.map((id) => DISHES.find((d) => d.id === id)!).filter((d) => d && (!gq.trim() || norm(d.name).includes(norm(gq.trim()))));
+          return list.length > 0 && (
+            <section key={g.name} className="stack" style={{ gap: 4 }}>
+              <div className="tiny muted">{g.name}</div>
+              {list.map((d) => (
+                <button key={d.id} className="list-row" style={{ border: 0, background: dish?.id === d.id ? 'var(--wf-surface-2, transparent)' : 'transparent', textAlign: 'left', width: '100%', cursor: 'pointer' }} aria-pressed={dish?.id === d.id} onClick={() => { setDish(d); setAddons([]); setCustom(false); }}>
+                  <span>{d.name}</span><span className="small muted">≈ {d.kcal[0]}–{d.kcal[1]} ккал</span>
+                </button>
+              ))}
+            </section>
+          );
+        })}
+        {!custom ? (
+          <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => { setCustom(true); setDish(null); setCustomName(gq.trim()); }}>Своё блюдо</button>
+        ) : (
+          <div className="card stack" style={{ gap: 8 }}>
+            <b>Своё блюдо</b>
+            <label className="field">Название
+              <input className="input" name="wf-custom-dish" autoComplete="off" value={customName} onChange={(e) => setCustomName(e.target.value)} />
+            </label>
+            <div className="grid2">
+              <label className="field">Калории, если известны
+                <input className="input" inputMode="numeric" name="wf-custom-kcal" value={customKcal} onChange={(e) => setCustomKcal(e.target.value.replace(/[^0-9]/g, ''))} />
+              </label>
+              <label className="field">Белок, г
+                <input className="input" inputMode="numeric" name="wf-custom-protein" value={customProtein} onChange={(e) => setCustomProtein(e.target.value.replace(/[^0-9]/g, ''))} />
+              </label>
+            </div>
+            {!customKcal && <p className="tiny muted" style={{ margin: 0 }}>Без калорий запись не войдёт в сумму дня. Если калорийность неизвестна, выбери похожее блюдо из списка: оценка будет примерной.</p>}
+            <label className="field">Приём пищи
+              <select className="input" value={meal} onChange={(e) => setMeal(e.target.value as MealType)}>
+                {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
+              </select>
+            </label>
+            <button className="btn" disabled={!customName.trim() || !customKcal || Number(customKcal) > 5000} onClick={addCustom}>Съедено</button>
+          </div>
+        )}
         {dish && range && (
           <>
             <div className="card">

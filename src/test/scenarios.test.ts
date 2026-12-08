@@ -400,8 +400,8 @@ describe('Пост', () => {
   });
 });
 
-describe('Хлеб, вредности и орехи', () => {
-  it('вредности не попадают в рекомендации, хлеб — тоже, орехи — горстью', () => {
+describe('Хлеб, чипсы и орехи', () => {
+  it('чипсы не попадают в рекомендации, хлеб — тоже, орехи — горстью', () => {
     const c = testCtx(testData(), 13);
     for (const meal of ['breakfast', 'lunch', 'dinner', 'snack'] as const) {
       const v = generateVariants(c, { situation: meal });

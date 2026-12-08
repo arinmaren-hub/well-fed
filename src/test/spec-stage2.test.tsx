@@ -62,7 +62,7 @@ describe('Я в кафе', () => {
   it('заведения вертикальным списком, есть «Другое заведение» и «Попросить добавить заведение»', () => {
     open();
     const list = screen.getByRole('list', { name: 'Заведения' });
-    expect(within(list).getByRole('button', { name: /Вкусно — и точка/ })).toBeTruthy();
+    expect(within(list).getByRole('button', { name: /^Вкусно — и точка/ })).toBeTruthy();
     expect(within(list).getByRole('button', { name: /Другое заведение/ })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Попросить добавить заведение' }));
     const send = screen.getByRole('button', { name: 'Отправить' }) as HTMLButtonElement;
@@ -73,7 +73,7 @@ describe('Я в кафе', () => {
 
   it('меню открывается списком, без принудительного подбора; «Помоги выбрать» сверху', () => {
     open();
-    fireEvent.click(screen.getByRole('button', { name: /Вкусно — и точка/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Вкусно — и точка/ }));
     expect(screen.getByRole('button', { name: 'Помоги выбрать' })).toBeTruthy();
     expect(screen.queryAllByRole('article')).toHaveLength(0);
     expect(screen.getByRole('list', { name: 'Позиции меню' })).toBeTruthy();
@@ -83,7 +83,7 @@ describe('Я в кафе', () => {
 
   it('позицию можно сразу записать («Уже съел»), черновик при этом не меняется', async () => {
     open();
-    fireEvent.click(screen.getByRole('button', { name: /Вкусно — и точка/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Вкусно — и точка/ }));
     const before = store.data.diary.length;
     const row = within(screen.getByRole('list', { name: 'Позиции меню' })).getAllByRole('button')[0];
     fireEvent.click(row);
@@ -95,7 +95,7 @@ describe('Я в кафе', () => {
 
   it('«В трапезу» копит черновик, он сохраняется, «Уже съел» записывает всё и очищает черновик', async () => {
     const r = open();
-    fireEvent.click(screen.getByRole('button', { name: /Вкусно — и точка/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Вкусно — и точка/ }));
     const rows = () => within(screen.getByRole('list', { name: 'Позиции меню' })).getAllByRole('button', { expanded: false });
     fireEvent.click(rows()[0]);
     fireEvent.click(screen.getByRole('button', { name: 'В трапезу' }));
@@ -107,7 +107,7 @@ describe('Я в кафе', () => {
     await waitFor(async () => expect((await loadData()).mealDrafts?.vkusnoitochka?.lines).toHaveLength(2));
     r.unmount();
     render(<StoreProvider initial={await loadData()}><Probe /><RestaurantSheet onClose={() => undefined} /></StoreProvider>);
-    fireEvent.click(screen.getByRole('button', { name: /Вкусно — и точка.*в трапезе 2/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Вкусно — и точка.*в трапезе 2/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Собрать трапезу · 2/ }));
     const before = store.data.diary.length;
     act(() => { fireEvent.click(screen.getByRole('button', { name: 'Съедено', expanded: undefined })); });
@@ -117,7 +117,7 @@ describe('Я в кафе', () => {
 
   it('трапеза открывается отдельным окном, одинаковые позиции идут одной строкой с количеством', () => {
     open();
-    fireEvent.click(screen.getByRole('button', { name: /Вкусно — и точка/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Вкусно — и точка/ }));
     const rows = () => within(screen.getByRole('list', { name: 'Позиции меню' })).getAllByRole('button', { expanded: false });
     fireEvent.click(rows()[0]);
     fireEvent.click(screen.getByRole('button', { name: 'В трапезу' }));
@@ -136,8 +136,8 @@ describe('Я в кафе', () => {
   it('«Другое заведение»: доля съеденного уменьшает оценку', () => {
     open();
     fireEvent.click(screen.getByRole('button', { name: /Другое заведение/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'Пиво' }));
-    const kcal = () => screen.getAllByText(/ккал$/)[0].textContent;
+    fireEvent.click(screen.getByRole('button', { name: /^Пиво/ }));
+    const kcal = () => screen.getByText('Калорийность').parentElement!.querySelector('b')!.textContent;
     const all = kcal();
     fireEvent.click(screen.getByRole('button', { name: 'Половину' }));
     expect(kcal()).not.toBe(all);

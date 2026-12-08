@@ -158,3 +158,14 @@ describe('R13 восстановление копии', () => {
     if (r.ok) { expect(r.data.userProducts.map((p) => p.id)).toEqual(['u1']); expect(r.skipped).toEqual(['свой продукт №2']); }
   });
 });
+
+describe('Нейтральные названия категорий', () => {
+  it('в каталоге и интерфейсе нет «Вредности», старые свои продукты переименовываются', async () => {
+    const { CATEGORIES } = await import('../data/catalog');
+    expect(CATEGORIES).not.toContain('Вредности');
+    expect(catalogProducts().some((p) => p.category === 'Вредности')).toBe(false);
+    const { migrate } = await import('../domain/data');
+    const m = migrate({ ...testData(), userProducts: [named('Чипсы', { id: 'u', category: 'Вредности' })] });
+    expect(m.userProducts[0].category).toBe('Чипсы и снеки');
+  });
+});

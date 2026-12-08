@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { catalogProducts } from '../data/catalog';
 import { loadVenueData, onVenueData, venueData } from '../data/venueRegistry';
 import { todayISO, uid } from '../domain/dates';
-import { transaction } from './transaction';
+import { DEDUPE_MS, forgetTx, isDuplicate, rememberTx, transaction } from './transaction';
 import type { AppData, Product } from '../domain/types';
 import { ConflictError, loadData, localRev, onOtherTabSaved, saveData, storedRev } from '../db/storage';
 import type { Ctx } from '../recommend/engine';
@@ -18,7 +18,8 @@ interface StoreValue {
   ctx: () => Ctx;
   toast: (text: string, undo?: () => void) => void;
   /** Действие с записью: «Записала» показывается только после сохранения, «Отменить» отменяет ровно его */
-  commit: (fn: (d: AppData) => AppData, text?: string) => void;
+  /** Действие с точной отменой. key — ключ отправки: тот же ключ в течение 15 с повторно не выполняется. */
+  commit: (fn: (d: AppData) => AppData, text?: string, key?: string) => void;
   toasts: Toast[];
   dismiss: (id: number) => void;
   saveError: false | 'quota' | 'other';
@@ -145,12 +146,26 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
     // Если только что что-то изменилось — сообщение покажем после успешной записи на устройство
     if (dirty.current) pendingToasts.current.push(t); else showToast(t);
   }, [showToast]);
-  const commit = useCallback((fn: (d: AppData) => AppData, text = 'Записала') => {
+  const inflight = useRef(new Map<string, number>());
+  const commit = useCallback((fn: (d: AppData) => AppData, text = 'Записала', key?: string) => {
+    const now = Date.now();
+    // Двойное нажатие: второй вызов с тем же ключом игнорируем ещё до записи
+    if (key) {
+      const t = inflight.current.get(key);
+      if ((t != null && now - t < DEDUPE_MS) || isDuplicate(data, key, now)) return;
+      inflight.current.set(key, now);
+    }
     const txId = uid();
     let undo: ((d: AppData) => AppData) | null = null;
-    update((d) => { const t = transaction(d, fn(d), txId); undo = t.undo; return t.next; });
-    toast(text, () => { if (undo) update(undo); });
-  }, [update, toast]);
+    update((d) => {
+      if (key && isDuplicate(d, key, now)) return d;
+      const t = transaction(d, fn(d), txId);
+      undo = t.undo;
+      return key ? rememberTx(t.next, key, now) : t.next;
+    });
+    // После отмены то же действие снова можно выполнить
+    toast(text, () => { if (undo) { const u = undo; update((d) => (key ? forgetTx(u(d), key) : u(d))); if (key) inflight.current.delete(key); } });
+  }, [update, toast, data]);
   const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
   const value: StoreValue = { data, update, replaceAll, conflict, resolveConflict, products, product, ctx, toast, toasts, dismiss, saveError, venues, retryVenues, commit };

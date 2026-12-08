@@ -56,3 +56,27 @@ export function transaction(prev: AppData, next: AppData, txId: string): Tx {
   };
   return { next: tagged, undo };
 }
+
+/** Окно, в котором одно и то же действие (по ключу) считается повтором. */
+export const DEDUPE_MS = 15_000;
+
+/** Было ли действие с этим ключом совсем недавно. */
+export function isDuplicate(d: AppData, key: string, now: number): boolean {
+  const t = d.recentTx?.[key];
+  return !!t && now - Date.parse(t) < DEDUPE_MS;
+}
+
+/** Запомнить ключ действия; старые ключи (старше окна) убираем. */
+export function rememberTx(d: AppData, key: string, now: number): AppData {
+  const recentTx: Record<string, string> = {};
+  for (const [k, t] of Object.entries(d.recentTx ?? {})) if (now - Date.parse(t) < DEDUPE_MS) recentTx[k] = t;
+  recentTx[key] = new Date(now).toISOString();
+  return { ...d, recentTx };
+}
+
+export function forgetTx(d: AppData, key: string): AppData {
+  if (!d.recentTx?.[key]) return d;
+  const recentTx = { ...d.recentTx };
+  delete recentTx[key];
+  return { ...d, recentTx };
+}

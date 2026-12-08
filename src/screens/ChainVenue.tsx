@@ -4,7 +4,7 @@ import { useStore } from '../app/store';
 import { Sheet } from '../ui/Sheet';
 import { nowTime, todayISO, uid } from '../domain/dates';
 import { chosen } from '../domain/prefs';
-import { entryKey, habits } from '../recommend/habits';
+import { comboHabits, entryKey, habits } from '../recommend/habits';
 import { wordScore } from '../domain/search';
 import { MEAL_LABEL } from '../domain/targets';
 import type { MealType } from '../domain/types';
@@ -91,10 +91,19 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
       const p = productFor(products, v);
       keyToLine.set(p ? p.id : entryKey({ productId: null, name: `${it.name}${v.label ? `, ${v.label}` : ''} (${venue.name})` }), { itemId: it.id, v: k });
     }));
-    return habits(data.diary, todayISO(), (e) => keyToLine.has(entryKey(e)))
-      .slice(0, 4)
+    const ok = (l: LineInfo | null): l is LineInfo => !!l && l.known && l.variant.status !== 'review';
+    // Сначала привычные сочетания целиком (бургер + напиток), потом отдельные позиции
+    const combos = comboHabits(data.diary, todayISO(), (e) => keyToLine.has(entryKey(e)))
+      .map((h) => h.keys.map((k) => lineInfo(venue, keyToLine.get(k)!)))
+      .filter((ls): ls is LineInfo[] => ls.every(ok))
+      .slice(0, 2);
+    const inCombos = new Set(combos.flat().map((l) => l.item.id + l.variant.productId));
+    const singles = habits(data.diary, todayISO(), (e) => keyToLine.has(entryKey(e)))
       .map((h) => lineInfo(venue, keyToLine.get(h.key)!))
-      .filter((l): l is LineInfo => !!l && l.known && l.variant.status !== 'review');
+      .filter(ok)
+      .filter((l) => !inCombos.has(l.item.id + l.variant.productId))
+      .slice(0, 4 - combos.length);
+    return [...combos, ...singles.map((l) => [l])];
   }, [data.diary, venue, products]);
 
   /** Черновик хранится локально и не меняет дневник, пока не нажали «Уже съел». */
@@ -130,7 +139,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
         next = { ...next, mealDrafts: drafts };
       }
       return next;
-    }, 'Записала как примерную оценку');
+    }, 'Записала как примерную оценку', `chain:${venue.id}:${meal}:${list.map((l) => l.item.id + '/' + l.item.variants.indexOf(l.variant)).sort().join(',')}`);
     onDone();
   };
 
@@ -180,13 +189,17 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
       {usual.length > 0 && !help && (
         <section className="card stack" style={{ gap: 6 }} aria-label="Как обычно">
           <b>Как обычно</b>
-          {usual.map((l) => (
-            <div key={l.item.id + l.variant.productId} className="list-row" style={{ padding: '6px 0' }}>
-              <span className="grow small">{l.item.name}{variantLabel(l.variant) ? <span className="muted"> · {variantLabel(l.variant)}</span> : null}<br /><span className="tiny muted">{kcalText(l.kmin, l.kmax)}</span></span>
-              <button className="btn small" onClick={() => logAll([l], false)}>{ateLabel(l.item)}</button>
-              <button className="btn ghost small" aria-label={`В трапезу: ${l.item.name}`} onClick={() => addLine({ itemId: l.item.id, v: l.item.variants.indexOf(l.variant) })}>+</button>
-            </div>
-          ))}
+          {usual.map((ls) => {
+            const k = ls.map((l) => l.item.id + l.variant.productId).join('+');
+            const name = ls.map((l) => l.item.name).join(' + ');
+            return (
+              <div key={k} className="list-row" style={{ padding: '6px 0' }}>
+                <span className="grow small">{name}{ls.length === 1 && variantLabel(ls[0].variant) ? <span className="muted"> · {variantLabel(ls[0].variant)}</span> : null}<br /><span className="tiny muted">{kcalText(ls.reduce((a, l) => a + l.kmin, 0), ls.reduce((a, l) => a + l.kmax, 0))}</span></span>
+                <button className="btn small" onClick={() => logAll(ls, false)}>{ls.length === 1 ? ateLabel(ls[0].item) : 'Съедено'}</button>
+                <button className="btn ghost small" aria-label={`В трапезу: ${name}`} onClick={() => saveDraft([...lines, ...ls.map((l) => ({ itemId: l.item.id, v: l.item.variants.indexOf(l.variant) }))])}>+</button>
+              </div>
+            );
+          })}
         </section>
       )}
 

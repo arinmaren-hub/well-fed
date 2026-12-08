@@ -19,7 +19,7 @@ const find = (id: string) => idx.get(id)!;
 const food = products.find((p) => p.id === 'av-308704')!;
 
 describe('Политика намерений: ничего не навязываем', () => {
-  it('без просьбы о сладком в шаблонах нет десертов и вредностей', () => {
+  it('без просьбы о сладком в шаблонах нет десертов и чипсов', () => {
     const t: Role[][] = [['dairy'], ['dessert'], ['snack', 'fruit'], ['treat']];
     expect(gateTemplates(t, 'snack')).toEqual([['dairy'], ['snack', 'fruit']]);
     expect(gateTemplates(t, 'dessert')).toEqual(t);

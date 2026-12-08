@@ -72,6 +72,24 @@ export function parseBackup(text: string): { ok: true; data: AppData; skipped: s
     data.home = { dismissed, askedOn: isObj(h) ? day(h.askedOn) : undefined, notEatenOn: isObj(h) ? day(h.notEatenOn) : undefined };
   }
   if (data.prefs.shown && !isObj(data.prefs.shown)) data.prefs = { ...data.prefs, shown: {} };
+  if (data.venuePrefs != null) {
+    const v = data.venuePrefs as any;
+    const favorites = isObj(v) && isArr(v.favorites) ? v.favorites.filter((x: unknown) => typeof x === 'string') : [];
+    const recent: Record<string, string> = {};
+    if (isObj(v) && isObj(v.recent)) for (const [k, t] of Object.entries(v.recent)) if (typeof t === 'string') recent[k] = t;
+    const visits: Record<string, number> = {};
+    if (isObj(v) && isObj(v.visits)) for (const [k, n] of Object.entries(v.visits)) if (isNum(n) && (n as number) >= 0) visits[k] = Math.round(n as number);
+    data.venuePrefs = { favorites, recent, visits };
+  }
+  if (data.drinkConfigs != null) {
+    const out: Record<string, { size: number | null; milk: string | null; addons: string[]; at: string }> = {};
+    if (isObj(data.drinkConfigs)) for (const [k, c] of Object.entries(data.drinkConfigs as Record<string, any>)) {
+      if (!isObj(c) || typeof c.at !== 'string') continue;
+      out[k] = { size: isNum(c.size) ? c.size : null, milk: typeof c.milk === 'string' ? c.milk : null, addons: isArr(c.addons) ? c.addons.filter((a: unknown) => typeof a === 'string') : [], at: c.at };
+    }
+    data.drinkConfigs = out;
+  }
+  if (data.prefs.notToday && !isObj(data.prefs.notToday)) data.prefs = { ...data.prefs, notToday: {} };
   return { ok: true, data, skipped };
 }
 

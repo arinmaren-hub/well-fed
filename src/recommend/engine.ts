@@ -1,3 +1,4 @@
+import { comboHabits, comboKey } from './habits';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
 // Локальный алгоритм рекомендаций Well Fed.
 // Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
@@ -255,6 +256,8 @@ export interface ScoreInput {
   fridgeIds: Map<string, FridgeItem>;
   /** Подбор внутри одного заведения */
   venueMode?: boolean;
+  /** Привычные сочетания (ключи наборов продуктов) */
+  usualCombos?: Set<string>;
 }
 
 function fridgeExpiringSoon(f: FridgeItem, today: string) {
@@ -301,7 +304,10 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     if (ctx.prefs.favorites.includes(p.id)) pref += 3;
   }
   score += pref * 2.5;
-  if (pref >= 4) reasons.push('Ты часто это выбираешь');
+  // Привычное сочетание целиком (не просто частые продукты по отдельности)
+  const usual = input.usualCombos?.has(comboKey(products.map((p) => p.id))) && !products.some((p) => recent.get(p.id) === 0);
+  if (usual) { score += 14; reasons.unshift('Твоё привычное сочетание'); }
+  else if (pref >= 4) reasons.push('Ты часто это выбираешь');
 
   // 8. Разнообразие
   for (const p of products) {
@@ -407,6 +413,7 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
     if (p.role !== role) return false;
     if (opts.onlyStores && !opts.onlyStores.includes(p.store)) return false;
     if (opts.excludeProducts?.has(p.id)) return false;
+    if (ctx.prefs.notToday?.[p.id] === ctx.today) return false; // «Сегодня не хочется»
     if (opts.fridgeOnly && !fridgeIds.has(p.id)) return false;
     if (!plausibleNutrition(p)) return false;
     if (!p.meals.includes(meal) && !(role === 'dairy' || role === 'fruit' || role === 'veg' || role === 'bread' || role === 'dessert')) return false;
@@ -438,11 +445,12 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
   const proteinTarget = opts.proteinTarget ?? mb.protein * fastingProteinFactor(ctx.profile);
   const fridgeIds = fridgeMap(ctx.fridge, ctx.today);
   const recent = recentProductIds(ctx.diary, ctx.today, 5);
-  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores };
+  const usualCombos = new Set(comboHabits(ctx.diary, ctx.today).map((h) => comboKey(h.keys)));
+  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos };
 
   const out: Combo[] = [];
   const seen = new Set<string>();
-  // Общая политика намерений: без явной просьбы никаких десертов и вредностей «для добора»
+  // Общая политика намерений: без явной просьбы никаких десертов и чипсов «для добора»
   for (const tpl of gateTemplates(opts.templates ?? templatesFor(opts.situation, meal), opts.intent ?? situationIntent(opts.situation))) {
     const pools = tpl.map((r) => poolFor(ctx, r, meal, opts, fridgeIds));
     if (pools.some((p) => p.length === 0)) continue;

@@ -5,7 +5,7 @@ import { venueData } from '../data/venueRegistry';
 import { nowTime, todayISO, uid } from '../domain/dates';
 import { MEAL_LABEL } from '../domain/targets';
 import { venueAllergyNote } from '../recommend/venueCombo';
-import type { MealType } from '../domain/types';
+import type { DrinkConfig, MealType } from '../domain/types';
 
 /** Меню конкретного заведения. Раздел в разработке: часть данных ещё уточняется. */
 
@@ -51,14 +51,26 @@ export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => v
   const [addons, setAddons] = useState<string[]>([]);
   const [meal, setMeal] = useState<MealType>(currentMeal());
 
+  const cfgKey = (it: Item) => `${venue.id}:${it.id}`;
+  /** Открыть позицию. Для напитка подставляется прошлая настройка (объём, молоко, добавки), если она ещё есть в меню. */
   const pick = (it: Item) => {
     setItem(it);
-    setAddons([]);
     const milks = [...new Set(it.variants.map((v) => v.milk).filter(Boolean))] as string[];
-    setMilk(milks.length ? (milks.includes('коровье') ? 'коровье' : milks[0]) : null);
     const sizes = [...new Set(it.variants.map((v) => v.size))];
-    setSize(sizes.includes(350) ? 350 : sizes[0] ?? null);
+    const last = it.kind === 'drink' ? data.drinkConfigs?.[cfgKey(it)] : undefined;
+    const lastOk = last && it.variants.some((v) => v.milk === last.milk && v.size === last.size);
+    setMilk(lastOk ? last!.milk : milks.length ? (milks.includes('коровье') ? 'коровье' : milks[0]) : null);
+    setSize(lastOk ? last!.size : sizes.includes(350) ? 350 : sizes[0] ?? null);
+    const known = new Set([...venue.addons.map((a) => a.id), ...venue.extraMilk.map((m) => m.id)]);
+    setAddons(lastOk ? last!.addons.filter((a) => known.has(a)) : []);
   };
+  // «Как в прошлый раз»: последние настройки напитков в этом заведении
+  const recentDrinks = Object.entries(data.drinkConfigs ?? {})
+    .filter(([k]) => k.startsWith(venue.id + ':'))
+    .sort((a, b) => b[1].at.localeCompare(a[1].at))
+    .map(([k, c]) => ({ it: venue.items.find((i) => `${venue.id}:${i.id}` === k), c }))
+    .filter((x): x is { it: Item; c: DrinkConfig } => !!x.it && x.it.variants.some((v) => v.milk === x.c.milk && v.size === x.c.size))
+    .slice(0, 2);
 
   const milks = item ? (([...new Set(item.variants.map((v) => v.milk).filter(Boolean))] as string[]).sort((a, b) => MILK_ORDER.indexOf(a) - MILK_ORDER.indexOf(b))) : [];
   const sizes = item ? [...new Set(item.variants.filter((v) => !milk || v.milk === milk).map((v) => v.size))].sort((a, b) => (a ?? 0) - (b ?? 0)) : [];
@@ -78,12 +90,14 @@ export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => v
     if (variant.milk) parts.push(`${variant.milk} молоко`);
     const extra = chosen.length ? ` + ${chosen.map((a) => a.name.toLowerCase() + (a.nutrition ? '' : ' (без КБЖУ)')).join(', ')}` : '';
     const name = `${parts.join(', ')}${extra} (${venue.name})`;
+    const cfg: DrinkConfig | null = item.kind === 'drink' ? { size: variant.size ?? null, milk: variant.milk ?? null, addons: [...addons], at: new Date().toISOString() } : null;
     commit((d) => ({
       ...d,
+      ...(cfg ? { drinkConfigs: { ...(d.drinkConfigs ?? {}), [cfgKey(item)]: cfg } } : {}),
       diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name, grams: null,
         nutrients: { kcal: r0(total.kcal), protein: total.protein == null ? 0 : r0(total.protein), ...(total.protein == null ? { proteinUnknown: true } : {}), fat: total.fat == null ? null : r0(total.fat), carbs: total.carbs == null ? null : r0(total.carbs), fiber: null },
         approximate: !exact, source: 'restaurant' }],
-    }), exact ? 'Записала по данным кофейни' : 'Записала как примерную оценку');
+    }), exact ? 'Записала по данным кофейни' : 'Записала как примерную оценку', `venue:${venue.id}:${name}:${meal}`);
     onDone();
   };
 
@@ -93,6 +107,16 @@ export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => v
         <span className="badge soon">в разработке</span>{' '}
         {venue.menu}, {venue.city}. Данные взяты с сайта кофейни, часть значений ещё уточняется. Наличие и цены лучше проверить на месте.
       </div>
+      {recentDrinks.length > 0 && !item && (
+        <section className="card stack" style={{ gap: 6 }} aria-label="Как в прошлый раз">
+          <b>Как в прошлый раз</b>
+          {recentDrinks.map(({ it, c }) => (
+            <button key={it.id} className="list-row" style={{ border: 0, background: 'transparent', textAlign: 'left', width: '100%', cursor: 'pointer' }} onClick={() => { setGroup(it.group); pick(it); }}>
+              <span className="small">{[it.name, c.size != null ? `${c.size} мл` : null, c.milk && c.milk !== 'коровье' ? `${c.milk} молоко` : null, c.addons.length ? `+ ${c.addons.length} доб.` : null].filter(Boolean).join(', ')}</span>
+            </button>
+          ))}
+        </section>
+      )}
       <div className="chips">
         {groups.map((g) => <button key={g} className="chip" aria-pressed={group === g} onClick={() => { setGroup(g); setItem(null); }}>{g}</button>)}
       </div>

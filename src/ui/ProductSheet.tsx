@@ -93,12 +93,12 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
         <div className="grid2">
           {onAddToCart && <button className="btn" onClick={() => { onAddToCart(grams); onClose(); }}><Icon name="cart" />В корзину</button>}
           <button className={onAddToCart ? 'btn secondary' : 'btn'} onClick={() => {
-            commit((d) => logEaten(d, p, grams, meal), `Записала: ${Math.round(n.kcal)} ккал`);
+            commit((d) => logEaten(d, p, grams, meal), `Записала: ${Math.round(n.kcal)} ккал`, `eat:${p.id}:${grams}:${meal}`);
             onClose();
           }}><Icon name="check" />{p.unit === 'ml' || /\d\s*мл/.test(p.name) ? 'Выпито' : 'Съедено'}{frac?.suffix ?? ''}</button>
           <button className="btn ghost" onClick={() => { update((d) => buy(d, p, 1)); toast('Добавлено в холодильник'); onClose(); }}>Куплено, на потом</button>
           {portion !== 'full' && (
-            <button className="btn ghost" onClick={() => { commit((d) => buyAndEat(d, p, 1, grams, meal), 'Записала. Остаток в холодильнике'); onClose(); }}>Куплено, съедена часть</button>
+            <button className="btn ghost" onClick={() => { commit((d) => buyAndEat(d, p, 1, grams, meal), 'Записала. Остаток в холодильнике', `buyeat:${p.id}:${grams}:${meal}`); onClose(); }}>Куплено, съедена часть</button>
           )}
         </div>
         <div className="row wrap">

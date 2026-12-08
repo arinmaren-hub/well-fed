@@ -76,7 +76,7 @@ describe('Привычки', () => {
     const p = productFor(products, item.variants[0])!;
     const diary = [0, -2, -6].map((k) => e(addDays(new Date().toISOString().slice(0, 10), k), p.id, p.name));
     render(<StoreProvider initial={testData({ diary })}><Probe /><RestaurantSheet onClose={() => undefined} /></StoreProvider>);
-    fireEvent.click(screen.getByRole('button', { name: /Вкусно — и точка/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Вкусно — и точка/ }));
     const usual = screen.getByRole('region', { name: 'Как обычно' });
     expect(within(usual).getByText(item.name)).toBeTruthy();
     expect(store.data.diary).toHaveLength(3);

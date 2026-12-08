@@ -74,7 +74,7 @@ for (const scheme of ['dark', 'light']) {
   await page.goto(APP + '#/today/restaurant'); await page.waitForTimeout(400);
   if (await page.locator('.sheet').isVisible().catch(() => false)) {
     await audit(page, `${scheme}: Я в кафе`);
-    const sk = page.getByRole('button', { name: /Skuratov/ }).first();
+    const sk = page.getByRole('button', { name: /^Skuratov/ }).first();
     await audit(page, `${scheme}: список заведений`);
     const back = () => page.getByRole('button', { name: '← Все заведения' }).click();
     if (await sk.isVisible().catch(() => false)) { await sk.click(); await audit(page, `${scheme}: Skuratov`); await back(); }

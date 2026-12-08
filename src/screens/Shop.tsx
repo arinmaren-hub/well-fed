@@ -1,5 +1,6 @@
 import { isVenueProduct } from '../data/catalog';
 import { useMemo, useState } from 'react';
+import { useScrollRestore, useSessionState } from '../ui/useSessionState';
 import { buy, buyAndEat, currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
 import { uid } from '../domain/dates';
@@ -39,7 +40,7 @@ const DEPTS: { name: string; icon: string; cats: string[] }[] = [
   { name: 'Овощи и фрукты', icon: 'leaf', cats: ['Овощи', 'Фрукты и ягоды'] },
   { name: 'Орехи и семечки', icon: 'leaf', cats: ['Орехи'] },
   { name: 'Десерты', icon: 'sparkle', cats: ['Десерты'] },
-  { name: 'Вредности', icon: 'sparkle', cats: ['Вредности'] },
+  { name: 'Чипсы и снеки', icon: 'sparkle', cats: ['Чипсы и снеки'] },
   { name: 'Напитки', icon: 'drop', cats: ['Напитки'] },
 ];
 const FILTERS: { id: Filter; label: string }[] = [
@@ -53,10 +54,12 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const { products: all, data, toast, ctx, product, update } = useStore();
   // Блюда кафе в «Магазине» не показываем: их выбирают в «Я в кафе»
   const products = useMemo(() => all.filter((p) => !isVenueProduct(p)), [all]);
-  const [q, setQ] = useState('');
-  const [filter, setFilter] = useState<Filter>('all');
-  const [category, setCategory] = useState('');
-  const [dept, setDept] = useState<string | null>(null);
+  // Поиск, фильтр, раздел и прокрутка сохраняются при переходе на другую вкладку и обратно
+  const [q, setQ] = useSessionState('shop.q', '');
+  const [filter, setFilter] = useSessionState<Filter>('shop.filter', 'all');
+  const [category, setCategory] = useSessionState('shop.category', '');
+  const [dept, setDept] = useSessionState<string | null>('shop.dept', null);
+  useScrollRestore('shop:' + (dept ?? '') + ':' + category);
   const fromPlan = sub?.startsWith('cart-') ? (sub.slice(5) as CartScenario) : null;
   const [scenario, setScenario] = useState<CartScenario>(fromPlan ?? 'meal');
   const [meal, setMeal] = useState<MealType>(currentMeal());

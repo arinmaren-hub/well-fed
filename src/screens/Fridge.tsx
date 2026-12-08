@@ -88,7 +88,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
 
       {groups.main.length > 0 && <section>{groups.main.map(renderItem)}</section>}
       <FridgeGroup title="Перекусы" hint="Фрукты, орехи, батончики, хумус" items={groups.snacks} render={renderItem} />
-      <FridgeGroup title="Вредности" hint="Чипсы и сладкое, без осуждения, просто отдельно" items={groups.treats} render={renderItem} />
+      <FridgeGroup title="Чипсы и сладкое" hint="Отдельно, чтобы не мешали основным продуктам" items={groups.treats} render={renderItem} />
 
       {ideas.full.length > 0 && (
         <section className="stack">

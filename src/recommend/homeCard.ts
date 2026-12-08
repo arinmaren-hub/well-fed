@@ -6,7 +6,7 @@ import { expiryState } from '../domain/fridge';
 import type { HomeState, MealType } from '../domain/types';
 import { situationMeal, type Ctx } from './engine';
 
-export type HomeCardKind = 'hungry' | 'back' | 'ask-ate' | 'fridge' | 'soon' | 'unrecorded' | 'repeat' | 'meal' | 'morning';
+export type HomeCardKind = 'hungry' | 'back' | 'ask-ate' | 'planned' | 'fridge' | 'soon' | 'unrecorded' | 'repeat' | 'meal' | 'morning';
 export interface HomeCard { kind: HomeCardKind; key: string; meal?: MealType }
 
 /** После «Скрыть» та же карточка не возвращается это время. */
@@ -28,6 +28,8 @@ export interface HomeInput {
   hasCombo: boolean;
   /** Есть ли полноценный вариант для голодного (по умолчанию как hasCombo) */
   hasHungryCombo?: boolean;
+  /** Приёмы пищи, запланированные в рационе на сегодня (не «вне дома») */
+  plannedMeals?: MealType[];
 }
 
 /** Не ел до вечера и хочет есть: полноценный приём пищи, а не перекус. Ночью — сытный перекус. */
@@ -65,7 +67,10 @@ export function homeCard(i: HomeInput): HomeCard | null {
   // 4. Записей нет, а уже вторая половина дня: спросить, не чаще раза в день
   if (!entries.length && h >= 15 && home?.askedOn !== today) { const c = pick({ kind: 'ask-ate', key: `ask-${today}` }); if (c) return c; }
 
-  // 5. Подтверждённые продукты дома: конкретный приём пищи без покупок
+  // 5. В рационе на этот приём уже есть план: напоминаем его, а не подбираем новое
+  if (i.plannedMeals?.includes(slot) && !logged.has(slot)) { const c = pick({ kind: 'planned', key: `planned-${today}-${slot}`, meal: slot }); if (c) return c; }
+
+  // 5б. Подтверждённые продукты дома: конкретный приём пищи без покупок
   if (i.hasFridgeCombo && !logged.has(slot)) { const c = pick({ kind: 'fridge', key: `fridge-${today}-${slot}`, meal: slot }); if (c) return c; }
 
   // 6. Срок годности подходит к концу

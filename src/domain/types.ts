@@ -17,7 +17,7 @@ export type Role =
   | 'bread'
   | 'dessert'
   | 'drink'
-  | 'treat'; // вредности: чипсы и т. п. — не рекомендуем, только для учёта
+  | 'treat'; // чипсы и т. п. — не рекомендуем, только для учёта
 
 export interface Per100 {
   kcal: number | null;
@@ -189,6 +189,8 @@ export interface Preferences {
   hotPreference: number; // −1…+1
   /** Что недавно показывали в подборе: id → {дата, сколько раз}. Нужно для разнообразия. */
   shown?: Record<string, { d: string; n: number }>;
+  /** «Сегодня не хочется»: id → дата. Действует только в этот день, не влияет на обучение. */
+  notToday?: Record<string, string>;
 }
 
 export interface ComboItem {
@@ -258,7 +260,17 @@ export interface AppData {
   mealDrafts?: Record<string, MealDraft>;
   /** Главный экран: «Скрыть» (время по ключу карточки) и ответы на «Сегодня уже была еда?» */
   home?: HomeState;
+  /** Заведения: избранные и когда открывали последний раз (id → ISO-время) */
+  venuePrefs?: VenuePrefs;
+  /** Последняя настройка напитка в заведении: «venueId:itemId» → объём, молоко, добавки */
+  drinkConfigs?: Record<string, DrinkConfig>;
+  /** Недавние отправки (ключ действия → ISO-время): повторное нажатие или повторная доставка не записывают дважды */
+  recentTx?: Record<string, string>;
 }
+
+export interface DrinkConfig { size: number | null; milk: string | null; addons: string[]; at: string }
+
+export interface VenuePrefs { favorites: string[]; recent: Record<string, string>; visits?: Record<string, number> }
 
 export interface HomeState { dismissed: Record<string, string>; askedOn?: string; notEatenOn?: string }
 

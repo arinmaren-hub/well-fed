@@ -6,7 +6,7 @@ import { allStores, catalogVersion } from '../data/catalog';
 import { downloadBackup, MAX_BACKUP_BYTES, parseBackup } from '../domain/backup';
 import { emptyData } from '../domain/data';
 import { todayISO } from '../domain/dates';
-import { emptyPrefs, undislike } from '../domain/prefs';
+import { resetLearning, undislike } from '../domain/prefs';
 import { defaultMilestones } from '../domain/targets';
 import type { AppData, Product, Profile, ThemeMode } from '../domain/types';
 import { clearAll, listSnapshots, loadSnapshot, snapshotBeforeImport } from '../db/storage';
@@ -122,7 +122,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
         ); })}
         {!data.prefs.disliked.length && <p className="small muted">Пусто.</p>}
         <p className="small muted">Горячая еда: {data.prefs.hotPreference > 0.15 ? 'чаще выбираешь горячее' : data.prefs.hotPreference < -0.15 ? 'чаще выбираешь холодное' : 'без явного предпочтения'}. В избранном: {data.prefs.favorites.length}.</p>
-        <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, prefs: emptyPrefs() })); toast('Предпочтения сброшены'); }}>Сбросить все предпочтения</button>
+        <button className="btn ghost small" onClick={() => { const prev = data.prefs; update((d) => ({ ...d, prefs: resetLearning(d.prefs) })); toast('Обучение сброшено. Любимое и «Не предлагать» остались', () => update((d) => ({ ...d, prefs: prev }))); }}>Сбросить обучение</button>
       </details>
 
       <details className="card"><summary>Мои продукты ({data.userProducts.length})</summary>

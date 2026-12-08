@@ -212,7 +212,7 @@ await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 // Кафе: размер порции должен менять цифры прямо в карточке блюда
 await page.getByRole('button', { name: /Я в кафе/ }).click();
 await page.getByRole('button', { name: 'Другое заведение' }).click();
-await page.getByRole('button', { name: 'Пиво' }).click();
+await page.getByRole('button', { name: /^Пиво/ }).click();
 const cardKcal = () => page.locator('.sheet .card').first().locator('b').last().textContent();
 const mid = await cardKcal();
 await page.getByRole('button', { name: 'Большая', exact: true }).click();
@@ -221,7 +221,7 @@ log('Порция в кафе: обычная', mid, '→ большая', big);
 if (mid === big) errors.push('размер порции в кафе не меняет калорийность');
 // Меню заведения (в разработке): объём и молоко меняют итог
 await page.getByRole('button', { name: '← Все заведения' }).click();
-await page.getByRole('button', { name: /Skuratov Coffee/ }).click();
+await page.getByRole('button', { name: /^Skuratov Coffee/ }).click();
 await page.getByRole('button', { name: 'Латте', exact: true }).click();
 const total = () => page.locator('.sheet .card [aria-live]').textContent();
 const t350 = await total();
@@ -258,7 +258,7 @@ await page.getByRole('button', { name: 'В трапезу' }).click();
 await page.keyboard.press('Escape');
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 await page.getByRole('button', { name: /Я в кафе/ }).click();
-const draftMark = await page.getByRole('button', { name: /Вкусно — и точка.*в трапезе 2/ }).count();
+const draftMark = await page.getByRole('button', { name: /^Вкусно — и точка.*в трапезе 2/ }).count();
 log('ВИТ: черновик после закрытия окна', draftMark ? 'сохранился' : 'потерялся');
 if (!draftMark) errors.push('ВИТ: черновик «Собрать трапезу» не сохранился');
 await page.getByRole('button', { name: 'Вкусно — и точка' }).click();
