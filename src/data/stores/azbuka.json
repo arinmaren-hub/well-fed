@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026-12-08.18",
+  "catalogVersion": "2026-12-08.20",
   "store": {
     "id": "azbuka",
     "name": "Азбука вкуса",
@@ -27113,6 +27113,1230 @@
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
       "reliability": "verified"
+    },
+    {
+      "id": "av-272510",
+      "store": "azbuka",
+      "name": "Голубцы тушёные в томатном соусе, 200 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 200,
+      "per100": {
+        "kcal": 190,
+        "protein": 6.9,
+        "fat": 13.9,
+        "carbs": 11,
+        "fiber": null
+      },
+      "price": 178,
+      "url": "https://av.ru/i/272510/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-566064",
+      "store": "azbuka",
+      "name": "Котлеты домашние из телятины и свинины жареные, «Азбука вкуса», 280 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Мясо",
+      "role": "main",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 280,
+      "per100": {
+        "kcal": 305.3,
+        "protein": 14,
+        "fat": 24.5,
+        "carbs": 7.2,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/566064/",
+      "allergens": [
+        "глютен",
+        "яйцо"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-587331",
+      "store": "azbuka",
+      "name": "Набор: суп с фрикадельками «Уже Готово» и филе цыплёнка су-вид с гречкой и черри «Азбука Life», 540 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Готовые комплексные блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 540,
+      "per100": {
+        "kcal": 99.2,
+        "protein": 7.4,
+        "fat": 4.4,
+        "carbs": 7.5,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/587331/",
+      "allergens": [
+        "глютен"
+      ],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-256518",
+      "store": "azbuka",
+      "name": "Запеканка из баклажанов с тунцом, «Уже Готово», 300 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 300,
+      "per100": {
+        "kcal": 142.5,
+        "protein": 4.5,
+        "fat": 9.9,
+        "carbs": 8.7,
+        "fiber": null
+      },
+      "price": 420,
+      "url": "https://av.ru/i/256518/",
+      "allergens": [
+        "молоко",
+        "рыба"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-557368",
+      "store": "azbuka",
+      "name": "Закуска из сельди по-кубански, «Открывая рецепты России», «Азбука вкуса», 190 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Закуски",
+      "role": "snack",
+      "meals": [
+        "lunch",
+        "dinner",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 190,
+      "per100": {
+        "kcal": 250.8,
+        "protein": 11.4,
+        "fat": 20.4,
+        "carbs": 5.4,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/557368/",
+      "allergens": [
+        "горчица",
+        "яйцо"
+      ],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-586265",
+      "store": "azbuka",
+      "name": "Суп лывжа из говядины по-осетински, «Открывая рецепты России», «Азбука вкуса», 270 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 270,
+      "per100": {
+        "kcal": 71.5,
+        "protein": 5.9,
+        "fat": 2.3,
+        "carbs": 6.8,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/586265/",
+      "allergens": [
+        "сельдерей"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-585272",
+      "store": "azbuka",
+      "name": "Филе цыплёнка-бройлера су-вид с киноа и спаржей, «Азбука Life Pro», 220 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 220,
+      "per100": {
+        "kcal": 109.7,
+        "protein": 11.1,
+        "fat": 4.1,
+        "carbs": 7.1,
+        "fiber": null
+      },
+      "price": 502,
+      "url": "https://av.ru/i/585272/",
+      "allergens": [
+        "горчица",
+        "соя"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-587330",
+      "store": "azbuka",
+      "name": "Набор: суп-пюре грибной «Уже Готово» и рисовая лапша с креветками и овощами «Азбука Life», 505 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Готовые комплексные блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 505,
+      "per100": {
+        "kcal": 116.4,
+        "protein": 3.2,
+        "fat": 8.4,
+        "carbs": 7,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/587330/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-255687",
+      "store": "azbuka",
+      "name": "Ролл «Филадельфия» с лососем и творожным сыром, TASTE OF, «Уже Готово», 6 шт., 198 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Сэндвичи",
+      "role": "sandwich",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 198,
+      "per100": {
+        "kcal": 160.3,
+        "protein": 6.6,
+        "fat": 5.5,
+        "carbs": 21.1,
+        "fiber": null
+      },
+      "price": 712,
+      "url": "https://av.ru/i/255687/",
+      "allergens": [
+        "горчица",
+        "молоко"
+      ],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "piece": {
+        "unit": "шт",
+        "grams": 33
+      }
+    },
+    {
+      "id": "av-526222",
+      "store": "azbuka",
+      "name": "Гёдза с белоногими креветками, TASTE OF, «Уже Готово», 95 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Закуски",
+      "role": "snack",
+      "meals": [
+        "lunch",
+        "dinner",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 95,
+      "per100": {
+        "kcal": 84.9,
+        "protein": 5.2,
+        "fat": 5.7,
+        "carbs": 3.2,
+        "fiber": null
+      },
+      "price": 523,
+      "url": "https://av.ru/i/526222/",
+      "allergens": [
+        "молоко",
+        "соя",
+        "рыба",
+        "яйцо"
+      ],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-470261",
+      "store": "azbuka",
+      "name": "Онигири «Филадельфия», TASTE OF, «Уже Готово», 110 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Сэндвичи",
+      "role": "snack",
+      "meals": [
+        "lunch",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 110,
+      "per100": {
+        "kcal": 189.5,
+        "protein": 6.1,
+        "fat": 4.3,
+        "carbs": 31.6,
+        "fiber": null
+      },
+      "price": 365,
+      "url": "https://av.ru/i/470261/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-413100",
+      "store": "azbuka",
+      "name": "Ролл «Калифорния» с крабом, TASTE OF, «Уже Готово», 6 шт., 198 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Сэндвичи",
+      "role": "sandwich",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 198,
+      "per100": {
+        "kcal": 154.1,
+        "protein": 8.1,
+        "fat": 2.9,
+        "carbs": 23.9,
+        "fiber": null
+      },
+      "price": 806,
+      "url": "https://av.ru/i/413100/",
+      "allergens": [
+        "горчица",
+        "рыба"
+      ],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "piece": {
+        "unit": "шт",
+        "grams": 33
+      }
+    },
+    {
+      "id": "av-591168",
+      "store": "azbuka",
+      "name": "Суши-сэндвич в темпуре с угрём, TASTE OF, «Уже Готово», 140 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Сэндвичи",
+      "role": "sandwich",
+      "meals": [
+        "lunch",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 140,
+      "per100": {
+        "kcal": 239.5,
+        "protein": 5.2,
+        "fat": 8.3,
+        "carbs": 36,
+        "fiber": null
+      },
+      "price": 418,
+      "url": "https://av.ru/i/591168/",
+      "allergens": [
+        "глютен",
+        "молоко",
+        "соя",
+        "рыба"
+      ],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-412691",
+      "store": "azbuka",
+      "name": "Ролл «Дракон» с угрём и творожным сыром, TASTE OF, «Уже Готово», 6 шт., 198 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Сэндвичи",
+      "role": "sandwich",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 198,
+      "per100": {
+        "kcal": 202.5,
+        "protein": 6.7,
+        "fat": 8.5,
+        "carbs": 24.8,
+        "fiber": null
+      },
+      "price": 764,
+      "url": "https://av.ru/i/412691/",
+      "allergens": [
+        "глютен",
+        "горчица",
+        "кунжут",
+        "молоко",
+        "соя",
+        "рыба"
+      ],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "piece": {
+        "unit": "шт",
+        "grams": 33
+      }
+    },
+    {
+      "id": "av-572510",
+      "store": "azbuka",
+      "name": "Онигири «Калифорния», TASTE OF, «Уже Готово», 110 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Сэндвичи",
+      "role": "snack",
+      "meals": [
+        "lunch",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 110,
+      "per100": {
+        "kcal": 171.4,
+        "protein": 4.7,
+        "fat": 1.8,
+        "carbs": 34.1,
+        "fiber": null
+      },
+      "price": 323,
+      "url": "https://av.ru/i/572510/",
+      "allergens": [
+        "глютен",
+        "рыба",
+        "яйцо"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-598692",
+      "store": "azbuka",
+      "name": "Суширито с креветкой и соусом «Том ям», TASTE OF, «Уже Готово», 170 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Сэндвичи",
+      "role": "sandwich",
+      "meals": [
+        "lunch",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 170,
+      "per100": {
+        "kcal": 206.7,
+        "protein": 7,
+        "fat": 8.1,
+        "carbs": 26.3,
+        "fiber": null
+      },
+      "price": 418,
+      "url": "https://av.ru/i/598692/",
+      "allergens": [
+        "горчица",
+        "молоко",
+        "ракообразные",
+        "рыба",
+        "яйцо"
+      ],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-548247",
+      "store": "azbuka",
+      "name": "Онигири с креветкой в соусе с васаби и тобико, TASTE OF, «Уже Готово», 110 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Сэндвичи",
+      "role": "snack",
+      "meals": [
+        "lunch",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 110,
+      "per100": {
+        "kcal": 196.5,
+        "protein": 7.4,
+        "fat": 3.7,
+        "carbs": 33.4,
+        "fiber": null
+      },
+      "price": 334,
+      "url": "https://av.ru/i/548247/",
+      "allergens": [
+        "горчица",
+        "ракообразные",
+        "рыба",
+        "яйцо"
+      ],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-330326",
+      "store": "azbuka",
+      "name": "Онигири с тунцом, TASTE OF, «Уже Готово», 110 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Сэндвичи",
+      "role": "snack",
+      "meals": [
+        "lunch",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 110,
+      "per100": {
+        "kcal": 172.2,
+        "protein": 5.7,
+        "fat": 1.4,
+        "carbs": 34.2,
+        "fiber": null
+      },
+      "price": 313,
+      "url": "https://av.ru/i/330326/",
+      "allergens": [
+        "рыба"
+      ],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-328137",
+      "store": "azbuka",
+      "name": "Биточек из кролика паровой с картофельным пюре, «Вкусно детям», «Уже Готово», 300 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 300,
+      "per100": {
+        "kcal": 151,
+        "protein": 7.8,
+        "fat": 8.6,
+        "carbs": 10.6,
+        "fiber": null
+      },
+      "price": 398,
+      "url": "https://av.ru/i/328137/",
+      "allergens": [
+        "глютен",
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-553394",
+      "store": "azbuka",
+      "name": "Жаркое по-чеченски от бренд-шефа АВ, 100 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Мясо",
+      "role": "main",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 100,
+      "per100": {
+        "kcal": 157.7,
+        "protein": 12.3,
+        "fat": 8.5,
+        "carbs": 8,
+        "fiber": null
+      },
+      "price": 148,
+      "url": "https://av.ru/i/553394/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-238049",
+      "store": "azbuka",
+      "name": "Окунь жареный от бренд-шефа АВ, 2 шт., 650 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Рыба",
+      "role": "main",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 650,
+      "per100": {
+        "kcal": 164.7,
+        "protein": 20.1,
+        "fat": 8.7,
+        "carbs": 1.5,
+        "fiber": null
+      },
+      "price": 1287,
+      "url": "https://av.ru/i/238049/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "piece": {
+        "unit": "шт",
+        "grams": 325
+      }
+    },
+    {
+      "id": "av-305081",
+      "store": "azbuka",
+      "name": "Камбала жареная от бренд-шефа АВ, 300 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Рыба",
+      "role": "main",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 300,
+      "per100": {
+        "kcal": 255.9,
+        "protein": 18.5,
+        "fat": 17.9,
+        "carbs": 5.2,
+        "fiber": null
+      },
+      "price": 306,
+      "url": "https://av.ru/i/305081/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-432274",
+      "store": "azbuka",
+      "name": "Морс из клюквы, flow, 500 мл",
+      "manufacturer": "flow",
+      "category": "Напитки",
+      "role": "drink",
+      "meals": [
+        "lunch",
+        "dinner",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 500,
+      "per100": {
+        "kcal": 37.6,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 9.4,
+        "fiber": null
+      },
+      "price": 198,
+      "url": "https://av.ru/i/432274/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Калорийность с этикетки на фото товара av.ru (на 100 мл); БЖУ не указаны, углеводы рассчитаны как ккал ÷ 4",
+      "checkedAt": "2026-12-08",
+      "reliability": "approximate",
+      "brand": "flow",
+      "unit": "ml"
+    },
+    {
+      "id": "av-600658",
+      "store": "azbuka",
+      "name": "Крем-суп с манго и креветками, «Азбука вкуса», 270 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 270,
+      "per100": {
+        "kcal": 105,
+        "protein": 4.4,
+        "fat": 4.2,
+        "carbs": 12.4,
+        "fiber": null
+      },
+      "price": 575,
+      "url": "https://av.ru/i/600658/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-600659",
+      "store": "azbuka",
+      "name": "Севиче с мясом морского гребешка, «Азбука вкуса», 150 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Закуски",
+      "role": "snack",
+      "meals": [
+        "lunch",
+        "dinner",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 150,
+      "per100": {
+        "kcal": 97.6,
+        "protein": 5.3,
+        "fat": 5.2,
+        "carbs": 7.4,
+        "fiber": null
+      },
+      "price": 680,
+      "url": "https://av.ru/i/600659/",
+      "allergens": [
+        "кунжут",
+        "рыба"
+      ],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-485843",
+      "store": "azbuka",
+      "name": "Борщ овощной, «Азбука Life», 270 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 270,
+      "per100": {
+        "kcal": 48,
+        "protein": 1.2,
+        "fat": 2,
+        "carbs": 6.3,
+        "fiber": null
+      },
+      "price": 62,
+      "url": "https://av.ru/i/485843/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-509169",
+      "store": "azbuka",
+      "name": "Треска филе-кусок с брокколи и соусом сальса, «Азбука Life Pro», 190 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Рыба",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 190,
+      "per100": {
+        "kcal": 72.4,
+        "protein": 11,
+        "fat": 1.2,
+        "carbs": 4.4,
+        "fiber": null
+      },
+      "price": 418,
+      "url": "https://av.ru/i/509169/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-557637",
+      "store": "azbuka",
+      "name": "Омлет с сосисками и огурцами, «Азбука Life Kids», 175 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Завтраки",
+      "role": "breakfast",
+      "meals": [
+        "breakfast",
+        "lunch"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 175,
+      "per100": {
+        "kcal": 105.7,
+        "protein": 8.3,
+        "fat": 7.3,
+        "carbs": 1.7,
+        "fiber": null
+      },
+      "price": 281,
+      "url": "https://av.ru/i/557637/",
+      "allergens": [
+        "яйцо"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-558263",
+      "store": "azbuka",
+      "name": "Котлета из мяса цыплёнка-бройлера под сырной корочкой, «Азбука Life Kids», 160 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Птица",
+      "role": "main",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 160,
+      "per100": {
+        "kcal": 152,
+        "protein": 13.7,
+        "fat": 8.4,
+        "carbs": 5.4,
+        "fiber": null
+      },
+      "price": 376,
+      "url": "https://av.ru/i/558263/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-559735",
+      "store": "azbuka",
+      "name": "Горбуша филе-кусок под сырной шапкой, «Азбука Life Kids», 195 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Рыба",
+      "role": "main",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 195,
+      "per100": {
+        "kcal": 143.5,
+        "protein": 15.2,
+        "fat": 7.5,
+        "carbs": 3.8,
+        "fiber": null
+      },
+      "price": 523,
+      "url": "https://av.ru/i/559735/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-581825",
+      "store": "azbuka",
+      "name": "Филе индейки, запечённое под соусом «Жюльен» с рисом, 250 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 250,
+      "per100": {
+        "kcal": 194.7,
+        "protein": 12.1,
+        "fat": 11.5,
+        "carbs": 10.7,
+        "fiber": null
+      },
+      "price": 630,
+      "url": "https://av.ru/i/581825/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-275388",
+      "store": "azbuka",
+      "name": "Картофель запечённый с сёмгой, 250 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 250,
+      "per100": {
+        "kcal": 141,
+        "protein": 16.3,
+        "fat": 5.1,
+        "carbs": 8.2,
+        "fiber": null
+      },
+      "price": 472.5,
+      "url": "https://av.ru/i/275388/",
+      "allergens": [
+        "горчица",
+        "яйцо"
+      ],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-466946",
+      "store": "azbuka",
+      "name": "Чахохбили, TASTE OF, «Уже Готово», 240 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 240,
+      "per100": {
+        "kcal": 138,
+        "protein": 14.7,
+        "fat": 7.4,
+        "carbs": 3.1,
+        "fiber": null
+      },
+      "price": 325,
+      "url": "https://av.ru/i/466946/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-432276",
+      "store": "azbuka",
+      "name": "Компот из сухофруктов без сахара, flow, 500 мл",
+      "manufacturer": "flow",
+      "brand": "flow",
+      "category": "Напитки",
+      "role": "drink",
+      "meals": [
+        "lunch",
+        "dinner",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 500,
+      "per100": {
+        "kcal": 31.2,
+        "protein": 0,
+        "fat": 0,
+        "carbs": 7.8,
+        "fiber": null
+      },
+      "price": 178,
+      "url": "https://av.ru/i/432276/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Калорийность с этикетки на фото товара av.ru (на 100 мл); БЖУ не указаны, углеводы рассчитаны как ккал ÷ 4",
+      "checkedAt": "2026-12-08",
+      "reliability": "approximate",
+      "unit": "ml"
     }
   ]
 }
