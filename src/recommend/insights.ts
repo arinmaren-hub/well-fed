@@ -37,7 +37,7 @@ export function todayInsights(ctx: Ctx): Insight[] {
   }
 
   if (b.over) {
-    out.push({ id: 'over', text: 'Сегодня вышло больше плана — так бывает. Ничего компенсировать не нужно: дальше просто едим как обычно.' });
+    out.push({ id: 'over', text: `Сегодня вышло на ${Math.round(b.eaten.kcal - ctx.profile.calorieTarget)} ккал больше плана — так бывает. Ничего компенсировать не нужно: дальше просто едим как обычно.` });
   } else if (b.proteinLeft > 45 && ctx.hour >= 15) {
     out.push({ id: 'protein', text: `Сегодня стоит добавить немного белка — осталось около ${Math.round(b.proteinLeft)} г. Посмотри эти варианты ${ctx.hour >= 17 ? 'ужина' : 'обеда'}.`, action: { label: 'Варианты', situation: ctx.hour >= 17 ? 'dinner' : 'lunch' } });
   }

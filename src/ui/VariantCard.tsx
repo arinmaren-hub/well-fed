@@ -42,9 +42,15 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
       </div>
       <ul>
         {items.map(({ i, p }) => (
-          <li key={p.id}>
-            {shortName(p)} <span className="muted small">— {portionLabel(p, i.grams)}</span>
-            {combo.fromFridge.includes(p.id) && <> <span className="badge home">есть дома</span></>}
+          <li key={p.id} className="variant-item">
+            {onChange && items.length > 1 && (
+              <button className="remove-item" aria-label={`Убрать «${shortName(p)}» из варианта`} title="Не хочу это сейчас"
+                onClick={() => { onChange(combo.items.filter((x) => x.productId !== p.id)); toast(`Без «${shortName(p)}»`); }}>×</button>
+            )}
+            <span>
+              {shortName(p)} <span className="muted small">— {portionLabel(p, i.grams)}</span>
+              {combo.fromFridge.includes(p.id) && <> <span className="badge home">есть дома</span></>}
+            </span>
           </li>
         ))}
       </ul>

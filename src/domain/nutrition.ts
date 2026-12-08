@@ -54,3 +54,17 @@ export function portionLabel(p: Product, grams: number): string {
   if (Math.abs(ratio - 1 / 3) < 0.02) return `треть упаковки, ${Math.round(grams)} г`;
   return `${Math.round(grams)} г`;
 }
+
+/** Сколько весит одна штука: из каталога или из названия («4 шт в наборе, 300 г»). Ягоды — горстями. */
+export function pieceOf(p: Product): { unit: string; grams: number } | null {
+  if (p.piece) return p.piece;
+  const m = p.name.match(/(\d+)\s*шт/);
+  if (m && Number(m[1]) > 1) return { unit: 'шт', grams: Math.round(p.packageWeight / Number(m[1])) };
+  if (/голубик|черник|малин|клубник|ягод/i.test(p.name)) return { unit: 'горсть', grams: 50 };
+  return null;
+}
+
+export function piecesLabel(n: number, unit: string): string {
+  const v = Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+  return unit === 'горсть' ? `${v} ${n === 1 ? 'горсть' : n > 1 && n < 5 ? 'горсти' : 'горстей'}` : `${v} шт.`;
+}

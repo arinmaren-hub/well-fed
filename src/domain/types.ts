@@ -38,6 +38,8 @@ export interface Product {
   cuisine: string | null;
   serve: 'hot' | 'cold';
   packageWeight: number;
+  /** Средний вес одной штуки (для ввода «в штуках»). Ориентировочно. */
+  piece?: { unit: string; grams: number };
   per100: Per100;
   price: number | null;
   url: string | null;

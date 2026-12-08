@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { currentMeal, logCombo, markSkipped, quickEstimate } from '../app/actions';
 import { useStore } from '../app/store';
+import { AmountInput } from '../ui/AmountInput';
 import { nextTheme, THEME_LABEL } from '../app/theme';
 import { dayBudget, entriesFor, unrecordedMeals } from '../domain/day';
 import { todayISO } from '../domain/dates';
@@ -61,14 +62,20 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
 
       <section className="card">
         <div className="row between">
-          <div className="stat"><b>{b.over ? 0 : Math.round(b.kcalLeft)}</b><span>ккал осталось из {profile.calorieTarget}</span></div>
-          <div className="stat" style={{ textAlign: 'right' }}><b>{Math.round(b.proteinLeft)} г</b><span>белка ещё нужно</span></div>
+          {b.eaten.kcal > profile.calorieTarget
+            ? <div className="stat"><b>+{Math.round(b.eaten.kcal - profile.calorieTarget)}</b><span>ккал сверх плана {profile.calorieTarget}</span></div>
+            : <div className="stat"><b>{Math.round(b.kcalLeft)}</b><span>ккал осталось из {profile.calorieTarget}</span></div>}
+          {b.eaten.protein > profile.proteinMax
+            ? <div className="stat" style={{ textAlign: 'right' }}><b>+{Math.round(b.eaten.protein - profile.proteinMax)} г</b><span>белка сверх {profile.proteinMax} г</span></div>
+            : b.eaten.protein >= profile.proteinMin
+              ? <div className="stat" style={{ textAlign: 'right' }}><b>✓</b><span>белок в норме</span></div>
+              : <div className="stat" style={{ textAlign: 'right' }}><b>{Math.round(b.proteinLeft)} г</b><span>белка ещё нужно</span></div>}
         </div>
         <div className="stack" style={{ marginTop: 10, gap: 6 }}>
           <div className="bar-row"><span className="tiny muted">Калории</span><Bar value={b.eaten.kcal} max={profile.calorieTarget} label="Калорийность за день" /><span className="tiny muted">{Math.round(b.eaten.kcal)} / {profile.calorieTarget}</span></div>
           <div className="bar-row"><span className="tiny muted">Белок</span><Bar value={b.eaten.protein} max={proteinMid} label="Белок за день" /><span className="tiny muted">{Math.round(b.eaten.protein)} / {Math.round(proteinMid)} г</span></div>
         </div>
-        {b.over && <p className="small muted" style={{ marginBottom: 0 }}>Сегодня немного больше плана — это нормально. Продолжаем как обычно.</p>}
+        {b.over && <p className="small muted" style={{ marginBottom: 0 }}>Сегодня на {Math.round(b.eaten.kcal - profile.calorieTarget)} ккал больше плана{b.eaten.kcal > profile.calorieTarget * 1.3 ? ` (это примерно +${Math.round((b.eaten.kcal / profile.calorieTarget - 1) * 100)} %)` : ''}. Один такой день на результат почти не влияет — завтра просто едим как обычно, урезать ничего не нужно.</p>}
         {b.incomplete && !b.over && <p className="small muted" style={{ marginBottom: 0 }}>Не все приёмы пищи записаны, поэтому цифры ориентировочные.</p>}
       </section>
 
@@ -159,7 +166,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
 }
 
 function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose: () => void }) {
-  const { update } = useStore();
+  const { update, product } = useStore();
   const [grams, setGrams] = useState(String(entry.grams ?? ''));
   const [kcal, setKcal] = useState(String(Math.round(entry.nutrients.kcal)));
   const [meal, setMeal] = useState<MealType>(entry.meal);
@@ -183,7 +190,7 @@ function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose: () => 
       <div className="stack">
         <p style={{ margin: 0 }}>{entry.name}</p>
         {entry.grams ? (
-          <label className="field">Вес, г<input autoComplete="off" className="input" inputMode="numeric" value={grams} onChange={(e) => setGrams(e.target.value.replace(/\D/g, ''))} /></label>
+          <AmountInput p={entry.productId ? product(entry.productId) : null} grams={grams} setGrams={setGrams} />
         ) : (
           <label className="field">Калорийность, ккал<input autoComplete="off" className="input" inputMode="numeric" value={kcal} onChange={(e) => setKcal(e.target.value.replace(/\D/g, ''))} /></label>
         )}

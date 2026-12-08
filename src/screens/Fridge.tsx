@@ -12,6 +12,7 @@ import { Icon } from '../ui/Icon';
 import { ProductSearchSheet } from '../ui/ProductSearch';
 import { Sheet } from '../ui/Sheet';
 import { VariantCard } from '../ui/VariantCard';
+import { AmountInput } from '../ui/AmountInput';
 
 export function Fridge({ goShop }: { goShop: () => void }) {
   const { data, update, product, toast, ctx } = useStore();
@@ -136,9 +137,7 @@ function EatFromFridge({ item, onClose }: { item: FridgeItem; onClose: () => voi
           <button className="btn" onClick={() => doEat(item.remainingGrams)}>{item.opened ? 'Доел остаток' : 'Съел всё'}</button>
           {item.remainingGrams > half + 5 && <button className="btn secondary" onClick={() => doEat(half)}>Съел половину</button>}
         </div>
-        <label className="field">Или укажи, сколько граммов
-          <input autoComplete="off" className="input" inputMode="numeric" value={grams} onChange={(e) => setGrams(e.target.value.replace(/\D/g, ''))} />
-        </label>
+        <AmountInput p={p} grams={grams} setGrams={setGrams} label="Или укажи, сколько съел" />
         <label className="field">Приём пищи
           <select className="input" value={m} onChange={(e) => setM(e.target.value as MealType)}>
             {(Object.keys(MEAL_LABEL) as MealType[]).map((x) => <option key={x} value={x}>{MEAL_LABEL[x]}</option>)}

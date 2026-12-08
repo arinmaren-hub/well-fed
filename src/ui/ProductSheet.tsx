@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { buy, buyAndEat, currentMeal, logEaten } from '../app/actions';
 import { useStore } from '../app/store';
 import { productAllergens } from '../domain/allergens';
-import { nutrientsFor } from '../domain/nutrition';
+import { nutrientsFor, pieceOf } from '../domain/nutrition';
+import { AmountInput } from './AmountInput';
 import { dislike, toggleFavorite } from '../domain/prefs';
 import { MEAL_LABEL } from '../domain/targets';
 import type { MealType, Product } from '../domain/types';
@@ -23,8 +24,9 @@ export function HeatingInfo({ p }: { p: Product }) {
 
 export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose: () => void; onAddToCart?: (grams: number) => void }) {
   const { data, update, toast } = useStore();
-  const [portion, setPortion] = useState<'full' | 'half' | 'custom'>('full');
-  const [custom, setCustom] = useState(String(p.packageWeight));
+  const piece = pieceOf(p);
+  const [portion, setPortion] = useState<'full' | 'half' | 'custom'>(piece ? 'custom' : 'full');
+  const [custom, setCustom] = useState(String(piece ? piece.grams : p.packageWeight));
   const [meal, setMeal] = useState<MealType>(currentMeal());
   const grams = portion === 'full' ? p.packageWeight : portion === 'half' ? Math.round(p.packageWeight / 2) : Math.max(1, Number(custom) || 0);
   const n = nutrientsFor(p, grams);
@@ -41,14 +43,13 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
         </div>
         <p className="small" style={{ margin: 0 }}>{p.name}</p>
         <div className="segmented" role="group" aria-label="Порция">
+          {piece && <button aria-pressed={portion === 'custom'} onClick={() => { setPortion('custom'); setCustom(String(piece.grams)); }}>{piece.unit === 'горсть' ? 'Горстями' : 'Штуками'}</button>}
           <button aria-pressed={portion === 'full'} onClick={() => setPortion('full')}>Упаковка {p.packageWeight} г</button>
           <button aria-pressed={portion === 'half'} onClick={() => setPortion('half')}>Половина</button>
-          <button aria-pressed={portion === 'custom'} onClick={() => setPortion('custom')}>Свой вес</button>
+          {!piece && <button aria-pressed={portion === 'custom'} onClick={() => setPortion('custom')}>Свой вес</button>}
         </div>
         {portion === 'custom' && (
-          <label className="field">Сколько граммов
-            <input autoComplete="off" className="input" inputMode="numeric" value={custom} onChange={(e) => setCustom(e.target.value.replace(/\D/g, ''))} />
-          </label>
+          <AmountInput p={p} grams={custom} setGrams={setCustom} />
         )}
         <Macros n={n} />
         <FiberLine fiber={n.fiber} />
