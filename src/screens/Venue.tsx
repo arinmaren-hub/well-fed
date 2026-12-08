@@ -1,0 +1,160 @@
+import { useMemo, useState } from 'react';
+import { currentMeal } from '../app/actions';
+import { useStore } from '../app/store';
+import skuratov from '../data/venues/skuratov-msk.json';
+import { nowTime, todayISO, uid } from '../domain/dates';
+import { MEAL_LABEL } from '../domain/targets';
+import type { MealType } from '../domain/types';
+
+/** Меню конкретного заведения. Раздел в разработке: часть данных ещё уточняется. */
+
+interface Nut { kcal: number; protein: number | null; fat: number | null; carbs: number | null; kcalRange?: number[] }
+type Status = 'checked' | 'approx' | 'missing';
+interface Variant { milk: string | null; size: number | null; unit: string | null; price: number | null; status: Status; review: boolean; kcalMismatch: boolean; nutrition: Nut | null }
+interface Item { id: string; name: string; group: string; kind: 'food' | 'drink'; seasonal: boolean; note: string | null; variants: Variant[] }
+interface Addon { id: string; name: string; status: Status; nutrition: Nut | null; ml?: number }
+interface VenueData { id: string; name: string; city: string; menu: string; source: string; inDevelopment: boolean; items: Item[]; addons: Addon[]; extraMilk: Addon[] }
+
+export const VENUES: VenueData[] = [skuratov as unknown as VenueData];
+
+const MILK_ORDER = ['коровье', 'низколактозное', 'овсяное', 'миндальное', 'кокосовое'];
+const GROUP_ORDER = ['Кофе с молоком', 'Авторские', 'Зимнее меню', 'Не кофе', 'Чёрный кофе', 'Холодное и чай', 'Выпечка', 'Сытная еда', 'Завтраки', 'Десерты'];
+const groupRank = (g: string) => { const i = GROUP_ORDER.indexOf(g); return i < 0 ? 99 : i; };
+const r0 = (n: number) => Math.round(n);
+const sizeLabel = (v: Variant) => (v.size == null ? 'объём не указан' : `${v.size} ${v.unit === 'g' ? 'г' : 'мл'}`);
+
+export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => void }) {
+  const { update, toast } = useStore();
+  const groups = useMemo(() => [...new Set(venue.items.map((i) => i.group))].sort((a, b) => groupRank(a) - groupRank(b)), [venue]);
+  const [group, setGroup] = useState(groups[0]);
+  const [item, setItem] = useState<Item | null>(null);
+  const [size, setSize] = useState<number | null>(null);
+  const [milk, setMilk] = useState<string | null>(null);
+  const [addons, setAddons] = useState<string[]>([]);
+  const [meal, setMeal] = useState<MealType>(currentMeal());
+
+  const pick = (it: Item) => {
+    setItem(it);
+    setAddons([]);
+    const milks = [...new Set(it.variants.map((v) => v.milk).filter(Boolean))] as string[];
+    setMilk(milks.length ? (milks.includes('коровье') ? 'коровье' : milks[0]) : null);
+    const sizes = [...new Set(it.variants.map((v) => v.size))];
+    setSize(sizes.includes(350) ? 350 : sizes[0] ?? null);
+  };
+
+  const milks = item ? (([...new Set(item.variants.map((v) => v.milk).filter(Boolean))] as string[]).sort((a, b) => MILK_ORDER.indexOf(a) - MILK_ORDER.indexOf(b))) : [];
+  const sizes = item ? [...new Set(item.variants.filter((v) => !milk || v.milk === milk).map((v) => v.size))].sort((a, b) => (a ?? 0) - (b ?? 0)) : [];
+  const variant = item ? (item.variants.find((v) => v.milk === milk && v.size === size) ?? item.variants.find((v) => v.milk === milk) ?? item.variants[0]) : null;
+
+  const allAddons = [...venue.addons, ...venue.extraMilk.map((m) => ({ ...m, name: `${m.name}, ${m.ml} мл` }))];
+  const chosen = allAddons.filter((a) => addons.includes(a.id));
+  const unknownAddons = chosen.filter((a) => !a.nutrition);
+
+  const total = (() => {
+    if (!variant?.nutrition) return null;
+    const t = { ...variant.nutrition };
+    let kmin = t.kcalRange?.[0] ?? t.kcal, kmax = t.kcalRange?.[1] ?? t.kcal;
+    for (const a of chosen) {
+      if (!a.nutrition) continue;
+      t.kcal += a.nutrition.kcal; kmin += a.nutrition.kcal; kmax += a.nutrition.kcal;
+      t.protein = t.protein == null || a.nutrition.protein == null ? null : t.protein + a.nutrition.protein;
+      t.fat = t.fat == null || a.nutrition.fat == null ? null : t.fat + a.nutrition.fat;
+      t.carbs = t.carbs == null || a.nutrition.carbs == null ? null : t.carbs + a.nutrition.carbs;
+    }
+    return { ...t, kmin, kmax };
+  })();
+  const exact = variant?.status === 'checked' && !variant.review && chosen.every((a) => a.status === 'checked');
+
+  const add = () => {
+    if (!item || !variant || !total) return;
+    const parts = [item.name];
+    if (item.kind === 'drink' && variant.size != null) parts.push(sizeLabel(variant));
+    if (variant.milk) parts.push(`${variant.milk} молоко`);
+    const extra = chosen.length ? ` + ${chosen.map((a) => a.name.toLowerCase() + (a.nutrition ? '' : ' (без КБЖУ)')).join(', ')}` : '';
+    const name = `${parts.join(', ')}${extra} (${venue.name})`;
+    update((d) => ({
+      ...d,
+      diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name, grams: null,
+        nutrients: { kcal: r0(total.kcal), protein: total.protein == null ? 0 : r0(total.protein), fat: total.fat == null ? null : r0(total.fat), carbs: total.carbs == null ? null : r0(total.carbs), fiber: null },
+        approximate: !exact, source: 'restaurant' }],
+    }));
+    toast(exact ? 'Записано по данным кофейни' : 'Записано как приблизительная оценка');
+    onDone();
+  };
+
+  return (
+    <div className="stack">
+      <div className="tip" style={{ margin: 0 }}>
+        <span className="badge soon">в разработке</span>{' '}
+        {venue.menu}, {venue.city}. Данные взяты с сайта кофейни, часть значений ещё уточняется. Наличие и цены лучше проверить на месте.
+      </div>
+      <div className="chips">
+        {groups.map((g) => <button key={g} className="chip" aria-pressed={group === g} onClick={() => { setGroup(g); setItem(null); }}>{g}</button>)}
+      </div>
+      <div className="chips wrap">
+        {venue.items.filter((i) => i.group === group).map((i) => (
+          <button key={i.id} className="chip" aria-pressed={item?.id === i.id} onClick={() => pick(i)}>{i.name}</button>
+        ))}
+      </div>
+      {item && variant && (
+        <>
+          <div className="card">
+            <b>{item.name}</b>
+            <div className="small muted">
+              {item.kind === 'food' ? (variant.size != null ? `${variant.size} г` : '') : (sizes.length === 1 ? sizeLabel(variant) : '')}
+              {variant.price != null ? ` · ${variant.price} ₽` : ''}
+            </div>
+            {item.note && <div className="tiny muted" style={{ marginTop: 4 }}>{item.note}</div>}
+            {item.kind === 'drink' && sizes.length > 1 && (
+              <div className="segmented" style={{ marginTop: 10 }}>
+                {sizes.map((s) => <button key={String(s)} aria-pressed={size === s} onClick={() => setSize(s)}>{s == null ? '—' : `${s} мл`}</button>)}
+              </div>
+            )}
+            {milks.length > 0 && (
+              <>
+                <div className="small muted" style={{ marginTop: 10 }}>Молоко</div>
+                <div className="chips wrap" style={{ marginTop: 6 }}>
+                  {milks.map((m) => <button key={m} className="chip" aria-pressed={milk === m} onClick={() => setMilk(m)}>{m}</button>)}
+                </div>
+              </>
+            )}
+            <div className="row between" style={{ marginTop: 10 }} aria-live="polite">
+              <span className="small">Итого</span>
+              <b>{total ? (total.kmin !== total.kmax ? `≈ ${r0(total.kmin)}–${r0(total.kmax)} ккал` : `${exact ? '' : '≈ '}${r0(total.kcal)} ккал`) : 'нет данных'}</b>
+            </div>
+            {total && (
+              <div className="tiny muted">
+                Б {total.protein == null ? '—' : r0(total.protein)} · Ж {total.fat == null ? '—' : r0(total.fat)} · У {total.carbs == null ? '—' : r0(total.carbs)} г
+              </div>
+            )}
+          </div>
+
+          {item.kind === 'drink' && (
+            <>
+              <div className="small muted">Добавки</div>
+              <div className="chips wrap">
+                {allAddons.map((a) => (
+                  <button key={a.id} className="chip" aria-pressed={addons.includes(a.id)}
+                    onClick={() => setAddons((x) => (x.includes(a.id) ? x.filter((y) => y !== a.id) : [...x, a.id]))}>{a.name}</button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {variant.status === 'missing' && <p className="tip" style={{ margin: 0 }}>Для этого варианта на сайте пока нет читаемых КБЖУ, поэтому записать его не получится. Уточняю.</p>}
+          {variant.status === 'approx' && !variant.review && <p className="tip" style={{ margin: 0 }}>Цифры с сайта кофейни, но к какому объёму и молоку они относятся, ещё уточняется. Запишу как примерную оценку.</p>}
+          {variant.review && <p className="tip" style={{ margin: 0 }}>Эти цифры похожи на ошибку в данных, уточняю. Пока запишу как примерную оценку.</p>}
+          {variant.status === 'checked' && variant.kcalMismatch && <p className="tip" style={{ margin: 0 }}>Калорийность указана так, как на сайте кофейни, хотя она не сходится с суммой БЖУ.</p>}
+          {unknownAddons.length > 0 && <p className="tip" style={{ margin: 0 }}>КБЖУ для «{unknownAddons.map((a) => a.name.toLowerCase()).join('», «')}» пока не подтверждено, в сумму не вошло.</p>}
+
+          <label className="field">Приём пищи
+            <select className="input" value={meal} onChange={(e) => setMeal(e.target.value as MealType)}>
+              {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
+            </select>
+          </label>
+          <button className="btn block" onClick={add} disabled={!total}>Записать в дневник</button>
+        </>
+      )}
+    </div>
+  );
+}

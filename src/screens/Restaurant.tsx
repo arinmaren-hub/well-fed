@@ -7,6 +7,7 @@ import { nowTime, todayISO, uid } from '../domain/dates';
 import { MEAL_LABEL } from '../domain/targets';
 import type { MealType } from '../domain/types';
 import { Sheet } from '../ui/Sheet';
+import { VENUES, VenueMenu } from './Venue';
 
 interface Dish { id: string; name: string; portion: string; kcal: number[]; protein: number[]; meals: string[]; hot: boolean; alcohol?: boolean }
 const DISHES = restaurant.dishes as Dish[];
@@ -32,6 +33,8 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
   const [addons, setAddons] = useState<string[]>([]);
   const [size, setSize] = useState(SIZES[1]);
   const [meal, setMeal] = useState<MealType>(currentMeal());
+  const [venueId, setVenueId] = useState<string | null>(null);
+  const venue = VENUES.find((v) => v.id === venueId) ?? null;
 
   const range = (() => {
     if (!dish) return null;
@@ -56,6 +59,13 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
   return (
     <Sheet title="В кафе или ресторане" onClose={onClose}>
       <div className="stack">
+        {/* Выбор заведения: «Любое кафе» — прежняя оценка по типу блюда, ниже — меню конкретных мест (в разработке) */}
+        <div className="chips">
+          <button className="chip" aria-pressed={!venueId} onClick={() => setVenueId(null)}>Любое кафе</button>
+          {VENUES.map((v) => <button key={v.id} className="chip" aria-pressed={venueId === v.id} onClick={() => setVenueId(v.id)}>{v.name}{v.inDevelopment ? ' · в разработке' : ''}</button>)}
+        </div>
+        {venue ? <VenueMenu key={venue.id} venue={venue} onDone={onClose} /> : (
+        <>
         <p className="small muted" style={{ margin: 0 }}>{restaurant.note}</p>
         <div className="chips wrap">
           {DISHES.map((d) => <button key={d.id} className="chip" aria-pressed={dish?.id === d.id} onClick={() => { setDish(d); setAddons([]); }}>{d.name}</button>)}
@@ -98,6 +108,8 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
             </label>
             <button className="btn block" onClick={add}>Записать в дневник</button>
           </>
+        )}
+        </>
         )}
       </div>
     </Sheet>

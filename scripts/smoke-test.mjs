@@ -162,7 +162,22 @@ await page.getByRole('button', { name: 'Большая', exact: true }).click();
 const big = await cardKcal();
 log('Порция в кафе: обычная', mid, '→ большая', big);
 if (mid === big) errors.push('размер порции в кафе не меняет калорийность');
-await page.keyboard.press('Escape');
+// Меню заведения (в разработке): объём и молоко меняют итог
+await page.getByRole('button', { name: /Skuratov Coffee/ }).click();
+await page.getByRole('button', { name: 'Латте', exact: true }).click();
+const total = () => page.locator('.sheet .card [aria-live]').textContent();
+const t350 = await total();
+await page.getByRole('button', { name: '450 мл' }).click();
+const t450 = await total();
+await page.getByRole('button', { name: 'овсяное', exact: true }).click();
+const tOat = await total();
+log('Skuratov, латте:', t350, '→ 450 мл', t450, '→ овсяное', tOat);
+if (t350 === t450 || t450 === tOat) errors.push('в меню заведения объём или молоко не меняют итог');
+await page.getByRole('button', { name: 'Ванильный сироп' }).click();
+await shot('14-venue-skuratov-light');
+await page.getByRole('button', { name: 'Записать в дневник' }).click();
+await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
+log('Напиток из Skuratov записан в дневник');
 
 await browser.close();
 const filtered = errors.filter((e) => !/Failed to load resource.*(favicon)/.test(e));
