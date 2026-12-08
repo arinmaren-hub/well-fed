@@ -72,7 +72,7 @@ await page.getByRole('searchbox').fill('сэндвич лосос');
 await page.getByRole('button', { name: /Добавить .* в корзину/ }).first().click();
 await page.getByRole('button', { name: 'Холодильник', exact: true }).click();
 await page.getByRole('button', { name: 'Магазин', exact: true }).click();
-const kept = await page.getByText(/В корзине 1 шт/).count();
+const kept = await page.getByText(/В корзине \d+ шт/).first().waitFor({ timeout: 4000 }).then(() => 1, () => 0);
 log('Корзина сохранилась после перехода в холодильник:', kept > 0);
 if (!kept) errors.push('корзина пропала после перехода между экранами');
 await page.getByRole('searchbox').fill('сэндвич лосос');

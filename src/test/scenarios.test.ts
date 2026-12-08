@@ -265,7 +265,10 @@ describe('Безопасность и предпочтения', () => {
       const p = find(i.productId);
       expect(p.allergens.some((a) => /глютен|молоко/.test(a))).toBe(false);
     }
-    expect(combos.every((c) => c.warnings.length > 0)).toBe(true);
+    // предупреждение нужно, только если состав хотя бы одного продукта неизвестен
+    const unknown = combos.filter((c) => c.items.some((i) => !find(i.productId).allergensKnown));
+    expect(unknown.length).toBeGreaterThan(0);
+    expect(unknown.every((c) => c.warnings.length > 0)).toBe(true);
   });
   it('«не люблю» полностью исключает продукт', () => {
     const d = testData();
