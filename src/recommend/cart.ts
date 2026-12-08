@@ -67,7 +67,7 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
     const s = safety(p, ctx.profile, ctx.prefs);
     if (!s.ok) warnings.push(`${short(p)}: не подходит под твои ограничения (аллергены, исключения или нелюбимые продукты).`);
     else if (s.warning && ctx.profile.allergies.length) warnings.push(`${short(p)}: ${s.warning}`);
-    if (p.serve === 'hot' && !canHeat(ctx.profile)) warnings.push(`${short(p)} обычно едят тёплым — в настройках нет оборудования для разогрева.`);
+    if (p.serve === 'hot' && !canHeat(ctx.profile)) warnings.push(`${short(p)} обычно едят тёплым: в настройках нет оборудования для разогрева.`);
   }
 
   const dayAfter = { kcalLeft: budget.kcalLeft - totals.kcal, proteinLeft: Math.max(0, budget.proteinLeft - totals.protein) };
@@ -77,7 +77,7 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
     return {
       totals, budgetKcal: mb.kcal, budgetProtein: mb.protein, warnings, suggestions: [], dayAfter,
       summary: lines.length
-        ? `Если съесть сегодня, на день останется около ${Math.max(0, left)} ккал${left < 0 ? ' — это немного больше плана, ничего страшного' : ''}. Покупка сама по себе ничего не записывает в дневник.`
+        ? `Если съесть сегодня, на день останется около ${Math.max(0, left)} ккал${left < 0 ? ', это немного больше плана, ничего страшного' : ''}. Покупка сама по себе ничего не записывает в дневник.`
         : 'Выбери продукт, чтобы увидеть его пищевую ценность.',
     };
   }
@@ -101,9 +101,9 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
         .sort((a, b) => protOf(b.p, b.g) / kcalOf(b.p, b.g) + prefBoost(ctx, b.p) * 0.02 - (protOf(a.p, a.g) / kcalOf(a.p, a.g) + prefBoost(ctx, a.p) * 0.02))
         .slice(0, 3);
       for (const { p, g } of mainPool)
-        suggestions.push({ id: `add-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `+${Math.round(kcalOf(p, g))} ккал и ${Math.round(protOf(p, g))} г белка — закроет ещё один приём пищи.`, add: [{ productId: p.id, grams: g }] });
+        suggestions.push({ id: `add-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `+${Math.round(kcalOf(p, g))} ккал и ${Math.round(protOf(p, g))} г белка: закроет ещё один приём пищи.`, add: [{ productId: p.id, grams: g }] });
     } else if (kcalPct > 1.2) {
-      summary += scenario === 'day' ? ' Это больше, чем нужно на сегодня: часть можно оставить на завтра, отметив «Оставил на потом».' : ' Запас с избытком — часть можно не брать.';
+      summary += scenario === 'day' ? ' Это больше, чем нужно на сегодня: часть можно оставить на завтра, отметив «Оставил на потом».' : ' Запас с избытком: часть можно не брать.';
     }
     if (protPct < 0.8) {
       const pool = candidates(ctx, ['dairy', 'main'], 'snack', inCart)
@@ -113,7 +113,7 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
         suggestions.push({ id: `prot-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `+${Math.round(protOf(p, p.packageWeight))} г белка всего за ${Math.round(kcalOf(p, p.packageWeight))} ккал.`, add: [{ productId: p.id, grams: p.packageWeight }] });
     }
     if (scenario === 'days')
-      warnings.push('У готовой еды обычно короткий срок годности. Проверь даты на упаковках и укажи их в холодильнике — тогда Well Fed подскажет, что съесть первым.');
+      warnings.push('У готовой еды обычно короткий срок годности. Проверь даты на упаковках и укажи их в холодильнике: тогда Well Fed подскажет, что съесть первым.');
     return { totals, budgetKcal: target, budgetProtein: protTarget, summary, suggestions, warnings, dayAfter };
   }
 
@@ -125,7 +125,7 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
   const ratio = totals.kcal / mb.kcal;
 
   let summary = `Сейчас ${Math.round(totals.kcal)} ккал и ${Math.round(totals.protein)} г белка. Ориентир на ${MEAL_LABEL[meal].toLowerCase()}: около ${mb.kcal} ккал и ${mb.protein} г белка.`;
-  if (!lines.length) summary = 'Добавь блюда в корзину — и я подскажу, чем их дополнить.';
+  if (!lines.length) summary = 'Добавь блюда в корзину, и я подскажу, чем их дополнить.';
 
   // Гарнир к основному блюду (котлеты → картофель, гречка, овощи)
   if (hasMainOnly) {
@@ -207,8 +207,8 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
     }
     const rest = Math.round(budget.kcalLeft - totals.kcal);
     summary += rest > 0
-      ? ` Это сытный вариант: на остаток дня будет около ${rest} ккал — хватит на лёгкий приём пищи.`
-      : ' Это больше обычного приёма пищи. Можно взять целиком — дальше просто выберем что-то полегче, без голодания.';
+      ? ` Это сытный вариант: на остаток дня будет около ${rest} ккал, этого хватит на лёгкий приём пищи.`
+      : ' Это больше обычного приёма пищи. Можно взять целиком, а дальше просто выберем что-то полегче, без голодания.';
   } else if (lines.length && ratio >= 0.75 && ratio <= 1.3) {
     summary += ' Хорошо вписывается.';
   }
@@ -235,20 +235,9 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
 
   // Десерт: без осуждения
   if (hasDessert) {
-    const reserve = budget.remainingSlots.filter((m) => m !== meal && m !== 'snack').length * 450;
-    const left = budget.kcalLeft - totals.kcal;
-    summary += left >= reserve
-      ? ' Десерт спокойно вписывается в сегодняшний день.'
-      : ' Десерт можно оставить: ужин тогда подберём чуть легче, но полноценный.';
-  } else if (lines.length && meal !== 'breakfast') {
-    const reserve = budget.remainingSlots.filter((m) => m !== meal && m !== 'snack').length * 450;
-    const room = budget.kcalLeft - totals.kcal - reserve;
-    const dessert = candidates(ctx, ['dessert'], 'snack', inCart)
-      .filter((d) => kcalOf(d, d.packageWeight) <= room)
-      .sort((a, b) => prefBoost(ctx, b) - prefBoost(ctx, a) || kcalOf(a, a.packageWeight) - kcalOf(b, b.packageWeight))[0];
-    if (dessert)
-      suggestions.push({ id: `dess-${dessert.id}`, kind: 'dessert', title: `Небольшой десерт: ${short(dessert)}`, reason: `Сегодня вполне найдётся место: +${Math.round(kcalOf(dessert, dessert.packageWeight))} ккал.`, add: [{ productId: dessert.id, grams: dessert.packageWeight }] });
+    summary += ' Десерт вполне можно оставить.';
   }
+  // Десерт к корзине сам не предлагается: только по явной просьбе (раздел «Сладкое»).
 
   return { totals, budgetKcal: mb.kcal, budgetProtein: mb.protein, summary, suggestions: suggestions.slice(0, 6), warnings, dayAfter };
 }

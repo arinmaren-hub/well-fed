@@ -25,7 +25,7 @@ await page.getByRole('button', { name: 'Дальше' }).click();
 await page.getByLabel('Возраст').fill('35');
 await page.getByLabel('Рост, см').fill('178');
 await page.getByLabel('Текущий вес, кг').fill('100');
-await page.getByLabel('Целевой вес, кг').fill('80');
+await page.getByLabel('К чему идём, кг').fill('80');
 await page.getByRole('button', { name: 'Дальше' }).click();
 await page.waitForFunction(() => [...document.querySelectorAll('input')].some((i) => i.closest('label')?.textContent?.includes('Калорийность') && i.value), null, { timeout: 5000 }).catch(() => {});
 const autoKcal = await page.getByLabel('Калорийность, ккал в сутки').inputValue();
@@ -46,20 +46,20 @@ await page.locator('.variant').first().waitFor();
 const variants = await page.locator('.variant').count();
 log('Вариантов на обед:', variants);
 await shot('03-what-to-eat-dark');
-await page.getByRole('button', { name: 'Другой вариант' }).first().click();
-await page.getByRole('button', { name: 'Добавить в избранное' }).first().click();
+await page.getByRole('button', { name: 'А что ещё?' }).first().click();
+await page.getByRole('button', { name: 'Добавить в любимое' }).first().click();
 const favFill = await page.locator('.fav-btn.on svg').first().getAttribute('fill');
 log('Сердечко после добавления в избранное:', favFill);
 if (favFill !== 'currentColor') errors.push('сердечко не заполнилось');
 const before = await page.locator('.variant').first().locator('li.variant-item').count();
 if (before > 1) { await page.getByRole('button', { name: /Убрать «.*» из варианта/ }).first().click(); const after = await page.locator('.variant').first().locator('li.variant-item').count(); log('Убрать продукт из варианта:', before, '→', after); if (after !== before - 1) errors.push('крестик не убрал продукт'); }
 await page.getByRole('button', { name: 'Ещё…' }).first().click();
-await page.getByText('Поменять один продукт').waitFor();
+await page.getByText('Хочу другое', { exact: true }).waitFor();
 await shot('03b-more-actions-dark');
 await page.keyboard.press('Escape');
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 await page.getByRole('button', { name: 'Выбрать этот вариант' }).first().click();
-await page.getByRole('button', { name: 'Съел', exact: true }).first().click();
+await page.getByRole('button', { name: 'Уже съел', exact: true }).first().click();
 log('Вариант выбран и записан');
 
 // «Я в ресторане» с главного: после закрытия возвращаемся на «Сегодня», а не в магазин
@@ -99,7 +99,7 @@ await page.getByRole('button', { name: 'Холодильник' }).click();
 await page.locator('.product').first().waitFor();
 const fridgeCount = await page.locator('.product').count();
 log('Позиций в холодильнике:', fridgeCount);
-await page.getByRole('button', { name: 'Съел', exact: true }).first().click();
+await page.getByRole('button', { name: 'Уже съел', exact: true }).first().click();
 await page.getByRole('button', { name: /Съел половину|Съел всё/ }).first().click();
 await shot('05-fridge-dark');
 
@@ -201,7 +201,7 @@ log('Skuratov, латте:', t350, '→ 450 мл', t450, '→ овсяное', t
 if (t350 === t450 || t450 === tOat) errors.push('в меню заведения объём или молоко не меняют итог');
 await page.getByRole('button', { name: 'Ванильный сироп' }).click();
 await shot('14-venue-skuratov-light');
-await page.getByRole('button', { name: 'Записать в дневник' }).click();
+await page.getByRole('button', { name: 'Уже выпил' }).click();
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 log('Напиток из Skuratov записан в дневник');
 
@@ -228,7 +228,7 @@ const addChip = page.locator('.sheet section.card .tip .chip').first();
 if (await addChip.count()) { await addChip.click(); log('Добавлено из подсказки, позиций в комбо:', await page.locator('.sheet section.card .list-row').count()); }
 await shot('15-vit-combo-light');
 const beforeVit = await diaryCount();
-await page.getByRole('button', { name: 'Записать в дневник' }).click();
+await page.getByRole('button', { name: 'Уже съел', exact: true }).click();
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 await page.waitForTimeout(400);
 const afterVit = await diaryCount();
@@ -244,7 +244,7 @@ await karFirst.waitFor();
 const karItems = await karFirst.locator('li').count();
 log('Караваевы, ужин: вариантов', await page.locator('.sheet article.card').count(), ', блюд в первом', karItems);
 await shot('16-karavaevy-light');
-await karFirst.getByRole('button', { name: 'Съел' }).click();
+await karFirst.getByRole('button', { name: 'Уже съел' }).click();
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 await page.waitForTimeout(400);
 const afterKar = await diaryCount();
@@ -258,6 +258,19 @@ await page.waitForTimeout(400);
 const shopHits = await page.locator('.product').count();
 log('Поиск «Биг Спешиал» в магазине:', shopHits);
 if (shopHits) errors.push('блюда заведения попали в «Магазин»');
+
+// «Записала» появляется после сохранения, «Отменить» убирает ровно эту запись
+await page.getByRole('button', { name: 'Сегодня', exact: true }).click();
+const beforeUndo = await diaryCount();
+await page.getByRole('button', { name: 'Отметить' }).click();
+await page.getByRole('button', { name: 'Обычный', exact: true }).click();
+await page.getByText('Записала примерно').waitFor({ timeout: 5000 }).catch(() => errors.push('нет сообщения «Записала примерно»'));
+const afterLog = await diaryCount();
+await page.locator('.toast', { hasText: 'Записала примерно' }).getByRole('button', { name: 'Отменить' }).click();
+await page.waitForTimeout(700);
+const afterUndo = await diaryCount();
+log('Запись и отмена: записей', beforeUndo, '→', afterLog, '→', afterUndo);
+if (afterLog !== beforeUndo + 1 || afterUndo !== beforeUndo) errors.push('«Отменить» не вернул дневник к прежнему состоянию');
 
 await browser.close();
 const filtered = errors.filter((e) => !/Failed to load resource.*(favicon)/.test(e));

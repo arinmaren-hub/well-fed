@@ -149,6 +149,8 @@ export interface DiaryEntry {
   nutrients: Nutrients;
   approximate: boolean;
   source: 'catalog' | 'user' | 'restaurant' | 'estimate' | 'fridge' | 'skip';
+  /** Действие, которым создана запись (для точной отмены) */
+  txId?: string;
 }
 
 export interface FridgeItem {
@@ -162,6 +164,7 @@ export interface FridgeItem {
   /** Срок поставлен приложением примерно, а не введён с упаковки */
   expiresApprox?: boolean;
   opened: boolean;
+  txId?: string;
 }
 
 export interface WeightEntry {

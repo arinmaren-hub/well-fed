@@ -41,7 +41,7 @@ export function cafeTotal(variant: Variant, chosen: Addon[]): (Nut & { kmin: num
 }
 
 export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => void }) {
-  const { update, toast, data } = useStore();
+  const { data, commit } = useStore();
   const allergies = data.profile?.allergies ?? [];
   const groups = useMemo(() => [...new Set(venue.items.map((i) => i.group))].sort((a, b) => groupRank(a) - groupRank(b)), [venue]);
   const [group, setGroup] = useState(groups[0]);
@@ -78,13 +78,12 @@ export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => v
     if (variant.milk) parts.push(`${variant.milk} молоко`);
     const extra = chosen.length ? ` + ${chosen.map((a) => a.name.toLowerCase() + (a.nutrition ? '' : ' (без КБЖУ)')).join(', ')}` : '';
     const name = `${parts.join(', ')}${extra} (${venue.name})`;
-    update((d) => ({
+    commit((d) => ({
       ...d,
       diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name, grams: null,
         nutrients: { kcal: r0(total.kcal), protein: total.protein == null ? 0 : r0(total.protein), ...(total.protein == null ? { proteinUnknown: true } : {}), fat: total.fat == null ? null : r0(total.fat), carbs: total.carbs == null ? null : r0(total.carbs), fiber: null },
         approximate: !exact, source: 'restaurant' }],
-    }));
-    toast(exact ? 'Записано по данным кофейни' : 'Записано как приблизительная оценка');
+    }), exact ? 'Записала по данным кофейни' : 'Записала как примерную оценку');
     onDone();
   };
 
@@ -159,7 +158,7 @@ export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => v
               {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
             </select>
           </label>
-          <button className="btn block" onClick={add} disabled={!total}>Записать в дневник</button>
+          <button className="btn block" onClick={add} disabled={!total}>{item.kind === 'drink' ? 'Уже выпил' : 'Уже съел'}</button>
         </>
       )}
     </div>

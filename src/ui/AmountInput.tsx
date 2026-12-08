@@ -33,7 +33,7 @@ export function AmountInput({ p, grams, setGrams, label = 'Сколько' }: { 
         <span className="small muted">≈ {Math.round(n * piece.grams)} г</span>
       </div>
       <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={() => setMode('grams')}>Знаю точный вес в граммах</button>
-      <span className="tiny muted">Вес одной {piece.unit === 'горсть' ? 'горсти' : 'штуки'} — примерно {piece.grams} г, без взвешивания.</span>
+      <span className="tiny muted">Вес одной {piece.unit === 'горсть' ? 'горсти' : 'штуки'}: примерно {piece.grams} г, без взвешивания.</span>
     </div>
   );
 }

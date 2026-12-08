@@ -95,7 +95,7 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
         <section className="card stack" style={{ gap: 8 }} role="status">
           <h3>Пересмотреть цели питания?</h3>
           <p className="small" style={{ margin: 0 }}>{review.text}</p>
-          <p className="tiny muted" style={{ margin: 0 }}>Сама калорийность не меняется — решать тебе. Изменить цели можно и позже в настройках.</p>
+          <p className="tiny muted" style={{ margin: 0 }}>Сама калорийность не меняется, решать тебе. Изменить цели можно и позже в настройках.</p>
           <div className="grid2">
             {review.suggested.calorieTarget !== profile.calorieTarget
               ? <button className="btn" onClick={() => closeReview(true)}>Обновить цели</button>
@@ -107,7 +107,7 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
 
       {sum.goalReached && profile.mode === 'lose' && (
         <section className="hero">
-          <p style={{ margin: 0, fontSize: 18, fontFamily: 'var(--wf-font-display)' }}>Целевой вес достигнут. Можно перейти в режим поддержания — Well Fed продолжит помогать с выбором еды.</p>
+          <p style={{ margin: 0, fontSize: 18, fontFamily: 'var(--wf-font-display)' }}>Цель достигнута. Можно перейти в режим поддержания. Well Fed продолжит помогать с выбором еды.</p>
           <button className="btn light small" style={{ marginTop: 12 }} onClick={() => switchMode('maintain')}>Перейти к поддержанию</button>
         </section>
       )}
@@ -137,13 +137,13 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
               <div className="stat"><b style={{ fontSize: 20 }}>{Math.round(w.avgProtein)} г</b><span>белка в среднем (цель от {profile.proteinMin} г)</span></div>
             </div>
             <p className="small" style={{ margin: '10px 0 0' }}>В план по калориям уложились {w.daysOnPlan} из {w.daysLogged} дн., белка хватило в {w.daysProteinOk} из {w.daysLogged} дн.</p>
-            <p className="tiny muted" style={{ margin: '4px 0 0' }}>Считаются последние 7 дней без сегодняшнего и только дни с записями. Один неудачный день на картину почти не влияет — важнее среднее.</p>
+            <p className="tiny muted" style={{ margin: '4px 0 0' }}>Считаются последние 7 дней без сегодняшнего и только дни с записями. Один неудачный день на картину почти не влияет: важнее среднее.</p>
           </section>
         );
       })()}
 
       <section className="card"><WeightChart weights={data.weights} goal={profile.goalWeight} />
-        <p className="tiny muted" style={{ margin: '4px 0 0' }}>Точки — взвешивания, линия — скользящее среднее за 7 дней.</p>
+        <p className="tiny muted" style={{ margin: '4px 0 0' }}>Точки показывают взвешивания, линия показывает скользящее среднее за 7 дней.</p>
       </section>
 
       {sum.notes.map((n) => <p key={n} className="tip" style={{ margin: 0 }}>{n}</p>)}
@@ -158,13 +158,13 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
               </span>
             ))}
           </div>
-          {sum.nextMilestone && sum.avg7 && <p className="small muted">До {sum.nextMilestone} кг — около {(sum.avg7 - sum.nextMilestone).toFixed(1).replace('.', ',')} кг.</p>}
+          {sum.nextMilestone && sum.avg7 && <p className="small muted">До {sum.nextMilestone} кг осталось около {(sum.avg7 - sum.nextMilestone).toFixed(1).replace('.', ',')} кг.</p>}
         </section>
       )}
 
       <section className="card">
         <h3>Расход энергии по WHOOP</h3>
-        <p className="small muted" style={{ marginTop: 0 }}>Показания трекеров приблизительны. Целевая калорийность автоматически не меняется — это ориентир для тебя.</p>
+        <p className="small muted" style={{ marginTop: 0 }}>Показания трекеров приблизительны. Целевая калорийность автоматически не меняется, это ориентир для тебя.</p>
         <div className="row">
           <input autoComplete="off" className="input" inputMode="numeric" value={whoop} onChange={(e) => setWhoop(e.target.value.replace(/\D/g, ''))} placeholder="ккал за вчера" />
           <button className="btn secondary" onClick={() => {
@@ -190,7 +190,7 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
           : <button className="btn ghost block" onClick={() => switchMode('maintain')}>Перейти к поддержанию веса</button>}
       </section>
 
-      <p className="tiny muted">Well Fed не ставит диагнозов. Если вес снижается очень быстро, появилось плохое самочувствие или есть медицинские противопоказания — обратись к врачу.</p>
+      <p className="tiny muted">Well Fed не ставит диагнозов. Если вес снижается очень быстро, появилось плохое самочувствие или есть медицинские противопоказания, обратись к врачу.</p>
 
       {history && (
         <Sheet title="История взвешиваний" onClose={() => setHistory(false)}>

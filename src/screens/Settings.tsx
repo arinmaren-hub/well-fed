@@ -23,9 +23,9 @@ async function checkUpdateImpl(toast: (m: string) => void) {
     const reg = await navigator.serviceWorker?.getRegistration();
     if (!reg) { toast('Обновления проверяются в установленной версии'); return; }
     await reg.update();
-    if (reg.waiting || reg.installing) toast('Есть новая версия — нажми «Обновить» внизу экрана');
+    if (reg.waiting || reg.installing) toast('Есть новая версия. Нажми «Обновить» внизу экрана');
     else toast('У тебя последняя версия');
-  } catch { toast('Не получилось проверить — нет интернета?'); }
+  } catch { toast('Не получилось проверить. Нет интернета?'); }
 }
 
 export function Settings({ onBack }: { onBack: () => void }) {
@@ -104,7 +104,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
       <details className="card"><summary>Аллергии и ограничения</summary><RestrictionFields p={p} set={set} /></details>
 
       <details className="card"><summary>Мои предпочтения</summary>
-        <p className="small muted">Well Fed учится на выборе: что ты выбираешь и ешь — предлагается чаще, от чего отказываешься — реже. Разнообразие при этом сохраняется.</p>
+        <p className="small muted">Well Fed учится на выборе: что ты выбираешь и ешь, предлагается чаще, от чего отказываешься, реже. Разнообразие при этом сохраняется.</p>
         <h3>Нравится чаще всего</h3>
         {scored.filter(([, s]) => s > 0).slice(0, 12).map(([id, s]) => { const pr = product(id); return pr && (
           <div key={id} className="list-row"><span className="grow">{shortName(pr)}</span><span className="small muted">+{Math.round(s)}</span>
@@ -116,7 +116,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
           <div key={id} className="list-row"><span className="grow">{shortName(pr)}</span><span className="small muted">{s.toFixed(1)}</span>
             <button className="icon-btn" aria-label="Сбросить" onClick={() => update((d) => { const sc = { ...d.prefs.scores }; delete sc[id]; return { ...d, prefs: { ...d.prefs, scores: sc } }; })}><Icon name="close" /></button></div>
         ); })}
-        <h3 style={{ marginTop: 12 }}>Не люблю — не предлагать</h3>
+        <h3 style={{ marginTop: 12 }}>Не предлагать</h3>
         {data.prefs.disliked.map((id) => { const pr = product(id); return pr && (
           <div key={id} className="list-row"><span className="grow">{shortName(pr)}</span><button className="btn ghost small" onClick={() => update((d) => ({ ...d, prefs: undislike(d.prefs, id) }))}>Вернуть</button></div>
         ); })}
@@ -136,7 +136,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
 
       <section className="card stack">
         <h3>Резервная копия</h3>
-        <p className="small muted" style={{ margin: 0 }}>Все данные хранятся только на этом устройстве.{data.settings.lastBackupAt ? ` Последняя копия: ${new Date(data.settings.lastBackupAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}.` : ' Копию ещё не сохраняли.'} При очистке данных браузера, удалении приложения или потере телефона история может быть утрачена — сохраняй копию, например, раз в неделю.</p>
+        <p className="small muted" style={{ margin: 0 }}>Все данные хранятся только на этом устройстве.{data.settings.lastBackupAt ? ` Последняя копия: ${new Date(data.settings.lastBackupAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}.` : ' Копию ещё не сохраняли.'} При очистке данных браузера, удалении приложения или потере телефона история может быть утрачена: сохраняй копию, например, раз в неделю.</p>
         <div className="grid2">
           <button className="btn secondary" onClick={exportBackup}><Icon name="download" />Сохранить</button>
           <button className="btn ghost" onClick={() => fileRef.current?.click()}><Icon name="upload" />Восстановить</button>
@@ -166,7 +166,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
         <h3>Каталог</h3>
         <p className="small muted" style={{ margin: 0 }}>
           {allStores().map((s) => `${s.store.name}: ${s.products.length} поз.`).join(' · ')}. Версия: {catalogVersion()}.
-          Не хватает блюд? Отправь запрос на пополнение каталога. «Проверено» — данные с официальной карточки товара на дату проверки. «Приблизительно» — усреднённые справочные значения или оценки. «Мой продукт» — введено тобой.
+          Не хватает блюд? Отправь запрос на пополнение каталога. «Проверено»: данные с официальной карточки товара на дату проверки. «Приблизительно»: усреднённые справочные значения или оценки. «Мой продукт»: введено тобой.
           Обновление каталога не меняет историю: пищевая ценность съеденного сохраняется в момент записи.
         </p>
         <button className="btn secondary" onClick={() => setRequestOpen(true)}>Попросить добавить товары</button>
@@ -202,7 +202,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
       {install && <InstallSheet onClose={() => setInstall(false)} />}
       {confirmDelete && (
         <Sheet title="Удалить все данные?" onClose={() => setConfirmDelete(false)}>
-          <p>Будут удалены профиль, дневник, холодильник, история веса, предпочтения, свои продукты и автокопии на телефоне. Отменить это нельзя. Если хочешь сохранить историю — сначала сделай резервную копию.</p>
+          <p>Будут удалены профиль, дневник, холодильник, история веса, предпочтения, свои продукты и автокопии на телефоне. Отменить это нельзя. Если хочешь сохранить историю, сначала сделай резервную копию.</p>
           <div className="grid2">
             <button className="btn ghost" onClick={() => setConfirmDelete(false)}>Отмена</button>
             <button className="btn" onClick={async () => { await clearAll(); replaceAll(emptyData()); setConfirmDelete(false); }}>Удалить</button>

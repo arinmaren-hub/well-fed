@@ -50,11 +50,11 @@ export function Fridge({ goShop }: { goShop: () => void }) {
                     {st === 'unknown' && <span className="badge">срок не указан</span>}
                     {st === 'ok' && <span className="badge">{f.expiresApprox ? 'примерно до' : 'годен до'} {humanDate(f.expiresAt!, today)}</span>}
                     {st === 'soon' && <span className="badge soon">съесть до {humanDate(f.expiresAt!, today)}{f.expiresApprox ? ' (примерно)' : ''}</span>}
-                    {st === 'expired' && <span className="badge soon">срок истёк — не рекомендую</span>}
+                    {st === 'expired' && <span className="badge soon">срок истёк, не рекомендую</span>}
                     {p?.heating === 'none' ? <span className="badge">без разогрева</span> : <span className="badge">лучше тёплым</span>}
                   </div>
                   <div className="row wrap" style={{ marginTop: 10, gap: 6 }}>
-                    {st !== 'expired' && <button className="btn small" onClick={() => setEat(f)}>Съел</button>}
+                    {st !== 'expired' && <button className="btn small" onClick={() => setEat(f)}>Уже съел</button>}
                     <button className="btn ghost small" onClick={() => setEditItem(f)}>Срок</button>
                     <button className="icon-btn" aria-label="Убрать" onClick={() => remove(f)}><Icon name="trash" /></button>
                   </div>
@@ -84,7 +84,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
 
       {groups.main.length > 0 && <section>{groups.main.map(renderItem)}</section>}
       <FridgeGroup title="Перекусы" hint="Фрукты, орехи, батончики, хумус" items={groups.snacks} render={renderItem} />
-      <FridgeGroup title="Вредности" hint="Чипсы и сладкое — без осуждения, просто отдельно" items={groups.treats} render={renderItem} />
+      <FridgeGroup title="Вредности" hint="Чипсы и сладкое, без осуждения, просто отдельно" items={groups.treats} render={renderItem} />
 
       {ideas.full.length > 0 && (
         <section className="stack">
@@ -96,13 +96,13 @@ export function Fridge({ goShop }: { goShop: () => void }) {
       {ideas.partial.length > 0 && (
         <section className="stack">
           <h2>Достаточно докупить</h2>
-          <p className="small muted" style={{ margin: 0 }}>К тому, что уже лежит дома, — одна-две покупки, и получится полноценная еда.</p>
+          <p className="small muted" style={{ margin: 0 }}>К тому, что уже лежит дома, одна-две покупки, и получится полноценная еда.</p>
           {ideas.partial.map(({ anchor, meal: m, combo: c }) => {
             const buyNames = c.toBuy.map((id) => { const p = product(id)!; const it = c.items.find((i) => i.productId === id)!; return `${shortName(p).toLowerCase()} (${portionLabel(p, it.grams)})`; }).join(' и ');
             const mealText = m === 'breakfast' ? 'завтрак' : 'обед или ужин';
             return (
               <div key={c.key} className="card">
-                <p style={{ margin: 0 }}>Есть <b>{shortName(anchor).toLowerCase()}</b>. Докупи {buyNames} — и получится полноценный {mealText}.</p>
+                <p style={{ margin: 0 }}>Есть <b>{shortName(anchor).toLowerCase()}</b>. Докупи {buyNames}, и получится полноценный {mealText}.</p>
                 <p className="small muted" style={{ margin: '6px 0 10px' }}>Вместе: {Math.round(c.kcal)} ккал · {Math.round(c.protein)} г белка</p>
                 <button className="btn small secondary" onClick={() => { update((d) => ({ ...d, shoppingExtra: [...d.shoppingExtra, ...c.items.filter((i) => c.toBuy.includes(i.productId))] })); toast('Добавлено в список покупок'); }}>В список покупок</button>
               </div>
@@ -119,7 +119,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
 }
 
 function EatFromFridge({ item, onClose }: { item: FridgeItem; onClose: () => void }) {
-  const { update, product, toast } = useStore();
+  const { product, commit } = useStore();
   const p = product(item.productId);
   const [grams, setGrams] = useState(String(Math.round(item.remainingGrams)));
   const [m, setM] = useState<MealType>(currentMeal());
@@ -128,11 +128,10 @@ function EatFromFridge({ item, onClose }: { item: FridgeItem; onClose: () => voi
   const n = nutrientsFor(p, g);
   const half = Math.round(item.packageWeight / 2);
   const doEat = (gr: number) => {
-    update((d) => {
+    commit((d) => {
       const r = consumeFromFridge(d.fridge, item.id, gr, p, todayISO(), m);
       return { ...d, fridge: r.fridge, diary: [...d.diary, r.entry] };
-    });
-    toast(`Записано: ${Math.round(nutrientsFor(p, gr).kcal)} ккал`);
+    }, `Записала: ${Math.round(nutrientsFor(p, gr).kcal)} ккал`);
     onClose();
   };
   return (
@@ -161,7 +160,7 @@ function ExpirySheet({ item, onClose }: { item: FridgeItem; onClose: () => void 
   return (
     <Sheet title="Срок годности" onClose={onClose}>
       <div className="stack">
-        <p className="small muted" style={{ margin: 0 }}>Посмотри дату на упаковке. Если не знаешь — оставь пустым, я ничего не буду выдумывать.</p>
+        <p className="small muted" style={{ margin: 0 }}>Посмотри дату на упаковке. Если не знаешь, оставь пустым, я ничего не буду выдумывать.</p>
         <input autoComplete="off" className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Годен до" />
         <button className="btn block" onClick={() => { update((d) => ({ ...d, fridge: d.fridge.map((f) => (f.id === item.id ? { ...f, expiresAt: date || null, expiresApprox: false } : f)) })); onClose(); }}>Сохранить</button>
       </div>

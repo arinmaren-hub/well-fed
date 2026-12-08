@@ -77,12 +77,12 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
           {result.note && <p className="tip">{result.note}</p>}
           {isFasting(data.profile!) && (
             <p className="tiny muted" style={{ margin: 0 }}>
-              Пост: без мяса, молочного и яиц{data.profile!.diet.includes('пост, рыба можно') ? ', рыба можно' : ''}. Белка в пост меньше — это нормально, я не гонюсь за полной нормой.
+              Пост: без мяса, молочного и яиц{data.profile!.diet.includes('пост, рыба можно') ? ', рыба можно' : ''}. Белка в пост меньше, это нормально, я не гонюсь за полной нормой.
               Постный белок: хумус, фасоль, нут, чечевица, тофу, орехи{data.profile!.diet.includes('пост, рыба можно') ? ', рыба и морепродукты' : ''}.
             </p>
           )}
           {situation === 'fridge' && !result.variants.length && (
-            <p className="tip">Дома пока не из чего собрать полноценный приём пищи. Попробуй «Я в магазине» — подскажу, что докупить.</p>
+            <p className="tip">Дома пока не из чего собрать полноценный приём пищи. Попробуй «Я в магазине», там подскажу, что докупить.</p>
           )}
         </>
       )}

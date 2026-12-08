@@ -13,7 +13,7 @@ function showLoadError() {
   const box = document.createElement('div');
   box.style.cssText = 'padding:32px 24px;font-family:-apple-system,system-ui,sans-serif;max-width:420px;margin:0 auto;line-height:1.45';
   const h = document.createElement('h2'); h.textContent = 'Не получилось открыть данные';
-  const p = document.createElement('p'); p.textContent = 'Записи не удалены. Закрой приложение и открой снова. Если не поможет — сохрани аварийную копию: из неё можно будет восстановить данные в разделе «Настройки → Резервная копия».';
+  const p = document.createElement('p'); p.textContent = 'Записи не удалены. Закрой приложение и открой снова. Если не поможет, сохрани аварийную копию: из неё можно будет восстановить данные в разделе «Настройки → Резервная копия».';
   const retry = document.createElement('button'); retry.textContent = 'Попробовать ещё раз'; retry.onclick = () => location.reload();
   const dl = document.createElement('button'); dl.textContent = 'Сохранить аварийную копию';
   dl.onclick = () => void downloadEmergencyCopy();

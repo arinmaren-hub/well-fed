@@ -41,7 +41,7 @@ export function BodyFields({ p, set }: { p: Profile; set: (p: Partial<Profile>) 
         <NumField label="Возраст" value={p.age} onChange={(age) => set({ age })} />
         <NumField label="Рост, см" value={p.heightCm} onChange={(heightCm) => set({ heightCm })} />
         <NumField label="Текущий вес, кг" value={p.currentWeight} step="0.1" onChange={(currentWeight) => set({ currentWeight, startWeight: p.startWeight && p.startWeight !== p.currentWeight ? p.startWeight : currentWeight })} />
-        <NumField label="Целевой вес, кг" value={p.goalWeight} step="0.1" onChange={(goalWeight) => set({ goalWeight })} />
+        <NumField label="К чему идём, кг" value={p.goalWeight} step="0.1" onChange={(goalWeight) => set({ goalWeight })} />
       </div>
       <label className="field">Активность
         <select className="input" value={p.activity} onChange={(e) => set({ activity: e.target.value as Activity })}>
@@ -49,7 +49,7 @@ export function BodyFields({ p, set }: { p: Profile; set: (p: Partial<Profile>) 
         </select>
       </label>
       <NumField label="Средний расход по WHOOP или другому трекеру, ккал" value={p.whoopAvgKcal ?? 0} onChange={(v) => set({ whoopAvgKcal: v || null })}
-        hint="Необязательно. Если пользуешься WHOOP — среднее значение «Calories» за последние 1–2 недели. Нет трекера — оставь пустым." />
+        hint="Необязательно. Если пользуешься WHOOP, укажи среднее значение «Calories» за последние 1–2 недели. Нет трекера, оставь пустым." />
     </div>
   );
 }
@@ -66,8 +66,8 @@ export function TargetFields({ p, set }: { p: Profile; set: (p: Partial<Profile>
     <div className="stack">
       {s && (
         <div className="tip small">
-          <b>Значения уже рассчитаны — менять ничего не обязательно.</b> Расчёт по росту, весу, возрасту и активности{p.whoopAvgKcal ? ' с учётом трекера' : ''}: расход около {s.tdee} ккал в сутки, для плавного снижения веса — примерно на 15–20 % меньше.
-          Если врач или диетолог уже назвал тебе цифры — просто впиши их.
+          <b>Значения уже рассчитаны, менять ничего не обязательно.</b> Расчёт по росту, весу, возрасту и активности{p.whoopAvgKcal ? ' с учётом трекера' : ''}: расход около {s.tdee} ккал в сутки, для плавного снижения веса: примерно на 15–20 % меньше.
+          Если врач или диетолог уже назвал тебе цифры, просто впиши их.
           {differs && <div style={{ marginTop: 8 }}><button className="btn small secondary" onClick={() => set({ calorieTarget: s.calorieTarget, proteinMin: s.proteinMin, proteinMax: s.proteinMax, fatTarget: s.fatTarget, fiberTarget: s.fiberTarget })}>Вернуть рекомендованные ({s.calorieTarget} ккал)</button></div>}
         </div>
       )}
@@ -84,7 +84,7 @@ export function TargetFields({ p, set }: { p: Profile; set: (p: Partial<Profile>
       </div>
       <span className="tiny muted">Углеводы считаются сами из остатка калорий: ≈ {p.calorieTarget ? carbsTarget(p) : '—'} г.</span>
       {p.calorieTarget > 0 && p.calorieTarget < (p.sex === 'male' ? 1500 : 1200) && (
-        <p className="note" style={{ margin: 0 }}>Это очень мало. Без наблюдения врача не стоит опускаться так низко — Well Fed не рекомендует экстремальный дефицит.</p>
+        <p className="note" style={{ margin: 0 }}>Это очень мало. Без наблюдения врача не стоит опускаться так низко. Well Fed не рекомендует экстремальный дефицит.</p>
       )}
       <p className="tiny muted" style={{ margin: 0 }}>Нормы указаны для человека без медицинских противопоказаний. При заболеваниях почек или других ограничениях согласуй цели с врачом. Всё можно поменять позже в настройках.</p>
     </div>
@@ -116,7 +116,7 @@ export function RestrictionFields({ p, set }: { p: Profile; set: (p: Partial<Pro
       <div className="small muted">Особенности питания</div>
       <div className="chips wrap">{DIETS.map((a) => <button key={a} className="chip" aria-pressed={p.diet.includes(a)} onClick={() => set({ diet: FASTS.includes(a) && !p.diet.includes(a) ? [...p.diet.filter((x) => !FASTS.includes(x)), a] : toggle(p.diet, a) })}>{a}</button>)}</div>
       {p.diet.some((d) => FASTS.includes(d)) && (
-        <p className="tiny muted" style={{ margin: 0 }}>Пост: убираю мясо, птицу, молочное и яйца{p.diet.includes('пост, рыба можно') ? ' (рыба и морепродукты остаются)' : ', а также рыбу'}. Проверяю по названию и заявленным аллергенам, полный состав в каталоге не хранится — на упаковке лучше проверить. В пост белка обычно меньше, поэтому цель по белку может не набираться. Когда пост закончится, сними отметку.</p>
+        <p className="tiny muted" style={{ margin: 0 }}>Пост: убираю мясо, птицу, молочное и яйца{p.diet.includes('пост, рыба можно') ? ' (рыба и морепродукты остаются)' : ', а также рыбу'}. Проверяю по названию и заявленным аллергенам, полный состав в каталоге не хранится: на упаковке лучше проверить. В пост белка обычно меньше, поэтому цель по белку может не набираться. Когда пост закончится, сними отметку.</p>
       )}
       <label className="field">Не люблю (через запятую)
         <input autoComplete="off" className="input" defaultValue={p.dislikes.join(', ')} placeholder="например: творог, грибы, свёкла" onBlur={(e) => set({ dislikes: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />

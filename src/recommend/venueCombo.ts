@@ -91,7 +91,6 @@ export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number
   const food = lines.filter((l) => !isDrink(l.item) && !isSauce(l.item));
   const has = (roles: string[]) => food.some((l) => roles.includes(l.item.role));
   const inTray = new Set(lines.map((l) => l.item.id));
-  const isVit = venue.id === 'vkusnoitochka';
 
   // 1. Перебор по калориям — что заменить
   const over = t.kmin - mealKcal;
@@ -103,7 +102,7 @@ export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number
     }).filter(Boolean) as { l: LineInfo; alt: ChainVariant; save: number }[];
     if (smaller.length) {
       const s = smaller.sort((a, b) => b.save - a.save)[0];
-      tips.push({ text: `Больше плана на ${Math.round(over)} ккал. ${s.l.item.name}: ${s.alt.label?.toLowerCase()} порция — на ${Math.round(s.save)} ккал меньше.` });
+      tips.push({ text: `Больше плана на ${Math.round(over)} ккал. ${s.l.item.name}: если взять «${s.alt.label?.toLowerCase()}», будет на ${Math.round(s.save)} ккал меньше.` });
     } else tips.push({ text: `Больше плана на ${Math.round(over)} ккал. Можно убрать одну позицию или взять что-то полегче.` });
   }
 
@@ -111,20 +110,16 @@ export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number
   const sweet = lines.filter((l) => isDrink(l.item) && l.kcal > 120);
   if (sweet.length) {
     const light = options(venue, (i) => isDrink(i) && !inTray.has(i.id)).filter((o) => o.kcal <= 20).slice(0, 2);
-    if (light.length) tips.push({ text: `${sweet[0].item.name} — ${Math.round(sweet[0].kcal)} ккал. Напиток без сахара почти не добавит калорий:`, add: light.map((o) => lineOf(o.item, o.v)) });
+    if (light.length) tips.push({ text: `${sweet[0].item.name}: ${Math.round(sweet[0].kcal)} ккал. Напиток без сахара почти не добавит калорий:`, add: light.map((o) => lineOf(o.item, o.v)) });
   }
 
   // 3. Нет овощей к основному — предложить лёгкий салат или овощи
   if (has(['sandwich', 'main', 'meal']) && !has(['veg', 'salad']) && meal !== 'breakfast') {
     const veg = options(venue, (i) => (i.role === 'veg' || i.role === 'salad') && !inTray.has(i.id)).slice(0, 2);
-    if (veg.length) tips.push({ text: 'Добавь овощи или салат — сытнее без большого прироста калорий:', add: veg.map((o) => lineOf(o.item, o.v)) });
+    if (veg.length) tips.push({ text: 'А может ещё салат? С овощами сытнее почти без лишних калорий:', add: veg.map((o) => lineOf(o.item, o.v)) });
   }
 
-  // 4. ВИТ: бургер без гарнира, если есть запас калорий — маленький картофель
-  if (isVit && has(['sandwich']) && !has(['side']) && t.kmax + 150 < mealKcal) {
-    const side = options(venue, (i) => i.role === 'side' && !inTray.has(i.id)).slice(0, 1);
-    if (side.length) tips.push({ text: 'Есть запас по калориям — можно добавить небольшой гарнир:', add: side.map((o) => lineOf(o.item, o.v)) });
-  }
+  // Гарнир «раз есть запас калорий» не предлагаем: без явной просьбы никаких дополнений и увеличений порции.
 
   // 5. Белка мало — самая белковая позиция, которая влезает в план
   if (!t.proteinPartial && t.protein < mealProtein * 0.6 && meal !== 'snack') {
@@ -136,8 +131,8 @@ export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number
   }
 
   // 6. Соус: калории известны только как оценка
-  if (lines.some((l) => isSauce(l.item))) tips.push({ text: 'Калорийность соусов — оценка по данным на 100 г, вес порции не подтверждён.' });
-  if (t.unknown.length) tips.push({ text: `Для «${t.unknown.map((l) => l.item.name).join('», «')}» КБЖУ нет — в сумму не вошло, записать не получится.` });
+  if (lines.some((l) => isSauce(l.item))) tips.push({ text: 'Калорийность соусов оценочная: по данным на 100 г, вес порции не подтверждён.' });
+  if (t.unknown.length) tips.push({ text: `Для «${t.unknown.map((l) => l.item.name).join('», «')}» КБЖУ нет. В сумму не вошло, записать не получится.` });
   return tips;
 }
 
@@ -164,6 +159,6 @@ export const productFor = (products: Product[], v: ChainVariant) => (v.productId
 export function venueAllergyNote(name: string, group: string, allergies: string[]): string | null {
   if (!allergies.length) return null;
   const v = allergyVerdict({ name, category: group, allergens: [], allergensKnown: false } as unknown as Product, allergies);
-  if (v.verdict === 'contains' || v.verdict === 'likely') return `Судя по названию, вероятно содержит: ${v.hits.join(', ')} — не подходит при твоей аллергии.`;
-  return `Состав блюда неизвестен: при аллергии (${allergies.join(', ')}) безопасность не гарантирована — уточни у персонала.`;
+  if (v.verdict === 'contains' || v.verdict === 'likely') return `Судя по названию, вероятно содержит: ${v.hits.join(', ')}. Не подходит при твоей аллергии.`;
+  return `Состав блюда неизвестен: при аллергии (${allergies.join(', ')}) безопасность не гарантирована. Уточни у персонала.`;
 }

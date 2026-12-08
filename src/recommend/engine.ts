@@ -1,3 +1,4 @@
+import { gateTemplates, situationIntent, type Intent } from './intent';
 // Локальный алгоритм рекомендаций Well Fed.
 // Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
 // белок → сытость → предпочтения → разнообразие → продукты дома → удобство покупки.
@@ -125,7 +126,7 @@ function safetyRaw(p: Product, profile: Profile, prefs: Preferences): SafetyResu
   const v = allergyVerdict(p, profile.allergies);
   if (v.verdict === 'contains' || v.verdict === 'likely') return { ok: false };
   if (v.verdict === 'safe-unknown')
-    return { ok: true, warning: `Состав не подтверждён: при аллергии (${profile.allergies.join(', ')}) безопасность не гарантирована — проверь состав на упаковке или у продавца.` };
+    return { ok: true, warning: `Состав не подтверждён: при аллергии (${profile.allergies.join(', ')}) безопасность не гарантирована. Проверь состав на упаковке или у продавца.` };
   return { ok: true };
 }
 
@@ -271,14 +272,14 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // 5. Белок
   const pr = totals.protein / Math.max(1, proteinTarget);
   score += Math.min(pr, 1.15) * 25;
-  if (pr >= 0.9 && input.meal !== 'snack') reasons.push(`${Math.round(totals.protein)} г белка — хорошая часть дневной нормы`);
+  if (pr >= 0.9 && input.meal !== 'snack') reasons.push(`${Math.round(totals.protein)} г белка, хорошая часть дневной нормы`);
 
   // 6. Сытость: белок, известная клетчатка, объём на калорию
   const grams = items.reduce((s, i) => s + i.grams, 0);
   const satiety = (totals.protein * 4 + (totals.fiber ?? 0) * 8 + grams * 0.3) / Math.max(1, totals.kcal);
   score += Math.min(satiety, 0.8) * 12;
   const hasVeg = products.some((p) => p.role === 'veg' || p.category === 'Овощи' || p.category === 'Салаты');
-  if (hasVeg && input.meal !== 'snack') { score += 3; reasons.push('Есть овощи — блюдо будет сытнее'); }
+  if (hasVeg && input.meal !== 'snack') { score += 3; reasons.push('Есть овощи: блюдо будет сытнее'); }
 
   // 7. Предпочтения
   let pref = 0;
@@ -345,7 +346,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   if (situation === 'sweet') score += products.some((p) => p.role === 'dessert' || p.category === 'Сырники') ? 10 : 0;
   if (situation === 'hungry') score += Math.min(10, grams / 60);
 
-  if (Math.abs(totals.kcal - kcalTarget) / kcalTarget <= 0.15) reasons.unshift(`Около ${Math.round(totals.kcal)} ккал — укладывается в план на этот приём`);
+  if (Math.abs(totals.kcal - kcalTarget) / kcalTarget <= 0.15) reasons.unshift(`Около ${Math.round(totals.kcal)} ккал, укладывается в план на этот приём`);
   if (hot) reasons.push('Горячее блюдо');
 
   return {
@@ -369,6 +370,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
 // ---------- генерация ----------
 
 export interface GenerateOptions {
+  /** Намерение пользователя; по умолчанию выводится из ситуации */
+  intent?: Intent;
   situation: Situation;
   meal?: MealType;
   kcalTarget?: number;
@@ -422,7 +425,8 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
 
   const out: Combo[] = [];
   const seen = new Set<string>();
-  for (const tpl of opts.templates ?? templatesFor(opts.situation, meal)) {
+  // Общая политика намерений: без явной просьбы никаких десертов и вредностей «для добора»
+  for (const tpl of gateTemplates(opts.templates ?? templatesFor(opts.situation, meal), opts.intent ?? situationIntent(opts.situation))) {
     const pools = tpl.map((r) => poolFor(ctx, r, meal, opts, fridgeIds));
     if (pools.some((p) => p.length === 0)) continue;
     // Ограничиваем перебор: в каждом пуле берём до 14 лучших по базовому признаку

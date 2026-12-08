@@ -49,7 +49,7 @@ export function ProductSearchSheet({ title, onClose, extra }: { title: string; o
       <div className="stack">
         <SearchBox value={q} onChange={setQ} />
         {extra}
-        {!q && list.length > 0 && <div className="small muted">Избранное и недавние</div>}
+        {!q && list.length > 0 && <div className="small muted">Любимое и недавние</div>}
         <div>{list.map((p) => <ProductRow key={p.id} p={p} onOpen={() => setOpen(p)} />)}</div>
         {q && !list.length && <p className="empty">Ничего не нашлось. Продукт можно добавить в разделе «Магазин».</p>}
       </div>

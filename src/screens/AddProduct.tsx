@@ -52,10 +52,10 @@ export function AddProductSheet({ onClose, onSaved, existing }: { onClose: () =>
     const scale = (v: number | null) => (v == null ? null : Math.round(v * f * 10) / 10);
     // Проверяем правдоподобие на 100 г: опечатка (лишний ноль) иначе испортит дневник и рекомендации
     const macros = [num(prot), num(fat), num(carbs), num(fiber)];
-    if (macros.some((x) => x != null && (!Number.isFinite(x) || x < 0))) return setError('Белки, жиры, углеводы и клетчатка — неотрицательные числа или пусто.');
+    if (macros.some((x) => x != null && (!Number.isFinite(x) || x < 0))) return setError('Белки, жиры, углеводы и клетчатка должны быть неотрицательными числами или пустыми.');
     const m100 = macros.map(scale);
-    if ((scale(k) ?? 0) > 900) return setError('Больше 900 ккал на 100 г не бывает — проверь число и переключатель «На 100 г / На упаковку».');
-    if (m100.some((x) => (x ?? 0) > 100) || (m100[0] ?? 0) + (m100[1] ?? 0) + (m100[2] ?? 0) > 100) return setError('Белков, жиров и углеводов вместе не может быть больше 100 г на 100 г — проверь числа и переключатель «На 100 г / На упаковку».');
+    if ((scale(k) ?? 0) > 900) return setError('Больше 900 ккал на 100 г не бывает. Проверь число и переключатель «На 100 г / На упаковку».');
+    if (m100.some((x) => (x ?? 0) > 100) || (m100[0] ?? 0) + (m100[1] ?? 0) + (m100[2] ?? 0) > 100) return setError('Белков, жиров и углеводов вместе не может быть больше 100 г на 100 г: проверь числа и переключатель «На 100 г / На упаковку».');
     const r = ROLES.find((x) => x.id === role)!;
     const p: Product = {
       id: existing?.id ?? `user-${uid()}`, store: 'user', name: name.trim(), manufacturer: null, category, role, meals: r.meals, cuisine: null,
@@ -73,7 +73,7 @@ export function AddProductSheet({ onClose, onSaved, existing }: { onClose: () =>
   return (
     <Sheet title={existing ? 'Изменить продукт' : 'Свой продукт'} onClose={onClose}>
       <div className="stack">
-        <p className="small muted" style={{ margin: 0 }}>Обязательно: название, вес и калорийность. Остальное — по желанию: незаполненные значения будут считаться неизвестными, а не нулевыми.</p>
+        <p className="small muted" style={{ margin: 0 }}>Обязательно: название, вес и калорийность. Остальное по желанию, незаполненные значения будут считаться неизвестными, а не нулевыми.</p>
         <label className="field">Название<input autoComplete="off" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Например, Сырники с изюмом" /></label>
         <label className="field">Вес упаковки или порции, г<input autoComplete="off" className="input" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} /></label>
         <div className="segmented" role="group" aria-label="Значения указаны">

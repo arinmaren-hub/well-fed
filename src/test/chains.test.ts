@@ -81,9 +81,9 @@ describe('Заведения: подбор и подсказки', () => {
     const tips = comboTips(vit, lines, mb.kcal, mb.protein, 'lunch');
     const text = tips.map((t) => t.text).join('\n');
     expect(text).toMatch(/Больше плана/);
-    expect(text).toMatch(/порция — на \d+ ккал меньше/);
+    expect(text).toMatch(/будет на \d+ ккал меньше/);
     expect(text).toMatch(/без сахара/);
-    expect(text).toMatch(/овощи или салат/);
+    expect(text).toMatch(/ещё салат/);
     for (const t of tips) for (const a of t.add ?? []) expect(lineInfo(vit, a)?.known).toBe(true);
     expect(totals(lines).kmin).toBeGreaterThan(mb.kcal);
   });

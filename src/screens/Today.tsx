@@ -18,7 +18,7 @@ import { ProductSearchSheet } from '../ui/ProductSearch';
 import { Sheet } from '../ui/Sheet';
 
 export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (tab: 'today' | 'shop' | 'fridge' | 'plan' | 'progress', sub?: string) => void }) {
-  const { data, update, ctx, product, toast } = useStore();
+  const { data, update, ctx, product, toast, commit } = useStore();
   const profile = data.profile!;
   const [logOpen, setLogOpen] = useState(false);
   const [edit, setEdit] = useState<DiaryEntry | null>(null);
@@ -85,7 +85,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
           <div className="bar-row"><span className="tiny muted">Калории</span><Bar value={b.eaten.kcal} max={profile.calorieTarget} label="Калорийность за день" /><span className="tiny muted">{Math.round(b.eaten.kcal)} / {profile.calorieTarget}</span></div>
           <div className="bar-row"><span className="tiny muted">Белок</span><Bar value={b.eaten.protein} max={proteinMid} label="Белок за день" /><span className="tiny muted">{b.eaten.proteinPartial ? 'не менее ' : ''}{Math.round(b.eaten.protein)} / {Math.round(proteinMid)} г</span></div>
         </div>
-        {b.over && <p className="small muted" style={{ marginBottom: 0 }}>Сегодня на {Math.round(b.eaten.kcal - profile.calorieTarget)} ккал больше плана{b.eaten.kcal > profile.calorieTarget * 1.3 ? ` (это примерно +${Math.round((b.eaten.kcal / profile.calorieTarget - 1) * 100)} %)` : ''}. Один такой день на результат почти не влияет — завтра просто едим как обычно, урезать ничего не нужно.</p>}
+        {b.over && <p className="small muted" style={{ marginBottom: 0 }}>Сегодня на {Math.round(b.eaten.kcal - profile.calorieTarget)} ккал больше плана{b.eaten.kcal > profile.calorieTarget * 1.3 ? ` (это примерно +${Math.round((b.eaten.kcal / profile.calorieTarget - 1) * 100)} %)` : ''}. Один такой день на результат почти не влияет: завтра просто едим как обычно, урезать ничего не нужно.</p>}
         {b.incomplete && !b.over && <p className="small muted" style={{ marginBottom: 0 }}>Не все приёмы пищи записаны, поэтому цифры ориентировочные.</p>}
       </section>
 
@@ -105,8 +105,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
           <p style={{ margin: '0 0 4px' }}><b>{MEAL_LABEL[repeatMeal]} как вчера?</b></p>
           <p className="small muted" style={{ margin: '0 0 10px' }}>{repeatEntries.map((e) => entryName(e)).join(', ')} · {Math.round(repeatKcal)} ккал</p>
           <button className="btn small" onClick={() => {
-            update((d) => ({ ...d, diary: [...d.diary, ...repeatEntries.map((e) => ({ ...e, id: uid(), date: today, time: nowTime(), source: e.source === 'fridge' ? 'catalog' as const : e.source }))] }));
-            toast(`${MEAL_LABEL[repeatMeal]} записан как вчера`);
+            commit((d) => ({ ...d, diary: [...d.diary, ...repeatEntries.map((e) => ({ ...e, id: uid(), date: today, time: nowTime(), txId: undefined, source: e.source === 'fridge' ? 'catalog' as const : e.source }))] }));
           }}>Записать так же</button>
         </section>
       )}
@@ -116,7 +115,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
           <p style={{ margin: '0 0 10px' }}>{MEAL_LABEL[m]} не записан. Как было?</p>
           <div className="row wrap">
             <button className="btn small" onClick={() => update((d) => markSkipped(d, m))}>Пропустил</button>
-            <button className="btn secondary small" onClick={() => { update((d) => quickEstimate(d, m, Math.round(profile.calorieTarget * MEAL_SHARE[m]), `${MEAL_LABEL[m]} (примерно)`)); toast('Записал ориентировочно'); }}>Ел, но не записал</button>
+            <button className="btn secondary small" onClick={() => { commit((d) => quickEstimate(d, m, Math.round(profile.calorieTarget * MEAL_SHARE[m]), `${MEAL_LABEL[m]} (примерно)`), 'Записала примерно'); }}>Ел, но не записал</button>
             <button className="btn ghost small" onClick={() => setLogOpen(true)}>Записать точно</button>
           </div>
         </section>
@@ -128,7 +127,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
         <button className="action" onClick={() => go('fridge')}><Icon name="fridge" />Что есть дома?</button>
         <button className="action" onClick={() => go('plan')}><Icon name="plan" />Мой рацион</button>
         <button className="action" onClick={() => go('progress')}><Icon name="progress" />Мой прогресс</button>
-        <button className="action wide" onClick={() => go('today', 'restaurant')}><Icon name="restaurant" /><span>Я в ресторане<span className="action-note">В разработке: скоро можно будет выбрать заведение и блюдо из его меню. Пока — быстрая оценка блюда.</span></span></button>
+        <button className="action wide" onClick={() => go('today', 'restaurant')}><Icon name="restaurant" /><span>Я в ресторане<span className="action-note">В разработке: скоро можно будет выбрать заведение и блюдо из его меню. Пока: быстрая оценка блюда.</span></span></button>
       </nav>
 
       {nextCombo && (
@@ -136,12 +135,12 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
           <h2>Следующий приём пищи: {MEAL_LABEL[nextMeal].toLowerCase()}</h2>
           <div className="card">
             <ul style={{ margin: '0 0 6px', paddingLeft: 18 }}>
-              {nextCombo.items.map((i) => { const p = product(i.productId)!; return <li key={i.productId}>{shortName(p)} <span className="muted small">— {portionLabel(p, i.grams)}</span>{nextCombo.fromFridge.includes(p.id) && <> <span className="badge home">есть дома</span></>}</li>; })}
+              {nextCombo.items.map((i) => { const p = product(i.productId)!; return <li key={i.productId}>{shortName(p)} <span className="muted small">{portionLabel(p, i.grams)}</span>{nextCombo.fromFridge.includes(p.id) && <> <span className="badge home">есть дома</span></>}</li>; })}
             </ul>
             <p className="small muted" style={{ margin: 0 }}>{Math.round(nextCombo.kcal)} ккал · {Math.round(nextCombo.protein)} г белка. {nextCombo.reasons[0] ?? ''}</p>
             <div className="row wrap" style={{ marginTop: 12 }}>
-              <button className="btn small" onClick={() => { update((d) => (d.diary.some((e) => e.date === todayISO() && e.meal === nextMeal) ? d : logCombo(d, nextCombo.items, nextMeal, product))); toast(`${MEAL_LABEL[nextMeal]} записан`); }}>Съел</button>
-              <button className="btn ghost small" onClick={() => openEat(nextMeal)}>Другие варианты</button>
+              <button className="btn small" onClick={() => { commit((d) => (d.diary.some((e) => e.date === todayISO() && e.meal === nextMeal) ? d : logCombo(d, nextCombo.items, nextMeal, product))); }}>Уже съел</button>
+              <button className="btn ghost small" onClick={() => openEat(nextMeal)}>А что ещё?</button>
             </div>
           </div>
         </section>
@@ -185,8 +184,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
               {[['Лёгкий', 0.7], ['Обычный', 1], ['Плотный', 1.4]].map(([l, k]) => (
                 <button key={l as string} className="chip" onClick={() => {
                   const m = currentMeal();
-                  update((d) => quickEstimate(d, m, Math.round(profile.calorieTarget * MEAL_SHARE[m] * (k as number)), `${l} ${MEAL_LABEL[m].toLowerCase()} (примерно)`));
-                  toast('Записал ориентировочно'); setLogOpen(false);
+                  commit((d) => quickEstimate(d, m, Math.round(profile.calorieTarget * MEAL_SHARE[m] * (k as number)), `${l} ${MEAL_LABEL[m].toLowerCase()} (примерно)`), 'Записала примерно'); setLogOpen(false);
                 }}>{l as string}</button>
               ))}
             </div>

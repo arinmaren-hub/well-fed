@@ -23,7 +23,7 @@ const MODES: { id: Mode; label: string }[] = [
 ];
 
 export function Plan() {
-  const { data, update, ctx, product, toast } = useStore();
+  const { data, update, ctx, product, toast, commit } = useStore();
   const [mode, setMode] = useState<Mode>('today');
   const [meals, setMeals] = useState(data.profile!.mealsPerDay);
   const [problems, setProblems] = useState<string[]>([]);
@@ -65,7 +65,7 @@ export function Plan() {
                 <span>Приёмов пищи в день</span>
                 <div className="qty"><button aria-label="Меньше" onClick={() => setMeals((x) => Math.max(2, x - 1))}>−</button><span>{meals}</span><button aria-label="Больше" onClick={() => setMeals((x) => Math.min(5, x + 1))}>+</button></div>
               </div>
-              <p className="small muted">Строго по часам есть не нужно — это просто ориентир. Цель: около {data.profile!.calorieTarget} ккал и {data.profile!.proteinMin}–{data.profile!.proteinMax} г белка в среднем.</p>
+              <p className="small muted">Строго по часам есть не нужно, это просто ориентир. Цель: около {data.profile!.calorieTarget} ккал и {data.profile!.proteinMin}–{data.profile!.proteinMax} г белка в среднем.</p>
               <button className="btn block" onClick={build}><Icon name="sparkle" />{plan ? 'Составить заново' : 'Составить рацион'}</button>
             </div>
           )}
@@ -103,7 +103,7 @@ export function Plan() {
                         <button className="btn ghost small" onClick={() => { setSeed((s) => s + 7); setPlan(replaceMeal(ctx(), plan, di, mi, seed + 7)); toast('Заменил и перестроил остаток дня'); }}>Заменить приём</button>
                         {day.date === today && (data.diary.some((e) => e.date === today && e.meal === m.meal)
                           ? <span className="small muted">Записано</span>
-                          : <button className="btn small" onClick={() => { update((d) => (d.diary.some((e) => e.date === today && e.meal === m.meal) ? d : logCombo(d, m.items, m.meal, product))); toast(`${MEAL_LABEL[m.meal]} записан`); }}>Съел</button>)}
+                          : <button className="btn small" onClick={() => { commit((d) => (d.diary.some((e) => e.date === today && e.meal === m.meal) ? d : logCombo(d, m.items, m.meal, product))); }}>Уже съел</button>)}
                         <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, plan: d.plan && { ...d.plan, days: d.plan.days.map((x, xi) => xi !== di ? x : { ...x, meals: x.meals.map((y, yi) => yi !== mi ? y : { ...y, locked: !y.locked }) }) } })); }}>{m.locked ? 'Закреплён' : 'Закрепить'}</button>
                       </div>
                     </div>
@@ -112,7 +112,7 @@ export function Plan() {
               </section>
             );
           })}
-          {mode !== 'meal' && !plan && <p className="empty">Нажми «Составить рацион» — подберу меню из готовой еды с учётом холодильника и твоих предпочтений.</p>}
+          {mode !== 'meal' && !plan && <p className="empty">Нажми «Составить рацион», и я подберу меню из готовой еды с учётом холодильника и твоих предпочтений.</p>}
         </>
       )}
 
@@ -120,7 +120,7 @@ export function Plan() {
 
       {tab === 'saved' && (
         <section className="stack">
-          {!data.savedDays.length && <p className="empty">Сохраняй удачные дни кнопкой «Сохранить» — их можно будет повторить одним нажатием.</p>}
+          {!data.savedDays.length && <p className="empty">Сохраняй удачные дни кнопкой «Сохранить», их можно будет повторить одним нажатием.</p>}
           {data.savedDays.map((s) => (
             <div key={s.id} className="card">
               <b>{s.title}</b>

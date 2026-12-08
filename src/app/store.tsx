@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { catalogProducts } from '../data/catalog';
 import { loadVenueData, onVenueData, venueData } from '../data/venueRegistry';
-import { todayISO } from '../domain/dates';
+import { todayISO, uid } from '../domain/dates';
+import { transaction } from './transaction';
 import type { AppData, Product } from '../domain/types';
 import { ConflictError, loadData, localRev, onOtherTabSaved, saveData, storedRev } from '../db/storage';
 import type { Ctx } from '../recommend/engine';
@@ -16,6 +17,8 @@ interface StoreValue {
   product: (id: string) => Product | undefined;
   ctx: () => Ctx;
   toast: (text: string, undo?: () => void) => void;
+  /** Действие с записью: «Записала» показывается только после сохранения, «Отменить» отменяет ровно его */
+  commit: (fn: (d: AppData) => AppData, text?: string) => void;
   toasts: Toast[];
   dismiss: (id: number) => void;
   saveError: false | 'quota' | 'other';
@@ -142,9 +145,15 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
     // Если только что что-то изменилось — сообщение покажем после успешной записи на устройство
     if (dirty.current) pendingToasts.current.push(t); else showToast(t);
   }, [showToast]);
+  const commit = useCallback((fn: (d: AppData) => AppData, text = 'Записала') => {
+    const txId = uid();
+    let undo: ((d: AppData) => AppData) | null = null;
+    update((d) => { const t = transaction(d, fn(d), txId); undo = t.undo; return t.next; });
+    toast(text, () => { if (undo) update(undo); });
+  }, [update, toast]);
   const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
-  const value: StoreValue = { data, update, replaceAll, conflict, resolveConflict, products, product, ctx, toast, toasts, dismiss, saveError, venues, retryVenues };
+  const value: StoreValue = { data, update, replaceAll, conflict, resolveConflict, products, product, ctx, toast, toasts, dismiss, saveError, venues, retryVenues, commit };
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
 

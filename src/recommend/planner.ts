@@ -91,7 +91,7 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
         t = mealsTotals(ctx, meals);
       }
       if (t.kcal < target * 0.85 || t.protein < protMin * 0.85)
-        problems.push(`${date}: в плане ≈ ${Math.round(t.kcal)} ккал и ${Math.round(t.protein)} г белка — меньше нормы (${target} ккал, от ${Math.round(protMin)} г белка). Можно добавить перекус или заменить блюдо.`);
+        problems.push(`${date}: в плане ≈ ${Math.round(t.kcal)} ккал и ${Math.round(t.protein)} г белка, меньше нормы (${target} ккал, от ${Math.round(protMin)} г белка). Можно добавить перекус или заменить блюдо.`);
     }
     days.push({ date, meals });
   }

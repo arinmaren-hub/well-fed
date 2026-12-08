@@ -75,7 +75,7 @@ export function progressSummary(profile: Profile, w: WeightEntry[], today: strin
   const goalReached = profile.mode === 'lose' && ref <= profile.goalWeight;
   if (pace != null && profile.mode === 'lose') {
     if (-pace > ref * 0.01)
-      notes.push('Вес снижается быстрее 1 % в неделю. Если есть слабость, головокружение или плохое самочувствие — стоит обсудить питание с врачом. Возможно, имеет смысл есть немного больше.');
+      notes.push('Вес снижается быстрее 1 % в неделю. Если есть слабость, головокружение или плохое самочувствие, стоит обсудить питание с врачом. Возможно, имеет смысл есть немного больше.');
     if (Math.abs(pace) < 0.1 && s.length >= 6)
       notes.push('Последние недели вес почти не меняется. Прежде чем что-то менять, проверь: все ли приёмы пищи записаны, совпадают ли порции с упаковками и взвешиваешься ли ты в похожих условиях (утром, до еды). Колебания воды тоже могут скрывать прогресс.');
   }
@@ -140,15 +140,15 @@ export function goalReview(profile: Profile, w: WeightEntry[], settings: Setting
     ? ` По текущему весу (≈ ${avg.toFixed(1).replace('.', ',')} кг) рекомендуется ${suggested.calorieTarget} ккал и ${suggested.proteinMin}–${suggested.proteinMax} г белка, сейчас ${profile.calorieTarget} ккал.`
     : ' По текущему весу рекомендованная калорийность та же, что сейчас.';
   if (base.weight - avg >= 5)
-    return { reason: 'kg5', weight: avg, suggested, text: `С прошлой настройки целей вес снизился на ${Math.floor(base.weight - avg)} кг — с меньшим весом расход энергии тоже меньше.${tail}` };
+    return { reason: 'kg5', weight: avg, suggested, text: `С прошлой настройки целей вес снизился на ${Math.floor(base.weight - avg)} кг. С меньшим весом расход энергии тоже меньше.${tail}` };
   if (since < 21) return null;
   const recent = sortedWeights(w).filter((x) => x.date >= addDays(today, -21));
   if (recent.length < 4 || daysBetween(recent[0].date, recent[recent.length - 1].date) < 14) return null;
   const ch = changeOver(w, 21, today);
   if (ch == null) return null;
   if (-ch > avg * 0.03)
-    return { reason: 'fast', weight: avg, suggested, text: `Три недели вес снижается быстрее 1 % в неделю. Это может быть слишком быстро — стоит подумать, не есть ли немного больше.${tail}` };
+    return { reason: 'fast', weight: avg, suggested, text: `Три недели вес снижается быстрее 1 % в неделю. Это может быть слишком быстро. Стоит подумать, не есть ли немного больше.${tail}` };
   if (Math.abs(ch) < 0.3)
-    return { reason: 'plateau', weight: avg, suggested, text: `Три недели вес почти не меняется. Сначала проверь, все ли приёмы пищи записаны. Если записи полные — цели можно пересмотреть.${tail}` };
+    return { reason: 'plateau', weight: avg, suggested, text: `Три недели вес почти не меняется. Сначала проверь, все ли приёмы пищи записаны. Если записи полные, цели можно пересмотреть.${tail}` };
   return null;
 }

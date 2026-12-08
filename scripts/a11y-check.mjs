@@ -35,7 +35,7 @@ for (const scheme of ['dark', 'light']) {
   await page.getByLabel('Возраст').fill('35');
   await page.getByLabel('Рост, см').fill('178');
   await page.getByLabel('Текущий вес, кг').fill('100');
-  await page.getByLabel('Целевой вес, кг').fill('80');
+  await page.getByLabel('К чему идём, кг').fill('80');
   await page.getByRole('button', { name: 'Дальше' }).click();
   await page.getByLabel('Калорийность, ккал в сутки').fill('2000');
   await page.getByRole('button', { name: 'Дальше' }).click();

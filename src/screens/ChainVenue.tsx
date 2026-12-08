@@ -17,14 +17,14 @@ const kcalText = (kmin: number, kmax: number) => (Math.abs(kmax - kmin) >= 5 ? `
 const MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
 
 const STATUS_NOTE: Record<string, string> = {
-  conflict: 'Источники расходятся — показан диапазон, в дневник запишется середина.',
+  conflict: 'Источники расходятся, поэтому показан диапазон, в дневник запишется середина.',
   estimate: 'Оценка: пересчитано из данных на 100 г, вес порции не подтверждён.',
   review: 'Цифры похожи на ошибку в источнике, уточняется. Записать пока нельзя.',
-  missing: 'КБЖУ для этой позиции нет — записать не получится.',
+  missing: 'КБЖУ для этой позиции нет, записать не получится.',
 };
 
 export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => void }) {
-  const { update, toast, ctx, products, data } = useStore();
+  const { toast, ctx, products, data, commit } = useStore();
   const allergies = data.profile?.allergies ?? [];
   const isVit = venue.id === 'vkusnoitochka';
   const [mode, setMode] = useState<'pick' | 'menu'>('pick');
@@ -50,7 +50,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
   const logAll = (src: LineInfo[]) => {
     const list = src.filter((l) => l.known && l.variant.status !== 'review');
     if (!list.length) return;
-    update((d) => {
+    commit((d) => {
       let next = d;
       for (const l of list) {
         const p = productFor(products, l.variant);
@@ -63,8 +63,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
           approximate: true, source: 'restaurant' as const }], prefs: p ? chosen(next.prefs, [p.id]) : next.prefs };
       }
       return next;
-    });
-    toast(`${MEAL_LABEL[meal]} записан как приблизительная оценка`);
+    }, 'Записала как примерную оценку');
     onDone();
   };
 
@@ -74,7 +73,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
   return (
     <div className="stack">
       <div className="tip" style={{ margin: 0 }}>
-        {venue.name}, {venue.city}. КБЖУ — со сторонних сайтов, не от сети, поэтому всё записывается как приблизительная оценка. Наличие лучше проверить на месте.
+        {venue.name}, {venue.city}. КБЖУ взяты со сторонних сайтов, не от сети, поэтому всё записывается как приблизительная оценка. Наличие лучше проверить на месте.
       </div>
 
       <div className="segmented" role="group" aria-label="Как выбрать">
@@ -89,7 +88,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
 
       {mode === 'pick' && suggestions && (
         <>
-          {allergies.length > 0 && <p className="note" style={{ margin: 0 }}>Блюда с аллергенами по названию исключены, но полный состав блюд заведения неизвестен: при аллергии ({allergies.join(', ')}) безопасность не гарантирована — уточни у персонала.</p>}
+          {allergies.length > 0 && <p className="note" style={{ margin: 0 }}>Блюда с аллергенами по названию исключены, но полный состав блюд заведения неизвестен: при аллергии ({allergies.join(', ')}) безопасность не гарантирована. Уточни у персонала.</p>}
           {suggestions.orders.map(({ lines: ls, variant: v }) => {
             const li = ls.map((l) => lineInfo(venue, l)!);
             const t = totals(li);
@@ -101,7 +100,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
                 <div className="row between"><b>{kcalText(t.kmin, t.kmax)}</b><span className="small muted">белок ≈ {r0(t.protein)} г</span></div>
                 {v.reasons[0] && <div className="tiny muted">{v.reasons.filter((x) => !x.startsWith('Можно взять'))[0] ?? ''}</div>}
                 <div className="grid2">
-                  <button className="btn" onClick={() => logAll(li)}>Съел</button>
+                  <button className="btn" onClick={() => logAll(li)}>Уже съел</button>
                   <button className="btn secondary" onClick={() => { setLines(ls); setMode('menu'); }}>Изменить</button>
                 </div>
               </article>
@@ -134,7 +133,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
                   </div>}
                 </div>
               ))}
-              <button className="btn block" disabled={!loggable.length} onClick={() => logAll(infos)}>Записать в дневник</button>
+              <button className="btn block" disabled={!loggable.length} onClick={() => logAll(infos)}>Уже съел</button>
             </section>
           )}
 

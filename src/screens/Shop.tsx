@@ -23,7 +23,7 @@ export type Line = CartLine;
 
 type Filter = 'all' | 'fav' | 'recent' | 'frequent' | 'pairs' | 'now' | 'togo' | 'heat' | 'hotmeal';
 const MINE: { id: Filter; label: string }[] = [
-  { id: 'fav', label: 'Избранное' },
+  { id: 'fav', label: 'Любимое' },
   { id: 'frequent', label: 'Часто беру' },
   { id: 'recent', label: 'Недавно купленные' },
   { id: 'pairs', label: 'Сочетания' },
@@ -75,7 +75,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       if (ex) return ls.map((l) => (l.key === ex.key ? { ...l, packs: l.packs + 1, grams: l.grams + grams } : l));
       return [...ls, { key: uid(), productId: p.id, packs: 1, grams }];
     });
-    toast(`${shortName(p)} — в корзине. Когда закончишь, открой корзину сверху`);
+    toast(`${shortName(p)} в корзине. Когда закончишь, открой корзину сверху`);
   };
 
   const list = useMemo(() => {
@@ -127,7 +127,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       </div>
       {lines.length > 0 ? (
         <button className="card tap row hero-card" style={{ border: 0, textAlign: 'left', width: '100%' }} onClick={() => setCartOpen(true)}>
-          <Icon name="cart" /><span className="grow"><b>В корзине {lines.reduce((s, l) => s + l.packs, 0)} шт. · {Math.round(cartKcal)} ккал</b><br /><span className="small">Нажми, когда закончишь: «Купил» — всё уйдёт в холодильник, «Съел сейчас» — запишу</span></span><Icon name="chevron" />
+          <Icon name="cart" /><span className="grow"><b>В корзине {lines.reduce((s, l) => s + l.packs, 0)} шт. · {Math.round(cartKcal)} ккал</b><br /><span className="small">Нажми, когда закончишь: «Купил»: всё уйдёт в холодильник, «Съел сейчас»: запишу</span></span><Icon name="chevron" />
         </button>
       ) : (
         <button className="card tap row" style={{ border: 0, textAlign: 'left', color: 'inherit', width: '100%' }} onClick={() => go('list')}>
@@ -150,7 +150,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
           )}
         </>
       )}
-      {lines.length === 0 && !home && <p className="small muted" style={{ margin: 0 }}>Нажми «+» у того, что берёшь. Потом открой корзину сверху и нажми «Купил» — продукты попадут в холодильник.</p>}
+      {lines.length === 0 && !home && <p className="small muted" style={{ margin: 0 }}>Нажми «+» у того, что берёшь. Потом открой корзину сверху и нажми «Купил», и продукты попадут в холодильник.</p>}
       {home && (
         <div className="dept-grid">
           {DEPTS.map((d) => {
@@ -187,7 +187,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
           ))}
           {!list.length && (
             <div className="empty">
-              {filter === 'fav' ? 'В избранном пока пусто. Нажми «В избранное» в карточке продукта.' : filter === 'recent' ? 'Покупок пока не было.' : filter === 'frequent' ? 'Пока мало истории — список появится со временем.' : 'Ничего не нашлось.'}
+              {filter === 'fav' ? 'В любимом пока пусто. Нажми сердечко в карточке продукта.' : filter === 'recent' ? 'Покупок пока не было.' : filter === 'frequent' ? 'Пока мало истории: список появится со временем.' : 'Ничего не нашлось.'}
               <div className="row wrap" style={{ marginTop: 12, justifyContent: 'center' }}>
                 <button className="btn ghost small" onClick={() => setAddOpen(true)}>Добавить свой продукт</button>
                 <button className="btn ghost small" onClick={() => setRequestOpen(true)}>Попросить добавить в каталог</button>
@@ -202,7 +202,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       {lines.length > 0 && (
         <div style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
           <button className="btn block" style={{ boxShadow: 'var(--wf-shadow)' }} onClick={() => setCartOpen(true)}>
-            <Icon name="cart" />Корзина: {lines.reduce((s, l) => s + l.packs, 0)} шт. · {Math.round(cartKcal)} ккал — разобрать
+            <Icon name="cart" />Корзина: {lines.reduce((s, l) => s + l.packs, 0)} шт. · {Math.round(cartKcal)} ккал · разобрать
           </button>
         </div>
       )}
@@ -294,7 +294,7 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
             <div className="grid2">
               <button className="btn" onClick={() => {
                 update((d) => lines.reduce((acc, l) => buyAndEat(acc, product(l.productId)!, l.packs, Math.min(l.grams, l.packs * product(l.productId)!.packageWeight), meal), d));
-                finish('Съеденное записано. Остальное — в холодильнике');
+                finish('Записала. Остальное в холодильнике');
               }}><Icon name="check" />Съел сейчас</button>
               <button className="btn secondary" onClick={() => {
                 update((d) => lines.reduce((acc, l) => buy(acc, product(l.productId)!, l.packs), d));

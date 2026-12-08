@@ -20,17 +20,17 @@ const SIZES = [{ id: 's', label: 'Небольшая', k: 0.8 }, { id: 'm', labe
 function pairingTips(d: Dish, addons: string[]): string[] {
   const tips: string[] = [];
   if (['r-steak', 'r-shashlik', 'r-shashlik-chicken', 'r-fish'].includes(d.id) && !addons.includes('a-grill-veg') && !addons.includes('a-green-salad'))
-    tips.push('К мясу или рыбе хорошо подойдут овощи гриль или салат — сытно и без лишних калорий.');
+    tips.push('К мясу или рыбе хорошо подойдут овощи гриль или салат, так сытно и без лишних калорий.');
   if (addons.includes('a-fries')) tips.push('Если хочется картофеля, можно взять половину порции фри или поделиться.');
   if (['r-pasta', 'r-pizza', 'r-burger'].includes(d.id)) tips.push('Салат или суп перед основным блюдом помогут наесться меньшей порцией.');
-  if (d.id === 'r-dessert') tips.push('Десерт вполне можно вписать — остаток дня просто подберём полегче.');
-  if (d.alcohol) tips.push('Алкоголь добавляет калории и усиливает аппетит — вода между бокалами помогает.');
+  if (d.id === 'r-dessert') tips.push('Десерт вполне можно вписать в день.');
+  if (d.alcohol) tips.push('Алкоголь добавляет калории и усиливает аппетит. Вода между бокалами помогает.');
   if (addons.includes('a-sauce')) tips.push('Соус можно попросить отдельно и добавлять по вкусу.');
   return tips;
 }
 
 export function RestaurantSheet({ onClose }: { onClose: () => void }) {
-  const { update, toast, data, ctx, venues: venuesState, retryVenues } = useStore();
+  const { data, ctx, commit, venues: venuesState, retryVenues } = useStore();
   const [dish, setDish] = useState<Dish | null>(null);
   const [addons, setAddons] = useState<string[]>([]);
   const [size, setSize] = useState(SIZES[1]);
@@ -51,11 +51,10 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
   const add = () => {
     if (!dish || !range) return;
     const name = `${dish.name}${addons.length ? ' + ' + addons.map((id) => ADDONS.find((a) => a.id === id)!.name.toLowerCase()).join(', ') : ''} (ресторан, оценка)`;
-    update((d) => ({
+    commit((d) => ({
       ...d,
       diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name, grams: null, nutrients: { kcal: Math.round(range.kmid), protein: Math.round(range.pmid), fat: null, carbs: null, fiber: null }, approximate: true, source: 'restaurant' }],
-    }));
-    toast('Записано как приблизительная оценка');
+    }), 'Записала как примерную оценку');
     onClose();
   };
 
@@ -80,7 +79,7 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
           <>
             <div className="card">
               <b>{dish.name}</b>
-              <div className="small muted">Обычная порция: {dish.portion}{size.k !== 1 && <> · {size.k < 1 ? 'небольшая — примерно на 20% меньше' : 'большая — примерно на 25% больше'}</>}</div>
+              <div className="small muted">Обычная порция: {dish.portion}{size.k !== 1 && <> · {size.k < 1 ? 'небольшая, примерно на 20% меньше' : 'большая, примерно на 25% больше'}</>}</div>
               <div className="segmented" style={{ marginTop: 10 }}>
                 {SIZES.map((s) => <button key={s.id} aria-pressed={size.id === s.id} onClick={() => setSize(s)}>{s.label}</button>)}
               </div>
@@ -104,15 +103,15 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
             {pairingTips(dish, addons).map((t) => <p key={t} className="tip" style={{ margin: 0 }}>{t}</p>)}
             <p className="small" style={{ margin: 0 }}>
               {b.kcalLeft - range.kmid > 300
-                ? `После этого на день останется около ${Math.round(b.kcalLeft - range.kmid)} ккал — хватит на обычный приём пищи.`
-                : 'После этого остаток дня лучше сделать лёгким, но полноценным — без пропусков еды. Подберу варианты на главном экране.'}
+                ? `После этого на день останется около ${Math.round(b.kcalLeft - range.kmid)} ккал, этого хватит на обычный приём пищи.`
+                : 'После этого остаток дня лучше сделать полноценным, без пропусков еды.'}
             </p>
             <label className="field">Приём пищи
               <select className="input" value={meal} onChange={(e) => setMeal(e.target.value as MealType)}>
                 {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
               </select>
             </label>
-            <button className="btn block" onClick={add}>Записать в дневник</button>
+            <button className="btn block" onClick={add}>Уже съел</button>
           </>
         )}
         </>

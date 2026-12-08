@@ -23,7 +23,7 @@ export function HeatingInfo({ p }: { p: Product }) {
 }
 
 export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose: () => void; onAddToCart?: (grams: number) => void }) {
-  const { data, update, toast } = useStore();
+  const { data, update, toast, commit } = useStore();
   const piece = pieceOf(p);
   const [portion, setPortion] = useState<'full' | 'half' | 'custom'>(piece ? 'custom' : 'full');
   const [custom, setCustom] = useState(String(piece ? piece.grams : p.packageWeight));
@@ -59,14 +59,14 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
           {p.price != null && <> · Цена на дату проверки: {p.price} ₽</>}
         </p>
         <HeatingInfo p={p} />
-        {(av.verdict === 'contains' || av.verdict === 'likely') && <p className="note" role="alert" style={{ margin: 0 }}>{av.verdict === 'contains' ? 'Содержит' : 'Судя по названию, вероятно содержит'}: {av.hits.join(', ')} — не подходит при твоей аллергии.</p>}
-        {av.verdict === 'safe-unknown' && <p className="note" style={{ margin: 0 }}>Состав не подтверждён: при аллергии ({data.profile!.allergies.join(', ')}) безопасность не гарантирована — проверь упаковку.</p>}
+        {(av.verdict === 'contains' || av.verdict === 'likely') && <p className="note" role="alert" style={{ margin: 0 }}>{av.verdict === 'contains' ? 'Содержит' : 'Судя по названию, вероятно содержит'}: {av.hits.join(', ')}: не подходит при твоей аллергии.</p>}
+        {av.verdict === 'safe-unknown' && <p className="note" style={{ margin: 0 }}>Состав не подтверждён: при аллергии ({data.profile!.allergies.join(', ')}) безопасность не гарантирована: проверь упаковку.</p>}
         <details>
           <summary>Аллергены и источник данных</summary>
           <p className="small">
             {al.declared.size ? <>Заявлены на карточке: {[...al.declared].join(', ')}.</> : 'Аллергены на карточке не указаны.'}
             {al.inferred.size > 0 && <> Судя по названию, вероятно содержит: {[...al.inferred].join(', ')}.</>}
-            {' '}Полный состав в каталоге не хранится — при аллергии проверь упаковку.
+            {' '}Полный состав в каталоге не хранится: при аллергии проверь упаковку.
           </p>
           <p className="small muted">
             Источник: {p.source}. Проверено: {p.checkedAt}.{' '}
@@ -82,17 +82,16 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
         <div className="grid2">
           {onAddToCart && <button className="btn" onClick={() => { onAddToCart(grams); onClose(); }}><Icon name="cart" />В корзину</button>}
           <button className={onAddToCart ? 'btn secondary' : 'btn'} onClick={() => {
-            update((d) => logEaten(d, p, grams, meal));
-            toast(`Записано: ${Math.round(n.kcal)} ккал`);
+            commit((d) => logEaten(d, p, grams, meal), `Записала: ${Math.round(n.kcal)} ккал`);
             onClose();
-          }}><Icon name="check" />Съел {portion === 'half' ? 'половину' : ''}</button>
+          }}><Icon name="check" />{p.unit === 'ml' || /\d\s*мл/.test(p.name) ? 'Уже выпил' : 'Уже съел'}{portion === 'half' ? ' половину' : ''}</button>
           <button className="btn ghost" onClick={() => { update((d) => buy(d, p, 1)); toast('Добавлено в холодильник'); onClose(); }}>Купил на потом</button>
           {portion !== 'full' && (
-            <button className="btn ghost" onClick={() => { update((d) => buyAndEat(d, p, 1, grams, meal)); toast('Съеденное записано, остаток — в холодильнике'); onClose(); }}>Купил, съел часть</button>
+            <button className="btn ghost" onClick={() => { commit((d) => buyAndEat(d, p, 1, grams, meal), 'Записала. Остаток в холодильнике'); onClose(); }}>Купил, съел часть</button>
           )}
         </div>
         <div className="row wrap">
-          <button className="btn ghost small" onClick={() => update((d) => ({ ...d, prefs: toggleFavorite(d.prefs, p.id) }))}><Icon name="heart" filled={fav} />{fav ? 'В избранном' : 'В избранное'}</button>
+          <button className="btn ghost small" onClick={() => update((d) => ({ ...d, prefs: toggleFavorite(d.prefs, p.id) }))}><Icon name="heart" filled={fav} />{fav ? 'В любимом' : 'В любимое'}</button>
           <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, prefs: dislike(d.prefs, p.id) })); toast('Больше не буду это предлагать. Вернуть можно в настройках.'); onClose(); }}>Не люблю</button>
         </div>
       </div>
