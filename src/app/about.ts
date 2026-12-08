@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.12.6',
+    date: '2026-12-08',
+    items: [
+      'Главная: если после «Вернуть скрытую подсказку» карточки нет, объясняю почему (недавно была еда, вечер после ужина или ночь)',
+    ],
+  },
+  {
     version: '1.12.5',
     date: '2026-12-08',
     items: [

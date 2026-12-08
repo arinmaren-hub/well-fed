@@ -58,7 +58,15 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
   const setHome = (fn: (h: HomeState) => HomeState) => update((d) => ({ ...d, home: fn(d.home ?? { dismissed: {} }) }));
   // Все подсказки, скрытые за последние часы: кнопка видна всегда, пока хоть одна скрыта
   const hiddenKeys = Object.entries(data.home?.dismissed ?? {}).filter(([, t]) => now.getTime() - Date.parse(t) < COOLDOWN_H * 3600e3).map(([k]) => k);
-  const unhideAll = () => setHome((h) => ({ ...h, dismissed: {} }));
+  const unhideAll = () => {
+    setHome((h) => ({ ...h, dismissed: {} }));
+    // Если сейчас подсказке не время (недавно была еда, вечер после ужина, ночь), честно говорим об этом
+    const next = homeCard({
+      ctx: c, home: { ...(data.home ?? { dismissed: {} }), dismissed: {} }, nowMin: now.getHours() * 60 + now.getMinutes(), nowISO: now.toISOString(),
+      hasFridgeCombo: !!fridgeIdea, hasRepeat: !!repeatMeal && repeatEntries.length > 0, hasCombo: !!nextCombo, hasHungryCombo: !!hungryCombo,
+    });
+    if (!next) toast('Подсказки вернула. Прямо сейчас их нет: после еды я пару часов ничего не предлагаю, а после ужина и ночью молчу. Идею в любой момент даст «Что мне поесть?»');
+  };
   const unhide = (key: string) => setHome((h) => { const dismissed = { ...h.dismissed }; delete dismissed[key]; return { ...h, dismissed }; });
   const hide = () => {
     if (!card) return;
