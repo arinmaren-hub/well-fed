@@ -171,14 +171,13 @@ function ExpirySheet({ item, onClose }: { item: FridgeItem; onClose: () => void 
 
 function FridgeGroup({ title, hint, items, render }: { title: string; hint: string; items: FridgeItem[]; render: (f: FridgeItem) => React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  if (!items.length) return null;
   return (
     <section className="card" style={{ padding: 0 }}>
       <button className="group-head" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
         <span className="grow" style={{ textAlign: 'left' }}><b>{title}</b> <span className="muted">· {items.length}</span><br /><span className="small muted">{hint}</span></span>
         <Icon name="chevron" className={open ? 'chev open' : 'chev'} />
       </button>
-      {open && <div style={{ padding: '0 8px 8px' }}>{items.map(render)}</div>}
+      {open && <div style={{ padding: '0 8px 8px' }}>{items.length ? items.map(render) : <p className="small muted" style={{ margin: '0 8px 8px' }}>Пока пусто. Купленное из этой группы появится здесь.</p>}</div>}
     </section>
   );
 }

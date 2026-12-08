@@ -71,7 +71,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       if (ex) return ls.map((l) => (l.key === ex.key ? { ...l, packs: l.packs + 1, grams: l.grams + grams } : l));
       return [...ls, { key: uid(), productId: p.id, packs: 1, grams }];
     });
-    toast(`${shortName(p)} — в корзине`);
+    toast(`${shortName(p)} — в корзине. Когда закончишь, открой корзину сверху`);
   };
 
   const list = useMemo(() => {
@@ -121,9 +121,15 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
           <button className="icon-btn" aria-label="Добавить свой продукт" onClick={() => setAddOpen(true)}><Icon name="plus" /></button>
         </div>
       </div>
-      <button className="card tap row" style={{ border: 0, textAlign: 'left', color: 'inherit', width: '100%' }} onClick={() => go('list')}>
-        <Icon name="cart" /><span className="grow"><b>Мой список покупок</b><br /><span className="small muted">{shopping.length ? (shoppingLeft ? `Осталось взять: ${shoppingLeft} из ${shopping.length}` : 'Всё отмечено') : 'Пока пуст'}</span></span><Icon name="chevron" />
-      </button>
+      {lines.length > 0 ? (
+        <button className="card tap row hero-card" style={{ border: 0, textAlign: 'left', width: '100%' }} onClick={() => setCartOpen(true)}>
+          <Icon name="cart" /><span className="grow"><b>В корзине {lines.reduce((s, l) => s + l.packs, 0)} шт. · {Math.round(cartKcal)} ккал</b><br /><span className="small">Нажми, когда закончишь: «Купил» — всё уйдёт в холодильник, «Съел сейчас» — запишу</span></span><Icon name="chevron" />
+        </button>
+      ) : (
+        <button className="card tap row" style={{ border: 0, textAlign: 'left', color: 'inherit', width: '100%' }} onClick={() => go('list')}>
+          <Icon name="cart" /><span className="grow"><b>Мой список покупок</b><br /><span className="small muted">{shopping.length ? (shoppingLeft ? `Осталось взять: ${shoppingLeft} из ${shopping.length}` : 'Всё отмечено') : 'Пока пуст'}</span></span><Icon name="chevron" />
+        </button>
+      )}
       <SearchBox value={q} onChange={setQ} placeholder="Сырники, лосось, лазанья…" />
       {home ? (
         <div className="chips">{MINE.map((f) => <button key={f.id} className="chip" onClick={() => setFilter(f.id)}>{f.label}</button>)}</div>
@@ -140,7 +146,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
           )}
         </>
       )}
-      {lines.length === 0 && !home && <p className="small muted" style={{ margin: 0 }}>Нажми «+» у продуктов, которые берёшь. Потом открой корзину — я скажу, что получилось и что поправить.</p>}
+      {lines.length === 0 && !home && <p className="small muted" style={{ margin: 0 }}>Нажми «+» у того, что берёшь. Потом открой корзину сверху и нажми «Купил» — продукты попадут в холодильник.</p>}
       {home && (
         <div className="dept-grid">
           {DEPTS.map((d) => {

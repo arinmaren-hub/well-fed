@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026-12-08.2",
+  "catalogVersion": "2026-12-08.3",
   "store": {
     "id": "azbuka",
     "name": "Азбука вкуса",
@@ -3776,6 +3776,489 @@
       "allergens": [],
       "allergensKnown": false,
       "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-329506",
+      "store": "azbuka",
+      "name": "Запеканка постная с грибами, «Уже Готово», 300 г",
+      "manufacturer": "«Уже Готово» (Россия)",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 300,
+      "per100": {
+        "kcal": 120.5,
+        "protein": 3.5,
+        "fat": 6.2,
+        "carbs": 12.7,
+        "fiber": null
+      },
+      "price": 199,
+      "url": "https://av.ru/i/329506/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-279295",
+      "store": "azbuka",
+      "name": "Чечевица с овощами, «Уже Готово», 400 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Гарниры",
+      "role": "side",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 400,
+      "per100": {
+        "kcal": 93.9,
+        "protein": 5.6,
+        "fat": 2.3,
+        "carbs": 12.7,
+        "fiber": null
+      },
+      "price": 228,
+      "url": "https://av.ru/i/279295/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-372678",
+      "store": "azbuka",
+      "name": "Винегрет с квашеной капустой, «Уже Готово», 500 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Салаты",
+      "role": "veg",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "cold",
+      "packageWeight": 500,
+      "per100": {
+        "kcal": 91.5,
+        "protein": 1.7,
+        "fat": 5.9,
+        "carbs": 7.9,
+        "fiber": null
+      },
+      "price": 315,
+      "url": "https://av.ru/i/372678/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-374218",
+      "store": "azbuka",
+      "name": "Рагу овощное с кедровыми орешками, «Считаем калории», «Уже Готово», 300 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Гарниры",
+      "role": "veg",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 300,
+      "per100": {
+        "kcal": 106.6,
+        "protein": 1.4,
+        "fat": 8.2,
+        "carbs": 6.8,
+        "fiber": null
+      },
+      "price": 345,
+      "url": "https://av.ru/i/374218/",
+      "allergens": [
+        "сельдерей",
+        "орехи"
+      ],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-565387",
+      "store": "azbuka",
+      "name": "Салат веганский с фалафелем и кунжутно-ореховой заправкой, «Уже готово», 190 г",
+      "manufacturer": "ООО «Фудмаркет центр»",
+      "category": "Салаты",
+      "role": "salad",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "mediterranean",
+      "serve": "cold",
+      "packageWeight": 190,
+      "per100": {
+        "kcal": 166.2,
+        "protein": 3.7,
+        "fat": 12.6,
+        "carbs": 9.5,
+        "fiber": null
+      },
+      "price": 398,
+      "url": "https://av.ru/i/565387/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-548014",
+      "store": "azbuka",
+      "name": "Винегрет с маслятами и мочёной клюквой, «Уже Готово», 240 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Салаты",
+      "role": "veg",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "cold",
+      "packageWeight": 240,
+      "per100": {
+        "kcal": 31.8,
+        "protein": 1.6,
+        "fat": 0.2,
+        "carbs": 5.9,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/548014/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-557287",
+      "store": "azbuka",
+      "name": "Чечевица отварная, «Азбука вкуса», 70 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Гарниры",
+      "role": "side",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 70,
+      "per100": {
+        "kcal": 151.2,
+        "protein": 10.9,
+        "fat": 0.4,
+        "carbs": 26,
+        "fiber": null
+      },
+      "price": 103,
+      "url": "https://av.ru/i/557287/",
+      "allergens": [
+        "глютен"
+      ],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-382694",
+      "store": "azbuka",
+      "name": "Котлета из трески и сёмги с отварной брокколи, «Уже Готово», 210 г",
+      "manufacturer": "«Уже Готово» (Россия)",
+      "category": "Рыба",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 210,
+      "per100": {
+        "kcal": 151.9,
+        "protein": 11.1,
+        "fat": 9.9,
+        "carbs": 4.6,
+        "fiber": null
+      },
+      "price": 365,
+      "url": "https://av.ru/i/382694/",
+      "allergens": [
+        "глютен",
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-305111",
+      "store": "azbuka",
+      "name": "Эсколар с овощами, «Считаем калории», 180 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Рыба",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 180,
+      "per100": {
+        "kcal": 131,
+        "protein": 16.4,
+        "fat": 6.6,
+        "carbs": 1.5,
+        "fiber": null
+      },
+      "price": 298,
+      "url": "https://av.ru/i/305111/",
+      "allergens": [
+        "сельдерей",
+        "рыба"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-550314",
+      "store": "azbuka",
+      "name": "Волжская уха, «Уже Готово», 270 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 270,
+      "per100": {
+        "kcal": 192.6,
+        "protein": 19.9,
+        "fat": 10.2,
+        "carbs": 5.3,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/550314/",
+      "allergens": [
+        "рыба"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-414192",
+      "store": "azbuka",
+      "name": "Рис коричневый с овощами, «Считаем калории», «Уже Готово», 220 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Гарниры",
+      "role": "side",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 220,
+      "per100": {
+        "kcal": 80.6,
+        "protein": 2.1,
+        "fat": 3.8,
+        "carbs": 9.5,
+        "fiber": null
+      },
+      "price": 178,
+      "url": "https://av.ru/i/414192/",
+      "allergens": [
+        "сельдерей"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-548167",
+      "store": "azbuka",
+      "name": "Выпечка с овощами и грибами постная, «Азбука вкуса», 2 шт., 220 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Закуски",
+      "role": "sandwich",
+      "meals": [
+        "breakfast",
+        "lunch",
+        "snack"
+      ],
+      "cuisine": "russian",
+      "serve": "cold",
+      "packageWeight": 220,
+      "per100": {
+        "kcal": 278.6,
+        "protein": 6.1,
+        "fat": 16.2,
+        "carbs": 27.1,
+        "fiber": null
+      },
+      "price": 520,
+      "url": "https://av.ru/i/548167/",
+      "allergens": [
+        "глютен"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-565452",
+      "store": "azbuka",
+      "name": "Лапша стеклянная с овощами в соусе, TASTE OF, «Уже Готово», 300 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Гарниры",
+      "role": "side",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "asian",
+      "serve": "hot",
+      "packageWeight": 300,
+      "per100": {
+        "kcal": 119.7,
+        "protein": 1.5,
+        "fat": 8.9,
+        "carbs": 8.4,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/565452/",
+      "allergens": [
+        "кунжут",
+        "сельдерей"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-559985",
+      "store": "azbuka",
+      "name": "Фасоль стручковая, «Азбука вкуса», 100 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Овощи",
+      "role": "veg",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 100,
+      "per100": {
+        "kcal": 41.1,
+        "protein": 2,
+        "fat": 2.7,
+        "carbs": 2.2,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/559985/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
       "heatingInstructions": null,
       "airfryer": "unknown",
       "portionable": true,

@@ -192,3 +192,4 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
 .dept { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 14px; min-height: 92px; border: 0; border-radius: var(--wf-radius); background: var(--wf-surface); color: var(--wf-text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
 .dept svg { width: 22px; height: 22px; color: var(--wf-text-2-large); }
 .dept:active { transform: scale(0.98); }
+.hero-card { background: var(--wf-accent); color: var(--wf-on-accent); } .hero-card svg { color: var(--wf-on-accent); }

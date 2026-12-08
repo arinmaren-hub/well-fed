@@ -383,7 +383,7 @@ describe('Пост', () => {
       for (const combo of generateCombos(c, { situation: meal, meal, limit: 100 }))
         for (const it of combo.items) {
           const name = c.products.find((p) => p.id === it.productId)!.name;
-          expect(name).not.toMatch(/куриц|говяд|индейк|творог|сырник|йогурт|кефир|омлет|лосос|треск/i);
+          expect(name).not.toMatch(/куриц|говяд|индейк|творог|сырник|йогурт|кефир|омлет|лосос|треск|уха|эсколар|копчен/i);
         }
   });
   it('в пост с рыбой рыба остаётся', () => {
