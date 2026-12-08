@@ -16,7 +16,8 @@ export type Role =
   | 'fruit'
   | 'bread'
   | 'dessert'
-  | 'drink';
+  | 'drink'
+  | 'treat'; // вредности: чипсы и т. п. — не рекомендуем, только для учёта
 
 export interface Per100 {
   kcal: number | null;

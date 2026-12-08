@@ -36,22 +36,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
     toast('Убрано из холодильника', () => update((d) => ({ ...d, fridge: [...d.fridge, f] })));
   };
 
-  return (
-    <div className="stack-l">
-      <div className="topbar"><span className="logo">Что есть дома</span>
-        <button className="icon-btn" aria-label="Добавить продукт в холодильник" onClick={() => setAddOpen(true)}><Icon name="plus" /></button>
-      </div>
-
-      {!items.length && (
-        <div className="card empty">
-          <p style={{ marginTop: 0 }}>Холодильник пуст. Когда отметишь покупку как «Купил» или «Оставил на потом», продукты появятся здесь.</p>
-          <button className="btn small" onClick={goShop}>Перейти в магазин</button>
-        </div>
-      )}
-
-      {items.length > 0 && (
-        <section>
-          {items.map((f) => {
+  const renderItem = (f: FridgeItem) => {
             const p = product(f.productId);
             const st = expiryState(f, today);
             return (
@@ -62,7 +47,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
                     {f.opened ? `Открыто, осталось ${Math.round(f.remainingGrams)} из ${f.packageWeight} г` : `${f.packageWeight} г`} · куплено {humanDate(f.purchasedAt, today)}
                   </div>
                   <div className="row wrap" style={{ marginTop: 6, gap: 6 }}>
-                    {st === 'unknown' && <span className="badge">срок не указан — посмотри на упаковке</span>}
+                    {st === 'unknown' && <span className="badge">срок не указан</span>}
                     {st === 'ok' && <span className="badge">годен до {humanDate(f.expiresAt!, today)}</span>}
                     {st === 'soon' && <span className="badge soon">съесть до {humanDate(f.expiresAt!, today)}</span>}
                     {st === 'expired' && <span className="badge soon">срок истёк — не рекомендую</span>}
@@ -76,9 +61,30 @@ export function Fridge({ goShop }: { goShop: () => void }) {
                 </div>
               </div>
             );
-          })}
-        </section>
+  };
+  const kindOf = (f: FridgeItem): 'main' | 'snacks' | 'treats' => {
+    const r = product(f.productId)?.role;
+    if (r === 'treat' || r === 'dessert') return 'treats';
+    if (r === 'fruit' || r === 'snack') return 'snacks';
+    return 'main';
+  };
+  const groups = { main: items.filter((f) => kindOf(f) === 'main'), snacks: items.filter((f) => kindOf(f) === 'snacks'), treats: items.filter((f) => kindOf(f) === 'treats') };
+  return (
+    <div className="stack-l">
+      <div className="topbar"><span className="logo">Что есть дома</span>
+        <button className="icon-btn" aria-label="Добавить продукт в холодильник" onClick={() => setAddOpen(true)}><Icon name="plus" /></button>
+      </div>
+
+      {!items.length && (
+        <div className="card empty">
+          <p style={{ marginTop: 0 }}>Холодильник пуст. Когда отметишь покупку как «Купил» или «Оставил на потом», продукты появятся здесь.</p>
+          <button className="btn small" onClick={goShop}>Перейти в магазин</button>
+        </div>
       )}
+
+      {groups.main.length > 0 && <section>{groups.main.map(renderItem)}</section>}
+      <FridgeGroup title="Перекусы" hint="Фрукты, орехи, батончики, хумус" items={groups.snacks} render={renderItem} />
+      <FridgeGroup title="Вредности" hint="Чипсы и сладкое — без осуждения, просто отдельно" items={groups.treats} render={renderItem} />
 
       {ideas.full.length > 0 && (
         <section className="stack">
@@ -160,5 +166,19 @@ function ExpirySheet({ item, onClose }: { item: FridgeItem; onClose: () => void 
         <button className="btn block" onClick={() => { update((d) => ({ ...d, fridge: d.fridge.map((f) => (f.id === item.id ? { ...f, expiresAt: date || null } : f)) })); onClose(); }}>Сохранить</button>
       </div>
     </Sheet>
+  );
+}
+
+function FridgeGroup({ title, hint, items, render }: { title: string; hint: string; items: FridgeItem[]; render: (f: FridgeItem) => React.ReactNode }) {
+  const [open, setOpen] = useState(false);
+  if (!items.length) return null;
+  return (
+    <section className="card" style={{ padding: 0 }}>
+      <button className="group-head" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <span className="grow" style={{ textAlign: 'left' }}><b>{title}</b> <span className="muted">· {items.length}</span><br /><span className="small muted">{hint}</span></span>
+        <Icon name="chevron" className={open ? 'chev open' : 'chev'} />
+      </button>
+      {open && <div style={{ padding: '0 8px 8px' }}>{items.map(render)}</div>}
+    </section>
   );
 }

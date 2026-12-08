@@ -395,3 +395,18 @@ describe('Пост', () => {
     expect(names.some((n) => /куриц|говяд|индейк/i.test(n))).toBe(false);
   });
 });
+
+describe('Хлеб, вредности и орехи', () => {
+  it('вредности не попадают в рекомендации, хлеб — тоже, орехи — горстью', () => {
+    const c = testCtx(testData(), 13);
+    for (const meal of ['breakfast', 'lunch', 'dinner', 'snack'] as const) {
+      const v = generateVariants(c, { situation: meal });
+      for (const combo of v.variants) for (const it of combo.items) {
+        const p = c.products.find((x) => x.id === it.productId)!;
+        expect(p.role).not.toBe('treat');
+        expect(p.role).not.toBe('bread');
+        if (/орех|миндал|кешью|семечк/i.test(p.name)) expect(it.grams).toBe(30);
+      }
+    }
+  });
+});

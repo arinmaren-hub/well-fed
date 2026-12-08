@@ -52,6 +52,8 @@ export function portionLabel(p: Product, grams: number): string {
   if (Math.abs(ratio - 0.5) < 0.02) return `половина упаковки, ${Math.round(grams)} г`;
   if (Math.abs(ratio - 2) < 0.02) return `2 упаковки, ${Math.round(grams)} г`;
   if (Math.abs(ratio - 1 / 3) < 0.02) return `треть упаковки, ${Math.round(grams)} г`;
+  const pc = pieceOf(p);
+  if (pc) { const n = Math.round((grams / pc.grams) * 2) / 2; if (n > 0 && Math.abs(n * pc.grams - grams) <= pc.grams * 0.1) return `${piecesLabel(n, pc.unit)}, ${Math.round(grams)} г`; }
   return `${Math.round(grams)} г`;
 }
 
@@ -61,6 +63,7 @@ export function pieceOf(p: Product): { unit: string; grams: number } | null {
   const m = p.name.match(/(\d+)\s*шт/);
   if (m && Number(m[1]) > 1) return { unit: 'шт', grams: Math.round(p.packageWeight / Number(m[1])) };
   if (/голубик|черник|малин|клубник|ягод/i.test(p.name)) return { unit: 'горсть', grams: 50 };
+  if (/орех|миндал|кешью|фундук|семечк/i.test(p.name)) return { unit: 'горсть', grams: 30 };
   return null;
 }
 

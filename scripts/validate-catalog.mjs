@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 
 const dir = new URL('../src/data/stores/', import.meta.url);
-const ROLES = ['meal', 'main', 'side', 'veg', 'salad', 'soup', 'sandwich', 'breakfast', 'dairy', 'snack', 'fruit', 'bread', 'dessert', 'drink'];
+const ROLES = ['meal', 'main', 'side', 'veg', 'salad', 'soup', 'sandwich', 'breakfast', 'dairy', 'snack', 'fruit', 'bread', 'dessert', 'drink', 'treat'];
 const MEALS = ['breakfast', 'lunch', 'dinner', 'snack'];
 const REL = ['verified', 'approximate', 'user', 'demo'];
 let errors = 0;

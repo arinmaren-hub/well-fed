@@ -182,3 +182,6 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
 .bar-row { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 10px; }
 .variant-item { overflow: hidden; }
 .remove-item { float: right; margin-left: 8px; width: 32px; height: 32px; margin-top: -4px; border: 0; border-radius: 999px; background: var(--wf-surface-2); color: var(--wf-text-2); font-size: 20px; line-height: 1; cursor: pointer; }
+.group-head { width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
+.chev { width: 22px; height: 22px; transform: rotate(90deg); transition: transform var(--wf-dur) var(--wf-ease); }
+.chev.open { transform: rotate(-90deg); }

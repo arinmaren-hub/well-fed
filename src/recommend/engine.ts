@@ -129,6 +129,8 @@ function portionOptions(p: Product): number[] {
   const opts = [w];
   if (p.portionable && w >= 250) opts.push(w / 2);
   if ((p.role === 'side' || p.role === 'veg') && p.portionable && w >= 300) opts.push(w / 2);
+  // Орехи и семечки — горсть (около 30 г), а не целая пачка
+  if (/орех|миндал|кешью|фундук|семечк/i.test(p.name)) return [30];
   return [...new Set(opts.map((g) => Math.round(g)))];
 }
 
@@ -162,9 +164,9 @@ export function compatible(products: Product[]): boolean {
 
 type Template = Role[];
 const TEMPLATES: Record<MealType, Template[]> = {
-  breakfast: [['breakfast'], ['breakfast', 'dairy'], ['breakfast', 'fruit'], ['dairy', 'fruit'], ['dairy', 'bread'], ['sandwich'], ['sandwich', 'dairy']],
-  lunch: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['salad', 'bread'], ['soup', 'sandwich'], ['soup', 'salad'], ['sandwich', 'dairy'], ['salad', 'main']],
-  dinner: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['soup', 'main'], ['salad', 'main'], ['salad', 'bread']],
+  breakfast: [['breakfast'], ['breakfast', 'dairy'], ['breakfast', 'fruit'], ['dairy', 'fruit'], ['sandwich'], ['sandwich', 'dairy']],
+  lunch: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['soup', 'sandwich'], ['soup', 'salad'], ['soup', 'veg'], ['sandwich', 'dairy'], ['salad', 'main']],
+  dinner: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['soup', 'main'], ['soup', 'veg'], ['salad', 'main']],
   snack: [['dairy'], ['fruit'], ['dairy', 'fruit'], ['snack'], ['dessert'], ['snack', 'fruit']],
 };
 
@@ -278,6 +280,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
 
   // Ситуации
   if (situation === 'tasty') score += products.some((p) => ['Горячие блюда', 'Десерты', 'Сырники', 'Морепродукты'].includes(p.category)) ? 8 : 0;
+  // Хлеб по возможности не предлагаем: сэндвичи — только если нет других хороших вариантов
+  if (products.some((p) => p.role === 'bread' || p.role === 'sandwich')) score -= 12;
   if (situation === 'sweet') score += products.some((p) => p.role === 'dessert' || p.category === 'Сырники') ? 10 : 0;
   if (situation === 'hungry') score += Math.min(10, grams / 60);
 
@@ -454,8 +458,8 @@ const COMPLEMENTS: Partial<Record<Role, Role[][]>> = {
   main: [['veg'], ['side'], ['side', 'veg']],
   meal: [['veg']],
   side: [['main'], ['main', 'veg']],
-  soup: [['bread'], ['sandwich']],
-  salad: [['main'], ['bread']],
+  soup: [['salad'], ['veg'], ['main']],
+  salad: [['main'], ['soup']],
   sandwich: [['soup'], ['veg']],
   breakfast: [['fruit']],
 };
