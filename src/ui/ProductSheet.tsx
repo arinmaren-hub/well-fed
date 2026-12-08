@@ -6,7 +6,9 @@ import { displayName, nutrientsFor, pieceOf, unitLabel } from '../domain/nutriti
 import { AmountInput } from './AmountInput';
 import { dislike, toggleFavorite } from '../domain/prefs';
 import { MEAL_LABEL } from '../domain/targets';
-import type { MealType, Product } from '../domain/types';
+import type { ComboItem, MealType, Product } from '../domain/types';
+import { CompleteSheet } from './CompleteSheet';
+import { servingOptions } from '../recommend/courses';
 import { storeName } from '../data/catalog';
 import { FiberLine, Macros, ReliabilityBadge } from './common';
 import { Icon } from './Icon';
@@ -37,6 +39,7 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
   const [portion, setPortion] = useState<Portion>(piece ? 'custom' : 'full');
   const [custom, setCustom] = useState(String(piece ? piece.grams : p.packageWeight));
   const [meal, setMeal] = useState<MealType>(currentMeal());
+  const [pair, setPair] = useState<ComboItem[] | null>(null);
   const frac = FRACTIONS.find((f) => f.id === portion);
   const grams = frac ? Math.max(1, Math.round(p.packageWeight * frac.k)) : Math.max(1, Number(custom) || 0);
   const n = nutrientsFor(p, grams);
@@ -102,10 +105,12 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
           )}
         </div>
         <div className="row wrap">
+          {!p.venue && p.role !== 'drink' && <button className="btn ghost small" onClick={() => setPair([{ productId: p.id, grams: portion === 'full' ? Math.min(p.packageWeight, servingOptions(p)[0] ?? p.packageWeight) : grams }])}>А с чем сочетать?</button>}
           <button className="btn ghost small" onClick={() => update((d) => ({ ...d, prefs: toggleFavorite(d.prefs, p.id) }))}><Icon name="heart" filled={fav} />{fav ? 'В любимом' : 'В любимое'}</button>
           <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, prefs: dislike(d.prefs, p.id) })); toast('Больше не буду это предлагать. Вернуть можно в настройках.'); onClose(); }}>Не люблю</button>
         </div>
       </div>
+      {pair && <CompleteSheet anchors={pair} onClose={() => setPair(null)} note="Сочетание — подсказка: наличие в магазине прямо сейчас не гарантировано." />}
     </Sheet>
   );
 }

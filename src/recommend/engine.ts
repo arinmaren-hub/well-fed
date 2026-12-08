@@ -20,6 +20,8 @@ export interface Ctx {
   fridge: FridgeItem[];
   today: string;
   hour: number;
+  /** Временно нет в магазине или заведении (на этот визит): не предлагать, но и не считать нелюбимым */
+  unavailable?: Set<string>;
 }
 
 export type Situation =
@@ -407,13 +409,18 @@ export interface GenerateOptions {
   templates?: Role[][];
   /** Только эти магазины или заведения (например, подбор внутри «Вкусно — и точка») */
   onlyStores?: string[];
+  /** Выбранное человеком: эти продукты берутся ровно в указанном весе («А с чем сочетать?», замена одного продукта) */
+  locked?: ComboItem[];
 }
 
 function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fridgeIds: Map<string, FridgeItem>): Product[] {
   return ctx.products.filter((p) => {
     if (p.role !== role) return false;
+    // Выбранное человеком не отсеиваем по приёму пищи и намерению, только по безопасности
+    if (opts.locked?.some((l) => l.productId === p.id)) return safety(p, ctx.profile, ctx.prefs).ok;
     if (opts.onlyStores && !opts.onlyStores.includes(p.store)) return false;
     if (opts.excludeProducts?.has(p.id)) return false;
+    if (ctx.unavailable?.has(p.id)) return false; // «нет в магазине» на этот визит
     if (ctx.prefs.notToday?.[p.id] === ctx.today) return false; // «Сегодня не хочется»
     if (opts.fridgeOnly && !fridgeIds.has(p.id)) return false;
     if (!plausibleNutrition(p)) return false;
@@ -475,7 +482,8 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
       }
       for (const p of trimmed[i]) {
         if (used.has(p.id)) continue;
-        for (const g of servingOptions(p, learned.get(p.id), opts.situation === 'hungry')) {
+        const lockedG = opts.locked?.find((l) => l.productId === p.id)?.grams;
+        for (const g of lockedG != null ? [lockedG] : servingOptions(p, learned.get(p.id), opts.situation === 'hungry')) {
           used.add(p.id);
           walk(i + 1, [...acc, { productId: p.id, grams: g }], used);
           used.delete(p.id);

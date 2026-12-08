@@ -5,7 +5,9 @@ import { humanDate, todayISO } from '../domain/dates';
 import { consumeFromFridge, expiryState, removeFromFridge, setRemaining, sortFridge, stockReviewCandidates } from '../domain/fridge';
 import { nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
-import type { FridgeItem, MealType } from '../domain/types';
+import type { ComboItem, FridgeItem, MealType } from '../domain/types';
+import { portionChoices } from '../recommend/complete';
+import { CompleteSheet } from '../ui/CompleteSheet';
 import { complementIdeas, generateCombos, situationMeal } from '../recommend/engine';
 import { shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
@@ -168,6 +170,7 @@ function StockSheet({ item, onClose }: { item: FridgeItem; onClose: () => void }
   const today = todayISO();
   const [date, setDate] = useState(item.expiresAt ?? '');
   const [grams, setGrams] = useState(String(Math.round(item.remainingGrams)));
+  const [pair, setPair] = useState<ComboItem[] | null>(null);
   const name = p ? shortName(p) : item.name;
   const unit = unitLabel(p ?? item);
   const gone = (text: string) => { commit((d) => ({ ...d, fridge: removeFromFridge(d.fridge, item.id) }), text); onClose(); };
@@ -187,12 +190,14 @@ function StockSheet({ item, onClose }: { item: FridgeItem; onClose: () => void }
           <button className="btn secondary" onClick={() => gone('Убрала: этого уже нет дома')}>Этого уже нет дома</button>
         </div>
         <p className="tiny muted" style={{ margin: 0 }}>Выброшенное не считается съеденным и не попадает в дневник.</p>
+        {p && p.role !== 'drink' && item.remainingGrams > 0 && <button className="btn ghost block" onClick={() => setPair([{ productId: p.id, grams: Math.min(Math.round(item.remainingGrams), portionChoices(p)[0] ?? Math.round(item.remainingGrams)) }])}>А с чем сочетать?</button>}
         <label className="field">Годен до
           <input autoComplete="off" className="input" type="date" name="wf-expiry" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
         <p className="tiny muted" style={{ margin: 0 }}>Посмотри дату на упаковке. Если не знаешь, оставь пустым, я ничего не буду выдумывать.</p>
         <button className="btn block" onClick={() => { commit((d) => ({ ...d, fridge: d.fridge.map((f) => (f.id === item.id ? { ...f, expiresAt: date || null, expiresApprox: false } : f)) }), 'Сохранила срок'); onClose(); }}>Сохранить срок</button>
       </div>
+      {pair && <CompleteSheet anchors={pair} onClose={() => setPair(null)} />}
     </Sheet>
   );
 }

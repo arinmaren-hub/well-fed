@@ -1,0 +1,66 @@
+// Браузерная проверка дополнения блюд и замен (после сборки, сервер как у smoke-test.mjs).
+// «Нет в магазине» меняет только один продукт; «А с чем сочетать?» из карточки товара; «Что из этого приготовить» в корзине.
+import { chromium } from 'playwright-core';
+
+const URL = process.env.URL ?? 'http://localhost:4173/well-fed/';
+const errors = [];
+const log = (...a) => console.log('•', ...a);
+const browser = await chromium.launch({ channel: 'chrome' });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', hasTouch: true, isMobile: true });
+const page = await ctx.newPage();
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+
+await page.goto(URL);
+await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByLabel('Возраст').fill('35');
+await page.getByLabel('Рост, см').fill('178');
+await page.getByLabel('Текущий вес, кг').fill('100');
+await page.getByLabel('К чему идём, кг').fill('80');
+await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByLabel('Калорийность, ккал в сутки').fill('2000');
+await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByRole('button', { name: 'Готово' }).click();
+
+// 1. «Нет в магазине»: меняется один продукт
+await page.getByRole('button', { name: 'Что мне поесть?' }).click();
+await page.getByRole('button', { name: 'Хочу пообедать' }).click();
+const card = page.locator('.variant').first();
+await card.waitFor();
+const names = async () => (await card.locator('li.variant-item').allTextContents()).map((t) => t.replace(/[⋯×]/g, '').trim());
+const before = await names();
+await card.getByRole('button', { name: /Действия с «.*»/ }).first().click();
+await page.getByRole('button', { name: /Нет в магазине/ }).click();
+await page.waitForTimeout(400);
+const after = await names();
+const changed = before.filter((n, k) => after[k] !== n).length;
+log('До:', before.join(' | '));
+log('После «Нет в магазине»:', after.join(' | '));
+if (after.length !== before.length) errors.push('после «Нет в магазине» изменилось число продуктов');
+if (changed !== 1) errors.push(`после «Нет в магазине» изменилось продуктов: ${changed}, ожидался 1`);
+
+// 2. «Изменить порцию»
+await card.getByRole('button', { name: /Действия с «.*»/ }).first().click();
+await page.getByRole('button', { name: /Изменить порцию/ }).click();
+const chips = page.getByRole('group', { name: 'Порция' }).getByRole('button');
+log('Вариантов порции:', await chips.count());
+await chips.first().click();
+await page.waitForTimeout(300);
+
+// 3. «А с чем сочетать?» из карточки товара в магазине
+await page.goto(URL + '#/shop');
+await page.getByRole('searchbox').first().fill('котлеты из говядины паровые');
+await page.waitForTimeout(400);
+await page.locator('.product').first().click();
+await page.getByRole('button', { name: 'А с чем сочетать?' }).click();
+await page.getByRole('heading', { name: 'А с чем сочетать?' }).waitFor();
+await page.getByRole('dialog').last().getByRole('group', { name: 'Приём пищи' }).getByRole('button', { name: 'Обед' }).click();
+await page.waitForTimeout(400);
+const v = page.locator('.sheet .variant, [role="dialog"] .variant').first();
+const ok = await v.isVisible().catch(() => false);
+log('«А с чем сочетать?» показал вариант:', ok, ok ? (await v.locator('li.variant-item').allTextContents()).join(' | ') : await page.locator('[role="dialog"] .tip').last().textContent());
+if (!ok) errors.push('«А с чем сочетать?» не показал сочетание к котлетам');
+
+await browser.close();
+if (errors.length) { console.log('ОШИБКИ:\n' + errors.join('\n')); process.exit(1); }
+console.log('Проверка дополнения блюд пройдена');

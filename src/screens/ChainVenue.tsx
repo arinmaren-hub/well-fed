@@ -7,9 +7,11 @@ import { chosen } from '../domain/prefs';
 import { comboHabits, entryKey, habits } from '../recommend/habits';
 import { wordScore } from '../domain/search';
 import { MEAL_LABEL } from '../domain/targets';
-import type { MealType } from '../domain/types';
+import type { ComboItem, MealType } from '../domain/types';
+import { markUnavailable } from '../recommend/complete';
+import { CompleteSheet } from '../ui/CompleteSheet';
 import {
-  comboTips, lineInfo, venueAllergyNote, mealTarget, productFor, suggestOrders, totals, variantLabel, variantNut,
+  chainStore, comboTips, lineInfo, venueAllergyNote, mealTarget, productFor, suggestOrders, totals, variantLabel, variantNut,
   type ChainItem, type ChainVenue, type Line, type LineInfo,
 } from '../recommend/venueCombo';
 
@@ -50,7 +52,7 @@ const itemKcal = (i: ChainItem) => {
 };
 
 export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => void }) {
-  const { ctx, products, data, update, commit } = useStore();
+  const { ctx, products, data, update, commit, toast, product } = useStore();
   const allergies = data.profile?.allergies ?? [];
   const draft = data.mealDrafts?.[venue.id];
   const [help, setHelp] = useState(false);
@@ -63,10 +65,11 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
   const [q, setQ] = useState('');
   const [item, setItem] = useState<ChainItem | null>(null);
   const [vi, setVi] = useState(0);
+  const [pair, setPair] = useState<ComboItem[] | null>(null);
 
   const c = ctx();
   const target = mealTarget(c, meal);
-  const suggestions = useMemo(() => (help ? suggestOrders(c, venue, meal, seed) : null), [help, meal, seed, venue]); // eslint-disable-line react-hooks/exhaustive-deps
+  const suggestions = useMemo(() => (help ? suggestOrders(c, venue, meal, seed) : null), [help, meal, seed, venue, data.availability]); // eslint-disable-line react-hooks/exhaustive-deps
   const infos = lines.map((l) => lineInfo(venue, l)).filter(Boolean) as LineInfo[];
   const sum = totals(infos);
   // Одинаковые позиции показываем одной строкой с количеством (две котлеты — «2 шт.», а не две строки)
@@ -170,7 +173,9 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
               <article key={v.key} className="card stack" style={{ gap: 8 }}>
                 {idx === 0 && <span className="tiny muted">Лучший вариант</span>}
                 <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
-                  {li.map((l) => <li key={l.item.id + l.variant.productId}>{l.item.name}{variantLabel(l.variant) ? <span className="muted"> · {variantLabel(l.variant)}</span> : null}</li>)}
+                  {li.map((l) => <li key={l.item.id + l.variant.productId}>{l.item.name}{variantLabel(l.variant) ? <span className="muted"> · {variantLabel(l.variant)}</span> : null}
+                    {l.variant.productId && <button className="btn ghost small" style={{ marginLeft: 6, padding: '0 6px', minHeight: 0 }} aria-label={`Нет в наличии: ${l.item.name}`}
+                      onClick={() => { const prev = data.availability; update((d) => markUnavailable(d, chainStore(venue), l.variant.productId!)); toast('Отметила: сейчас нет. Подберу без этого', () => update((d) => ({ ...d, availability: prev }))); }}>нет в наличии</button>}</li>)}
                 </ul>
                 <div className="row between"><b>{kcalText(t.kmin, t.kmax)}</b><span className="small muted">белок ≈ {r0(t.protein)} г</span></div>
                 {v.reasons[0] && <div className="tiny muted">{v.reasons.filter((x) => !x.startsWith('Можно взять'))[0] ?? ''}</div>}
@@ -237,6 +242,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
                   <button className="btn" disabled={!canLog} onClick={() => { const li = lineInfo(venue, { itemId: item.id, v: vi }); if (li) logAll([li], false); }}>{ateLabel(item)}</button>
                   <button className="btn secondary" disabled={!canLog} onClick={() => { addLine({ itemId: item.id, v: vi }); setItem(null); }}>В трапезу</button>
                 </div>
+                {variant.productId && item.role !== 'drink' && <button className="btn ghost small" onClick={() => setPair([{ productId: variant.productId!, grams: product(variant.productId!)?.packageWeight ?? 0 }])}>А с чем сочетать?</button>}
               </div>
             )}
           </div>
@@ -283,6 +289,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
           </div>
         </Sheet>
       )}
+      {pair && <CompleteSheet anchors={pair} onlyStore={chainStore(venue)} onClose={() => setPair(null)} note="Наличие блюд в заведении прямо сейчас не гарантировано." />}
     </div>
   );
 }

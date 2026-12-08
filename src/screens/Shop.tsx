@@ -7,7 +7,8 @@ import { uid } from '../domain/dates';
 import { nutrientsFor, portionLabel } from '../domain/nutrition';
 import { searchProducts } from '../domain/search';
 import { MEAL_LABEL } from '../domain/targets';
-import type { CartLine, MealType, Product } from '../domain/types';
+import type { CartLine, ComboItem, MealType, Product } from '../domain/types';
+import { mealsFromCart, newVisit, unavailableSet } from '../recommend/complete';
 import { analyzeCart, SCENARIO_LABEL, type CartScenario } from '../recommend/cart';
 import { canHeat, generateCombos } from '../recommend/engine';
 import { FiberLine, Macros, shortName } from '../ui/common';
@@ -140,6 +141,12 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
         </button>
       )}
       <SearchBox value={q} onChange={setQ} placeholder="Сырники, лосось, лазанья…" />
+      {(() => { const n = unavailableSet(data).size; return n > 0 && (
+        <div className="row between small muted" style={{ gap: 8 }}>
+          <span>Не предлагаю {n} {n % 10 === 1 && n % 100 !== 11 ? 'товар' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'товара' : 'товаров'}, которых сейчас нет в магазине.</span>
+          <button className="btn ghost small" onClick={() => { const prev = data.availability; update(newVisit); toast('Новый поход: снова предлагаю всё', () => update((d) => ({ ...d, availability: prev }))); }}>Новый поход</button>
+        </div>
+      ); })()}
       {home ? (
         <div className="chips">{MINE.map((f) => <button key={f.id} className="chip" onClick={() => setFilter(f.id)}>{f.label}</button>)}</div>
       ) : (
@@ -231,6 +238,7 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
   const a = analyzeCart(ctx(), analysisLines, scenario, meal, days);
   const setLine = (key: string, f: (l: Line) => Line | null) => setLines((ls) => ls.map((l) => (l.key === key ? f(l) : l)).filter(Boolean) as Line[]);
   const finish = (msg: string) => { setLines(() => []); onClose(); toast(msg); };
+  const [cooking, setCooking] = useState(false);
 
   return (
     <Sheet title="Корзина" onClose={onClose}>
@@ -295,6 +303,13 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
                 }}>{s.kind === 'replace' ? 'Заменить' : s.kind === 'portion' ? 'Взять половину' : 'Добавить'}</button>
               </div>
             ))}
+            {lines.length > 1 && (
+              <details onToggle={(e) => setCooking((e.target as HTMLDetailsElement).open)}>
+                <summary>Что из этого приготовить</summary>
+                {cooking && <CartMeals lines={lines.map((l) => ({ productId: l.productId, grams: l.packs * product(l.productId)!.packageWeight }))}
+                  onAdd={(items) => { setLines((ls) => [...ls, ...items.filter((it) => !ls.some((l) => l.productId === it.productId)).map((it) => ({ key: uid(), productId: it.productId, packs: 1, grams: it.grams }))]); toast('Добавила недостающее в корзину'); }} />}
+              </details>
+            )}
             <hr className="divider" />
             <div className="grid2">
               <button className="btn" onClick={() => {
@@ -311,5 +326,29 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
         )}
       </div>
     </Sheet>
+  );
+}
+
+/** Блюда из выбранного: несколько приёмов пищи, сначала из корзины и того, что дома. Ничего не записывает. */
+function CartMeals({ lines, onAdd }: { lines: ComboItem[]; onAdd: (items: ComboItem[]) => void }) {
+  const { ctx, product } = useStore();
+  const r = useMemo(() => mealsFromCart(ctx(), lines), [ctx, lines.map((l) => l.productId + l.grams).join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const FROM = { selected: 'в корзине', home: 'есть дома', buy: 'докупить' } as const;
+  return (
+    <div className="stack" style={{ marginTop: 8 }}>
+      {r.note && <p className="tip" style={{ margin: 0 }}>{r.note}</p>}
+      {r.meals.map((m, k) => (
+        <div key={k} className="card">
+          <b>{MEAL_LABEL[m.meal]}</b> <span className="small muted">≈ {Math.round(m.kcal)} ккал · {Math.round(m.protein)} г белка</span>
+          <ul className="small" style={{ margin: '6px 0 0', paddingLeft: 18 }}>
+            {m.items.map((i) => { const p = product(i.productId); return p ? <li key={i.productId}>{shortName(p)} <span className="muted">{portionLabel(p, i.grams)}</span> <span className={`badge${i.from === 'home' ? ' home' : ''}`}>{FROM[i.from]}</span></li> : null; })}
+          </ul>
+        </div>
+      ))}
+      {r.leftover.length > 0 && <p className="small muted" style={{ margin: 0 }}>Без пары остались: {r.leftover.join(', ')}.</p>}
+      {r.buy.length > 0 ? <button className="btn small secondary" onClick={() => onAdd(r.buy)}>Добавить недостающее в корзину</button>
+        : r.meals.length > 0 && <p className="small muted" style={{ margin: 0 }}>Докупать ничего не нужно.</p>}
+      <p className="tiny muted" style={{ margin: 0 }}>Это план: в дневник и холодильник ничего не попадёт, пока не отметишь «Куплено» или «Съедено». Наличие в магазине не гарантировано.</p>
+    </div>
   );
 }

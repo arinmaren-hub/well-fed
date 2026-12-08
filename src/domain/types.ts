@@ -258,6 +258,8 @@ export interface AppData {
   cart?: CartLine[];
   /** Черновики «Собрать трапезу» в заведениях: по id заведения. Не влияют на КБЖУ, пока не нажали «Уже съел». */
   mealDrafts?: Record<string, MealDraft>;
+  /** Временно недоступные продукты на текущий визит */
+  availability?: Availability;
   /** Главный экран: «Скрыть» (время по ключу карточки) и ответы на «Сегодня уже была еда?» */
   home?: HomeState;
   /** Заведения: избранные и когда открывали последний раз (id → ISO-время) */
@@ -273,6 +275,9 @@ export interface DrinkConfig { size: number | null; milk: string | null; addons:
 export interface VenuePrefs { favorites: string[]; recent: Record<string, string>; visits?: Record<string, number> }
 
 export interface HomeState { dismissed: Record<string, string>; askedOn?: string; notEatenOn?: string }
+
+/** «Нет в магазине / в наличии» на этот визит: не вкус, а наличие. Сбрасывается при новом визите, смене магазина или через 4 часа. */
+export interface Availability { scope: string; since: string; ids: string[] }
 
 export interface MealDraft { lines: { itemId: string; v: number }[]; meal: MealType; updatedAt: string }
 

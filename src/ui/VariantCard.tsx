@@ -7,6 +7,7 @@ import { todayISO } from '../domain/dates';
 import type { ComboItem, MealType } from '../domain/types';
 import { TIER_LABEL, type Combo, type Tier } from '../recommend/engine';
 import { alternativesFor } from '../recommend/planner';
+import { markUnavailable, portionChoices, replaceComponent } from '../recommend/complete';
 import { FiberLine, Macros, shortName } from './common';
 import { Icon } from './Icon';
 import { HeatingInfo } from './ProductSheet';
@@ -21,8 +22,21 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
   const [dislikeMode, setDislikeMode] = useState<false | 'today' | 'never'>(false);
   const [chosenState, setChosen] = useState(false);
   const [more, setMore] = useState(false);
+  const [itemMenu, setItemMenu] = useState<string | null>(null);
+  const [portionFor, setPortionFor] = useState<string | null>(null);
+  const [rejected, setRejected] = useState<Set<string>>(new Set()); // «Хочу другое» — только в этом варианте, не вкус
+  const replaceAt = (k: number, extra: Set<string>, unavailable?: Set<string>) => {
+    if (!onChange) return;
+    const c = ctx();
+    const r = replaceComponent({ ...c, unavailable: new Set([...(c.unavailable ?? []), ...(unavailable ?? [])]) }, combo.items, k, meal, new Set([...rejected, ...extra]));
+    onChange(r.items);
+    if (r.note) toast(r.note);
+  };
+
   const items = combo.items.map((i) => ({ i, p: product(i.productId)! })).filter((x) => x.p);
   const ids = combo.items.map((i) => i.productId);
+  const menuItem = items.find(({ p }) => p.id === itemMenu);
+  const portionItem = items.find(({ p }) => p.id === portionFor);
   const allFav = ids.every((id) => data.prefs.favorites.includes(id));
   const [logged, setLogged] = useState(false); // защита от двойного нажатия: один вариант записывается один раз
   const logIt = () => { if (logged) return; setLogged(true); commit((d) => logCombo(d, combo.items, meal, product), undefined, `combo:${todayISO()}:${meal}:${combo.key}`); };
@@ -44,9 +58,9 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
       <ul>
         {items.map(({ i, p }) => (
           <li key={p.id} className="variant-item">
-            {onChange && items.length > 1 && (
-              <button className="remove-item" aria-label={`Убрать «${shortName(p)}» из варианта`} title="Не хочу это сейчас"
-                onClick={() => { onChange(combo.items.filter((x) => x.productId !== p.id)); toast(`Без «${shortName(p)}»`); }}>×</button>
+            {onChange && (
+              <button className="remove-item" aria-label={`Действия с «${shortName(p)}»`} title="Нет в наличии, другое, порция"
+                onClick={() => setItemMenu(p.id)}>⋯</button>
             )}
             <span>
               {shortName(p)} <span className="muted small">{portionLabel(p, i.grams)}</span>
@@ -99,6 +113,51 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
               <Action title="Съедено" hint="Запишу в дневник на сегодня."
                 onClick={() => { setMore(false); logIt(); }} />
             )}
+          </div>
+        </Sheet>
+      )}
+
+      {menuItem && onChange && (() => {
+        const { p } = menuItem;
+        const k = combo.items.findIndex((x) => x.productId === p.id);
+        const home = combo.fromFridge.includes(p.id);
+        return (
+          <Sheet title={shortName(p)} onClose={() => setItemMenu(null)}>
+            <div className="stack">
+              {!home && (
+                <Action title={p.venue ? 'Нет в наличии' : 'Нет в магазине'} hint="Заменю только это. До конца визита не буду это предлагать; на вкусы не влияет."
+                  onClick={() => {
+                    const prev = data.availability;
+                    update((d) => markUnavailable(d, p.store, p.id));
+                    setItemMenu(null);
+                    replaceAt(k, new Set(), new Set([p.id]));
+                    toast('Отметила: сейчас нет в наличии', () => update((d) => ({ ...d, availability: prev })));
+                  }} />
+              )}
+              <Action title="Хочу другое" hint="Заменю только это на подходящее к остальному. Остальное в варианте не изменится."
+                onClick={() => { setItemMenu(null); setRejected((s) => new Set([...s, p.id])); replaceAt(k, new Set([p.id])); }} />
+              <Action title="Изменить порцию" hint={`Сейчас ${portionLabel(p, combo.items[k].grams)}. Пересчитаю КБЖУ.`}
+                onClick={() => { setItemMenu(null); setPortionFor(p.id); }} />
+              {items.length > 1 && (
+                <button className="product" style={{ border: 0, textAlign: 'left', cursor: 'pointer', width: '100%' }} aria-label={`Убрать «${shortName(p)}» из варианта`}
+                  onClick={() => { setItemMenu(null); onChange(combo.items.filter((x) => x.productId !== p.id)); toast(`Без «${shortName(p)}»`); }}>
+                  <div className="grow"><div className="name">Убрать</div><div className="meta">Без этого продукта; остальное останется.</div></div>
+                </button>
+              )}
+            </div>
+          </Sheet>
+        );
+      })()}
+
+      {portionItem && onChange && (
+        <Sheet title={`Порция: ${shortName(portionItem.p)}`} onClose={() => setPortionFor(null)}>
+          <div className="chips wrap" role="group" aria-label="Порция">
+            {portionChoices(portionItem.p).map((g) => {
+              const cur = combo.items.find((x) => x.productId === portionItem.p.id)!.grams;
+              return <button key={g} className="chip" aria-pressed={cur === g} onClick={() => { onChange(combo.items.map((x) => (x.productId === portionItem.p.id ? { ...x, grams: g } : x))); setPortionFor(null); }}>
+                {portionLabel(portionItem.p, g)} · {Math.round(nutrientsFor(portionItem.p, g).kcal)} ккал
+              </button>;
+            })}
           </div>
         </Sheet>
       )}

@@ -57,7 +57,7 @@ const favFill = await page.locator('.fav-btn.on svg').first().getAttribute('fill
 log('Сердечко после добавления в избранное:', favFill);
 if (favFill !== 'currentColor') errors.push('сердечко не заполнилось');
 const before = await page.locator('.variant').first().locator('li.variant-item').count();
-if (before > 1) { await page.getByRole('button', { name: /Убрать «.*» из варианта/ }).first().click(); const after = await page.locator('.variant').first().locator('li.variant-item').count(); log('Убрать продукт из варианта:', before, '→', after); if (after !== before - 1) errors.push('крестик не убрал продукт'); }
+if (before > 1) { await page.getByRole('button', { name: /Действия с «.*»/ }).first().click(); await page.getByRole('button', { name: /Нет в магазине|Нет в наличии/ }).first().waitFor(); await page.getByRole('button', { name: /Убрать «.*» из варианта/ }).first().click(); const after = await page.locator('.variant').first().locator('li.variant-item').count(); log('Убрать продукт из варианта:', before, '→', after); if (after !== before - 1) errors.push('крестик не убрал продукт'); }
 await page.getByRole('button', { name: 'Ещё…' }).first().click();
 await page.getByText('Хочу другое', { exact: true }).waitFor();
 await shot('03b-more-actions-dark');

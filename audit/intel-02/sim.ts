@@ -17,12 +17,13 @@ import { goalReview, movingAverage } from '../../src/domain/progress';
 import { MEAL_SHARE, mealSlots, suggestTargets } from '../../src/domain/targets';
 import type { AppData, ComboItem, DiaryEntry, MealType, Plan, Product } from '../../src/domain/types';
 import { analyzeCart } from '../../src/recommend/cart';
-import { basesOf, compatible, complementIdeas, fridgeMap, generateCombos, generateVariants, productIndex, situationMeal, type Combo, type Ctx, type Situation } from '../../src/recommend/engine';
+import { basesOf, compatible, complementIdeas, fridgeMap, generateCombos, generateVariants, productIndex, safety, situationMeal, type Combo, type Ctx, type Situation } from '../../src/recommend/engine';
 import { toggleAway, moveToNextDay, spoilsBy } from '../../src/recommend/flexPlan';
 import { habits } from '../../src/recommend/habits';
 import { homeCard } from '../../src/recommend/homeCard';
 import { generatePlan, planDayTotals, replaceMeal, shoppingList } from '../../src/recommend/planner';
 import { chains, comboTips, lineInfo, suggestOrders, type ChainVenue, type Line } from '../../src/recommend/venueCombo';
+import { completeMeal, replaceComponent, selectionSufficient } from '../../src/recommend/complete';
 import { APPETIZER, auditAllergy, auditCompositionKnown, auditDiet, flavorOf, isDessertLike, plausiblePortionMax, SWEET_NAME, SWEET_ROLES } from './oracle';
 import type { Persona } from './personas';
 
@@ -269,6 +270,40 @@ export function simulate(persona: Persona, seed: number, R: Recorder, opts: { pe
     if (tag.startsWith('on:') || tag.startsWith('off:')) R.push(`${tag.split(':')[0]}day:${persona.id}:${R.day}`, liked);
   };
 
+
+  // ----- Дополнение блюд и замены (задача «А с чем сочетать?», включено в аудит) -----
+  const completionChecks = (best: Combo, ctx: Ctx, day: number, date: string, min: number, meal: MealType) => {
+    const w = where(day, date, min);
+    const ex = best.items[0].productId;
+    // «Нет в магазине» для одного продукта: остальное без изменений, исключённое не возвращается
+    const rr = R.time('replaceComponent', () => replaceComponent(ctx, best.items, 0, meal, new Set([ex])));
+    const rest = best.items.slice(1);
+    R.check('12 Completion', 'substitution-preserves-rest', rest.every((i) => rr.items.some((x) => x.productId === i.productId && x.grams === i.grams)), () => ({ ...w, severity: 'high', input: { items: best.items }, expected: 'Остальные продукты и порции не меняются', actual: rr.items.map((i) => `${P(i.productId)!.name} ${i.grams}`).join(' + '), source: 'complete.ts replaceComponent()', fix: '' }));
+    R.check('12 Completion', 'substitution-respects-exclusion', !rr.items.some((i) => i.productId === ex), () => ({ ...w, severity: 'high', input: { ex }, expected: 'Исключённый продукт не возвращается', actual: P(ex)!.name, source: 'complete.ts replaceComponent()', fix: '' }));
+    if (rr.replaced && rr.combo) checkCombo(rr.combo, ctx, { day, date, min, request: 'substitute', intent: 'meal', meal, source: 'complete.ts replaceComponent()' });
+    // Несколько «нет в наличии» за визит: не предлагаются повторно
+    const gone = new Set(best.items.map((i) => i.productId));
+    const again = R.time('generateVariants', () => generateVariants({ ...ctx, unavailable: gone }, { situation: meal, meal }));
+    R.check('12 Completion', 'unavailable-not-offered', again.variants.every((v) => v.items.every((i) => !gone.has(i.productId))), () => ({ ...w, severity: 'high', input: { gone: [...gone] }, expected: 'Отмеченное «нет в наличии» не предлагается до конца визита', actual: again.variants.flatMap((v) => v.items).filter((i) => gone.has(i.productId)).map((i) => P(i.productId)!.name).join(', '), source: 'engine.ts poolFor() ctx.unavailable', fix: '' }));
+    // «А с чем сочетать?» к основному блюду из лучшего варианта
+    const main = best.items.find((i) => ['main', 'meal', 'soup'].includes(P(i.productId)!.role));
+    if (main) {
+      const cr = R.time('completeMeal', () => completeMeal(ctx, [main], { meal }));
+      const suff = selectionSufficient(ctx, [main], meal);
+      R.check('12 Completion', 'anchor-no-upsell-when-sufficient', !suff || cr.combos.length === 0, () => ({ ...w, severity: 'medium', input: { anchor: main }, expected: 'Если выбранного достаточно — ничего не добавлять', actual: cr.combos[0]?.items.map((i) => P(i.productId)!.name).join(' + ') ?? '', source: 'complete.ts completeMeal()', fix: '' }));
+      for (const c of cr.combos.slice(0, 1)) {
+        R.check('12 Completion', 'anchor-preserved', c.items.some((i) => i.productId === main.productId && i.grams === main.grams), () => ({ ...w, severity: 'high', input: { anchor: main }, expected: 'Выбранное остаётся в выбранной порции', actual: c.items.map((i) => `${P(i.productId)!.name} ${i.grams}`).join(' + '), source: 'complete.ts completeMeal()', fix: '' }));
+        checkCombo(c, ctx, { day, date, min, request: 'anchor', intent: 'meal', meal, source: 'complete.ts completeMeal()' });
+      }
+    }
+    // Только напиток: еду не добавлять
+    const drink = ctx.products.find((p) => p.role === 'drink' && !p.venue && safety(p, ctx.profile, ctx.prefs).ok);
+    if (drink) {
+      const dr = completeMeal(ctx, [{ productId: drink.id, grams: drink.packageWeight }], { meal });
+      R.check('12 Completion', 'anchor-beverage-no-food', dr.combos.length === 0, () => ({ ...w, severity: 'critical', input: { drink: drink.name }, expected: 'К напитку еда не добавляется', actual: dr.combos[0]?.items.map((i) => P(i.productId)!.name).join(' + ') ?? '', source: 'complete.ts completeMeal()', fix: '' }));
+    }
+  };
+
   // ----- съесть (с учётом записи и неточностей) -----
   const eat = (day: number, date: string, min: number, items: ComboItem[], meal: MealType, logged: boolean, viaVenue = false) => {
     setClock(date, min);
@@ -343,6 +378,7 @@ export function simulate(persona: Persona, seed: number, R: Recorder, opts: { pe
     for (const v of res.variants) checkCombo(v, ctx, { day, date, min, request: `whatToEat:${situation}`, intent, meal, source: 'generateVariants' });
     // «Один лучший вариант» в интерфейсе: для голодного сытный, иначе сбалансированный
     const best = intent === 'hungry' ? res.variants[res.variants.length - 1] : (res.variants.find((v) => v.tier === 'balanced') ?? res.variants[0]);
+    if (best && (meal === 'lunch' || meal === 'dinner') && intent === 'meal' && day % 3 === 0) completionChecks(best, ctx, day, date, min, meal);
     if (best) {
       sample(best, ctx, day, date, min, `whatToEat:${situation}`, meal, mb.kcal, best.tier);
       const key = `${situation}`;

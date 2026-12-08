@@ -1,3 +1,4 @@
+import { unavailableSet } from '../recommend/complete';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { catalogProducts } from '../data/catalog';
 import { loadVenueData, onVenueData, venueData } from '../data/venueRegistry';
@@ -139,7 +140,7 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
   const product = useCallback((id: string) => map.get(id), [map]);
   const ctx = useCallback((): Ctx => {
     const now = new Date();
-    return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: data.fridge, today: todayISO(now), hour: now.getHours() };
+    return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: data.fridge, today: todayISO(now), hour: now.getHours(), unavailable: unavailableSet(data, now) };
   }, [products, data]);
   const toast = useCallback((text: string, undo?: () => void) => {
     const t = { id: Date.now() + Math.random(), text, undo };
