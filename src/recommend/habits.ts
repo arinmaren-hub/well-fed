@@ -1,6 +1,6 @@
 // Привычки (сводная спецификация §4): только подтверждённые записи «съел», не покупки и не планы.
 // Привычка — не меньше 3 разных дней за последние 30. В любимое ничего само не добавляется.
-import { daysBetween } from '../domain/dates';
+import { dayTimeKey, daysBetween } from '../domain/dates';
 import type { DiaryEntry } from '../domain/types';
 
 export const HABIT_MIN_DAYS = 3;
@@ -19,7 +19,7 @@ export function habits(diary: DiaryEntry[], today: string, filter: (e: DiaryEntr
     const k = entryKey(e);
     const x = by.get(k) ?? { days: new Set<string>(), last: e };
     x.days.add(e.date);
-    if (`${e.date} ${e.time}` >= `${x.last.date} ${x.last.time}`) x.last = e;
+    if (dayTimeKey(e.date, e.time) >= dayTimeKey(x.last.date, x.last.time)) x.last = e;
     by.set(k, x);
   }
   return [...by.entries()]

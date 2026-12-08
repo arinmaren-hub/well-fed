@@ -2,7 +2,7 @@ import { unavailableSet } from '../recommend/complete';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { catalogProducts } from '../data/catalog';
 import { loadVenueData, onVenueData, venueData } from '../data/venueRegistry';
-import { todayISO, uid } from '../domain/dates';
+import { setDayStartHour, todayISO, uid } from '../domain/dates';
 import { DEDUPE_MS, forgetTx, isDuplicate, rememberTx, transaction } from './transaction';
 import type { AppData, Product } from '../domain/types';
 import { ConflictError, loadData, localRev, onOtherTabSaved, saveData, storedRev } from '../db/storage';
@@ -36,6 +36,8 @@ const StoreCtx = createContext<StoreValue | null>(null);
 
 export function StoreProvider({ initial, children }: { initial: AppData; children: ReactNode }) {
   const [data, setData] = useState(initial);
+  // Начало суток приложения: читается всеми расчётами «сегодня» синхронно, до отрисовки экранов
+  setDayStartHour(data.settings.dayStartHour);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [saveError, setSaveError] = useState<false | 'quota' | 'other'>(false);
   /** Данные изменены в другой вкладке или в установленном приложении */

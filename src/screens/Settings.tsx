@@ -4,8 +4,8 @@ import { useStore } from '../app/store';
 import { THEME_LABEL } from '../app/theme';
 import { allStores, catalogVersion } from '../data/catalog';
 import { downloadBackup, MAX_BACKUP_BYTES, parseBackup } from '../domain/backup';
-import { emptyData } from '../domain/data';
-import { todayISO } from '../domain/dates';
+import { emptyData, rebaseDayStart } from '../domain/data';
+import { DAY_START_OPTIONS, DEFAULT_DAY_START, todayISO } from '../domain/dates';
 import { resetLearning, undislike } from '../domain/prefs';
 import { defaultMilestones } from '../domain/targets';
 import type { AppData, Product, Profile, ThemeMode } from '../domain/types';
@@ -87,6 +87,20 @@ export function Settings({ onBack }: { onBack: () => void }) {
             <button key={t} aria-pressed={data.settings.theme === t} onClick={() => update((d) => ({ ...d, settings: { ...d.settings, theme: t } }))}>{THEME_LABEL[t]}</button>
           ))}
         </div>
+      </section>
+
+      <section className="stack" style={{ gap: 6 }}>
+        <label className="row" style={{ justifyContent: 'space-between', gap: 12 }}>
+          <span>Новый день начинается в</span>
+          <select className="input" style={{ width: 'auto' }} aria-label="Начало дня" value={data.settings.dayStartHour ?? DEFAULT_DAY_START}
+            onChange={(e) => {
+              const to = Number(e.target.value);
+              update((d) => ({ ...d, diary: rebaseDayStart(d.diary, d.settings.dayStartHour ?? DEFAULT_DAY_START, to), settings: { ...d.settings, dayStartHour: to } }));
+            }}>
+            {DAY_START_OPTIONS.map((h) => <option key={h} value={h}>{h}:00</option>)}
+          </select>
+        </label>
+        <p className="tiny muted" style={{ margin: 0 }}>Всё, что съедено ночью до этого времени, засчитывается во вчерашний день.</p>
       </section>
 
       <details className="card"><summary>Мои данные</summary><BodyFields p={p} set={set} />

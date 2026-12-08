@@ -1,5 +1,6 @@
 // Дополнение блюд и замены: «Нет в магазине», «Хочу другое», «А с чем сочетать?», блюда из корзины.
 // Всё через общий движок (generateCombos/scoreCombo): те же ограничения, аллергии, совместимость и порции.
+import { appDateOf } from '../domain/dates';
 import type { AppData, Availability, ComboItem, MealType, Product, Role } from '../domain/types';
 import { nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { dayBudget, mealBudget } from '../domain/day';
@@ -18,7 +19,7 @@ export function activeAvailability(a: Availability | undefined, now = new Date()
   if (!a || !a.ids.length) return undefined;
   const since = Date.parse(a.since);
   if (!Number.isFinite(since) || now.getTime() - since > AVAILABILITY_TTL_MS) return undefined;
-  if (new Date(since).toDateString() !== now.toDateString()) return undefined; // новый день — новый визит
+  if (appDateOf(new Date(since)) !== appDateOf(now)) return undefined; // новый день — новый визит
   return a;
 }
 

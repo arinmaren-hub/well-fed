@@ -96,7 +96,7 @@ describe('Смена даты после полуночи и часовые по
   const tz = env.TZ;
   afterEach(() => { vi.useRealTimers(); env.TZ = tz; });
 
-  it('запись в 23:59 остаётся во вчерашнем дне, в 00:01 новый день начинается с нуля', () => {
+  it('запись в 23:59 и ночью — в одном дне; новый день начинается в 5:00 с нуля', () => {
     env.TZ = 'Europe/Moscow';
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 2, 10, 23, 59));
@@ -104,12 +104,16 @@ describe('Смена даты после полуночи и часовые по
     const d = logEaten(testData(), p, p.packageWeight, 'dinner');
     const day1 = todayISO();
     expect(day1).toBe('2026-03-10');
+    // после полуночи сутки приложения ещё не сменились: норма не обнуляется
     vi.setSystemTime(new Date(2026, 2, 11, 0, 1));
+    expect(todayISO()).toBe(day1);
+    expect(dayTotals(d.diary, todayISO()).kcal).toBeGreaterThan(0);
+    vi.setSystemTime(new Date(2026, 2, 11, 5, 1));
     const day2 = todayISO();
     expect(day2).toBe('2026-03-11');
     expect(dayTotals(d.diary, day2).kcal).toBe(0);
     expect(dayTotals(d.diary, day1).kcal).toBeGreaterThan(0);
-    const b = dayBudget(d.profile!, d.diary, day2, 0);
+    const b = dayBudget(d.profile!, d.diary, day2, 5);
     expect(b.eaten.kcal).toBe(0);
   });
 
@@ -126,8 +130,8 @@ describe('Смена даты после полуночи и часовые по
     vi.setSystemTime(new Date('2026-03-10T22:30:00Z'));
     env.TZ = 'Europe/London';
     expect(todayISO()).toBe('2026-03-10');
-    env.TZ = 'Europe/Athens';
-    expect(todayISO()).toBe('2026-03-11');
+    env.TZ = 'Europe/Athens'; // 00:30 — ещё вчерашние сутки приложения (начало в 5:00)
+    expect(todayISO()).toBe('2026-03-10');
     env.TZ = 'Asia/Vladivostok';
     expect(todayISO()).toBe('2026-03-11');
     // записи хранятся с локальной датой момента записи и при перелёте не «переезжают»
