@@ -47,11 +47,15 @@ export function todayInsights(ctx: Ctx): Insight[] {
     out.push({ id: 'dessert', text: 'Если хочется сладкого, сегодня вполне можно добавить десерт.', action: { label: 'Сладкое', situation: 'sweet' } });
 
   if (!out.length || out.length < 2) {
-    const m = situationMeal('surprise', ctx.hour);
-    const text = m === 'breakfast' ? 'Доброе утро. Есть пара идей для завтрака.'
-      : m === 'lunch' ? 'Что сегодня на обед? У меня есть несколько идей.'
-      : m === 'dinner' ? 'Есть идея для ужина.'
-      : 'Хочется перекусить? Подберу что-нибудь сытное.';
+    const h = ctx.hour;
+    const night = h >= 23 || h < 5;
+    const m = night ? 'snack' : situationMeal('surprise', h);
+    const hello = night ? 'Доброй ночи' : h < 11 ? 'Доброе утро' : h < 17 ? 'Добрый день' : 'Добрый вечер';
+    const text = night ? `${hello}. Если не спится и хочется есть — подберу что-нибудь лёгкое.`
+      : m === 'breakfast' ? `${hello}. Есть пара идей для завтрака.`
+      : m === 'lunch' ? `${hello}. Что сегодня на обед? У меня есть несколько идей.`
+      : m === 'dinner' ? `${hello}. Есть идеи для ужина.`
+      : `${hello}. Хочется перекусить? Подберу что-нибудь сытное.`;
     out.push({ id: 'meal', text, action: { label: 'Подобрать', situation: m } });
   }
   return out;
