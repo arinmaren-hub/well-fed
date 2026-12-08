@@ -9,7 +9,7 @@ export const currentMeal = (): MealType => mealByTime(new Date().getHours());
 
 export function logEaten(d: AppData, p: Product, grams: number, meal: MealType, date = todayISO()): AppData {
   const entry = diaryEntryFor(p, grams, date, meal);
-  return { ...d, diary: [...d.diary, entry], prefs: hotLearning(chosen(d.prefs, [p.id]), p.serve === 'hot') };
+  return { ...d, diary: [...d.diary, entry], prefs: hotLearning(chosen(d.prefs, [p.id], date), p.serve === 'hot') };
 }
 
 /** Партия для списания: непросроченная, с ближайшим сроком (FIFO по сроку годности). */
@@ -30,7 +30,7 @@ export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (
       const f = pickLot(next.fridge, p.id, today);
       if (!f) break;
       const r = consumeFromFridge(next.fridge, f.id, rest, p, today, meal);
-      next = { ...next, fridge: r.fridge, diary: [...next.diary, r.entry], prefs: chosen(next.prefs, [p.id]) };
+      next = { ...next, fridge: r.fridge, diary: [...next.diary, r.entry], prefs: chosen(next.prefs, [p.id], today) };
       rest -= r.entry.grams ?? rest;
     }
     if (rest > 1) next = logEaten(next, p, rest, meal, today);

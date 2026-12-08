@@ -91,6 +91,21 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
         for (const i of extra.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
         t = mealsTotals(ctx, meals);
       }
+      // Белок при ограничениях (пост, аллергии): заменить приём с самым низким белком на более белковый, не превышая калорийность
+      for (let tries = 0; tries < 2 && t.protein < protMin * 0.95; tries++) {
+        const cand = meals
+          .map((m, k) => ({ m, k, t: mealsTotals(ctx, [m]) }))
+          .filter(({ m }) => m.meal !== 'snack' && !m.locked)
+          .sort((a, b) => a.t.protein / Math.max(1, a.t.kcal) - b.t.protein / Math.max(1, b.t.kcal))[0];
+        if (!cand) break;
+        const better = buildMeal(dayCtx, cand.m.meal, cand.t.kcal, cand.t.protein + (protMin - t.protein), usedCount, new Set(cand.m.items.map((i) => i.productId)), d * 31 + 41 + tries);
+        if (!better) break;
+        const bt = mealsTotals(ctx, [better]);
+        if (bt.protein <= cand.t.protein || t.kcal - cand.t.kcal + bt.kcal > target * 1.12) break;
+        meals[cand.k] = better;
+        for (const i of better.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
+        t = mealsTotals(ctx, meals);
+      }
       if (t.kcal < target * 0.85 || t.protein < protMin * 0.85)
         problems.push(`${date}: в плане ≈ ${Math.round(t.kcal)} ккал и ${Math.round(t.protein)} г белка, меньше нормы (${target} ккал, от ${Math.round(protMin)} г белка). Можно добавить перекус или заменить блюдо.`);
     }

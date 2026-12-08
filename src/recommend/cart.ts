@@ -7,6 +7,8 @@ import type { CartLine as StoredCartLine, ComboItem, MealType, Product } from '.
 import { canHeat, fridgeMap, householdOk, safety, type Ctx } from './engine';
 import { addDays } from '../domain/dates';
 import { expiryState } from '../domain/fridge';
+import { prefScore } from '../domain/prefs';
+import { completeMeal } from './complete';
 
 export type CartScenario = 'day' | 'tomorrow' | 'days' | 'meal' | 'single';
 export const SCENARIO_LABEL: Record<CartScenario, string> = {
@@ -64,13 +66,13 @@ function candidates(ctx: Ctx, roles: string[], meal: MealType, exclude: Set<stri
   const home = fridgeMap(ctx.fridge, ctx.today);
   return ctx.products.filter(
     // в корзину магазина — только товары магазина, без блюд кафе и без того, что уже есть дома
-    (p) => roles.includes(p.role) && !p.venue && !exclude.has(p.id) && !home.has(p.id) && plausibleNutrition(p) && householdOk(p, ctx.profile) && safety(p, ctx.profile, ctx.prefs).ok &&
+    (p) => roles.includes(p.role) && !p.venue && !exclude.has(p.id) && !home.has(p.id) && !ctx.unavailable?.has(p.id) && plausibleNutrition(p) && householdOk(p, ctx.profile) && safety(p, ctx.profile, ctx.prefs).ok &&
       (p.meals.includes(meal) || ['dairy', 'veg', 'fruit', 'side'].includes(p.role)),
   );
 }
 
 function prefBoost(ctx: Ctx, p: Product) {
-  return (ctx.prefs.scores[p.id] ?? 0) + (ctx.prefs.favorites.includes(p.id) ? 3 : 0);
+  return prefScore(ctx.prefs, p.id, ctx.today) + (ctx.prefs.favorites.includes(p.id) ? 3 : 0);
 }
 
 export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario, meal: MealType, days = 3): CartAnalysis {
@@ -162,8 +164,22 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
   let summary = `Сейчас ${Math.round(totals.kcal)} ккал и ${Math.round(totals.protein)} г белка. Ориентир на ${MEAL_LABEL[meal].toLowerCase()}: около ${mb.kcal} ккал и ${mb.protein} г белка.`;
   if (!lines.length) summary = 'Добавь блюда в корзину, и я подскажу, чем их дополнить.';
 
+  // Сначала — то, что уже есть дома: корзина + подтверждённые запасы вместе (не только товары магазина)
+  let homeCovers = false;
+  if (hasMainOnly && lines.length) {
+    const home = fridgeMap(ctx.fridge, ctx.today);
+    const r = completeMeal(ctx, lines.map(({ productId, grams }) => ({ productId, grams })), { meal });
+    const fromHome = r.combos.find((c) => c.items.every((i) => inCart.has(i.productId) || home.has(i.productId)));
+    if (r.sufficient) homeCovers = true;
+    else if (fromHome) {
+      homeCovers = true;
+      const names = fromHome.items.filter((i) => !inCart.has(i.productId)).map((i) => short(byId(ctx, i.productId)).toLowerCase());
+      suggestions.push({ id: `home-${fromHome.key}`, kind: 'info', title: `Дома есть ${names.join(' и ')}`, reason: 'Вместе с корзиной получится полноценный приём пищи, докупать гарнир не нужно.' });
+    }
+  }
+
   // Гарнир к основному блюду (котлеты → картофель, гречка, овощи)
-  if (hasMainOnly) {
+  if (hasMainOnly && !homeCovers) {
     const room = Math.max(150, mb.kcal - totals.kcal);
     const sides = candidates(ctx, ['side'], meal, inCart);
     const vegs = candidates(ctx, ['veg'], meal, inCart);

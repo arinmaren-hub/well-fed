@@ -100,3 +100,41 @@ describe('Кулинарные исключения вместо общих за
     expect(mealCompatibility([mk('Утка запечённая', 'main'), mk('Яблоко печёное', 'fruit')], 'dinner').ok).toBe(true);
   });
 });
+
+describe('Выпечка, десерты и напитки', () => {
+  const cat = () => catalogProducts().filter((p) => !p.venue);
+  it('сладкая и солёная выпечка различаются', async () => {
+    const { flavorOf } = await import('../recommend/courses');
+    const sweet = cat().filter((p) => /^Пирожок домашний с (вишней|яблоками)|^Штрудель|^Круассан миндальный/.test(p.name));
+    const savory = cat().filter((p) => /^Пирожок домашний с (мясом|капустой|картофелем)|^Самса|^Хачапури|^Слойка с сосиской/.test(p.name));
+    expect(sweet.length).toBeGreaterThan(2);
+    expect(savory.length).toBeGreaterThan(2);
+    for (const p of sweet) expect(flavorOf(p), p.name).toBe('sweet');
+    for (const p of savory) expect(flavorOf(p), p.name).toBe('savory');
+  });
+  it('целый торт и пирог — кусок, а не вся упаковка', async () => {
+    const { servingOptions } = await import('../recommend/courses');
+    for (const p of cat().filter((x) => /^Торт|^Пирог /.test(x.name) && x.packageWeight > 300)) {
+      expect(Math.max(...servingOptions(p)), p.name).toBeLessThanOrEqual(200);
+    }
+  });
+  it('к напитку еда не добавляется; к пирожному, выбранному человеком, — напиток, а не ещё еда', () => {
+    const ctx = testCtx(testData(), 16);
+    const drink = cat().find((p) => p.role === 'drink')!;
+    expect(completeMeal(ctx, [{ productId: drink.id, grams: drink.packageWeight }]).combos).toHaveLength(0);
+    const cake = cat().find((p) => /^Пирожное «Прага»/.test(p.name))!;
+    const r = completeMeal(ctx, [{ productId: cake.id, grams: cake.packageWeight }]);
+    for (const c of r.combos) for (const i of c.items) if (i.productId !== cake.id) expect(cat().find((p) => p.id === i.productId)!.role).toBe('drink');
+  });
+  it('выбранные человеком кофе и пирожное вместе — допустимо', () => {
+    const drink = cat().find((p) => p.role === 'drink')!;
+    const cake = cat().find((p) => /^Пирожное «Прага»/.test(p.name))!;
+    expect(mealCompatibility([drink, cake], 'snack', { fixed: new Set([drink.id, cake.id]) }).ok).toBe(true);
+  });
+  it('порция заведения «на компанию» не попадает в подбор без просьбы', async () => {
+    const { venueOversized } = await import('../recommend/courses');
+    const all = catalogProducts();
+    expect(all.filter(venueOversized).some((p) => /18 шт/.test(p.name))).toBe(true);
+    expect(all.filter(venueOversized).some((p) => /^Двойной Чизбургер/.test(p.name))).toBe(false);
+  });
+});

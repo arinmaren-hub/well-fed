@@ -28,6 +28,7 @@ export function transaction(prev: AppData, next: AppData, txId: string): Tx {
   }
   const scoreKeys = Object.keys(next.prefs.scores).filter((id) => next.prefs.scores[id] !== prev.prefs.scores[id]);
   const prevScores = Object.fromEntries(scoreKeys.map((id) => [id, prev.prefs.scores[id]]));
+  const prevScoreAt = Object.fromEntries(scoreKeys.map((id) => [id, prev.prefs.scoreAt?.[id]]));
   const hotChanged = next.prefs.hotPreference !== prev.prefs.hotPreference;
   const hotDelta = next.prefs.hotPreference - prev.prefs.hotPreference;
 
@@ -49,7 +50,9 @@ export function transaction(prev: AppData, next: AppData, txId: string): Tx {
     }
     const scores = { ...cur.prefs.scores };
     for (const id of scoreKeys) { if (prevScores[id] === undefined) delete scores[id]; else scores[id] = prevScores[id]; }
-    out.prefs = { ...cur.prefs, scores, hotPreference: hotChanged ? cur.prefs.hotPreference - hotDelta : cur.prefs.hotPreference };
+    const scoreAt = { ...(cur.prefs.scoreAt ?? {}) };
+    for (const id of scoreKeys) { if (prevScoreAt[id] === undefined) delete scoreAt[id]; else scoreAt[id] = prevScoreAt[id]!; }
+    out.prefs = { ...cur.prefs, scores, scoreAt, hotPreference: hotChanged ? cur.prefs.hotPreference - hotDelta : cur.prefs.hotPreference };
     if (draftChanged) out.mealDrafts = prev.mealDrafts;
     if (planChanged) out.plan = prev.plan;
     return out;

@@ -1,5 +1,5 @@
 import { comboHabits, comboKey } from './habits';
-import { coherencePenalty, flavorOf, learnedPortions, mealCompatibility, servingOptions } from './courses';
+import { coherencePenalty, flavorOf, learnedPortions, mealCompatibility, servingOptions, venueOversized } from './courses';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
 // Локальный алгоритм рекомендаций Well Fed.
 // Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
@@ -9,6 +9,7 @@ import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent 
 import { allergyVerdict, productAllergens } from '../domain/allergens';
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
 import { daysBetween } from '../domain/dates';
+import { prefScore } from '../domain/prefs';
 import { displayName, nutrientsFor, plausibleNutrition, round, sumNutrients } from '../domain/nutrition';
 import type { ComboItem, DiaryEntry, FridgeItem, MealType, Preferences, Product, Profile, Role } from '../domain/types';
 
@@ -310,7 +311,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // 7. Предпочтения
   let pref = 0;
   for (const p of products) {
-    pref += Math.max(-3, Math.min(4, ctx.prefs.scores[p.id] ?? 0));
+    pref += Math.max(-3, Math.min(4, prefScore(ctx.prefs, p.id, ctx.today)));
     if (ctx.prefs.favorites.includes(p.id)) pref += 3;
   }
   score += pref * 2.5;
@@ -328,6 +329,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     else if (age <= 4) score -= 4;
   }
   for (const p of products) score -= shownPenalty(ctx.prefs, p.id, ctx.today);
+  // Тот же набор целиком, что показывали вчера или сегодня, — отдельный штраф: по одному продукту повтор можно, весь вариант — нет
+  if (!fixed?.size && products.every((p) => { const r = ctx.prefs.shown?.[p.id]; return r && daysBetween(r.d, ctx.today) <= 1; })) score -= 10;
 
   // 9. Продукты дома
   const fromFridge: string[] = [];
@@ -428,6 +431,8 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
     if (opts.onlyStores && !opts.onlyStores.includes(p.store)) return false;
     if (opts.excludeProducts?.has(p.id)) return false;
     if (ctx.unavailable?.has(p.id)) return false; // «нет в магазине» на этот визит
+    // Порция заведения «на компанию» (наггетсы 18 шт., двойной картофель) — только по просьбе или при сильном голоде
+    if (venueOversized(p) && opts.situation !== 'hungry' && !opts.mustInclude?.includes(p.id)) return false;
     if (ctx.prefs.notToday?.[p.id] === ctx.today) return false; // «Сегодня не хочется»
     if (opts.fridgeOnly && !fridgeIds.has(p.id)) return false;
     if (!plausibleNutrition(p)) return false;
@@ -509,7 +514,7 @@ function baseRank(p: Product, input: ScoreInput): number {
   // Белковая плотность важна, но не должна раз за разом выводить наверх одно и то же (творог, фриттата)
   let r = Math.min(12, (p.per100.protein ?? 0) / Math.max(30, p.per100.kcal ?? 100) * 100);
   r -= shownPenalty(input.ctx.prefs, p.id, input.ctx.today);
-  r += (input.ctx.prefs.scores[p.id] ?? 0) * 3;
+  r += prefScore(input.ctx.prefs, p.id, input.ctx.today) * 3;
   if (input.fridgeIds.has(p.id)) r += 30;
   if (input.recent.get(p.id) != null) r -= 10;
   r += pseudo(p.id, input.ctx.today.length + Number(input.ctx.today.slice(-2))) * 14; // ежедневная ротация

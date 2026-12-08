@@ -297,11 +297,11 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
               <div key={s.id} className="card">
                 <b>{s.title}</b>
                 <p className="small muted" style={{ margin: '4px 0 10px' }}>{s.reason}</p>
-                <button className="btn small secondary" onClick={() => {
+                {s.kind !== 'info' && <button className="btn small secondary" onClick={() => {
                   if (s.add) for (const it of s.add) { const p = product(it.productId)!; setLines((ls) => [...ls, { key: uid(), productId: p.id, packs: 1, grams: it.grams }]); }
                   if (s.replace) setLines((ls) => ls.map((l) => (l.key === s.replace!.from ? { key: uid(), productId: s.replace!.to.productId, packs: l.packs, grams: s.replace!.to.grams } : l)));
                   if (s.setGrams) setLines((ls) => ls.map((l) => (l.key === s.setGrams!.key ? { ...l, grams: s.setGrams!.grams } : l)));
-                }}>{s.kind === 'replace' ? 'Заменить' : s.kind === 'portion' ? 'Взять половину' : 'Добавить'}</button>
+                }}>{s.kind === 'replace' ? 'Заменить' : s.kind === 'portion' ? 'Взять половину' : 'Добавить'}</button>}
               </div>
             ))}
             {lines.length > 1 && (

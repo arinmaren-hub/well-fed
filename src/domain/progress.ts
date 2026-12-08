@@ -30,6 +30,26 @@ export function changeOver(w: WeightEntry[], days: number, today: string): numbe
   return now - past;
 }
 
+/**
+ * Устойчивый темп, кг/нед: медиана наклонов между всеми парами взвешиваний (оценка Тейла — Сена).
+ * Одно взвешивание «после бани» или «после праздника» почти не сдвигает медиану, в отличие от регрессии.
+ */
+export function robustPacePerWeek(w: WeightEntry[], today: string, windowDays = 28): number | null {
+  const from = addDays(today, -windowDays);
+  const pts = sortedWeights(w).filter((x) => x.date >= from && x.date <= today);
+  if (pts.length < 4 || daysBetween(pts[0].date, pts[pts.length - 1].date) < 14) return null;
+  const slopes: number[] = [];
+  for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+    const dx = daysBetween(pts[i].date, pts[j].date);
+    if (dx >= 3) slopes.push((pts[j].kg - pts[i].kg) / dx);
+  }
+  if (!slopes.length) return null;
+  slopes.sort((a, b) => a - b);
+  const m = slopes.length >> 1;
+  const med = slopes.length % 2 ? slopes[m] : (slopes[m - 1] + slopes[m]) / 2;
+  return med * 7;
+}
+
 /** Темп снижения, кг/нед: линейная регрессия за последние 28 дней. Нужны ≥4 взвешивания на протяжении ≥14 дней. */
 export function pacePerWeek(w: WeightEntry[], today: string): number | null {
   const from = addDays(today, -28);
@@ -74,7 +94,8 @@ export function progressSummary(profile: Profile, w: WeightEntry[], today: strin
   const notes: string[] = [];
   const goalReached = profile.mode === 'lose' && ref <= profile.goalWeight;
   if (pace != null && profile.mode === 'lose') {
-    if (-pace > ref * 0.01)
+    const robust = robustPacePerWeek(w, today);
+    if (-pace > ref * 0.01 && robust != null && -robust > ref * 0.01)
       notes.push('Вес снижается быстрее 1 % в неделю. Если есть слабость, головокружение или плохое самочувствие, стоит обсудить питание с врачом. Возможно, имеет смысл есть немного больше.');
     if (Math.abs(pace) < 0.1 && s.length >= 6)
       notes.push('Последние недели вес почти не меняется. Прежде чем что-то менять, проверь: все ли приёмы пищи записаны, совпадают ли порции с упаковками и взвешиваешься ли ты в похожих условиях (утром, до еды). Колебания воды тоже могут скрывать прогресс.');
@@ -153,7 +174,11 @@ export function goalReview(profile: Profile, w: WeightEntry[], settings: Setting
   if (recent.length < 4 || daysBetween(recent[0].date, recent[recent.length - 1].date) < 14) return null;
   const ch = changeOver(w, 21, today);
   if (ch == null) return null;
-  if (-ch > avg * 0.03)
+  // «Слишком быстро» — только по устойчивому тренду: и по средним, и по медиане наклонов, и без последнего взвешивания
+  const robust = robustPacePerWeek(w, today);
+  const lastDate = sortedWeights(w)[sortedWeights(w).length - 1].date;
+  const withoutLast = robustPacePerWeek(w.filter((x) => x.date !== lastDate), today);
+  if (-ch > avg * 0.03 && robust != null && -robust > avg * 0.01 && (withoutLast == null || -withoutLast > avg * 0.008))
     return { reason: 'fast', weight: avg, suggested, text: `Три недели вес снижается быстрее 1 % в неделю. Это может быть слишком быстро. Стоит подумать, не есть ли немного больше.${tail}` };
   if (Math.abs(ch) < 0.3)
     return { reason: 'plateau', weight: avg, suggested, text: `Три недели вес почти не меняется. Сначала проверь, все ли приёмы пищи записаны. Если записи полные, цели можно пересмотреть.${tail}` };

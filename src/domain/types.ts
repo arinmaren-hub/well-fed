@@ -190,6 +190,8 @@ export interface WhoopEntry {
 export interface Preferences {
   /** Накопленный рейтинг продукта: + выбор/съедено, − отказ */
   scores: Record<string, number>;
+  /** Когда оценка продукта менялась последний раз (дата): старые оценки постепенно ослабевают — вкусы меняются */
+  scoreAt?: Record<string, string>;
   favorites: string[];
   disliked: string[]; // id продуктов, исключённых полностью
   hotPreference: number; // −1…+1

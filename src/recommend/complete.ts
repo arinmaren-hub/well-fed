@@ -132,7 +132,7 @@ export function completeMeal(ctx: Ctx, locked: ComboItem[], opts: CompleteOption
     return true;
   });
   const ps = safe.map((i) => idx.get(i.productId)!);
-  const meal = opts.meal ?? (ps.some((p) => p.role === 'breakfast') ? 'breakfast' : situationMeal('surprise', ctx.hour));
+  const meal = opts.meal ?? (ps.some((p) => p.role === 'breakfast') ? 'breakfast' : ps.every((p) => ['dessert', 'treat', 'snack'].includes(p.role)) ? 'snack' : situationMeal('surprise', ctx.hour));
   const none = (note: string | null, sufficient = false): CompleteResult => ({ combos: [], sufficient, dropped, note });
   if (!safe.length) return none(dropped.length ? 'Выбранное не подходит под твои ограничения, поэтому сочетание не составляю.' : null);
   if (opts.intent === 'logging') return none(null, true);
@@ -158,10 +158,11 @@ export function completeMeal(ctx: Ctx, locked: ComboItem[], opts: CompleteOption
 /** Кулинарные шаблоны, которые содержат выбранные роли и добавляют хотя бы одну позицию. */
 function completionTemplates(roles: Role[], meal: MealType): Role[][] {
   const base: Record<MealType, Role[][]> = {
-    breakfast: [['breakfast', 'fruit'], ['breakfast', 'veg'], ['dairy', 'fruit'], ['main', 'veg'], ['sandwich', 'veg']],
+    breakfast: [['breakfast', 'fruit'], ['breakfast', 'veg'], ['dairy', 'fruit'], ['main', 'veg'], ['sandwich', 'veg'], ['dessert', 'drink'], ['snack', 'drink']],
     lunch: [['main', 'side'], ['main', 'veg'], ['main', 'side', 'veg'], ['meal', 'veg'], ['soup', 'salad'], ['soup', 'veg'], ['soup', 'main'], ['salad', 'main'], ['sandwich', 'veg'], ['side', 'main'], ['veg', 'main']],
     dinner: [['main', 'side'], ['main', 'veg'], ['main', 'side', 'veg'], ['meal', 'veg'], ['soup', 'main'], ['soup', 'veg'], ['salad', 'main']],
-    snack: [['dairy', 'fruit'], ['snack', 'fruit']],
+    // Выпечка и пирожное по выбору человека: к ним — напиток (кофе, чай), а не ещё еда
+    snack: [['dairy', 'fruit'], ['snack', 'fruit'], ['dessert', 'drink'], ['snack', 'drink']],
   };
   const out: Role[][] = [];
   for (const t of base[meal]) {
