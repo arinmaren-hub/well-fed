@@ -373,3 +373,25 @@ describe('Совместимость продуктов в одном приём
     }
   });
 });
+
+describe('Пост', () => {
+  it('в пост не предлагает мясо, птицу, молочное и яйца', () => {
+    const d = testData();
+    d.profile = { ...d.profile!, diet: ['пост'] };
+    const c = testCtx(d, 13);
+    for (const meal of ['breakfast', 'lunch', 'dinner', 'snack'] as const)
+      for (const combo of generateCombos(c, { situation: meal, meal, limit: 100 }))
+        for (const it of combo.items) {
+          const name = c.products.find((p) => p.id === it.productId)!.name;
+          expect(name).not.toMatch(/куриц|говяд|индейк|творог|сырник|йогурт|кефир|омлет|лосос|треск/i);
+        }
+  });
+  it('в пост с рыбой рыба остаётся', () => {
+    const d = testData();
+    d.profile = { ...d.profile!, diet: ['пост, рыба можно'] };
+    const c = testCtx(d, 13);
+    const names = ['lunch', 'dinner'].flatMap((meal) => generateCombos(c, { situation: meal as 'lunch', meal: meal as 'lunch', limit: 200 }).flatMap((x) => x.items.map((i) => c.products.find((p) => p.id === i.productId)!.name)));
+    expect(names.some((n) => /лосос|треск|тунц|рыб/i.test(n))).toBe(true);
+    expect(names.some((n) => /куриц|говяд|индейк/i.test(n))).toBe(false);
+  });
+});

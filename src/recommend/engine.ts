@@ -3,7 +3,7 @@
 // белок → сытость → предпочтения → разнообразие → продукты дома → удобство покупки.
 // Комбинации оцениваются по диапазонам, а не по точному совпадению.
 
-import { allergyVerdict } from '../domain/allergens';
+import { allergyVerdict, productAllergens } from '../domain/allergens';
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
 import { daysBetween } from '../domain/dates';
 import { nutrientsFor, round, sumNutrients } from '../domain/nutrition';
@@ -74,6 +74,20 @@ const DIET_RULES: Record<string, RegExp> = {
   'вегетарианское': /куриц|кур|индейк|говяд|свин|мяс|утк|рыб|тун|лосос|треск|кревет|кальмар|печень|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|пельмен|плов|болоньезе|прошутто|чихиртма|фо |карбонара|чили кон карне/i,
   'без алкоголя': /вино|пиво|коктейл/i,
 };
+/** Мясо и птица (без рыбы) — для поста, где рыба разрешена. */
+const MEAT = /куриц|кур[иы]|индейк|говяд|свин|мяс|утк|печень(?! трески)|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|пельмен|плов|болоньезе|прошутто|чихиртма|фо |карбонара|чили кон карне|бекон|ветчин/i;
+const FISH = /рыб|тун[ец]|тунц|лосос|сёмг|семг|треск|судак|сельд|кревет|кальмар|мидии|осьмин|краб/i;
+
+/** Пост: без мяса, птицы, молочного и яиц. «Пост с рыбой» — рыба и морепродукты разрешены. */
+function fastingOk(p: Product, fishAllowed: boolean): boolean {
+  if (MEAT.test(p.name)) return false;
+  // Обычно содержат яйца или молочное, даже если это не видно по названию
+  if (/цезар|протеинов|майонез|сливоч|пармезан|сыр(?!ник)|сырник/i.test(p.name)) return false;
+  if (!fishAllowed && FISH.test(p.name)) return false;
+  const { declared, inferred } = productAllergens(p);
+  for (const a of ['молоко', 'яйцо']) if (declared.has(a) || inferred.has(a)) return false;
+  return true;
+}
 
 export interface SafetyResult {
   ok: boolean;
@@ -87,6 +101,8 @@ export function safety(p: Product, profile: Profile, prefs: Preferences): Safety
   for (const d of profile.diet) {
     const re = DIET_RULES[d];
     if (re && re.test(p.name)) return { ok: false };
+    if (d === 'пост' && !fastingOk(p, false)) return { ok: false };
+    if (d === 'пост, рыба можно' && !fastingOk(p, true)) return { ok: false };
   }
   const v = allergyVerdict(p, profile.allergies);
   if (v.verdict === 'contains' || v.verdict === 'likely') return { ok: false };

@@ -79,12 +79,12 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
         <Sheet title="Что сделать с вариантом" onClose={() => setMore(false)}>
           <div className="stack">
             {onChange && (
-              <Action title="Поменять один продукт" hint={items.length > 1 ? 'Например, взять другой фрукт вместо голубики. Остальное в варианте останется.' : 'Подберу похожий продукт с близкой калорийностью.'}
+              <Action title="Поменять один продукт" hint={items.length > 1 ? `Например, заменить «${shortName(items[items.length - 1].p)}» на похожее. Остальное в варианте останется.` : 'Подберу похожий продукт с близкой калорийностью.'}
                 onClick={() => { setMore(false); setReplaceIdx(0); }} />
             )}
             <Action title="Не нравится продукт" hint="Уберу его из рекомендаций и больше не буду предлагать. Вернуть можно в настройках."
               onClick={() => { setMore(false); setDislikeMode(true); }} />
-            <Action title="Добавить в список покупок" hint="Продукты, которых нет дома, попадут в список на экране «Рацион»."
+            <Action title="Добавить в список покупок" hint="Продукты, которых нет дома, попадут в список покупок (он есть в «Магазине»)."
               onClick={() => { setMore(false); toShopping(); }} />
             {!chosenState && (
               <Action title="Я это уже съел" hint="Запишу в дневник на сегодня."

@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -6,9 +7,16 @@ import { VitePWA } from 'vite-plugin-pwa';
 // BASE_PATH задаётся в GitHub Actions как "/<имя-репозитория>/".
 // Локально приложение работает из корня.
 const base = process.env.BASE_PATH ?? '/';
+const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
+const commit = (process.env.GITHUB_SHA ?? '').slice(0, 7) || 'local';
 
 export default defineConfig({
   base,
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __BUILD_DATE__: JSON.stringify(new Date().toISOString()),
+    __COMMIT__: JSON.stringify(commit),
+  },
   plugins: [
     react(),
     VitePWA({

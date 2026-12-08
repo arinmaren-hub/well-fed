@@ -3,7 +3,8 @@ import { ALLERGENS } from '../domain/allergens';
 import { ACTIVITY_LABEL, carbsTarget, defaultMilestones, suggestTargets } from '../domain/targets';
 import type { Activity, Equipment, Profile } from '../domain/types';
 
-export const DIETS = ['без свинины', 'вегетарианское', 'без алкоголя'];
+export const DIETS = ['без свинины', 'вегетарианское', 'без алкоголя', 'пост', 'пост, рыба можно'];
+const FASTS = ['пост', 'пост, рыба можно'];
 const EQUIPMENT_LABEL: Record<keyof Equipment, string> = {
   fridge: 'Холодильник', airfryer: 'Аэрогриль', microwave: 'Микроволновка', stove: 'Плита', oven: 'Духовка', freezer: 'Морозильная камера',
 };
@@ -112,7 +113,10 @@ export function RestrictionFields({ p, set }: { p: Profile; set: (p: Partial<Pro
       <div className="small muted">Аллергии и непереносимость</div>
       <div className="chips wrap">{ALLERGENS.map((a) => <button key={a} className="chip" aria-pressed={p.allergies.includes(a)} onClick={() => set({ allergies: toggle(p.allergies, a) })}>{a}</button>)}</div>
       <div className="small muted">Особенности питания</div>
-      <div className="chips wrap">{DIETS.map((a) => <button key={a} className="chip" aria-pressed={p.diet.includes(a)} onClick={() => set({ diet: toggle(p.diet, a) })}>{a}</button>)}</div>
+      <div className="chips wrap">{DIETS.map((a) => <button key={a} className="chip" aria-pressed={p.diet.includes(a)} onClick={() => set({ diet: FASTS.includes(a) && !p.diet.includes(a) ? [...p.diet.filter((x) => !FASTS.includes(x)), a] : toggle(p.diet, a) })}>{a}</button>)}</div>
+      {p.diet.some((d) => FASTS.includes(d)) && (
+        <p className="tiny muted" style={{ margin: 0 }}>Пост: убираю мясо, птицу, молочное и яйца{p.diet.includes('пост, рыба можно') ? ' (рыба и морепродукты остаются)' : ', а также рыбу'}. Проверяю по названию и заявленным аллергенам, полный состав в каталоге не хранится — на упаковке лучше проверить. В пост белка обычно меньше, поэтому цель по белку может не набираться. Когда пост закончится, сними отметку.</p>
+      )}
       <label className="field">Не люблю (через запятую)
         <input autoComplete="off" className="input" defaultValue={p.dislikes.join(', ')} placeholder="например: творог, грибы, свёкла" onBlur={(e) => set({ dislikes: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />
       </label>

@@ -15,10 +15,22 @@ import { Sheet } from '../ui/Sheet';
 import { AddProductSheet } from './AddProduct';
 import { CatalogRequestSheet } from '../ui/CatalogRequestSheet';
 import { BodyFields, HabitFields, RestrictionFields, TargetFields } from './ProfileForm';
+import { APP_VERSION, BUILD_DATE, CHANGELOG, COMMIT } from '../app/about';
+
+async function checkUpdateImpl(toast: (m: string) => void) {
+  try {
+    const reg = await navigator.serviceWorker?.getRegistration();
+    if (!reg) { toast('Обновления проверяются в установленной версии'); return; }
+    await reg.update();
+    if (reg.waiting || reg.installing) toast('Есть новая версия — нажми «Обновить» внизу экрана');
+    else toast('У тебя последняя версия');
+  } catch { toast('Не получилось проверить — нет интернета?'); }
+}
 
 export function Settings({ onBack }: { onBack: () => void }) {
   const { data, update, replaceAll, toast, product } = useStore();
   const p = data.profile!;
+  const checkUpdate = () => checkUpdateImpl((m) => toast(m));
   const set = (x: Partial<Profile>) => update((d) => ({ ...d, profile: { ...d.profile!, ...x } }));
   const fileRef = useRef<HTMLInputElement>(null);
   const [importErrors, setImportErrors] = useState<string[]>([]);
@@ -130,8 +142,27 @@ export function Settings({ onBack }: { onBack: () => void }) {
         <button className="btn secondary" onClick={() => setRequestOpen(true)}>Попросить добавить товары</button>
       </section>
 
+      <section className="card stack">
+        <h3>О приложении</h3>
+        <div className="list-row"><span className="grow">Версия</span><b>{APP_VERSION}</b></div>
+        <div className="list-row"><span className="grow">Обновлено</span><span className="muted">{BUILD_DATE ? new Date(BUILD_DATE).toLocaleString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—'}</span></div>
+        <div className="list-row"><span className="grow">Сборка</span><span className="muted tiny">{COMMIT}</span></div>
+        <div className="list-row"><span className="grow">Где хранятся данные</span><span className="muted small">только на этом телефоне</span></div>
+        <button className="btn secondary" onClick={checkUpdate}>Проверить обновления</button>
+        <details><summary>Что нового</summary>
+          <div className="stack" style={{ marginTop: 8 }}>
+            {CHANGELOG.map((r) => (
+              <div key={r.version}>
+                <b>{r.version}</b> <span className="tiny muted">· {new Date(r.date).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}</span>
+                <ul className="small" style={{ margin: '4px 0 0', paddingLeft: 18 }}>{r.items.map((i) => <li key={i}>{i}</li>)}</ul>
+              </div>
+            ))}
+          </div>
+        </details>
+        <button className="btn ghost" onClick={() => setInstall(true)}>Как установить на телефон</button>
+      </section>
+
       <section className="stack">
-        <button className="btn ghost block" onClick={() => setInstall(true)}>Как установить на телефон</button>
         <button className="btn ghost block" onClick={() => setConfirmDelete(true)}>Удалить все мои данные</button>
       </section>
       <p className="tiny muted center">Well Fed · Good food. Less thinking. · Без аналитики и трекеров</p>

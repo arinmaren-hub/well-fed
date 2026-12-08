@@ -65,8 +65,8 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
           <div className="stat" style={{ textAlign: 'right' }}><b>{Math.round(b.proteinLeft)} г</b><span>белка ещё нужно</span></div>
         </div>
         <div className="stack" style={{ marginTop: 10, gap: 6 }}>
-          <Bar value={b.eaten.kcal} max={profile.calorieTarget} label="Калорийность за день" />
-          <Bar value={b.eaten.protein} max={proteinMid} label="Белок за день" />
+          <div className="bar-row"><span className="tiny muted">Калории</span><Bar value={b.eaten.kcal} max={profile.calorieTarget} label="Калорийность за день" /><span className="tiny muted">{Math.round(b.eaten.kcal)} / {profile.calorieTarget}</span></div>
+          <div className="bar-row"><span className="tiny muted">Белок</span><Bar value={b.eaten.protein} max={proteinMid} label="Белок за день" /><span className="tiny muted">{Math.round(b.eaten.protein)} / {Math.round(proteinMid)} г</span></div>
         </div>
         {b.over && <p className="small muted" style={{ marginBottom: 0 }}>Сегодня немного больше плана — это нормально. Продолжаем как обычно.</p>}
         {b.incomplete && !b.over && <p className="small muted" style={{ marginBottom: 0 }}>Не все приёмы пищи записаны, поэтому цифры ориентировочные.</p>}
