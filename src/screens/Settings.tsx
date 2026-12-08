@@ -13,6 +13,7 @@ import { shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
 import { Sheet } from '../ui/Sheet';
 import { AddProductSheet } from './AddProduct';
+import { CatalogRequestSheet } from '../ui/CatalogRequestSheet';
 import { BodyFields, HabitFields, RestrictionFields, TargetFields } from './ProfileForm';
 
 export function Settings({ onBack }: { onBack: () => void }) {
@@ -24,6 +25,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [install, setInstall] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
 
   const exportBackup = () => {
     const blob = new Blob([JSON.stringify(makeBackup(data), null, 1)], { type: 'application/json' });
@@ -122,9 +124,10 @@ export function Settings({ onBack }: { onBack: () => void }) {
         <h3>Каталог</h3>
         <p className="small muted" style={{ margin: 0 }}>
           {STORES.map((s) => `${s.store.name}: ${s.products.length} поз.`).join(' · ')}. Версия: {CATALOG_VERSION}.
-          «Проверено» — данные с официальной карточки товара на дату проверки. «Приблизительно» — усреднённые справочные значения или оценки. «Мой продукт» — введено тобой.
+          Не хватает блюд? Отправь запрос на пополнение каталога. «Проверено» — данные с официальной карточки товара на дату проверки. «Приблизительно» — усреднённые справочные значения или оценки. «Мой продукт» — введено тобой.
           Обновление каталога не меняет историю: пищевая ценность съеденного сохраняется в момент записи.
         </p>
+        <button className="btn secondary" onClick={() => setRequestOpen(true)}>Попросить добавить товары</button>
       </section>
 
       <section className="stack">
@@ -134,6 +137,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
       <p className="tiny muted center">Well Fed · Good food. Less thinking. · Без аналитики и трекеров</p>
 
       {editProduct && <AddProductSheet existing={editProduct} onClose={() => setEditProduct(null)} />}
+      {requestOpen && <CatalogRequestSheet onClose={() => setRequestOpen(false)} />}
       {install && <InstallSheet onClose={() => setInstall(false)} />}
       {confirmDelete && (
         <Sheet title="Удалить все данные?" onClose={() => setConfirmDelete(false)}>

@@ -118,6 +118,12 @@ await page.getByRole('searchbox').fill('лазанья');
 const offlineResults = await page.locator('.product').count();
 log('Поиск без интернета, результатов:', offlineResults);
 await shot('12-offline-shop-light');
+await page.getByRole('searchbox').fill('тефтели');
+await page.getByRole('button', { name: 'Попросить добавить в каталог' }).first().click();
+const wish = await page.locator('.sheet textarea').inputValue();
+log('Запрос на пополнение каталога предзаполнен:', wish);
+if (wish !== 'тефтели') errors.push('Запрос каталога не предзаполнен');
+await shot('13-catalog-request-light');
 await ctx.setOffline(false);
 
 await browser.close();

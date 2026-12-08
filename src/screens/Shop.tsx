@@ -15,6 +15,7 @@ import { ProductRow, SearchBox } from '../ui/ProductSearch';
 import { ProductSheet } from '../ui/ProductSheet';
 import { Sheet } from '../ui/Sheet';
 import { AddProductSheet } from './AddProduct';
+import { CatalogRequestSheet } from '../ui/CatalogRequestSheet';
 import { RestaurantSheet } from './Restaurant';
 
 export interface Line { key: string; productId: string; packs: number; grams: number }
@@ -44,6 +45,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const [cartOpen, setCartOpen] = useState(false);
   const [open, setOpen] = useState<Product | null>(null);
   const [addOpen, setAddOpen] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
 
   const addLine = (p: Product, grams = p.packageWeight) => {
     setLines((ls) => {
@@ -146,11 +148,16 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
           {!list.length && (
             <div className="empty">
               {filter === 'fav' ? 'В избранном пока пусто. Нажми «В избранное» в карточке продукта.' : filter === 'recent' ? 'Покупок пока не было.' : filter === 'frequent' ? 'Пока мало истории — список появится со временем.' : 'Ничего не нашлось.'}
-              <div style={{ marginTop: 12 }}><button className="btn ghost small" onClick={() => setAddOpen(true)}>Добавить свой продукт</button></div>
+              <div className="row wrap" style={{ marginTop: 12, justifyContent: 'center' }}>
+                <button className="btn ghost small" onClick={() => setAddOpen(true)}>Добавить свой продукт</button>
+                <button className="btn ghost small" onClick={() => setRequestOpen(true)}>Попросить добавить в каталог</button>
+              </div>
             </div>
           )}
         </div>
       )}
+
+      <p className="center small muted" style={{ margin: 0 }}>Не нашёл нужное блюдо? <button className="link-btn" onClick={() => setRequestOpen(true)}>Попросить добавить в каталог</button></p>
 
       {lines.length > 0 && (
         <div style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
@@ -162,6 +169,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
 
       {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g) => addLine(open, g)} />}
       {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} meal={meal} days={days} onClose={() => setCartOpen(false)} />}
+      {requestOpen && <CatalogRequestSheet initial={q} onClose={() => setRequestOpen(false)} />}
       {addOpen && <AddProductSheet onClose={() => setAddOpen(false)} onSaved={(p) => addLine(p)} />}
       {sub === 'restaurant' && <RestaurantSheet onClose={() => go(undefined)} />}
     </div>

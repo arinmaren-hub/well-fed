@@ -176,3 +176,15 @@ describe('резервная копия и миграции', () => {
     expect(m.settings.theme).toBe('dark');
   });
 });
+
+import { buildCatalogRequest } from '../domain/catalogRequest';
+describe('запрос на пополнение каталога', () => {
+  it('содержит пожелания, свои и частые продукты, но не личные данные', () => {
+    const own = { ...find('av-279012'), id: 'user-1', name: 'Тефтели домашние', packageWeight: 300, url: null };
+    const t = buildCatalogRequest({ wishes: 'Тефтели с пюре\nhttps://av.ru/i/1/', frequent: [find('av-238004')], own: [own], includeFrequent: true, includeOwn: true });
+    expect(t).toContain('- Тефтели с пюре');
+    expect(t).toContain('Тефтели домашние, 300 г');
+    expect(t).toContain('https://av.ru/i/238004/');
+    expect(t).not.toMatch(/кг|вес|цель/i);
+  });
+});
