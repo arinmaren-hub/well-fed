@@ -154,8 +154,8 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
                 <button key={a.id} className="chip" aria-pressed={addons.includes(a.id)} onClick={() => setAddons((x) => (x.includes(a.id) ? x.filter((y) => y !== a.id) : [...x, a.id]))}>{a.name}</button>
               ))}
             </div>
-            <div className="small muted">Сколько съел</div>
-            <div className="chips" role="group" aria-label="Сколько съел">
+            <div className="small muted">Сколько съедено</div>
+            <div className="chips" role="group" aria-label="Сколько съедено">
               {EATEN.map((e) => <button key={e.k} className="chip" aria-pressed={ate === e.k} onClick={() => setAte(e.k)}>{e.label}</button>)}
             </div>
             <div className="card alt">
@@ -174,7 +174,7 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
                 {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
               </select>
             </label>
-            <button className="btn block" onClick={add}>Уже съел</button>
+            <button className="btn block" onClick={add}>Съедено</button>
           </>
         )}
         </>

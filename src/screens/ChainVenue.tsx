@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { currentMeal, logEaten } from '../app/actions';
 import { useStore } from '../app/store';
+import { Sheet } from '../ui/Sheet';
 import { nowTime, todayISO, uid } from '../domain/dates';
 import { chosen } from '../domain/prefs';
 import { entryKey, habits } from '../recommend/habits';
@@ -40,7 +41,7 @@ export function searchMenu(items: ChainItem[], q: string): ChainItem[] {
   }
   return out.sort((a, b) => b.s - a.s).map((x) => x.i);
 }
-const ateLabel = (i: ChainItem) => (i.kind === 'drink' || i.role === 'drink' ? 'Уже выпил' : 'Уже съел');
+const ateLabel = (i: ChainItem) => (i.kind === 'drink' || i.role === 'drink' ? 'Выпито' : 'Съедено');
 const itemKcal = (i: ChainItem) => {
   const ks = i.variants.map(variantNut).filter((n) => n.known);
   if (!ks.length) return 'нет данных';
@@ -68,6 +69,17 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
   const suggestions = useMemo(() => (help ? suggestOrders(c, venue, meal, seed) : null), [help, meal, seed, venue]); // eslint-disable-line react-hooks/exhaustive-deps
   const infos = lines.map((l) => lineInfo(venue, l)).filter(Boolean) as LineInfo[];
   const sum = totals(infos);
+  // Одинаковые позиции показываем одной строкой с количеством (две котлеты — «2 шт.», а не две строки)
+  const grouped = useMemo(() => {
+    const out: { key: string; line: Line; info: LineInfo; count: number }[] = [];
+    lines.forEach((l) => {
+      const key = `${l.itemId}:${l.v}`;
+      const g = out.find((x) => x.key === key);
+      if (g) g.count++;
+      else { const info = lineInfo(venue, l); if (info) out.push({ key, line: l, info, count: 1 }); }
+    });
+    return out;
+  }, [lines, venue]);
   const tips = comboTips(venue, infos, target.kcal, target.protein, meal);
   const loggable = infos.filter((l) => l.known && l.variant.status !== 'review');
   const shown = q.trim() ? searchMenu(venue.items, q) : venue.items.filter((i) => i.group === group);
@@ -94,7 +106,8 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
   });
   const setMeal = (m: MealType) => { setMealState(m); if (lines.length) saveDraft(lines, m); };
   const addLine = (l: Line) => saveDraft([...lines, l]);
-  const removeLine = (i: number) => saveDraft(lines.filter((_, k) => k !== i));
+  /** Убрать одну порцию этой позиции (последнюю добавленную). */
+  const removeOne = (l: Line) => { const k = lines.map((x) => x.itemId === l.itemId && x.v === l.v).lastIndexOf(true); if (k >= 0) saveDraft(lines.filter((_, j) => j !== k)); };
 
   const logAll = (src: LineInfo[], clearDraft: boolean) => {
     const list = src.filter((l) => l.known && l.variant.status !== 'review');
@@ -153,7 +166,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
                 <div className="row between"><b>{kcalText(t.kmin, t.kmax)}</b><span className="small muted">белок ≈ {r0(t.protein)} г</span></div>
                 {v.reasons[0] && <div className="tiny muted">{v.reasons.filter((x) => !x.startsWith('Можно взять'))[0] ?? ''}</div>}
                 <div className="grid2">
-                  <button className="btn" onClick={() => logAll(li, false)}>Уже съел</button>
+                  <button className="btn" onClick={() => logAll(li, false)}>Съедено</button>
                   <button className="btn secondary" onClick={() => { saveDraft(ls); setHelp(false); setTrayOpen(true); }}>Изменить</button>
                 </div>
               </article>
@@ -187,7 +200,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
         </div>
       )}
 
-      <div role="list" aria-label="Позиции меню">
+      <div role="list" aria-label="Позиции меню" inert={trayOpen || undefined}>
         {shown.length === 0 && <p className="small muted">Ничего не нашла. Попробуй другое слово.</p>}
         {shown.map((i) => (
           <div key={i.id} role="listitem">
@@ -218,35 +231,44 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
       </div>
 
       {lines.length > 0 && (
-        <section className="sticky-summary stack" style={{ gap: 8 }} aria-live="polite">
-          <button className="btn secondary block" aria-expanded={trayOpen} onClick={() => setTrayOpen((o) => !o)}>
+        <section className="sticky-summary" aria-live="polite" inert={trayOpen || undefined}>
+          <button className="btn secondary block" aria-haspopup="dialog" onClick={() => setTrayOpen(true)}>
             Собрать трапезу · {lines.length} · {kcalText(sum.kmin, sum.kmax)}
           </button>
-          {trayOpen && (
-            <>
-              {infos.map((l, i) => (
-                <div key={i} className="list-row">
-                  <span className="grow small">{l.item.name}{variantLabel(l.variant) ? <span className="muted"> · {variantLabel(l.variant)}</span> : null}
-                    <br /><span className="tiny muted">{l.known ? kcalText(l.kmin, l.kmax) : 'нет данных'}</span></span>
-                  <button className="icon-btn" aria-label={`Убрать «${l.item.name}»`} onClick={() => removeLine(i)}>×</button>
-                </div>
-              ))}
-              <div className="tiny muted">Белок {sum.proteinPartial ? 'не менее ' : '≈ '}{r0(sum.protein)} г · Ж ≈ {r0(sum.fat)} · У ≈ {r0(sum.carbs)} г</div>
-              {tips.map((t) => (
-                <div key={t.text} className="tip" style={{ margin: 0 }}>
-                  {t.text}
-                  {t.add && <div className="chips wrap" style={{ marginTop: 6 }}>
-                    {t.add.map((a) => { const x = lineInfo(venue, a)!; return <button key={a.itemId + a.v} className="chip" onClick={() => addLine(a)}>+ {x.item.name}{x.variant.label ? ` (${x.variant.label})` : ''} · {r0(x.kcal)} ккал</button>; })}
-                  </div>}
-                </div>
-              ))}
-              <div className="grid2">
-                <button className="btn" disabled={!loggable.length} onClick={() => logAll(infos, true)}>Уже съел</button>
-                <button className="btn ghost" onClick={() => { saveDraft([]); setTrayOpen(false); }}>Очистить</button>
-              </div>
-            </>
-          )}
         </section>
+      )}
+
+      {trayOpen && lines.length > 0 && (
+        <Sheet title="Трапеза" onClose={() => setTrayOpen(false)}>
+          <div className="stack" style={{ gap: 8 }}>
+            {grouped.map((g) => (
+              <div key={g.key} className="list-row">
+                <span className="grow small">{g.info.item.name}{variantLabel(g.info.variant) ? <span className="muted"> · {variantLabel(g.info.variant)}</span> : null}
+                  <br /><span className="tiny muted">{g.info.known ? kcalText(g.info.kmin * g.count, g.info.kmax * g.count) : 'нет данных'}{g.count > 1 ? ` · ${g.count} шт.` : ''}</span></span>
+                <div className="qty">
+                  <button aria-label={`Меньше: ${g.info.item.name}`} onClick={() => removeOne(g.line)}>−</button>
+                  <span>{g.count}</span>
+                  <button aria-label={`Больше: ${g.info.item.name}`} onClick={() => addLine(g.line)}>+</button>
+                </div>
+              </div>
+            ))}
+            <div className="row between"><b>Итого</b><b>{kcalText(sum.kmin, sum.kmax)}</b></div>
+            <div className="tiny muted">Белок {sum.proteinPartial ? 'не менее ' : '≈ '}{r0(sum.protein)} г · Ж ≈ {r0(sum.fat)} · У ≈ {r0(sum.carbs)} г</div>
+            {tips.map((t) => (
+              <div key={t.text} className="tip" style={{ margin: 0 }}>
+                {t.text}
+                {t.add && <div className="chips wrap" style={{ marginTop: 6 }}>
+                  {t.add.map((a) => { const x = lineInfo(venue, a)!; return <button key={a.itemId + a.v} className="chip" onClick={() => addLine(a)}>+ {x.item.name}{x.variant.label ? ` (${x.variant.label})` : ''} · {r0(x.kcal)} ккал</button>; })}
+                </div>}
+              </div>
+            ))}
+            <button className="btn ghost block" onClick={() => setTrayOpen(false)}>Добавить ещё из меню</button>
+            <div className="grid2">
+              <button className="btn" disabled={!loggable.length} onClick={() => { setTrayOpen(false); logAll(infos, true); }}>Съедено</button>
+              <button className="btn ghost" onClick={() => { saveDraft([]); setTrayOpen(false); }}>Очистить</button>
+            </div>
+          </div>
+        </Sheet>
       )}
     </div>
   );

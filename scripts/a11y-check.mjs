@@ -28,7 +28,7 @@ for (const scheme of ['dark', 'light']) {
   const browser = await chromium.launch({ channel: 'chrome' });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, locale: 'ru-RU', hasTouch: true, isMobile: true, bypassCSP: true });
   const page = await ctx.newPage();
-  // 16:30 без записей: на главном появляется вопрос «Уже успел сегодня поесть?» — проверяем и его
+  // 16:30 без записей: на главном появляется вопрос «Сегодня уже была еда?» — проверяем и его
   await page.clock.setFixedTime(new Date('2026-12-08T16:30:00'));
   await page.goto(APP);
   await audit(page, `${scheme}: приветствие`);
@@ -45,8 +45,8 @@ for (const scheme of ['dark', 'light']) {
   await page.getByRole('button', { name: 'Готово' }).click();
   await page.getByText('Что мне поесть?').first().waitFor();
   await audit(page, `${scheme}: Сегодня`);
-  if (!(await page.locator('[data-card="ask-ate"]').count())) console.log('• предупреждение: карточки «Уже успел сегодня поесть?» нет');
-  else { await page.getByRole('button', { name: 'Ещё не ел' }).click(); await audit(page, `${scheme}: Сегодня, карточка «Ещё не ел»`); }
+  if (!(await page.locator('[data-card="ask-ate"]').count())) console.log('• предупреждение: карточки «Сегодня уже была еда?» нет');
+  else { await page.getByRole('button', { name: 'Ещё нет' }).click(); await audit(page, `${scheme}: Сегодня, карточка «Ещё не ел»`); }
   await page.getByRole('button', { name: 'Что мне поесть?' }).click();
   await page.getByRole('button', { name: 'Хочу пообедать' }).click();
   await page.locator('.variant').first().waitFor();
@@ -61,7 +61,7 @@ for (const scheme of ['dark', 'light']) {
   if (await page.locator('.product').first().isVisible().catch(() => false)) {
     // купить на потом, чтобы проверить действия холодильника
     await page.locator('.product').first().click();
-    await page.getByRole('button', { name: 'Купил на потом' }).click().catch(() => {});
+    await page.getByRole('button', { name: 'Куплено, на потом', exact: true }).click().catch(() => {});
     await page.goto(APP + '#/fridge'); await page.waitForTimeout(300);
     const more = page.getByRole('button', { name: /^Ещё действия:/ }).first();
     if (await more.isVisible().catch(() => false)) { await more.click(); await audit(page, `${scheme}: Холодильник, действия`); await page.keyboard.press('Escape'); }
@@ -86,6 +86,7 @@ for (const scheme of ['dark', 'light']) {
     await page.getByRole('button', { name: 'В трапезу' }).click();
     await page.getByRole('button', { name: /^Собрать трапезу/ }).click();
     await audit(page, `${scheme}: Вкусно — и точка, трапеза`);
+    await page.keyboard.press('Escape');
     await back();
     await page.getByRole('button', { name: 'Братья Караваевы' }).click();
     await audit(page, `${scheme}: Братья Караваевы`);

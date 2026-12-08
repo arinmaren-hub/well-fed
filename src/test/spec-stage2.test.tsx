@@ -87,7 +87,7 @@ describe('Я в кафе', () => {
     const before = store.data.diary.length;
     const row = within(screen.getByRole('list', { name: 'Позиции меню' })).getAllByRole('button')[0];
     fireEvent.click(row);
-    const ate = screen.getAllByRole('button', { name: /^Уже (съел|выпил)$/ }).find((b) => !(b as HTMLButtonElement).disabled)!;
+    const ate = screen.getAllByRole('button', { name: /^(Съедено|Выпито)$/ }).find((b) => !(b as HTMLButtonElement).disabled)!;
     act(() => { fireEvent.click(ate); });
     await waitFor(() => expect(store.data.diary.length).toBe(before + 1));
     expect(store.data.mealDrafts?.vkusnoitochka).toBeUndefined();
@@ -110,9 +110,27 @@ describe('Я в кафе', () => {
     fireEvent.click(screen.getByRole('button', { name: /Вкусно — и точка.*в трапезе 2/ }));
     fireEvent.click(screen.getByRole('button', { name: /^Собрать трапезу · 2/ }));
     const before = store.data.diary.length;
-    act(() => { fireEvent.click(screen.getByRole('button', { name: 'Уже съел', expanded: undefined })); });
+    act(() => { fireEvent.click(screen.getByRole('button', { name: 'Съедено', expanded: undefined })); });
     await waitFor(() => expect(store.data.diary.length).toBe(before + 2));
     expect(store.data.mealDrafts?.vkusnoitochka).toBeUndefined();
+  });
+
+  it('трапеза открывается отдельным окном, одинаковые позиции идут одной строкой с количеством', () => {
+    open();
+    fireEvent.click(screen.getByRole('button', { name: /Вкусно — и точка/ }));
+    const rows = () => within(screen.getByRole('list', { name: 'Позиции меню' })).getAllByRole('button', { expanded: false });
+    fireEvent.click(rows()[0]);
+    fireEvent.click(screen.getByRole('button', { name: 'В трапезу' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Собрать трапезу · 1/ }));
+    const tray = screen.getByRole('dialog', { name: 'Трапеза' });
+    fireEvent.click(within(tray).getAllByRole('button', { name: /^Больше:/ })[0]);
+    expect(store.data.mealDrafts?.vkusnoitochka?.lines).toHaveLength(2);
+    expect(within(tray).getAllByRole('button', { name: /^Меньше:/ })).toHaveLength(1);
+    expect(within(tray).getByText(/2 шт\./)).toBeTruthy();
+    fireEvent.click(within(tray).getAllByRole('button', { name: /^Меньше:/ })[0]);
+    expect(store.data.mealDrafts?.vkusnoitochka?.lines).toHaveLength(1);
+    fireEvent.click(within(tray).getByRole('button', { name: 'Добавить ещё из меню' }));
+    expect(screen.queryByRole('dialog', { name: 'Трапеза' })).toBeNull();
   });
 
   it('«Другое заведение»: доля съеденного уменьшает оценку', () => {

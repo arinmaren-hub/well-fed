@@ -129,7 +129,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       </div>
       {lines.length > 0 ? (
         <button className="card tap row hero-card" style={{ border: 0, textAlign: 'left', width: '100%' }} onClick={() => setCartOpen(true)}>
-          <Icon name="cart" /><span className="grow"><b>В корзине {lines.reduce((s, l) => s + l.packs, 0)} шт. · {Math.round(cartKcal)} ккал</b><br /><span className="small">Нажми, когда закончишь: «Купил»: всё уйдёт в холодильник, «Съел сейчас»: запишу</span></span><Icon name="chevron" />
+          <Icon name="cart" /><span className="grow"><b>В корзине {lines.reduce((s, l) => s + l.packs, 0)} шт. · {Math.round(cartKcal)} ккал</b><br /><span className="small">Нажми, когда закончишь: «Куплено, на потом»: всё уйдёт в холодильник, «Съедено сейчас»: запишу</span></span><Icon name="chevron" />
         </button>
       ) : (
         <button className="card tap row" style={{ border: 0, textAlign: 'left', color: 'inherit', width: '100%' }} onClick={() => go('list')}>
@@ -152,7 +152,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
           )}
         </>
       )}
-      {lines.length === 0 && !home && <p className="small muted" style={{ margin: 0 }}>Нажми «+» у того, что берёшь. Потом открой корзину сверху и нажми «Купил», и продукты попадут в холодильник.</p>}
+      {lines.length === 0 && !home && <p className="small muted" style={{ margin: 0 }}>Нажми «+» у того, что берёшь. Потом открой корзину сверху и нажми «Куплено, на потом», и продукты попадут в холодильник.</p>}
       {home && (
         <div className="dept-grid">
           {DEPTS.map((d) => {
@@ -199,7 +199,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
         </div>
       )}
 
-      <p className="center small muted" style={{ margin: 0 }}>Не нашёл нужное блюдо? <button className="link-btn" onClick={() => setRequestOpen(true)}>Попросить добавить в каталог</button></p>
+      <p className="center small muted" style={{ margin: 0 }}>Нужного блюда нет? <button className="link-btn" onClick={() => setRequestOpen(true)}>Попросить добавить в каталог</button></p>
 
       {lines.length > 0 && (
         <div style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
@@ -297,13 +297,13 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
               <button className="btn" onClick={() => {
                 update((d) => lines.reduce((acc, l) => buyAndEat(acc, product(l.productId)!, l.packs, Math.min(l.grams, l.packs * product(l.productId)!.packageWeight), meal), d));
                 finish('Записала. Остальное в холодильнике');
-              }}><Icon name="check" />Съел сейчас</button>
+              }}><Icon name="check" />Съедено сейчас</button>
               <button className="btn secondary" onClick={() => {
                 update((d) => lines.reduce((acc, l) => buy(acc, product(l.productId)!, l.packs), d));
                 finish('Покупки в холодильнике. В дневник ничего не записано');
-              }}>Купил, съем позже</button>
+              }}>Куплено, на потом</button>
             </div>
-            <p className="tiny muted" style={{ margin: 0 }}>«Съел сейчас» записывает в дневник столько, сколько выбрано («Целиком» или «Половина»), остальное уходит в холодильник. «Купил, съем позже» только кладёт продукты в холодильник. Доесть открытую упаковку можно в разделе «Холодильник».</p>
+            <p className="tiny muted" style={{ margin: 0 }}>«Съедено сейчас» записывает в дневник столько, сколько выбрано («Целиком» или «Половина»), остальное уходит в холодильник. «Куплено, на потом» только кладёт продукты в холодильник. Доесть открытую упаковку можно в разделе «Холодильник».</p>
           </>
         )}
       </div>

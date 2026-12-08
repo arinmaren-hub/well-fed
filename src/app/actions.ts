@@ -65,7 +65,7 @@ export function quickEstimate(d: AppData, meal: MealType, kcal: number, label: s
 
 export function markSkipped(d: AppData, meal: MealType, date = todayISO()): AppData {
   const entry: DiaryEntry = {
-    id: uid(), date, time: nowTime(), meal, productId: null, name: 'Пропустил', grams: null,
+    id: uid(), date, time: nowTime(), meal, productId: null, name: 'Пропущено', grams: null,
     nutrients: { kcal: 0, protein: 0, fat: 0, carbs: 0, fiber: null }, approximate: false, source: 'skip',
   };
   return { ...d, diary: [...d.diary, entry] };

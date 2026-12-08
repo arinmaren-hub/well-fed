@@ -158,7 +158,7 @@ export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => v
               {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
             </select>
           </label>
-          <button className="btn block" onClick={add} disabled={!total}>{item.kind === 'drink' ? 'Уже выпил' : 'Уже съел'}</button>
+          <button className="btn block" onClick={add} disabled={!total}>{item.kind === 'drink' ? 'Выпито' : 'Съедено'}</button>
         </>
       )}
     </div>

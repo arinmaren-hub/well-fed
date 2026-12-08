@@ -116,7 +116,7 @@ describe('5. Съедает половину упаковки', () => {
 });
 
 describe('Различие между купленным и съеденным', () => {
-  it('«Купил» не пишет в дневник', () => {
+  it('«Куплено» не пишет в дневник', () => {
     const d = buy(testData(), find('av-279012'), 2);
     expect(d.diary).toHaveLength(0);
     expect(d.fridge).toHaveLength(2);
@@ -206,7 +206,7 @@ describe('11. Несколько дней не записывает питани
     const d = logEaten(testData(), find('av-279012'), 300, 'breakfast', addDays(TODAY, -5));
     const ins = todayInsights(testCtx(d, 10));
     const back = ins.find((i) => i.id === 'back')!;
-    expect(back.text).toMatch(/не считаю, что ты ничего не ел/);
+    expect(back.text).toMatch(/не считаю, что еды не было/);
   });
 });
 

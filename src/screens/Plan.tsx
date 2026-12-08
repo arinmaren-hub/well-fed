@@ -137,7 +137,7 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
                         </>}
                         {day.date === today && (data.diary.some((e) => e.date === today && e.meal === m.meal)
                           ? <span className="small muted">Записано</span>
-                          : <button className="btn small" onClick={() => { commit((d) => (d.diary.some((e) => e.date === today && e.meal === m.meal) ? d : logCombo(d, m.items, m.meal, product))); }}>Уже съел</button>)}
+                          : <button className="btn small" onClick={() => { commit((d) => (d.diary.some((e) => e.date === today && e.meal === m.meal) ? d : logCombo(d, m.items, m.meal, product))); }}>Съедено</button>)}
                         {!m.away && <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, plan: d.plan && { ...d.plan, days: d.plan.days.map((x, xi) => xi !== di ? x : { ...x, meals: x.meals.map((y, yi) => yi !== mi ? y : { ...y, locked: !y.locked }) }) } })); }}>{m.locked ? 'Закреплён' : 'Закрепить'}</button>}
                       </div>
                     </div>
