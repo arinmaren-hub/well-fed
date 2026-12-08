@@ -129,6 +129,18 @@ if (await awayBtn.count()) {
 }
 await page.getByRole('button', { name: /Покупки/ }).click();
 await shot('07-shopping-dark');
+// «Купить недостающее»: из меню рациона в корзину магазина
+await page.getByRole('button', { name: 'Меню', exact: true }).click();
+await page.getByRole('button', { name: /Купить недостающее/ }).click();
+const cartSheet = page.getByRole('dialog');
+await cartSheet.waitFor({ timeout: 4000 }).catch(() => errors.push('Корзина не открылась после «Купить недостающее»'));
+await page.waitForTimeout(1200);
+const cartLines = await page.evaluate(async () => { const db = await new Promise((r) => { const q = indexedDB.open('well-fed', 1); q.onsuccess = () => r(q.result); }); return await new Promise((r) => { const q = db.transaction('kv').objectStore('kv').get('appdata'); q.onsuccess = () => r((q.result.cart ?? []).length); }); });
+if (!cartLines) errors.push('«Купить недостающее» не положило товары в корзину');
+log('Купить недостающее: позиций в корзине', cartLines);
+await shot('07b-buy-missing-cart-dark');
+await page.keyboard.press('Escape');
+await page.getByRole('button', { name: /Закрыть/ }).first().click({ timeout: 1500 }).catch(() => {});
 
 await page.getByRole('button', { name: 'Прогресс' }).click();
 await page.getByLabel('Вес сегодня, кг').fill('99,4');

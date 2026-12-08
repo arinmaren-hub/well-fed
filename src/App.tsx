@@ -62,7 +62,7 @@ export function App() {
     );
   else if (route.tab === 'shop') screen = <Shop sub={route.sub} go={(sub) => go({ tab: 'shop', sub })} />;
   else if (route.tab === 'fridge') screen = <Fridge goShop={() => go({ tab: 'shop' })} />;
-  else if (route.tab === 'plan') screen = <Plan />;
+  else if (route.tab === 'plan') screen = <Plan goCart={(sc) => go({ tab: 'shop', sub: `cart-${sc}` })} />;
   else if (route.sub === 'settings') screen = <Settings onBack={() => go({ tab: 'progress' })} />;
   else screen = <Progress openSettings={() => go({ tab: 'progress', sub: 'settings' })} />;
 

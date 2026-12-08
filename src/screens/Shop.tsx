@@ -57,12 +57,14 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const [filter, setFilter] = useState<Filter>('all');
   const [category, setCategory] = useState('');
   const [dept, setDept] = useState<string | null>(null);
-  const [scenario, setScenario] = useState<CartScenario>('meal');
+  const fromPlan = sub?.startsWith('cart-') ? (sub.slice(5) as CartScenario) : null;
+  const [scenario, setScenario] = useState<CartScenario>(fromPlan ?? 'meal');
   const [meal, setMeal] = useState<MealType>(currentMeal());
   const [days, setDays] = useState(3);
   const lines: Line[] = data.cart ?? [];
   const setLines = (f: (l: Line[]) => Line[]) => update((d) => ({ ...d, cart: f(d.cart ?? []) }));
-  const [cartOpen, setCartOpen] = useState(false);
+  const [cartOpenLocal, setCartOpen] = useState(false);
+  const cartOpen = cartOpenLocal || !!fromPlan;
   const [open, setOpen] = useState<Product | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
@@ -208,7 +210,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       )}
 
       {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g) => addLine(open, g)} />}
-      {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} setScenario={setScenario} meal={meal} setMeal={setMeal} days={days} setDays={setDays} onClose={() => setCartOpen(false)} />}
+      {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} setScenario={setScenario} meal={meal} setMeal={setMeal} days={days} setDays={setDays} onClose={() => { setCartOpen(false); if (fromPlan) go(undefined); }} />}
       {requestOpen && <CatalogRequestSheet initial={q} onClose={() => setRequestOpen(false)} />}
       {addOpen && <AddProductSheet onClose={() => setAddOpen(false)} onSaved={(p) => addLine(p)} />}
       {sub === 'restaurant' && <RestaurantSheet onClose={() => go(undefined)} />}

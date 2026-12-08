@@ -8,6 +8,7 @@ import { MEAL_LABEL } from '../domain/targets';
 import type { Plan as PlanT } from '../domain/types';
 import { alternativesFor, generatePlan, planDayTotals, replaceMeal, swapAndRebalance } from '../recommend/planner';
 import { ShoppingList, useShoppingList } from '../ui/ShoppingList';
+import { addMissingToCart, planCartScenario, type CartScenario } from '../recommend/cart';
 import { generateVariants, situationMeal } from '../recommend/engine';
 import { shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
@@ -23,7 +24,7 @@ const MODES: { id: Mode; label: string }[] = [
   { id: '7', label: 'Неделя' },
 ];
 
-export function Plan() {
+export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) {
   const { data, update, ctx, product, toast, commit } = useStore();
   const [mode, setMode] = useState<Mode>('today');
   const [meals, setMeals] = useState(data.profile!.mealsPerDay);
@@ -61,6 +62,14 @@ export function Plan() {
     toast('Пересобрала остаток дня');
   };
   const list = useShoppingList();
+  const missing = list.filter((l) => l.packs > 0);
+  const buyMissing = () => {
+    if (!plan) return;
+    const r = addMissingToCart(data.cart ?? [], missing, (id) => product(id)?.packageWeight ?? 100, uid);
+    if (r.added) commit((d) => ({ ...d, cart: addMissingToCart(d.cart ?? [], missing, (id) => product(id)?.packageWeight ?? 100, uid).lines }), `Положила в корзину: ${r.added} поз.`);
+    else toast('Всё недостающее уже в корзине');
+    goCart?.(planCartScenario(plan.days, today));
+  };
 
   return (
     <div className="stack-l">
@@ -137,6 +146,9 @@ export function Plan() {
               </section>
             );
           })}
+          {mode !== 'meal' && plan && (missing.length > 0
+            ? <button className="btn block" onClick={buyMissing}><Icon name="cart" />Купить недостающее · {missing.length}</button>
+            : <p className="small muted center">Всё для этого рациона уже есть дома</p>)}
           {mode !== 'meal' && !plan && <p className="empty">Нажми «Составить рацион», и я подберу меню из готовой еды с учётом холодильника и твоих предпочтений.</p>}
         </>
       )}

@@ -3,7 +3,7 @@ import { productIndex } from './engine';
 import { dayBudget, mealBudget } from '../domain/day';
 import { displayName, nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
-import type { ComboItem, MealType, Product } from '../domain/types';
+import type { CartLine as StoredCartLine, ComboItem, MealType, Product } from '../domain/types';
 import { canHeat, fridgeMap, householdOk, safety, type Ctx } from './engine';
 import { addDays } from '../domain/dates';
 import { expiryState } from '../domain/fridge';
@@ -271,4 +271,27 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
   // Десерт к корзине сам не предлагается: только по явной просьбе (раздел «Сладкое»).
 
   return { totals, budgetKcal: mb.kcal, budgetProtein: mb.protein, summary, suggestions: suggestions.slice(0, 6), warnings, dayAfter };
+}
+
+/** «Купить недостающее» из рациона: кладёт в корзину то, чего не хватает дома.
+ *  Повторное нажатие не удваивает: число упаковок доводится до нужного, а не прибавляется. */
+export function addMissingToCart(lines: StoredCartLine[], missing: { productId: string; packs: number }[], packWeight: (id: string) => number, newKey: () => string): { lines: StoredCartLine[]; added: number } {
+  let out = [...lines];
+  let added = 0;
+  for (const m of missing) {
+    if (m.packs <= 0) continue;
+    const ex = out.find((l) => l.productId === m.productId);
+    if (!ex) { out.push({ key: newKey(), productId: m.productId, packs: m.packs, grams: m.packs * packWeight(m.productId) }); added++; continue; }
+    if (ex.packs >= m.packs) continue;
+    const per = ex.grams / Math.max(1, ex.packs);
+    out = out.map((l) => (l.key === ex.key ? { ...l, packs: m.packs, grams: Math.round(per * m.packs) } : l));
+    added++;
+  }
+  return { lines: out, added };
+}
+
+/** С каким сценарием открыть корзину, собранную из рациона. */
+export function planCartScenario(days: { date: string }[], today: string): CartScenario {
+  if (days.length > 1) return 'days';
+  return days[0] && days[0].date > today ? 'tomorrow' : 'day';
 }
