@@ -116,6 +116,32 @@ function portionOptions(p: Product): number[] {
   return [...new Set(opts.map((g) => Math.round(g)))];
 }
 
+// ---------- совместимость ----------
+
+/** Основа продукта: два продукта с одной основой в одном приёме — дубль (сырники + творог, котлеты + салат с курицей). */
+const BASES: [string, RegExp][] = [
+  ['творог', /творог|творож|сырник|чизкейк/i],
+  ['йогурт', /йогурт|кисломолоч|кефир|хай-про|биойогурт/i],
+  ['курица', /куриц|курин|птиц|цыпл|индейк/i],
+  ['говядина', /говяд|телят|бефстроган|болоньез/i],
+  ['рыба', /лосос|треск|тунц|сёмг|семг|форел|рыб|скумбри|печень трески/i],
+  ['картофель', /картоф|пюре/i],
+  ['сладкое', /десерт|тирамису|панна|батончик|мусс/i],
+];
+export function basesOf(p: Product): string[] {
+  return BASES.filter(([, re]) => re.test(p.name)).map(([b]) => b);
+}
+export function compatible(products: Product[]): boolean {
+  const seen = new Set<string>();
+  for (const p of products) {
+    for (const b of basesOf(p)) {
+      if (seen.has(b)) return false;
+    }
+    for (const b of basesOf(p)) seen.add(b);
+  }
+  return true;
+}
+
 // ---------- шаблоны комбинаций ----------
 
 type Template = Role[];
@@ -161,6 +187,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   const { ctx, kcalTarget, proteinTarget, recent, fridgeIds, situation } = input;
   const products = items.map((i) => ctx.products.find((p) => p.id === i.productId)!);
   if (products.some((p) => !p)) return null;
+  if (!compatible(products)) return null;
   const totals = sumNutrients(items.map((i, k) => nutrientsFor(products[k], i.grams)));
   const reasons: string[] = [];
   const warnings: string[] = [];

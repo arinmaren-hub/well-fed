@@ -357,3 +357,19 @@ describe('Холодильник: «достаточно докупить»', ()
     }
   });
 });
+
+describe('Совместимость продуктов в одном приёме', () => {
+  it('не предлагает сырники вместе с творогом и другие дубли по основе', () => {
+    const all = testCtx().products;
+    const syrniki = all.find((p) => /сырник/i.test(p.name))!;
+    const tvorog = all.find((p) => /^Творог/i.test(p.name))!;
+    const d = testData({ fridge: addToFridge(addToFridge([], syrniki, 1, TODAY), tvorog, 1, TODAY) });
+    for (const meal of ['breakfast', 'lunch', 'dinner', 'snack'] as const) {
+      for (const c of generateCombos(testCtx(d, 9), { situation: meal, meal, limit: 300 })) {
+        const names = c.items.map((i) => all.find((p) => p.id === i.productId)!.name);
+        const curd = names.filter((n) => /творог|творож|сырник|чизкейк/i.test(n));
+        expect(curd.length, names.join(' + ')).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+});
