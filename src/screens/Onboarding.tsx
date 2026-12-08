@@ -54,7 +54,7 @@ export function Onboarding() {
           </>
         )}
         {step === 1 && (<><h1>Расскажи о себе</h1><p className="muted" style={{ margin: 0 }}>Нужно, чтобы оценить расход энергии. Всё можно поменять позже.</p><BodyFields p={p} set={set} /></>)}
-        {step === 2 && (<><h1>Ориентиры</h1><TargetFields p={p} set={set} /></>)}
+        {step === 2 && (<><h1>Ориентиры</h1><p className="muted" style={{ margin: 0 }}>Я рассчитал их по твоим данным. Если всё устраивает — просто нажми «Дальше».</p><TargetFields p={p} set={set} /></>)}
         {step === 3 && (<><h1>Как ты ешь</h1><p className="muted" style={{ margin: 0 }}>Есть по часам не нужно — это помогает распределить день.</p><HabitFields p={p} set={set} /></>)}
         {step === 4 && (<><h1>Что учесть</h1><p className="muted" style={{ margin: 0 }}>Если ничего — просто нажми «Готово».</p><RestrictionFields p={p} set={set} /></>)}
         {error && <p className="note" role="alert" style={{ margin: 0 }}>{error}</p>}

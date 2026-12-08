@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ALLERGENS } from '../domain/allergens';
 import { ACTIVITY_LABEL, carbsTarget, defaultMilestones, suggestTargets } from '../domain/targets';
 import type { Activity, Equipment, Profile } from '../domain/types';
@@ -18,10 +19,11 @@ export function emptyProfile(): Profile {
 
 const n = (s: string) => (s === '' ? 0 : Number(s.replace(',', '.')));
 
-function NumField({ label, value, onChange, step }: { label: string; value: number; onChange: (v: number) => void; step?: string }) {
+function NumField({ label, value, onChange, step, hint }: { label: string; value: number; onChange: (v: number) => void; step?: string; hint?: string }) {
   return (
     <label className="field">{label}
       <input className="input" inputMode={step ? 'decimal' : 'numeric'} value={value ? String(value).replace('.', ',') : ''} onChange={(e) => onChange(n(e.target.value.replace(/[^\d.,]/g, '')))} />
+      {hint && <span className="tiny muted">{hint}</span>}
     </label>
   );
 }
@@ -44,7 +46,8 @@ export function BodyFields({ p, set }: { p: Profile; set: (p: Partial<Profile>) 
           {(Object.keys(ACTIVITY_LABEL) as Activity[]).map((a) => <option key={a} value={a}>{ACTIVITY_LABEL[a]}</option>)}
         </select>
       </label>
-      <NumField label="Средний расход по WHOOP или другому трекеру, ккал (если есть)" value={p.whoopAvgKcal ?? 0} onChange={(v) => set({ whoopAvgKcal: v || null })} />
+      <NumField label="Средний расход по WHOOP или другому трекеру, ккал" value={p.whoopAvgKcal ?? 0} onChange={(v) => set({ whoopAvgKcal: v || null })}
+        hint="Необязательно. Если пользуешься WHOOP — среднее значение «Calories» за последние 1–2 недели. Нет трекера — оставь пустым." />
     </div>
   );
 }
@@ -52,27 +55,36 @@ export function BodyFields({ p, set }: { p: Profile; set: (p: Partial<Profile>) 
 export function TargetFields({ p, set }: { p: Profile; set: (p: Partial<Profile>) => void }) {
   const ready = p.age > 0 && p.heightCm > 0 && p.currentWeight > 0 && p.goalWeight > 0;
   const s = ready ? suggestTargets(p) : null;
+  // Рекомендованные значения подставляются сами — разбираться в цифрах не обязательно
+  useEffect(() => {
+    if (s && !p.calorieTarget) set({ calorieTarget: s.calorieTarget, proteinMin: s.proteinMin, proteinMax: s.proteinMax, fatTarget: s.fatTarget, fiberTarget: s.fiberTarget });
+  }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+  const differs = s && (p.calorieTarget !== s.calorieTarget || p.proteinMin !== s.proteinMin || p.proteinMax !== s.proteinMax || p.fatTarget !== s.fatTarget);
   return (
     <div className="stack">
       {s && (
         <div className="tip small">
-          Оценка расхода: около {s.tdee} ккал в сутки (формула Миффлина — Сан Жеора{p.whoopAvgKcal ? ' и данные трекера' : ''}, обе оценки приблизительны).
-          Предлагаю стартовать с {s.calorieTarget} ккал и {s.proteinMin}–{s.proteinMax} г белка. Это ориентир, а не жёсткий потолок.
-          <div style={{ marginTop: 8 }}><button className="btn small secondary" onClick={() => set({ calorieTarget: s.calorieTarget, proteinMin: s.proteinMin, proteinMax: s.proteinMax, fatTarget: s.fatTarget, fiberTarget: s.fiberTarget })}>Подставить</button></div>
+          <b>Значения уже рассчитаны — менять ничего не обязательно.</b> Расчёт по росту, весу, возрасту и активности{p.whoopAvgKcal ? ' с учётом трекера' : ''}: расход около {s.tdee} ккал в сутки, для плавного снижения веса — примерно на 15–20 % меньше.
+          Если врач или диетолог уже назвал тебе цифры — просто впиши их.
+          {differs && <div style={{ marginTop: 8 }}><button className="btn small secondary" onClick={() => set({ calorieTarget: s.calorieTarget, proteinMin: s.proteinMin, proteinMax: s.proteinMax, fatTarget: s.fatTarget, fiberTarget: s.fiberTarget })}>Вернуть рекомендованные ({s.calorieTarget} ккал)</button></div>}
         </div>
       )}
+      <NumField label="Калорийность, ккал в сутки" value={p.calorieTarget} onChange={(calorieTarget) => set({ calorieTarget })}
+        hint="Сколько в среднем есть за день. Это ориентир, а не жёсткий потолок: в отдельные дни может быть больше или меньше." />
       <div className="grid2">
-        <NumField label="Калорийность, ккал/сутки" value={p.calorieTarget} onChange={(calorieTarget) => set({ calorieTarget })} />
-        <NumField label="Жиры, г" value={p.fatTarget} onChange={(fatTarget) => set({ fatTarget })} />
         <NumField label="Белок от, г" value={p.proteinMin} onChange={(proteinMin) => set({ proteinMin })} />
         <NumField label="Белок до, г" value={p.proteinMax} onChange={(proteinMax) => set({ proteinMax })} />
-        <NumField label="Клетчатка, г" value={p.fiberTarget} onChange={(fiberTarget) => set({ fiberTarget })} />
-        <div className="field" style={{ justifyContent: 'flex-end' }}><span className="small muted">Углеводы — из остатка: ≈ {p.calorieTarget ? carbsTarget(p) : '—'} г</span></div>
       </div>
+      <span className="tiny muted" style={{ marginTop: -4 }}>Белок помогает дольше оставаться сытым и сохранять мышцы при снижении веса. Обычно 1,6–1,9 г на кг целевого веса.</span>
+      <div className="grid2">
+        <NumField label="Жиры, г" value={p.fatTarget} onChange={(fatTarget) => set({ fatTarget })} hint="Около 0,8 г на кг." />
+        <NumField label="Клетчатка, г" value={p.fiberTarget} onChange={(fiberTarget) => set({ fiberTarget })} hint="Овощи, крупы, хлеб. Обычно 25–35 г." />
+      </div>
+      <span className="tiny muted">Углеводы считаются сами из остатка калорий: ≈ {p.calorieTarget ? carbsTarget(p) : '—'} г.</span>
       {p.calorieTarget > 0 && p.calorieTarget < (p.sex === 'male' ? 1500 : 1200) && (
         <p className="note" style={{ margin: 0 }}>Это очень мало. Без наблюдения врача не стоит опускаться так низко — Well Fed не рекомендует экстремальный дефицит.</p>
       )}
-      <p className="tiny muted" style={{ margin: 0 }}>Нормы белка указаны для человека без медицинских противопоказаний. При заболеваниях почек или других ограничениях согласуй цели с врачом.</p>
+      <p className="tiny muted" style={{ margin: 0 }}>Нормы указаны для человека без медицинских противопоказаний. При заболеваниях почек или других ограничениях согласуй цели с врачом. Всё можно поменять позже в настройках.</p>
     </div>
   );
 }
