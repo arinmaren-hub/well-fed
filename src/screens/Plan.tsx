@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { logCombo } from '../app/actions';
 import { useStore } from '../app/store';
+import { moveToNextDay, spoilsBy, toggleAway } from '../recommend/flexPlan';
 import { addDays, humanDate, todayISO, uid } from '../domain/dates';
 import { nutrientsFor, portionLabel, sumNutrients } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
@@ -45,6 +46,20 @@ export function Plan() {
   };
 
   const setPlan = (p: PlanT) => update((d) => ({ ...d, plan: p }));
+  const eatenHere = (date: string, meal: string) => data.diary.some((e) => e.date === date && e.meal === meal && e.source !== 'skip');
+  /** «Пересобрать остаток дня»: с первого ещё не съеденного приёма, закреплённые и «вне дома» не трогаем. */
+  const rebuildRest = (di: number) => {
+    if (!plan) return;
+    const day = plan.days[di];
+    const mi = day.meals.findIndex((m) => !m.away && !m.locked && !eatenHere(day.date, m.meal));
+    if (mi < 0) { toast('Пересобирать нечего: всё уже съедено или закреплено'); return; }
+    setSeed((s) => s + 11);
+    const next = replaceMeal(ctx(), plan, di, mi, seed + 11, false);
+    // приёмы «вне дома» оставляем как были
+    const away = new Map(day.meals.map((m, k) => [k, m] as const).filter(([, m]) => m.away));
+    setPlan({ ...next, days: next.days.map((d, k) => k !== di ? d : { ...d, meals: d.meals.map((m, j) => away.get(j) ?? m) }) });
+    toast('Пересобрала остаток дня');
+  };
   const list = useShoppingList();
 
   return (
@@ -82,15 +97,16 @@ export function Plan() {
               <section key={day.date} className="stack">
                 <div className="row between">
                   <h2 style={{ margin: '12px 0 0' }}>{humanDate(day.date, today).replace(/^./, (c) => c.toUpperCase())}</h2>
-                  <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, savedDays: [...d.savedDays, { id: uid(), title: `День ${d.savedDays.length + 1}: ${Math.round(t.kcal)} ккал`, meals: day.meals }] })); toast('День сохранён в любимые'); }}><Icon name="heart" />Сохранить</button>
+                  <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, savedDays: [...d.savedDays, { id: uid(), title: `День ${d.savedDays.length + 1}: ${Math.round(t.kcal)} ккал`, meals: day.meals.map(({ away: _a, ...m }) => m) }] })); toast('День сохранён в любимые'); }}><Icon name="heart" />Сохранить</button>
                 </div>
+                {day.date === today && <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => rebuildRest(di)}>Пересобрать остаток дня</button>}
                 <div className="small muted">{Math.round(t.kcal)} ккал · {Math.round(t.protein)} г белка{t.fiber != null ? ` · клетчатка от ${Math.round(t.fiber)} г (известна не для всех продуктов)` : ''}</div>
                 {day.meals.map((m, mi) => {
                   const mt = sumNutrients(m.items.map((i) => nutrientsFor(product(i.productId)!, i.grams)));
                   return (
                     <div key={mi} className="card">
-                      <div className="row between"><b>{MEAL_LABEL[m.meal]}</b><span className="small muted">{Math.round(mt.kcal)} ккал · {Math.round(mt.protein)} г белка</span></div>
-                      {m.items.map((it, ii) => {
+                      <div className="row between"><b>{MEAL_LABEL[m.meal]}{m.away ? ' · вне дома' : ''}</b><span className="small muted">{m.away ? 'покупать не нужно' : `${Math.round(mt.kcal)} ккал · ${Math.round(mt.protein)} г белка`}</span></div>
+                      {!m.away && m.items.map((it, ii) => {
                         const p = product(it.productId)!;
                         return (
                           <div key={ii} className="list-row">
@@ -100,11 +116,20 @@ export function Plan() {
                         );
                       })}
                       <div className="row wrap" style={{ marginTop: 10 }}>
-                        <button className="btn ghost small" onClick={() => { setSeed((s) => s + 7); setPlan(replaceMeal(ctx(), plan, di, mi, seed + 7)); toast('Заменил и перестроил остаток дня'); }}>Заменить приём</button>
+                        {m.away ? (
+                          <button className="btn ghost small" onClick={() => setPlan(toggleAway(plan, di, mi))}>Всё же поем дома</button>
+                        ) : <>
+                        <button className="btn ghost small" onClick={() => { setSeed((s) => s + 7); setPlan(replaceMeal(ctx(), plan, di, mi, seed + 7)); toast('Заменила и пересобрала остаток дня'); }}>Хочу другое</button>
+                        {day.date >= today && !eatenHere(day.date, m.meal) && <button className="btn ghost small" onClick={() => {
+                          const spoil = spoilsBy(plan, di, mi, data.fridge);
+                          commit((d) => ({ ...d, plan: d.plan && moveToNextDay(d.plan, di, mi) }), spoil.length ? `Перенесла на завтра. Проверь срок: ${spoil.join(', ')}` : 'Перенесла на завтра');
+                        }}>Не сегодня</button>}
+                        {day.date === today && !eatenHere(day.date, m.meal) && <button className="btn ghost small" onClick={() => setPlan(toggleAway(plan, di, mi))}>Поем вне дома</button>}
+                        </>}
                         {day.date === today && (data.diary.some((e) => e.date === today && e.meal === m.meal)
                           ? <span className="small muted">Записано</span>
                           : <button className="btn small" onClick={() => { commit((d) => (d.diary.some((e) => e.date === today && e.meal === m.meal) ? d : logCombo(d, m.items, m.meal, product))); }}>Уже съел</button>)}
-                        <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, plan: d.plan && { ...d.plan, days: d.plan.days.map((x, xi) => xi !== di ? x : { ...x, meals: x.meals.map((y, yi) => yi !== mi ? y : { ...y, locked: !y.locked }) }) } })); }}>{m.locked ? 'Закреплён' : 'Закрепить'}</button>
+                        {!m.away && <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, plan: d.plan && { ...d.plan, days: d.plan.days.map((x, xi) => xi !== di ? x : { ...x, meals: x.meals.map((y, yi) => yi !== mi ? y : { ...y, locked: !y.locked }) }) } })); }}>{m.locked ? 'Закреплён' : 'Закрепить'}</button>}
                       </div>
                     </div>
                   );

@@ -59,6 +59,13 @@ for (const scheme of ['dark', 'light']) {
   // Окна (листы)
   await page.goto(APP + '#/shop'); await page.waitForTimeout(300);
   if (await page.locator('.product').first().isVisible().catch(() => false)) {
+    // купить на потом, чтобы проверить действия холодильника
+    await page.locator('.product').first().click();
+    await page.getByRole('button', { name: 'Купил на потом' }).click().catch(() => {});
+    await page.goto(APP + '#/fridge'); await page.waitForTimeout(300);
+    const more = page.getByRole('button', { name: /^Ещё действия:/ }).first();
+    if (await more.isVisible().catch(() => false)) { await more.click(); await audit(page, `${scheme}: Холодильник, действия`); await page.keyboard.press('Escape'); }
+    await page.goto(APP + '#/shop'); await page.waitForTimeout(300);
     await page.locator('.product').first().click();
     await page.locator('.sheet').waitFor();
     await audit(page, `${scheme}: карточка товара`);

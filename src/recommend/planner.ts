@@ -182,7 +182,7 @@ export interface ShoppingLine {
 /** Список покупок с учётом того, что уже есть дома. */
 export function shoppingList(products: Product[], plan: Plan, fridge: FridgeItem[], today: string): ShoppingLine[] {
   const need = new Map<string, number>();
-  for (const d of plan.days) for (const m of d.meals) for (const i of m.items) need.set(i.productId, (need.get(i.productId) ?? 0) + i.grams);
+  for (const d of plan.days) for (const m of d.meals) if (!m.away) for (const i of m.items) need.set(i.productId, (need.get(i.productId) ?? 0) + i.grams);
   const out: ShoppingLine[] = [];
   for (const [id, g] of need) {
     const p = products.find((x) => x.id === id);
@@ -194,6 +194,7 @@ export function shoppingList(products: Product[], plan: Plan, fridge: FridgeItem
   return out.sort((a, b) => b.packs - a.packs || a.name.localeCompare(b.name));
 }
 
+/** Итог дня по плану без приёмов «вне дома»: их калорийность неизвестна заранее. */
 export function planDayTotals(ctx: Ctx, day: PlanDay) {
-  return mealsTotals(ctx, day.meals);
+  return mealsTotals(ctx, day.meals.filter((m) => !m.away));
 }

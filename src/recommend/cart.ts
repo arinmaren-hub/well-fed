@@ -5,14 +5,31 @@ import { displayName, nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
 import type { ComboItem, MealType, Product } from '../domain/types';
 import { canHeat, fridgeMap, householdOk, safety, type Ctx } from './engine';
+import { addDays } from '../domain/dates';
+import { expiryState } from '../domain/fridge';
 
-export type CartScenario = 'meal' | 'day' | 'days' | 'single';
+export type CartScenario = 'day' | 'tomorrow' | 'days' | 'meal' | 'single';
 export const SCENARIO_LABEL: Record<CartScenario, string> = {
+  day: 'Купить на сегодня',
+  tomorrow: 'Купить на завтра',
+  days: 'На несколько дней',
   meal: 'На один приём пищи',
-  day: 'Еда на весь день',
-  days: 'Продукты на несколько дней',
-  single: 'Просто конкретный продукт',
+  single: 'Просто выбираю',
 };
+
+/** Что подтверждённо есть дома и не испортится к концу срока покупки. Просроченное и пустое не считаем. */
+export function stockNutrients(ctx: Ctx, until: string): { kcal: number; protein: number; items: number } {
+  const idx = productIndex(ctx.products);
+  let kcal = 0, protein = 0, items = 0;
+  for (const f of ctx.fridge) {
+    const p = idx.get(f.productId);
+    if (!p || f.remainingGrams <= 0) continue;
+    if (expiryState(f, ctx.today) === 'expired' || (f.expiresAt && f.expiresAt < until)) continue;
+    const n = nutrientsFor(p, f.remainingGrams);
+    kcal += n.kcal; protein += n.protein; items++;
+  }
+  return { kcal, protein, items };
+}
 
 export interface CartLine extends ComboItem {
   key: string;
@@ -83,35 +100,48 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
     };
   }
 
-  if (scenario === 'day' || scenario === 'days') {
-    const n = scenario === 'day' ? 1 : days;
+  if (scenario === 'day' || scenario === 'tomorrow' || scenario === 'days') {
+    const n = scenario === 'days' ? days : 1;
+    // «На сегодня» — остаток дня; «на завтра» и «на несколько дней» — полные дни
     const target = scenario === 'day' ? Math.max(0, budget.kcalLeft) : ctx.profile.calorieTarget * n;
     const protTarget = scenario === 'day' ? budget.proteinLeft : ((ctx.profile.proteinMin + ctx.profile.proteinMax) / 2) * n;
-    const kcalPct = target ? totals.kcal / target : 0;
-    const protPct = protTarget ? totals.protein / protTarget : 1;
-    let summary = scenario === 'day'
-      ? `Корзина покрывает около ${Math.round(kcalPct * 100)}% оставшейся на сегодня калорийности и ${Math.round(protPct * 100)}% белка.`
-      : `На ${n} дн. это примерно ${Math.round(totals.kcal / n)} ккал и ${Math.round(totals.protein / n)} г белка в день.`;
-    if (kcalPct < 0.75) {
+    const until = scenario === 'day' ? ctx.today : addDays(ctx.today, scenario === 'tomorrow' ? 1 : n);
+    const stock = stockNutrients(ctx, until);
+    const have = { kcal: totals.kcal + stock.kcal, protein: totals.protein + stock.protein };
+    const kcalPct = target ? have.kcal / target : 1;
+    const protPct = protTarget ? have.protein / protTarget : 1;
+    const stockPct = target ? stock.kcal / target : 1;
+    const when = scenario === 'day' ? 'сегодня' : scenario === 'tomorrow' ? 'на завтра' : `на ${n} дн.`;
+    let summary = stock.items
+      ? `Дома есть примерно на ${Math.round(stock.kcal)} ккал (${stock.items} шт. с подходящим сроком). Вместе с корзиной это ${Math.round(kcalPct * 100)}% нужной калорийности ${when} и ${Math.round(protPct * 100)}% белка.`
+      : scenario === 'days'
+        ? `На ${n} дн. это примерно ${Math.round(totals.kcal / n)} ккал и ${Math.round(totals.protein / n)} г белка в день.`
+        : `Корзина покрывает около ${Math.round(kcalPct * 100)}% нужной калорийности ${when} и ${Math.round(protPct * 100)}% белка.`;
+    // «Ничего не докупать» — только если хватает подтверждённых запасов, без учёта корзины
+    if (stock.items && stockPct >= 0.9 && (protTarget ? stock.protein / protTarget : 1) >= 0.8) {
+      summary = `${scenario === 'day' ? 'Давай сегодня ничего не докупать' : `Давай ${when} ничего не докупать`}: дома хватает (≈ ${Math.round(stock.kcal)} ккал, ${Math.round(stock.protein)} г белка).` + (lines.length ? ' Корзина будет сверх нужного, её можно оставить на потом.' : '');
+    } else if (kcalPct < 0.75) {
+      if (stock.items && stockPct >= 0.6) summary += ' У тебя уже почти всё есть, не хватает одного приёма пищи.';
       const meals = scenario === 'day' ? budget.remainingSlots.map((m) => MEAL_LABEL[m].toLowerCase()).join(', ') : 'все приёмы пищи';
-      summary += ` Пока не хватает на ${meals || 'остаток дня'}.`;
-      const need = target - totals.kcal;
+      if (!(stock.items && stockPct >= 0.6)) summary += ` Пока не хватает на ${meals || 'остаток дня'}.`;
+      const need = target - have.kcal;
       const mainPool = candidates(ctx, ['meal', 'main', 'salad'], 'lunch', inCart)
         .map((p) => ({ p, g: p.packageWeight }))
         .filter(({ p, g }) => kcalOf(p, g) <= need * 0.7 + 150)
         .sort((a, b) => protOf(b.p, b.g) / kcalOf(b.p, b.g) + prefBoost(ctx, b.p) * 0.02 - (protOf(a.p, a.g) / kcalOf(a.p, a.g) + prefBoost(ctx, a.p) * 0.02))
-        .slice(0, 3);
+        .slice(0, stock.items && stockPct >= 0.6 ? 1 : 3);
       for (const { p, g } of mainPool)
         suggestions.push({ id: `add-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `+${Math.round(kcalOf(p, g))} ккал и ${Math.round(protOf(p, g))} г белка: закроет ещё один приём пищи.`, add: [{ productId: p.id, grams: g }] });
     } else if (kcalPct > 1.2) {
       summary += scenario === 'day' ? ' Это больше, чем нужно на сегодня: часть можно оставить на завтра, отметив «Оставил на потом».' : ' Запас с избытком: часть можно не брать.';
     }
-    if (protPct < 0.8) {
-      const pool = candidates(ctx, ['dairy', 'main'], 'snack', inCart)
+    // Белок при явном планировании: только основные блюда, без молочных «добивок»
+    if (protPct < 0.8 && kcalPct >= 0.75) {
+      const pool = candidates(ctx, ['main', 'meal'], 'lunch', inCart)
         .sort((a, b) => protOf(b, b.packageWeight) / kcalOf(b, b.packageWeight) - protOf(a, a.packageWeight) / kcalOf(a, a.packageWeight))
-        .slice(0, 2);
+        .slice(0, 1);
       for (const p of pool)
-        suggestions.push({ id: `prot-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `+${Math.round(protOf(p, p.packageWeight))} г белка всего за ${Math.round(kcalOf(p, p.packageWeight))} ккал.`, add: [{ productId: p.id, grams: p.packageWeight }] });
+        suggestions.push({ id: `prot-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `+${Math.round(protOf(p, p.packageWeight))} г белка за ${Math.round(kcalOf(p, p.packageWeight))} ккал.`, add: [{ productId: p.id, grams: p.packageWeight }] });
     }
     if (scenario === 'days')
       warnings.push('У готовой еды обычно короткий срок годности. Проверь даты на упаковках и укажи их в холодильнике: тогда Well Fed подскажет, что съесть первым.');

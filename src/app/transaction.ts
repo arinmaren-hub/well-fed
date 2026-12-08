@@ -32,6 +32,7 @@ export function transaction(prev: AppData, next: AppData, txId: string): Tx {
   const hotDelta = next.prefs.hotPreference - prev.prefs.hotPreference;
 
   const draftChanged = next.mealDrafts !== prev.mealDrafts;
+  const planChanged = next.plan !== prev.plan;
 
   const undo = (cur: AppData): AppData => {
     const out: AppData = { ...cur };
@@ -40,12 +41,17 @@ export function transaction(prev: AppData, next: AppData, txId: string): Tx {
       const byId = new Map(r.map((x) => [x.id, x]));
       const list = ((cur[k] ?? []) as WithId[]).filter((x) => x.txId !== txId).map((x) => byId.get(x.id) ?? x);
       const present = new Set(list.map((x) => x.id));
-      (out as unknown as Record<string, WithId[]>)[k] = [...list, ...r.filter((x) => !present.has(x.id))];
+      // убранные действием элементы возвращаются на свои прежние места
+      const order = new Map(((prev[k] ?? []) as WithId[]).map((x, i) => [x.id, i]));
+      const merged = [...list, ...r.filter((x) => !present.has(x.id))];
+      if (r.some((x) => !present.has(x.id))) merged.sort((a, b) => (order.get(a.id) ?? Infinity) - (order.get(b.id) ?? Infinity));
+      (out as unknown as Record<string, WithId[]>)[k] = merged;
     }
     const scores = { ...cur.prefs.scores };
     for (const id of scoreKeys) { if (prevScores[id] === undefined) delete scores[id]; else scores[id] = prevScores[id]; }
     out.prefs = { ...cur.prefs, scores, hotPreference: hotChanged ? cur.prefs.hotPreference - hotDelta : cur.prefs.hotPreference };
     if (draftChanged) out.mealDrafts = prev.mealDrafts;
+    if (planChanged) out.plan = prev.plan;
     return out;
   };
   return { next: tagged, undo };

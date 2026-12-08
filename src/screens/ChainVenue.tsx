@@ -3,6 +3,8 @@ import { currentMeal, logEaten } from '../app/actions';
 import { useStore } from '../app/store';
 import { nowTime, todayISO, uid } from '../domain/dates';
 import { chosen } from '../domain/prefs';
+import { entryKey, habits } from '../recommend/habits';
+import { wordScore } from '../domain/search';
 import { MEAL_LABEL } from '../domain/targets';
 import type { MealType } from '../domain/types';
 import {
@@ -24,11 +26,19 @@ const STATUS_NOTE: Record<string, string> = {
 };
 
 const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
-/** Поиск по меню: все слова запроса должны встретиться в названии или разделе. */
+/** Поиск по меню: все слова запроса должны найтись в названии или разделе (с опечатками и синонимами), лучшие совпадения выше. */
 export function searchMenu(items: ChainItem[], q: string): ChainItem[] {
   const words = norm(q).split(' ').filter(Boolean);
   if (!words.length) return items;
-  return items.filter((i) => { const h = norm(`${i.name} ${i.group}`); return words.every((w) => h.includes(w)); });
+  const out: { i: ChainItem; s: number }[] = [];
+  for (const i of items) {
+    const h = norm(`${i.name} ${i.group}`);
+    const tokens = h.split(' ');
+    let s = 0;
+    for (const w of words) { const x = h.includes(w) ? 2 : wordScore(w, h, tokens); if (!x) { s = -1; break; } s += x; }
+    if (s > 0) out.push({ i, s });
+  }
+  return out.sort((a, b) => b.s - a.s).map((x) => x.i);
 }
 const ateLabel = (i: ChainItem) => (i.kind === 'drink' || i.role === 'drink' ? 'Уже выпил' : 'Уже съел');
 const itemKcal = (i: ChainItem) => {
@@ -61,6 +71,19 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
   const tips = comboTips(venue, infos, target.kcal, target.protein, meal);
   const loggable = infos.filter((l) => l.known && l.variant.status !== 'review');
   const shown = q.trim() ? searchMenu(venue.items, q) : venue.items.filter((i) => i.group === group);
+
+  // «Как обычно»: позиции этого заведения, подтверждённые записью не меньше 3 разных дней за 30 дней
+  const usual = useMemo(() => {
+    const keyToLine = new Map<string, Line>();
+    venue.items.forEach((it) => it.variants.forEach((v, k) => {
+      const p = productFor(products, v);
+      keyToLine.set(p ? p.id : entryKey({ productId: null, name: `${it.name}${v.label ? `, ${v.label}` : ''} (${venue.name})` }), { itemId: it.id, v: k });
+    }));
+    return habits(data.diary, todayISO(), (e) => keyToLine.has(entryKey(e)))
+      .slice(0, 4)
+      .map((h) => lineInfo(venue, keyToLine.get(h.key)!))
+      .filter((l): l is LineInfo => !!l && l.known && l.variant.status !== 'review');
+  }, [data.diary, venue, products]);
 
   /** Черновик хранится локально и не меняет дневник, пока не нажали «Уже съел». */
   const saveDraft = (next: Line[], m: MealType = meal) => update((d) => {
@@ -139,6 +162,19 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
           {suggestions.note && <p className="tip" style={{ margin: 0 }}>{suggestions.note}</p>}
           {suggestions.orders.length > 0 && <button className="btn ghost small" onClick={() => setSeed((s) => s + 1)}>А что ещё?</button>}
         </>
+      )}
+
+      {usual.length > 0 && !help && (
+        <section className="card stack" style={{ gap: 6 }} aria-label="Как обычно">
+          <b>Как обычно</b>
+          {usual.map((l) => (
+            <div key={l.item.id + l.variant.productId} className="list-row" style={{ padding: '6px 0' }}>
+              <span className="grow small">{l.item.name}{variantLabel(l.variant) ? <span className="muted"> · {variantLabel(l.variant)}</span> : null}<br /><span className="tiny muted">{kcalText(l.kmin, l.kmax)}</span></span>
+              <button className="btn small" onClick={() => logAll([l], false)}>{ateLabel(l.item)}</button>
+              <button className="btn ghost small" aria-label={`В трапезу: ${l.item.name}`} onClick={() => addLine({ itemId: l.item.id, v: l.item.variants.indexOf(l.variant) })}>+</button>
+            </div>
+          ))}
+        </section>
       )}
 
       <label className="field">

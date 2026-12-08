@@ -164,6 +164,8 @@ export interface FridgeItem {
   /** Срок поставлен приложением примерно, а не введён с упаковки */
   expiresApprox?: boolean;
   opened: boolean;
+  /** Когда остаток последний раз подтвердили («Что ещё осталось дома?», «Изменить количество») */
+  checkedAt?: string;
   txId?: string;
 }
 
@@ -198,6 +200,8 @@ export interface PlannedMeal {
   meal: MealType;
   items: ComboItem[];
   locked?: boolean;
+  /** «Сегодня поем вне дома»: продукты не покупаем и из запасов не списываем */
+  away?: boolean;
 }
 
 export interface PlanDay {

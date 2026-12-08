@@ -66,3 +66,23 @@ export function withApproxExpiry(items: FridgeItem[], p: Product): FridgeItem[] 
   if (days == null) return items;
   return items.map((f) => (f.expiresAt ? f : { ...f, expiresAt: addDays(f.purchasedAt, days), expiresApprox: true }));
 }
+
+/** «Выбросил» и «Этого уже нет дома»: убрать из запасов. Это не еда: дневник не меняется. */
+export function removeFromFridge(fridge: FridgeItem[], itemId: string): FridgeItem[] {
+  return fridge.filter((f) => f.id !== itemId);
+}
+
+/** «Изменить количество» / «Осталась часть»: остаток в пределах упаковки, ноль убирает продукт. Отрицательных остатков не бывает. */
+export function setRemaining(fridge: FridgeItem[], itemId: string, grams: number, today: string): FridgeItem[] {
+  return fridge.flatMap((f) => {
+    if (f.id !== itemId) return [f];
+    const g = Math.max(0, Math.min(f.packageWeight, Math.round(Number.isFinite(grams) ? grams : 0)));
+    if (g <= 0) return [];
+    return [{ ...f, remainingGrams: g, opened: f.opened || g < f.packageWeight, checkedAt: today }];
+  });
+}
+
+/** Что стоит проверить: остаток не подтверждали несколько дней. Остальные продукты не трогаем. */
+export function stockReviewCandidates(fridge: FridgeItem[], today: string, days = 5): FridgeItem[] {
+  return fridge.filter((f) => f.remainingGrams > 0 && (Date.parse(today) - Date.parse(f.checkedAt ?? f.purchasedAt)) / 86400e3 >= days);
+}

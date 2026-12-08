@@ -118,7 +118,15 @@ await page.getByRole('button', { name: '3 дня' }).click();
 await page.getByRole('button', { name: /Составить/ }).click();
 await page.locator('.card b', { hasText: 'Ужин' }).first().waitFor();
 await shot('06-plan-dark');
-await page.getByRole('button', { name: 'Заменить приём' }).first().click();
+await page.getByRole('button', { name: 'Хочу другое' }).first().click();
+// «Поем вне дома»: продукты приёма уходят из покупок
+const needBefore = await page.evaluate(async () => { const db = await new Promise((r) => { const q = indexedDB.open('well-fed', 1); q.onsuccess = () => r(q.result); }); return await new Promise((r) => { const q = db.transaction('kv').objectStore('kv').get('appdata'); q.onsuccess = () => r(q.result.plan.days[0].meals.filter((m) => m.away).length); }); });
+const awayBtn = page.getByRole('button', { name: 'Поем вне дома' }).first();
+if (await awayBtn.count()) {
+  await awayBtn.click();
+  await page.getByText(' · вне дома').first().waitFor({ timeout: 4000 }).then(() => log('Рацион: «Поем вне дома» отмечено (было', needBefore, ')')).catch(() => errors.push('«Поем вне дома» не отметилось'));
+  await page.getByRole('button', { name: 'Всё же поем дома' }).first().click();
+}
 await page.getByRole('button', { name: /Покупки/ }).click();
 await shot('07-shopping-dark');
 
@@ -295,6 +303,23 @@ await page.waitForTimeout(700);
 const afterUndo = await diaryCount();
 log('Запись и отмена: записей', beforeUndo, '→', afterLog, '→', afterUndo);
 if (afterLog !== beforeUndo + 1 || afterUndo !== beforeUndo) errors.push('«Отменить» не вернул дневник к прежнему состоянию');
+
+// Холодильник: «Выбросил» не попадает в дневник, «Отменить» возвращает продукт
+const fridgeLen = () => page.evaluate(async () => { const db = await new Promise((r) => { const q = indexedDB.open('well-fed', 1); q.onsuccess = () => r(q.result); }); return await new Promise((r) => { const q = db.transaction('kv').objectStore('kv').get('appdata'); q.onsuccess = () => r(q.result.fridge.length); }); });
+await page.getByRole('button', { name: 'Холодильник', exact: true }).click();
+const moreBtn = page.getByRole('button', { name: /^Ещё действия:/ }).first();
+if (await moreBtn.count()) {
+  const f0 = await fridgeLen(), d0 = await diaryCount();
+  await moreBtn.click();
+  await page.getByRole('button', { name: 'Выбросил', exact: true }).click();
+  await page.locator('.toast', { hasText: 'выбросил' }).waitFor({ timeout: 5000 }).catch(() => errors.push('нет сообщения после «Выбросил»'));
+  const f1 = await fridgeLen(), d1 = await diaryCount();
+  await page.locator('.toast', { hasText: 'выбросил' }).getByRole('button', { name: 'Отменить' }).click();
+  await page.waitForTimeout(700);
+  const f2 = await fridgeLen();
+  log('Холодильник: «Выбросил» и «Отменить»:', f0, '→', f1, '→', f2, '; дневник', d0, '→', d1);
+  if (f1 !== f0 - 1 || f2 !== f0 || d1 !== d0) errors.push('«Выбросил» или его отмена работают неверно');
+} else log('Холодильник пуст, проверку «Выбросил» пропускаю');
 
 await browser.close();
 const filtered = errors.filter((e) => !/Failed to load resource.*(favicon)/.test(e));
