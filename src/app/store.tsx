@@ -1,8 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { catalogProducts } from '../data/catalog';
+import { loadVenueData, onVenueData, venueData } from '../data/venueRegistry';
 import { todayISO } from '../domain/dates';
 import type { AppData, Product } from '../domain/types';
-import { loadData, saveData } from '../db/storage';
+import { ConflictError, loadData, localRev, onOtherTabSaved, saveData, storedRev } from '../db/storage';
 import type { Ctx } from '../recommend/engine';
 
 interface Toast { id: number; text: string; undo?: () => void }
@@ -17,7 +18,12 @@ interface StoreValue {
   toast: (text: string, undo?: () => void) => void;
   toasts: Toast[];
   dismiss: (id: number) => void;
-  saveError: boolean;
+  saveError: false | 'quota' | 'other';
+  conflict: boolean;
+  resolveConflict: (keep: 'theirs' | 'mine') => void;
+  /** Каталоги кафе: загружаются отдельным файлом */
+  venues: 'loading' | 'ready' | 'error';
+  retryVenues: () => void;
 }
 
 const StoreCtx = createContext<StoreValue | null>(null);
@@ -25,26 +31,106 @@ const StoreCtx = createContext<StoreValue | null>(null);
 export function StoreProvider({ initial, children }: { initial: AppData; children: ReactNode }) {
   const [data, setData] = useState(initial);
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const [saveError, setSaveError] = useState(false);
+  const [saveError, setSaveError] = useState<false | 'quota' | 'other'>(false);
+  /** Данные изменены в другой вкладке или в установленном приложении */
+  const [conflict, setConflict] = useState(false);
   const first = useRef(true);
+  /** Есть изменения, ещё не записанные на устройство */
+  const dirty = useRef(false);
+  /** Следующее изменение data — загрузка из хранилища, сохранять его не нужно */
+  const skipSave = useRef(false);
+  const conflictRef = useRef(false);
+  conflictRef.current = conflict;
+  /** Сообщения «Записано…» показываем только после фактического сохранения */
+  const pendingToasts = useRef<Toast[]>([]);
+
+  const showToast = useCallback((t: Toast) => {
+    setToasts((x) => [...x.slice(-1), t]);
+    setTimeout(() => setToasts((x) => x.filter((y) => y.id !== t.id)), t.undo ? 6000 : 3500);
+  }, []);
+
+  const persist = useCallback(async (d: AppData, force = false) => {
+    try {
+      await saveData(d, { force });
+      dirty.current = false;
+      setSaveError(false);
+      if (force) setConflict(false);
+      const q = pendingToasts.current; pendingToasts.current = [];
+      q.forEach(showToast);
+    } catch (e) {
+      console.error(e);
+      pendingToasts.current = [];
+      if (e instanceof ConflictError) { setConflict(true); return; }
+      const quota = e instanceof DOMException && (e.name === 'QuotaExceededError' || e.name === 'NS_ERROR_DOM_QUOTA_REACHED');
+      setSaveError(quota ? 'quota' : 'other');
+    }
+  }, [showToast]);
 
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    const t = setTimeout(() => {
-      saveData(data).then(() => setSaveError(false)).catch((e) => { console.error(e); setSaveError(true); });
-    }, 120);
+    if (skipSave.current) { skipSave.current = false; return; }
+    if (conflictRef.current) { pendingToasts.current = []; return; }
+    const t = setTimeout(() => { void persist(data); }, 120);
     return () => clearTimeout(t);
-  }, [data]);
+  }, [data, persist]);
 
-  // Сохраняем и при сворачивании приложения
+  // Сохраняем и при сворачивании приложения (если есть несохранённое)
   useEffect(() => {
-    const h = () => { if (document.visibilityState === 'hidden') void saveData(data); };
+    const h = () => { if (document.visibilityState === 'hidden' && dirty.current && !conflictRef.current) void persist(data); };
     document.addEventListener('visibilitychange', h);
     return () => document.removeEventListener('visibilitychange', h);
-  }, [data]);
+  }, [data, persist]);
 
-  const update = useCallback((fn: (d: AppData) => AppData) => setData((d) => fn(d)), []);
-  const products = useMemo(() => [...catalogProducts(), ...data.userProducts], [data.userProducts]);
+  // Пока сохранить не удаётся (например, нет места) — пробуем снова каждые 15 секунд
+  useEffect(() => {
+    if (!saveError) return;
+    const t = setInterval(() => { if (dirty.current && !conflictRef.current) void persist(data); }, 15_000);
+    return () => clearInterval(t);
+  }, [saveError, data, persist]);
+
+  /** Подтянуть данные, сохранённые другой вкладкой (без повторной записи) */
+  const reloadFromDisk = useCallback(async () => {
+    const d = await loadData();
+    skipSave.current = true;
+    dirty.current = false;
+    pendingToasts.current = [];
+    setConflict(false);
+    setData(d);
+  }, []);
+
+  // Другая вкладка или установленное приложение сохранили данные
+  useEffect(() => {
+    const check = async () => {
+      if ((await storedRev()) === localRev()) return;
+      if (dirty.current) setConflict(true);
+      else await reloadFromDisk().catch((e) => { console.error(e); setConflict(true); });
+    };
+    const off = onOtherTabSaved(() => { void check(); });
+    const vis = () => { if (document.visibilityState === 'visible') void check().catch(() => undefined); };
+    document.addEventListener('visibilitychange', vis);
+    return () => { off(); document.removeEventListener('visibilitychange', vis); };
+  }, [reloadFromDisk]);
+
+  const resolveConflict = useCallback((keep: 'theirs' | 'mine') => {
+    if (keep === 'theirs') void reloadFromDisk().catch((e) => { console.error(e); setSaveError('other'); });
+    else void persist(data, true);
+  }, [reloadFromDisk, persist, data]);
+
+  const [venues, setVenues] = useState<'loading' | 'ready' | 'error'>(venueData() ? 'ready' : 'loading');
+  const retryVenues = useCallback(() => {
+    setVenues('loading');
+    loadVenueData().then(() => setVenues('ready')).catch((e) => { console.error(e); setVenues('error'); });
+  }, []);
+  useEffect(() => {
+    const off = onVenueData(() => setVenues(venueData() ? 'ready' : 'loading'));
+    if (!venueData()) retryVenues();
+    return off;
+  }, [retryVenues]);
+
+  const update = useCallback((fn: (d: AppData) => AppData) => { dirty.current = true; setData((d) => fn(d)); }, []);
+  const replaceAll = useCallback((d: AppData) => { dirty.current = true; setData(d); }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- venues: перечитать каталог после загрузки файлов заведений
+  const products = useMemo(() => [...catalogProducts(), ...data.userProducts], [data.userProducts, venues]);
   const map = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const product = useCallback((id: string) => map.get(id), [map]);
   const ctx = useCallback((): Ctx => {
@@ -52,13 +138,13 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
     return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: data.fridge, today: todayISO(now), hour: now.getHours() };
   }, [products, data]);
   const toast = useCallback((text: string, undo?: () => void) => {
-    const id = Date.now() + Math.random();
-    setToasts((t) => [...t.slice(-1), { id, text, undo }]);
-    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), undo ? 6000 : 3500);
-  }, []);
+    const t = { id: Date.now() + Math.random(), text, undo };
+    // Если только что что-то изменилось — сообщение покажем после успешной записи на устройство
+    if (dirty.current) pendingToasts.current.push(t); else showToast(t);
+  }, [showToast]);
   const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
-  const value: StoreValue = { data, update, replaceAll: setData, products, product, ctx, toast, toasts, dismiss, saveError };
+  const value: StoreValue = { data, update, replaceAll, conflict, resolveConflict, products, product, ctx, toast, toasts, dismiss, saveError, venues, retryVenues };
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
 }
 

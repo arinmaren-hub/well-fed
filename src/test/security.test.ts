@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { STORES } from '../data/catalog';
+import { allStores } from '../data/catalog';
 import { makeBackup, MAX_BACKUP_BYTES, parseBackup } from '../domain/backup';
 import { pieceOf } from '../domain/nutrition';
 import { find, testData } from './fixtures';
@@ -34,7 +34,7 @@ describe('Безопасность', () => {
     expect(({} as any).polluted).toBeUndefined();
   });
   it('у всех товаров каталога корректный вес штуки и https-ссылка', () => {
-    for (const s of STORES) for (const p of s.products) {
+    for (const s of allStores()) for (const p of s.products) {
       const pc = pieceOf(p);
       if (pc) expect(pc.grams).toBeGreaterThan(0);
       if (p.url) expect(p.url.startsWith('https://')).toBe(true);

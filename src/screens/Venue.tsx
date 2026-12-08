@@ -1,21 +1,23 @@
 import { useMemo, useState } from 'react';
 import { currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
-import skuratov from '../data/venues/skuratov-msk.json';
+import { venueData } from '../data/venueRegistry';
 import { nowTime, todayISO, uid } from '../domain/dates';
 import { MEAL_LABEL } from '../domain/targets';
+import { venueAllergyNote } from '../recommend/venueCombo';
 import type { MealType } from '../domain/types';
 
 /** Меню конкретного заведения. Раздел в разработке: часть данных ещё уточняется. */
 
-interface Nut { kcal: number; protein: number | null; fat: number | null; carbs: number | null; kcalRange?: number[] }
+export interface Nut { kcal: number; protein: number | null; fat: number | null; carbs: number | null; kcalRange?: number[] }
 type Status = 'checked' | 'approx' | 'missing';
-interface Variant { milk: string | null; size: number | null; unit: string | null; price: number | null; status: Status; review: boolean; kcalMismatch: boolean; nutrition: Nut | null }
+export interface Variant { milk: string | null; size: number | null; unit: string | null; price: number | null; status: Status; review: boolean; kcalMismatch: boolean; nutrition: Nut | null }
 interface Item { id: string; name: string; group: string; kind: 'food' | 'drink'; seasonal: boolean; note: string | null; variants: Variant[] }
-interface Addon { id: string; name: string; status: Status; nutrition: Nut | null; ml?: number }
+export interface Addon { id: string; name: string; status: Status; nutrition: Nut | null; ml?: number }
 interface VenueData { id: string; name: string; city: string; menu: string; source: string; inDevelopment: boolean; items: Item[]; addons: Addon[]; extraMilk: Addon[] }
 
-export const VENUES: VenueData[] = [skuratov as unknown as VenueData];
+/** Меню кофеен; пусто, пока отдельный файл с меню не загружен. */
+export const venues = (): VenueData[] => (venueData()?.cafes ?? []) as VenueData[];
 
 const MILK_ORDER = ['коровье', 'низколактозное', 'овсяное', 'миндальное', 'кокосовое'];
 const GROUP_ORDER = ['Кофе с молоком', 'Авторские', 'Зимнее меню', 'Не кофе', 'Чёрный кофе', 'Холодное и чай', 'Выпечка', 'Сытная еда', 'Завтраки', 'Десерты'];
@@ -23,8 +25,24 @@ const groupRank = (g: string) => { const i = GROUP_ORDER.indexOf(g); return i < 
 const r0 = (n: number) => Math.round(n);
 const sizeLabel = (v: Variant) => (v.size == null ? 'объём не указан' : `${v.size} ${v.unit === 'g' ? 'г' : 'мл'}`);
 
+/** Итог напитка или блюда кофейни с добавками. Добавки без КБЖУ не превращаются в ноль: их показываем отдельно. */
+export function cafeTotal(variant: Variant, chosen: Addon[]): (Nut & { kmin: number; kmax: number; unknownAddons: number }) | null {
+  if (!variant.nutrition) return null;
+  const t = { ...variant.nutrition };
+  let kmin = t.kcalRange?.[0] ?? t.kcal, kmax = t.kcalRange?.[1] ?? t.kcal;
+  for (const a of chosen) {
+    if (!a.nutrition) continue;
+    t.kcal += a.nutrition.kcal; kmin += a.nutrition.kcal; kmax += a.nutrition.kcal;
+    t.protein = t.protein == null || a.nutrition.protein == null ? null : t.protein + a.nutrition.protein;
+    t.fat = t.fat == null || a.nutrition.fat == null ? null : t.fat + a.nutrition.fat;
+    t.carbs = t.carbs == null || a.nutrition.carbs == null ? null : t.carbs + a.nutrition.carbs;
+  }
+  return { ...t, kmin, kmax, unknownAddons: chosen.filter((a) => !a.nutrition).length };
+}
+
 export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => void }) {
-  const { update, toast } = useStore();
+  const { update, toast, data } = useStore();
+  const allergies = data.profile?.allergies ?? [];
   const groups = useMemo(() => [...new Set(venue.items.map((i) => i.group))].sort((a, b) => groupRank(a) - groupRank(b)), [venue]);
   const [group, setGroup] = useState(groups[0]);
   const [item, setItem] = useState<Item | null>(null);
@@ -50,20 +68,8 @@ export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => v
   const chosen = allAddons.filter((a) => addons.includes(a.id));
   const unknownAddons = chosen.filter((a) => !a.nutrition);
 
-  const total = (() => {
-    if (!variant?.nutrition) return null;
-    const t = { ...variant.nutrition };
-    let kmin = t.kcalRange?.[0] ?? t.kcal, kmax = t.kcalRange?.[1] ?? t.kcal;
-    for (const a of chosen) {
-      if (!a.nutrition) continue;
-      t.kcal += a.nutrition.kcal; kmin += a.nutrition.kcal; kmax += a.nutrition.kcal;
-      t.protein = t.protein == null || a.nutrition.protein == null ? null : t.protein + a.nutrition.protein;
-      t.fat = t.fat == null || a.nutrition.fat == null ? null : t.fat + a.nutrition.fat;
-      t.carbs = t.carbs == null || a.nutrition.carbs == null ? null : t.carbs + a.nutrition.carbs;
-    }
-    return { ...t, kmin, kmax };
-  })();
-  const exact = variant?.status === 'checked' && !variant.review && chosen.every((a) => a.status === 'checked');
+  const total = variant ? cafeTotal(variant, chosen) : null;
+  const exact = variant?.status === 'checked' && !variant.review && !variant.kcalMismatch && chosen.every((a) => a.status === 'checked');
 
   const add = () => {
     if (!item || !variant || !total) return;
@@ -75,7 +81,7 @@ export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => v
     update((d) => ({
       ...d,
       diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name, grams: null,
-        nutrients: { kcal: r0(total.kcal), protein: total.protein == null ? 0 : r0(total.protein), fat: total.fat == null ? null : r0(total.fat), carbs: total.carbs == null ? null : r0(total.carbs), fiber: null },
+        nutrients: { kcal: r0(total.kcal), protein: total.protein == null ? 0 : r0(total.protein), ...(total.protein == null ? { proteinUnknown: true } : {}), fat: total.fat == null ? null : r0(total.fat), carbs: total.carbs == null ? null : r0(total.carbs), fiber: null },
         approximate: !exact, source: 'restaurant' }],
     }));
     toast(exact ? 'Записано по данным кофейни' : 'Записано как приблизительная оценка');
@@ -101,10 +107,11 @@ export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => v
           <div className="card">
             <b>{item.name}</b>
             <div className="small muted">
-              {item.kind === 'food' ? (variant.size != null ? `${variant.size} г` : '') : (sizes.length === 1 ? sizeLabel(variant) : '')}
+              {item.kind === 'food' ? (variant.size != null ? sizeLabel(variant) : '') : (sizes.length === 1 ? sizeLabel(variant) : '')}
               {variant.price != null ? ` · ${variant.price} ₽` : ''}
             </div>
             {item.note && <div className="tiny muted" style={{ marginTop: 4 }}>{item.note}</div>}
+            {venueAllergyNote(item.name, item.group, allergies) && <p className="note" style={{ margin: '8px 0 0' }}>{venueAllergyNote(item.name, item.group, allergies)}</p>}
             {item.kind === 'drink' && sizes.length > 1 && (
               <div className="segmented" style={{ marginTop: 10 }}>
                 {sizes.map((s) => <button key={String(s)} aria-pressed={size === s} onClick={() => setSize(s)}>{s == null ? '—' : `${s} мл`}</button>)}

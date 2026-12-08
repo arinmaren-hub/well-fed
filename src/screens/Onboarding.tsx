@@ -25,7 +25,7 @@ export function Onboarding() {
       ...d,
       profile: fp,
       weights: d.weights.length ? d.weights : [{ id: uid(), date: todayISO(), kg: fp.currentWeight }],
-      settings: { ...d.settings, onboarded: true, startedAt: d.settings.startedAt ?? todayISO() },
+      settings: { ...d.settings, onboarded: true, startedAt: d.settings.startedAt ?? todayISO(), targetsReview: { date: todayISO(), weight: fp.currentWeight } },
     }));
     void requestPersistence();
   };

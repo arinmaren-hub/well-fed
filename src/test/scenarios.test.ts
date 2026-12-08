@@ -1,7 +1,7 @@
 // Пользовательские сценарии из технического задания (раздел 22).
 import { describe, expect, it } from 'vitest';
 import { buy, buyAndEat, logCombo, logEaten, markSkipped, quickEstimate } from '../app/actions';
-import { STORES } from '../data/catalog';
+import { allStores } from '../data/catalog';
 import { dayBudget, mealBudget, unrecordedMeals } from '../domain/day';
 import { addDays } from '../domain/dates';
 import { addToFridge } from '../domain/fridge';
@@ -231,7 +231,7 @@ describe('13. Обновляет каталог продуктов', () => {
   it('история не меняется: в дневнике хранится снимок КБЖУ', () => {
     const d = logEaten(testData(), find('av-279012'), 300, 'breakfast', TODAY);
     const snap = d.diary[0].nutrients.kcal;
-    const store = STORES[0];
+    const store = allStores()[0];
     const p = store.products.find((x) => x.id === 'av-279012')!;
     const old = p.per100.kcal;
     p.per100.kcal = 100; // «новая версия каталога»

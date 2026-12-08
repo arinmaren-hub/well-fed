@@ -1,5 +1,6 @@
 import { addDays, daysBetween } from './dates';
-import type { DiaryEntry, Profile, WeightEntry } from './types';
+import type { DiaryEntry, Profile, Settings, WeightEntry } from './types';
+import { suggestTargets } from './targets';
 
 export function sortedWeights(w: WeightEntry[]) {
   return [...w].sort((a, b) => a.date.localeCompare(b.date));
@@ -113,4 +114,41 @@ export function weekSummary(profile: Profile, diary: DiaryEntry[], today: string
     daysOnPlan: days.filter((d) => d.kcal <= profile.calorieTarget * 1.1).length,
     daysProteinOk: days.filter((d) => d.protein >= profile.proteinMin * 0.9).length,
   };
+}
+
+export interface GoalReview {
+  reason: 'kg5' | 'plateau' | 'fast';
+  text: string;
+  weight: number;
+  suggested: ReturnType<typeof suggestTargets>;
+}
+
+/**
+ * Пора ли предложить пересмотреть цели питания. Калорийность сама не меняется: человек решает сам.
+ * Поводы: вес снизился на 5 кг с прошлой настройки; 3+ недели вес стоит; 3+ недели снижается быстрее 1 % в неделю.
+ */
+export function goalReview(profile: Profile, w: WeightEntry[], settings: Settings, today: string): GoalReview | null {
+  if (profile.mode !== 'lose') return null;
+  const ma = movingAverage(w);
+  if (!ma.length) return null;
+  const avg = ma[ma.length - 1].avg;
+  const base = settings.targetsReview ?? { date: settings.startedAt ?? sortedWeights(w)[0].date, weight: profile.startWeight };
+  const since = daysBetween(base.date, today);
+  const suggested = suggestTargets({ ...profile, currentWeight: Math.round(avg * 10) / 10 });
+  const diff = suggested.calorieTarget - profile.calorieTarget;
+  const tail = diff !== 0
+    ? ` По текущему весу (≈ ${avg.toFixed(1).replace('.', ',')} кг) рекомендуется ${suggested.calorieTarget} ккал и ${suggested.proteinMin}–${suggested.proteinMax} г белка, сейчас ${profile.calorieTarget} ккал.`
+    : ' По текущему весу рекомендованная калорийность та же, что сейчас.';
+  if (base.weight - avg >= 5)
+    return { reason: 'kg5', weight: avg, suggested, text: `С прошлой настройки целей вес снизился на ${Math.floor(base.weight - avg)} кг — с меньшим весом расход энергии тоже меньше.${tail}` };
+  if (since < 21) return null;
+  const recent = sortedWeights(w).filter((x) => x.date >= addDays(today, -21));
+  if (recent.length < 4 || daysBetween(recent[0].date, recent[recent.length - 1].date) < 14) return null;
+  const ch = changeOver(w, 21, today);
+  if (ch == null) return null;
+  if (-ch > avg * 0.03)
+    return { reason: 'fast', weight: avg, suggested, text: `Три недели вес снижается быстрее 1 % в неделю. Это может быть слишком быстро — стоит подумать, не есть ли немного больше.${tail}` };
+  if (Math.abs(ch) < 0.3)
+    return { reason: 'plateau', weight: avg, suggested, text: `Три недели вес почти не меняется. Сначала проверь, все ли приёмы пищи записаны. Если записи полные — цели можно пересмотреть.${tail}` };
+  return null;
 }

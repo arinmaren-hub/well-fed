@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHAINS, comboTips, lineInfo, suggestOrders, totals, variantNut, mealTarget, type LineInfo } from '../recommend/venueCombo';
+import { chains, comboTips, lineInfo, suggestOrders, totals, variantNut, mealTarget, type LineInfo } from '../recommend/venueCombo';
 import { catalogProducts, isVenueProduct } from '../data/catalog';
 import { nutrientsFor } from '../domain/nutrition';
 import { shoppingList } from '../recommend/planner';
@@ -7,8 +7,8 @@ import { generatePlan } from '../recommend/planner';
 import { testCtx, testData, testProfile } from './fixtures';
 import type { MealType } from '../domain/types';
 
-const vit = CHAINS.find((c) => c.id === 'vkusnoitochka')!;
-const kar = CHAINS.find((c) => c.id === 'karavaevy')!;
+const vit = chains().find((c) => c.id === 'vkusnoitochka')!;
+const kar = chains().find((c) => c.id === 'karavaevy')!;
 
 describe('Заведения: данные', () => {
   it('все категории и варианты сохранены', () => {
@@ -20,7 +20,7 @@ describe('Заведения: данные', () => {
 
   it('продукт каталога совпадает с вариантом меню по калориям', () => {
     const products = catalogProducts();
-    for (const c of CHAINS) for (const it of c.items) for (const v of it.variants) {
+    for (const c of chains()) for (const it of c.items) for (const v of it.variants) {
       if (!v.productId) continue;
       const p = products.find((x) => x.id === v.productId)!;
       expect(p, v.productId).toBeTruthy();

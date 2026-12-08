@@ -49,15 +49,27 @@ export function sumNutrients(list: Nutrients[]): Nutrients & { proteinPartial: b
 export const fmtKcal = (n: number) => `${Math.round(n)} ккал`;
 export const fmtG = (n: number | null, unknown = 'нет данных') => (n == null ? unknown : `${round(n, n < 10 ? 1 : 0)} г`);
 
+/** Единица количества товара: миллилитры для напитков (явно или «… 300 мл» в названии), иначе граммы. */
+export function unitOf(p: Pick<Product, 'name'> & { unit?: 'g' | 'ml' }): 'g' | 'ml' {
+  if (p.unit) return p.unit;
+  return /\d\s*мл(?![а-яё])/i.test(p.name) ? 'ml' : 'g';
+}
+export const unitLabel = (p: Pick<Product, 'name'> & { unit?: 'g' | 'ml' }) => (unitOf(p) === 'ml' ? 'мл' : 'г');
+/** «250 г» / «300 мл» */
+export const amountLabel = (p: Pick<Product, 'name'> & { unit?: 'g' | 'ml' }, amount: number) => `${Math.round(amount)} ${unitLabel(p)}`;
+
 export function portionLabel(p: Product, grams: number): string {
+  const u = unitLabel(p);
+  const amt = `${Math.round(grams)} ${u}`;
   const ratio = grams / p.packageWeight;
-  if (Math.abs(ratio - 1) < 0.02) return `упаковка, ${p.packageWeight} г`;
-  if (Math.abs(ratio - 0.5) < 0.02) return `половина упаковки, ${Math.round(grams)} г`;
-  if (Math.abs(ratio - 2) < 0.02) return `2 упаковки, ${Math.round(grams)} г`;
-  if (Math.abs(ratio - 1 / 3) < 0.02) return `треть упаковки, ${Math.round(grams)} г`;
+  const whole = p.venue ? 'порция' : 'упаковка';
+  if (Math.abs(ratio - 1) < 0.02) return `${whole}, ${p.packageWeight} ${u}`;
+  if (Math.abs(ratio - 0.5) < 0.02) return `${p.venue ? 'половина порции' : 'половина упаковки'}, ${amt}`;
+  if (Math.abs(ratio - 2) < 0.02) return `${p.venue ? '2 порции' : '2 упаковки'}, ${amt}`;
+  if (Math.abs(ratio - 1 / 3) < 0.02) return `${p.venue ? 'треть порции' : 'треть упаковки'}, ${amt}`;
   const pc = pieceOf(p);
-  if (pc) { const n = Math.round((grams / pc.grams) * 2) / 2; if (n > 0 && Math.abs(n * pc.grams - grams) <= pc.grams * 0.1) return `${piecesLabel(n, pc.unit)}, ${Math.round(grams)} г`; }
-  return `${Math.round(grams)} г`;
+  if (pc) { const n = Math.round((grams / pc.grams) * 2) / 2; if (n > 0 && Math.abs(n * pc.grams - grams) <= pc.grams * 0.1) return `${piecesLabel(n, pc.unit)}, ${amt}`; }
+  return amt;
 }
 
 /** Сколько весит одна штука: из каталога или из названия («4 шт в наборе, 300 г»). Ягоды — горстями. */

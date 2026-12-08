@@ -7,7 +7,7 @@ import { nextTheme, THEME_LABEL } from '../app/theme';
 import { dayBudget, entriesFor, unrecordedMeals } from '../domain/day';
 import { addDays, nowTime, todayISO, uid } from '../domain/dates';
 import { backupDue, downloadBackup } from '../domain/backup';
-import { fmtG, portionLabel } from '../domain/nutrition';
+import { fmtG, portionLabel, unitLabel } from '../domain/nutrition';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
 import type { DiaryEntry, MealType } from '../domain/types';
 import { generateCombos, situationMeal, type Situation } from '../recommend/engine';
@@ -166,7 +166,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
               <div key={e.id} className="list-row">
                 <div className="grow">
                   <div style={{ fontWeight: 600, fontSize: 15 }}>{entryName(e)}</div>
-                  <div className="small muted">{MEAL_LABEL[e.meal]} · {e.grams ? `${Math.round(e.grams)} г · ` : ''}{Math.round(e.nutrients.kcal)} ккал · {e.nutrients.proteinUnknown ? 'белок неизвестен' : `${fmtG(e.nutrients.protein)} белка`}{e.approximate ? ' · примерно' : ''}</div>
+                  <div className="small muted">{MEAL_LABEL[e.meal]} · {e.grams ? `${Math.round(e.grams)} ${unitLabel(e)} · ` : ''}{Math.round(e.nutrients.kcal)} ккал · {e.nutrients.proteinUnknown ? 'белок неизвестен' : `${fmtG(e.nutrients.protein)} белка`}{e.approximate ? ' · примерно' : ''}</div>
                 </div>
                 <button className="icon-btn" aria-label="Изменить" onClick={() => setEdit(e)}><Icon name="edit" /></button>
                 <button className="icon-btn" aria-label="Удалить" onClick={() => removeEntry(e)}><Icon name="trash" /></button>

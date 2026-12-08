@@ -3,7 +3,7 @@ import { currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
 import { humanDate, todayISO } from '../domain/dates';
 import { consumeFromFridge, expiryState, sortFridge } from '../domain/fridge';
-import { nutrientsFor, portionLabel } from '../domain/nutrition';
+import { nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
 import type { FridgeItem, MealType } from '../domain/types';
 import { complementIdeas, generateCombos, situationMeal } from '../recommend/engine';
@@ -44,7 +44,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
                 <div className="grow">
                   <div className="name">{p ? shortName(p) : f.name}</div>
                   <div className="meta">
-                    {f.opened ? `Открыто, осталось ${Math.round(f.remainingGrams)} из ${f.packageWeight} г` : `${f.packageWeight} г`} · куплено {humanDate(f.purchasedAt, today)}
+                    {f.opened ? `Открыто, осталось ${Math.round(f.remainingGrams)} из ${f.packageWeight} ${unitLabel(f)}` : `${f.packageWeight} ${unitLabel(f)}`} · куплено {humanDate(f.purchasedAt, today)}
                   </div>
                   <div className="row wrap" style={{ marginTop: 6, gap: 6 }}>
                     {st === 'unknown' && <span className="badge">срок не указан</span>}
@@ -138,7 +138,7 @@ function EatFromFridge({ item, onClose }: { item: FridgeItem; onClose: () => voi
   return (
     <Sheet title={shortName(p)} onClose={onClose}>
       <div className="stack">
-        <p className="small muted" style={{ margin: 0 }}>Осталось {Math.round(item.remainingGrams)} г.</p>
+        <p className="small muted" style={{ margin: 0 }}>Осталось {Math.round(item.remainingGrams)} {unitLabel(p)}.</p>
         <div className="grid2">
           <button className="btn" onClick={() => doEat(item.remainingGrams)}>{item.opened ? 'Доел остаток' : 'Съел всё'}</button>
           {item.remainingGrams > half + 5 && <button className="btn secondary" onClick={() => doEat(half)}>Съел половину</button>}
@@ -149,7 +149,7 @@ function EatFromFridge({ item, onClose }: { item: FridgeItem; onClose: () => voi
             {(Object.keys(MEAL_LABEL) as MealType[]).map((x) => <option key={x} value={x}>{MEAL_LABEL[x]}</option>)}
           </select>
         </label>
-        <button className="btn ghost block" onClick={() => doEat(g)}>Записать {g} г · {Math.round(n.kcal)} ккал</button>
+        <button className="btn ghost block" onClick={() => doEat(g)}>Записать {g} {unitLabel(p)} · {Math.round(n.kcal)} ккал</button>
       </div>
     </Sheet>
   );

@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useStore } from '../app/store';
-import { packageNutrients } from '../domain/nutrition';
+import { packageNutrients, unitLabel } from '../domain/nutrition';
 import { searchProducts } from '../domain/search';
 import type { Product } from '../domain/types';
 import { ReliabilityBadge, shortName, Thumb } from './common';
@@ -15,7 +15,7 @@ export function ProductRow({ p, onOpen, right }: { p: Product; onOpen: () => voi
       <Thumb p={p} />
       <button className="grow" style={{ background: 'none', border: 0, textAlign: 'left', padding: 0, cursor: 'pointer', color: 'inherit' }} onClick={onOpen}>
         <div className="name">{shortName(p)}</div>
-        <div className="meta">{p.packageWeight} г · {Math.round(n.kcal)} ккал · {Math.round(n.protein)} г белка</div>
+        <div className="meta">{p.packageWeight} {unitLabel(p)} · {Math.round(n.kcal)} ккал · {Math.round(n.protein)} г белка</div>
         <div style={{ marginTop: 6 }}><ReliabilityBadge r={p.reliability} /></div>
       </button>
       {right}

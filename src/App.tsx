@@ -39,7 +39,7 @@ function useClockTick() {
 }
 
 export function App() {
-  const { data, toasts, dismiss, saveError } = useStore();
+  const { data, toasts, dismiss, saveError, conflict, resolveConflict } = useStore();
   useTheme(data.settings.theme);
   const [route, go] = useRoute();
   const [situation, setSituation] = useState<Situation | undefined>();
@@ -68,8 +68,18 @@ export function App() {
 
   return (
     <>
-      <main className="app">{screen}
-        {saveError && <p className="note" role="alert">Не удалось сохранить данные на устройстве. Проверь свободное место и не используй приватный режим браузера.</p>}
+      <main className="app">
+        {saveError && <p className="note" role="alert">{saveError === 'quota' ? 'Не хватает места на устройстве: последние изменения не сохранены. Освободи место — приложение попробует сохранить снова.' : 'Не удалось сохранить данные на устройстве: последние изменения не сохранены. Проверь свободное место и не используй приватный режим браузера.'}</p>}
+        {conflict && (
+          <div className="note" role="alert">
+            Данные изменены в другой вкладке или в установленном приложении. Чтобы ничего не потерять, сохранение здесь приостановлено.
+            <div className="row" style={{ gap: 8, marginTop: 8, flexWrap: 'wrap' }}>
+              <button className="btn small" onClick={() => resolveConflict('theirs')}>Загрузить актуальные</button>
+              <button className="btn ghost small" onClick={() => resolveConflict('mine')}>Оставить мои изменения</button>
+            </div>
+          </div>
+        )}
+        {screen}
       </main>
       <nav className="nav" aria-label="Разделы">
         <ul>

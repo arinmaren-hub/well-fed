@@ -159,6 +159,22 @@ const wish = await page.locator('.sheet textarea').inputValue();
 log('Запрос на пополнение каталога предзаполнен:', wish);
 if (wish !== 'тефтели') errors.push('Запрос каталога не предзаполнен');
 await shot('13-catalog-request-light');
+await page.keyboard.press('Escape');
+await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
+// Меню заведений лежат отдельными файлами: без сети они должны открываться из кэша сервис-воркера
+const cachedVenueFiles = await page.evaluate(async () => {
+  let n = 0;
+  for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) if (/assets\/[^/]+\.json/.test(r.url)) n++;
+  return n;
+});
+log('Файлов меню заведений в офлайн-кэше:', cachedVenueFiles);
+if (cachedVenueFiles < 5) errors.push('Меню заведений не закэшированы для офлайна');
+await page.getByRole('button', { name: 'Сегодня', exact: true }).click().catch(() => {});
+await page.getByRole('button', { name: /Я в ресторане/ }).click();
+await page.getByRole('button', { name: 'Вкусно — и точка' }).waitFor({ timeout: 8000 }).then(() => log('Без интернета: меню заведений доступны')).catch(() => errors.push('Без интернета меню заведений не открылись'));
+await page.keyboard.press('Escape');
+await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
+await page.getByRole('button', { name: 'Магазин', exact: true }).click();
 await ctx.setOffline(false);
 await page.keyboard.press('Escape');
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});

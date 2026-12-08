@@ -6,7 +6,7 @@ import { chosen } from '../domain/prefs';
 import { MEAL_LABEL } from '../domain/targets';
 import type { MealType } from '../domain/types';
 import {
-  comboTips, lineInfo, mealTarget, productFor, suggestOrders, totals, variantLabel, variantNut,
+  comboTips, lineInfo, venueAllergyNote, mealTarget, productFor, suggestOrders, totals, variantLabel, variantNut,
   type ChainItem, type ChainVenue, type Line, type LineInfo,
 } from '../recommend/venueCombo';
 
@@ -24,7 +24,8 @@ const STATUS_NOTE: Record<string, string> = {
 };
 
 export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => void }) {
-  const { update, toast, ctx, products } = useStore();
+  const { update, toast, ctx, products, data } = useStore();
+  const allergies = data.profile?.allergies ?? [];
   const isVit = venue.id === 'vkusnoitochka';
   const [mode, setMode] = useState<'pick' | 'menu'>('pick');
   const [meal, setMeal] = useState<MealType>(currentMeal());
@@ -88,6 +89,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
 
       {mode === 'pick' && suggestions && (
         <>
+          {allergies.length > 0 && <p className="note" style={{ margin: 0 }}>Блюда с аллергенами по названию исключены, но полный состав блюд заведения неизвестен: при аллергии ({allergies.join(', ')}) безопасность не гарантирована — уточни у персонала.</p>}
           {suggestions.orders.map(({ lines: ls, variant: v }) => {
             const li = ls.map((l) => lineInfo(venue, l)!);
             const t = totals(li);
@@ -156,6 +158,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
               <div className="row between" aria-live="polite"><span className="small">Калорийность</span><b>{vn.known ? kcalText(vn.kmin, vn.kmax) : 'нет данных'}</b></div>
               {vn.known && <div className="tiny muted">Б {vn.protein == null ? '—' : r0(vn.protein)} · Ж {vn.fat == null ? '—' : r0(vn.fat)} · У {vn.carbs == null ? '—' : r0(vn.carbs)} г</div>}
               {STATUS_NOTE[variant.status] && <p className="tip" style={{ margin: 0 }}>{STATUS_NOTE[variant.status]}</p>}
+              {venueAllergyNote(item.name, item.group, allergies) && <p className="note" style={{ margin: 0 }}>{venueAllergyNote(item.name, item.group, allergies)}</p>}
               <button className="btn" disabled={!vn.known || variant.status === 'review'} onClick={() => { addLine({ itemId: item.id, v: vi }); toast(`Добавлено: ${item.name}`); }}>
                 {isVit ? 'Добавить в комбо' : 'Добавить в заказ'}
               </button>

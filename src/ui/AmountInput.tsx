@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { pieceOf, piecesLabel } from '../domain/nutrition';
+import { pieceOf, piecesLabel, unitLabel } from '../domain/nutrition';
 import type { Product } from '../domain/types';
 
 /**
@@ -12,7 +12,7 @@ export function AmountInput({ p, grams, setGrams, label = 'Сколько' }: { 
   if (!piece || mode === 'grams') {
     return (
       <div className="stack" style={{ gap: 6 }}>
-        <label className="field">{label}, г
+        <label className="field">{label}, {p ? unitLabel(p) : 'г'}
           <input autoComplete="off" className="input" inputMode="numeric" value={grams} onChange={(e) => setGrams(e.target.value.replace(/\D/g, ''))} />
         </label>
         {piece && <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={() => setMode('pieces')}>Ввести {piece.unit === 'горсть' ? 'горстями' : 'в штуках'}</button>}

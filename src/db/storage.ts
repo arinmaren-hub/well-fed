@@ -7,7 +7,28 @@ import type { AppData, ThemeMode } from '../domain/types';
 const DB_NAME = 'well-fed';
 const STORE = 'kv';
 const KEY = 'appdata';
+/** Номер ревизии данных: растёт при каждом сохранении. По нему видно, что данные изменила другая вкладка или установленное приложение. */
+const REV_KEY = 'rev';
 export const THEME_KEY = 'wf-theme';
+
+/** Ревизия, с которой работает эта вкладка (прочитана при загрузке или записана этой вкладкой). */
+let baseRev = 0;
+/** Данные в хранилище изменены в другой вкладке: сохранение остановлено, чтобы не затереть их. */
+export class ConflictError extends Error {}
+
+const channel: BroadcastChannel | null = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('well-fed') : null;
+/** Подписка на сохранения в других вкладках и в установленном приложении (тот же браузер). */
+export function onOtherTabSaved(f: (rev: number) => void): () => void {
+  if (!channel) return () => undefined;
+  const h = (e: MessageEvent) => { if (e.data?.type === 'saved' && typeof e.data.rev === 'number') f(e.data.rev); };
+  channel.addEventListener('message', h);
+  return () => channel.removeEventListener('message', h);
+}
+/** Текущая ревизия в хранилище (для проверки при возвращении во вкладку). */
+export async function storedRev(): Promise<number> {
+  return Number((await (await db()).get(STORE, REV_KEY)) ?? 0);
+}
+export const localRev = () => baseRev;
 
 let dbp: Promise<IDBPDatabase> | null = null;
 function db() {
@@ -26,6 +47,7 @@ export async function loadData(): Promise<AppData> {
   let raw: unknown;
   try {
     raw = await (await db()).get(STORE, KEY);
+    baseRev = await storedRev();
   } catch (e) {
     console.error('Не удалось прочитать данные', e);
     throw new LoadError('read');
@@ -90,8 +112,24 @@ export async function snapshotBeforeImport(d: AppData) {
   await (await db()).put(STORE, d, 'before-import').catch(() => undefined);
 }
 
-export async function saveData(d: AppData): Promise<void> {
-  await (await db()).put(STORE, d, KEY);
+/**
+ * Сохранение. Успех — только после завершения транзакции IndexedDB (нехватка места иногда
+ * проявляется лишь при фиксации транзакции). Если данные успела изменить другая вкладка,
+ * бросает ConflictError и ничего не пишет (кроме force — «оставить мои изменения»).
+ */
+export async function saveData(d: AppData, opts: { force?: boolean } = {}): Promise<void> {
+  const conn = await db();
+  const tx = conn.transaction(STORE, 'readwrite');
+  const cur = Number((await tx.store.get(REV_KEY)) ?? 0);
+  if (cur !== baseRev && !opts.force) {
+    await tx.done;
+    throw new ConflictError(`rev ${cur} != ${baseRev}`);
+  }
+  await tx.store.put(d, KEY);
+  await tx.store.put(cur + 1, REV_KEY);
+  await tx.done;
+  baseRev = cur + 1;
+  try { channel?.postMessage({ type: 'saved', rev: baseRev }); } catch { /* */ }
   try { localStorage.setItem(THEME_KEY, d.settings.theme); } catch { /* приватный режим */ }
   try { await dailySnapshot(d); } catch { /* автокопия не должна мешать сохранению */ }
 }
@@ -100,6 +138,7 @@ export async function saveData(d: AppData): Promise<void> {
 export async function clearAll(): Promise<void> {
   await (await db()).clear(STORE);
   lastSnapDay = '';
+  baseRev = 0;
   try { localStorage.removeItem(THEME_KEY); } catch { /* */ }
 }
 

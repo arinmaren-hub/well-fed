@@ -1,7 +1,8 @@
+import { unitLabel } from '../domain/nutrition';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../app/store';
 import { THEME_LABEL } from '../app/theme';
-import { CATALOG_VERSION, STORES } from '../data/catalog';
+import { allStores, catalogVersion } from '../data/catalog';
 import { downloadBackup, MAX_BACKUP_BYTES, parseBackup } from '../domain/backup';
 import { emptyData } from '../domain/data';
 import { todayISO } from '../domain/dates';
@@ -126,7 +127,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
 
       <details className="card"><summary>Мои продукты ({data.userProducts.length})</summary>
         {data.userProducts.map((up) => (
-          <div key={up.id} className="list-row"><span className="grow">{up.name}<br /><span className="small muted">{up.packageWeight} г · {up.per100.kcal} ккал/100 г</span></span>
+          <div key={up.id} className="list-row"><span className="grow">{up.name}<br /><span className="small muted">{up.packageWeight} {unitLabel(up)} · {up.per100.kcal} ккал/100 {unitLabel(up)}</span></span>
             <button className="icon-btn" aria-label="Изменить" onClick={() => setEditProduct(up)}><Icon name="edit" /></button>
             <button className="icon-btn" aria-label="Удалить" onClick={() => update((d) => ({ ...d, userProducts: d.userProducts.filter((x) => x.id !== up.id) }))}><Icon name="trash" /></button></div>
         ))}
@@ -164,7 +165,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
       <section className="card stack">
         <h3>Каталог</h3>
         <p className="small muted" style={{ margin: 0 }}>
-          {STORES.map((s) => `${s.store.name}: ${s.products.length} поз.`).join(' · ')}. Версия: {CATALOG_VERSION}.
+          {allStores().map((s) => `${s.store.name}: ${s.products.length} поз.`).join(' · ')}. Версия: {catalogVersion()}.
           Не хватает блюд? Отправь запрос на пополнение каталога. «Проверено» — данные с официальной карточки товара на дату проверки. «Приблизительно» — усреднённые справочные значения или оценки. «Мой продукт» — введено тобой.
           Обновление каталога не меняет историю: пищевая ценность съеденного сохраняется в момент записи.
         </p>

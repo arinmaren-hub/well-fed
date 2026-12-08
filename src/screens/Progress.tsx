@@ -1,7 +1,8 @@
+import { parseDecimal } from '../domain/input';
 import { useState } from 'react';
 import { useStore } from '../app/store';
 import { humanDate, todayISO, uid } from '../domain/dates';
-import { movingAverage, progressSummary, sortedWeights, weekSummary } from '../domain/progress';
+import { goalReview, movingAverage, progressSummary, sortedWeights, weekSummary } from '../domain/progress';
 import { suggestTargets } from '../domain/targets';
 import type { WeightEntry } from '../domain/types';
 import { Bar } from '../ui/common';
@@ -42,10 +43,20 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
   const [whoop, setWhoop] = useState('');
   const [history, setHistory] = useState(false);
   const sum = progressSummary(profile, data.weights, today);
+  const review = goalReview(profile, data.weights, data.settings, today);
+  const closeReview = (apply: boolean) => {
+    if (!review) return;
+    update((d) => ({
+      ...d,
+      profile: apply ? { ...d.profile!, calorieTarget: review.suggested.calorieTarget, proteinMin: review.suggested.proteinMin, proteinMax: review.suggested.proteinMax, fatTarget: review.suggested.fatTarget } : d.profile,
+      settings: { ...d.settings, targetsReview: { date: today, weight: Math.round(review.weight * 10) / 10 } },
+    }));
+    toast(apply ? `Цели обновлены: ${review.suggested.calorieTarget} ккал в день` : 'Цели оставлены без изменений');
+  };
 
   const addWeight = () => {
-    const v = Number(kg.replace(',', '.'));
-    if (!(v > 30 && v < 400)) return toast('Проверь значение веса');
+    const v = parseDecimal(kg) ?? NaN;
+    if (!(v >= 30 && v <= 400)) return toast('Проверь значение веса');
     update((d) => {
       const weights = [...d.weights.filter((w) => w.date !== today), { id: uid(), date: today, kg: v }];
       return { ...d, weights, profile: d.profile && { ...d.profile, currentWeight: v } };
@@ -79,6 +90,20 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
         </label>
         <p className="tiny muted" style={{ margin: '8px 0 0' }}>Лучше взвешиваться утром, до еды, в похожих условиях. Ежедневно не обязательно.</p>
       </section>
+
+      {review && !sum.goalReached && (
+        <section className="card stack" style={{ gap: 8 }} role="status">
+          <h3>Пересмотреть цели питания?</h3>
+          <p className="small" style={{ margin: 0 }}>{review.text}</p>
+          <p className="tiny muted" style={{ margin: 0 }}>Сама калорийность не меняется — решать тебе. Изменить цели можно и позже в настройках.</p>
+          <div className="grid2">
+            {review.suggested.calorieTarget !== profile.calorieTarget
+              ? <button className="btn" onClick={() => closeReview(true)}>Обновить цели</button>
+              : <span aria-hidden="true" />}
+            <button className="btn ghost" onClick={() => closeReview(false)}>Оставить как есть</button>
+          </div>
+        </section>
+      )}
 
       {sum.goalReached && profile.mode === 'lose' && (
         <section className="hero">

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { VENUES } from '../screens/Venue';
+import { venues } from '../screens/Venue';
 
 describe('Меню заведений', () => {
-  const v = VENUES.find((x) => x.id === 'skuratov-msk')!;
+  const v = venues().find((x) => x.id === 'skuratov-msk')!;
   it('Skuratov есть и помечен «в разработке»', () => {
     expect(v.inDevelopment).toBe(true);
     expect(v.items.length).toBeGreaterThan(40);

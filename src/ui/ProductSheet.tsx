@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { buy, buyAndEat, currentMeal, logEaten } from '../app/actions';
 import { useStore } from '../app/store';
-import { productAllergens } from '../domain/allergens';
-import { displayName, nutrientsFor, pieceOf } from '../domain/nutrition';
+import { allergyVerdict, productAllergens } from '../domain/allergens';
+import { displayName, nutrientsFor, pieceOf, unitLabel } from '../domain/nutrition';
 import { AmountInput } from './AmountInput';
 import { dislike, toggleFavorite } from '../domain/prefs';
 import { MEAL_LABEL } from '../domain/targets';
@@ -32,6 +32,7 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
   const n = nutrientsFor(p, grams);
   const fav = data.prefs.favorites.includes(p.id);
   const al = productAllergens(p);
+  const av = allergyVerdict(p, data.profile?.allergies ?? []);
 
   return (
     <Sheet title={displayName(p)} onClose={onClose}>
@@ -44,7 +45,7 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
         <p className="small" style={{ margin: 0 }}>{p.name}</p>
         <div className="segmented" role="group" aria-label="Порция">
           {piece && <button aria-pressed={portion === 'custom'} onClick={() => { setPortion('custom'); setCustom(String(piece.grams)); }}>{piece.unit === 'горсть' ? 'Горстями' : 'Штуками'}</button>}
-          <button aria-pressed={portion === 'full'} onClick={() => setPortion('full')}>Упаковка {p.packageWeight} г</button>
+          <button aria-pressed={portion === 'full'} onClick={() => setPortion('full')}>{p.venue ? 'Порция' : 'Упаковка'} {p.packageWeight} {unitLabel(p)}</button>
           <button aria-pressed={portion === 'half'} onClick={() => setPortion('half')}>Половина</button>
           {!piece && <button aria-pressed={portion === 'custom'} onClick={() => setPortion('custom')}>Свой вес</button>}
         </div>
@@ -58,6 +59,8 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
           {p.price != null && <> · Цена на дату проверки: {p.price} ₽</>}
         </p>
         <HeatingInfo p={p} />
+        {(av.verdict === 'contains' || av.verdict === 'likely') && <p className="note" role="alert" style={{ margin: 0 }}>{av.verdict === 'contains' ? 'Содержит' : 'Судя по названию, вероятно содержит'}: {av.hits.join(', ')} — не подходит при твоей аллергии.</p>}
+        {av.verdict === 'safe-unknown' && <p className="note" style={{ margin: 0 }}>Состав не подтверждён: при аллергии ({data.profile!.allergies.join(', ')}) безопасность не гарантирована — проверь упаковку.</p>}
         <details>
           <summary>Аллергены и источник данных</summary>
           <p className="small">

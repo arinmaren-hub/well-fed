@@ -1,9 +1,9 @@
 // Сборка заказа в сетевом заведении («Вкусно — и точка», «Братья Караваевы»): суммы, подсказки, подбор.
 // Данные заведений — из сторонних источников, поэтому всё считается приблизительно; неизвестное не превращается в ноль.
-import vit from '../data/venues/vkusnoitochka-msk.json';
-import kar from '../data/venues/karavaevy-msk.json';
+import { venueData } from '../data/venueRegistry';
 import type { MealType, Product, Role } from '../domain/types';
 import { dayBudget, mealBudget } from '../domain/day';
+import { allergyVerdict } from '../domain/allergens';
 import { generateVariants, productIndex, type Ctx, type Variant as EngineVariant } from './engine';
 
 export type ChainStatus = 'secondary' | 'conflict' | 'estimate' | 'review' | 'missing';
@@ -15,7 +15,8 @@ export interface ChainVariant {
 export interface ChainItem { id: string; name: string; group: string; role: string; kind: 'food' | 'drink'; variants: ChainVariant[] }
 export interface ChainVenue { id: string; name: string; city: string; source: string; officialMenu: string; retrieved: string; items: ChainItem[] }
 
-export const CHAINS: ChainVenue[] = [vit as unknown as ChainVenue, kar as unknown as ChainVenue];
+/** Меню сетей; пусто, пока отдельный файл с меню не загружен. */
+export const chains = (): ChainVenue[] => (venueData()?.chains ?? []) as ChainVenue[];
 /** id заведения в меню → id «магазина» в каталоге продуктов */
 export const chainStore = (v: ChainVenue) => v.id;
 
@@ -158,3 +159,11 @@ export function mealTarget(ctx: Ctx, meal: MealType) {
 }
 
 export const productFor = (products: Product[], v: ChainVariant) => (v.productId ? productIndex(products).get(v.productId) : undefined);
+
+/** Аллергены блюда заведения: состав неизвестен, поэтому только по названию — и никогда не «безопасно». */
+export function venueAllergyNote(name: string, group: string, allergies: string[]): string | null {
+  if (!allergies.length) return null;
+  const v = allergyVerdict({ name, category: group, allergens: [], allergensKnown: false } as unknown as Product, allergies);
+  if (v.verdict === 'contains' || v.verdict === 'likely') return `Судя по названию, вероятно содержит: ${v.hits.join(', ')} — не подходит при твоей аллергии.`;
+  return `Состав блюда неизвестен: при аллергии (${allergies.join(', ')}) безопасность не гарантирована — уточни у персонала.`;
+}

@@ -7,9 +7,9 @@ import { nowTime, todayISO, uid } from '../domain/dates';
 import { MEAL_LABEL } from '../domain/targets';
 import type { MealType } from '../domain/types';
 import { Sheet } from '../ui/Sheet';
-import { VENUES, VenueMenu } from './Venue';
+import { venues, VenueMenu } from './Venue';
 import { ChainMenu } from './ChainVenue';
-import { CHAINS } from '../recommend/venueCombo';
+import { chains } from '../recommend/venueCombo';
 
 interface Dish { id: string; name: string; portion: string; kcal: number[]; protein: number[]; meals: string[]; hot: boolean; alcohol?: boolean }
 const DISHES = restaurant.dishes as Dish[];
@@ -30,14 +30,14 @@ function pairingTips(d: Dish, addons: string[]): string[] {
 }
 
 export function RestaurantSheet({ onClose }: { onClose: () => void }) {
-  const { update, toast, data, ctx } = useStore();
+  const { update, toast, data, ctx, venues: venuesState, retryVenues } = useStore();
   const [dish, setDish] = useState<Dish | null>(null);
   const [addons, setAddons] = useState<string[]>([]);
   const [size, setSize] = useState(SIZES[1]);
   const [meal, setMeal] = useState<MealType>(currentMeal());
   const [venueId, setVenueId] = useState<string | null>(null);
-  const venue = VENUES.find((v) => v.id === venueId) ?? null;
-  const chain = CHAINS.find((v) => v.id === venueId) ?? null;
+  const venue = venues().find((v) => v.id === venueId) ?? null;
+  const chain = chains().find((v) => v.id === venueId) ?? null;
 
   const range = (() => {
     if (!dish) return null;
@@ -65,9 +65,11 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
         {/* Выбор заведения: «Любое кафе» — прежняя оценка по типу блюда, ниже — меню конкретных мест (в разработке) */}
         <div className="chips">
           <button className="chip" aria-pressed={!venueId} onClick={() => setVenueId(null)}>Любое кафе</button>
-          {CHAINS.map((v) => <button key={v.id} className="chip" aria-pressed={venueId === v.id} onClick={() => setVenueId(v.id)}>{v.name}</button>)}
-          {VENUES.map((v) => <button key={v.id} className="chip" aria-pressed={venueId === v.id} onClick={() => setVenueId(v.id)}>{v.name}{v.inDevelopment ? ' · в разработке' : ''}</button>)}
+          {chains().map((v) => <button key={v.id} className="chip" aria-pressed={venueId === v.id} onClick={() => setVenueId(v.id)}>{v.name}</button>)}
+          {venues().map((v) => <button key={v.id} className="chip" aria-pressed={venueId === v.id} onClick={() => setVenueId(v.id)}>{v.name}{v.inDevelopment ? ' · в разработке' : ''}</button>)}
         </div>
+        {venuesState === 'loading' && <p className="small muted" style={{ margin: 0 }}>Загружаю меню заведений…</p>}
+        {venuesState === 'error' && <p className="note" style={{ margin: 0 }}>Меню заведений не загрузилось (нет сети?). <button className="link-btn" onClick={retryVenues}>Повторить</button></p>}
         {chain ? <ChainMenu key={chain.id} venue={chain} onDone={onClose} /> : venue ? <VenueMenu key={venue.id} venue={venue} onDone={onClose} /> : (
         <>
         <p className="small muted" style={{ margin: 0 }}>{restaurant.note}</p>

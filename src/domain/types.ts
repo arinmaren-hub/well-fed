@@ -61,6 +61,8 @@ export interface Product {
   needsCooking?: boolean;
   /** Блюдо кафе или ресторана (не магазинный товар): берётся порцией целиком, в «Магазине» не показывается */
   venue?: boolean;
+  /** Единица объёма упаковки: граммы (по умолчанию) или миллилитры (напитки). КБЖУ тогда — на 100 мл. */
+  unit?: 'g' | 'ml';
 }
 
 export interface StoreCatalog {
@@ -119,6 +121,8 @@ export interface Settings {
   backupSnoozedAt?: string;
   /** Когда начали пользоваться приложением */
   startedAt?: string;
+  /** Когда и при каком весе последний раз настраивали или пересматривали цели питания */
+  targetsReview?: { date: string; weight: number };
 }
 
 export interface Nutrients {
@@ -140,6 +144,8 @@ export interface DiaryEntry {
   productId: string | null;
   name: string;
   grams: number | null;
+  /** Единица для grams: 'ml' у напитков; по умолчанию граммы */
+  unit?: 'g' | 'ml';
   nutrients: Nutrients;
   approximate: boolean;
   source: 'catalog' | 'user' | 'restaurant' | 'estimate' | 'fridge' | 'skip';

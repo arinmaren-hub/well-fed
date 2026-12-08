@@ -125,7 +125,7 @@ function safetyRaw(p: Product, profile: Profile, prefs: Preferences): SafetyResu
   const v = allergyVerdict(p, profile.allergies);
   if (v.verdict === 'contains' || v.verdict === 'likely') return { ok: false };
   if (v.verdict === 'safe-unknown')
-    return { ok: true, warning: 'Полный состав не подтверждён: перед покупкой проверь аллергены на упаковке.' };
+    return { ok: true, warning: `Состав не подтверждён: при аллергии (${profile.allergies.join(', ')}) безопасность не гарантирована — проверь состав на упаковке или у продавца.` };
   return { ok: true };
 }
 
@@ -335,7 +335,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   if (approximate) score -= 2;
   for (const p of products) {
     const s = safety(p, ctx.profile, ctx.prefs);
-    if (s.warning && !warnings.includes(s.warning)) { warnings.push(s.warning); score -= 3; }
+    if (s.warning && !warnings.includes(s.warning)) { warnings.unshift(s.warning); score -= 6; }
   }
 
   // Ситуации

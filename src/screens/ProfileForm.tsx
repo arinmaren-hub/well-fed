@@ -1,3 +1,4 @@
+import { parseDecimal } from '../domain/input';
 import { useEffect } from 'react';
 import { ALLERGENS } from '../domain/allergens';
 import { ACTIVITY_LABEL, carbsTarget, defaultMilestones, suggestTargets } from '../domain/targets';
@@ -18,7 +19,7 @@ export function emptyProfile(): Profile {
   };
 }
 
-const n = (s: string) => (s === '' ? 0 : Number(s.replace(',', '.')));
+const n = (s: string) => parseDecimal(s) ?? 0;
 
 function NumField({ label, value, onChange, step, hint }: { label: string; value: number; onChange: (v: number) => void; step?: string; hint?: string }) {
   return (

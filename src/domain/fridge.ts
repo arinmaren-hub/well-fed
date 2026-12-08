@@ -1,5 +1,5 @@
 import { addDays, daysBetween, nowTime, uid } from './dates';
-import { nutrientsFor } from './nutrition';
+import { nutrientsFor, unitOf } from './nutrition';
 import type { DiaryEntry, FridgeItem, MealType, Product } from './types';
 
 /** Купил: продукты попадают в холодильник, но не в дневник. */
@@ -23,6 +23,7 @@ export function consumeFromFridge(fridge: FridgeItem[], itemId: string, grams: n
 export function diaryEntryFor(p: Product, grams: number, date: string, meal: MealType, source: DiaryEntry['source'] = 'catalog'): DiaryEntry {
   return {
     id: uid(), date, time: nowTime(), meal, productId: p.id, name: p.name, grams,
+    ...(unitOf(p) === 'ml' ? { unit: 'ml' as const } : {}),
     nutrients: nutrientsFor(p, grams),
     approximate: p.reliability !== 'verified',
     source,
