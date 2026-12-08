@@ -62,6 +62,16 @@ await page.getByRole('button', { name: 'Выбрать этот вариант' 
 await page.getByRole('button', { name: 'Съел', exact: true }).first().click();
 log('Вариант выбран и записан');
 
+// «Я в ресторане» с главного: после закрытия возвращаемся на «Сегодня», а не в магазин
+await page.getByRole('button', { name: 'Сегодня', exact: true }).click();
+await page.getByRole('button', { name: /Я в ресторане/ }).click();
+await page.locator('.sheet').waitFor();
+await page.keyboard.press('Escape');
+await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
+const backHome = await page.getByText('Что мне поесть?').first().isVisible();
+const inShop = (await page.evaluate(() => location.hash)).startsWith('#/shop');
+log('Закрыл «Я в ресторане» → на главном:', backHome && !inShop);
+if (!backHome || inShop) errors.push('после «Я в ресторане» открывается магазин вместо главного');
 await page.getByRole('button', { name: 'Магазин', exact: true }).click();
 await page.getByRole('button', { name: /Мой список покупок/ }).click();
 await page.getByRole('heading', { name: 'Список покупок' }).waitFor();

@@ -21,6 +21,8 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     if (!ROLES.includes(p.role)) err(f, id, `неизвестная роль ${p.role}`);
     if (!Array.isArray(p.meals) || !p.meals.every((m) => MEALS.includes(m))) err(f, id, 'неверный список приёмов пищи');
     if (!REL.includes(p.reliability)) err(f, id, 'неверный статус достоверности');
+    if (p.piece != null && !(typeof p.piece === 'object' && typeof p.piece.unit === 'string' && p.piece.grams > 0)) err(f, id, 'piece должен быть {unit, grams}');
+    if (p.url != null && !/^https:\/\//.test(p.url)) err(f, id, 'ссылка должна начинаться с https://');
     const n = p.per100 ?? {};
     if (!(typeof n.kcal === 'number' && n.kcal >= 0 && n.kcal <= 900)) err(f, id, 'калорийность на 100 г вне диапазона');
     for (const k of ['protein', 'fat', 'carbs', 'fiber']) if (n[k] != null && !(typeof n[k] === 'number' && n[k] >= 0 && n[k] <= 100)) err(f, id, `${k} вне диапазона`);

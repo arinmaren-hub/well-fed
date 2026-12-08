@@ -25,7 +25,7 @@ for f in sorted(glob.glob(sys.argv[1])):
        "price":num(price) if price else None,"url":f"https://av.ru/i/{i}/","allergens":al,"allergensKnown":bool(al),
        "heating":heat,"heatingInstructions":None,"airfryer":"unknown","portionable":True,
        "source":"Официальная карточка товара на av.ru","checkedAt":"2026-12-08","reliability":"verified"}
-    if i in piece: p['piece']=piece[i]
+    if i in piece: p['piece']={'unit':'шт','grams':piece[i]}
     d['products'].append(p); ids.add(pid); added+=1
 d['catalogVersion']=sys.argv[2]
 json.dump(d,open(path,'w',encoding='utf-8'),ensure_ascii=False,indent=2); open(path,'a').write('\n')

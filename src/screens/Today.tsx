@@ -17,7 +17,7 @@ import { Icon } from '../ui/Icon';
 import { ProductSearchSheet } from '../ui/ProductSearch';
 import { Sheet } from '../ui/Sheet';
 
-export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (tab: 'shop' | 'fridge' | 'plan' | 'progress', sub?: string) => void }) {
+export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (tab: 'today' | 'shop' | 'fridge' | 'plan' | 'progress', sub?: string) => void }) {
   const { data, update, ctx, product, toast } = useStore();
   const profile = data.profile!;
   const [logOpen, setLogOpen] = useState(false);
@@ -128,7 +128,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
         <button className="action" onClick={() => go('fridge')}><Icon name="fridge" />Что есть дома?</button>
         <button className="action" onClick={() => go('plan')}><Icon name="plan" />Мой рацион</button>
         <button className="action" onClick={() => go('progress')}><Icon name="progress" />Мой прогресс</button>
-        <button className="action wide" onClick={() => go('shop', 'restaurant')}><Icon name="restaurant" /><span>Я в ресторане<span className="action-note">В разработке: скоро можно будет выбрать заведение и блюдо из его меню. Пока — быстрая оценка блюда.</span></span></button>
+        <button className="action wide" onClick={() => go('today', 'restaurant')}><Icon name="restaurant" /><span>Я в ресторане<span className="action-note">В разработке: скоро можно будет выбрать заведение и блюдо из его меню. Пока — быстрая оценка блюда.</span></span></button>
       </nav>
 
       {nextCombo && (
@@ -179,7 +179,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
       {logOpen && (
         <ProductSearchSheet title="Отметить съеденное" onClose={() => setLogOpen(false)} extra={
           <div className="stack">
-            <button className="btn ghost block" onClick={() => { setLogOpen(false); go('shop', 'restaurant'); }}><Icon name="restaurant" />Поел в ресторане</button>
+            <button className="btn ghost block" onClick={() => { setLogOpen(false); go('today', 'restaurant'); }}><Icon name="restaurant" />Поел в ресторане</button>
             <div className="small muted">Не помнишь точно? Отметь примерно:</div>
             <div className="row wrap">
               {[['Лёгкий', 0.7], ['Обычный', 1], ['Плотный', 1.4]].map(([l, k]) => (

@@ -5711,7 +5711,10 @@
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
       "reliability": "verified",
-      "piece": 150,
+      "piece": {
+        "unit": "шт",
+        "grams": 150
+      },
       "brand": "Просто Азбука"
     },
     {
@@ -5854,7 +5857,10 @@
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
       "reliability": "verified",
-      "piece": 80,
+      "piece": {
+        "unit": "шт",
+        "grams": 80
+      },
       "brand": "Просто Азбука"
     },
     {
@@ -5889,7 +5895,10 @@
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
       "reliability": "verified",
-      "piece": 80
+      "piece": {
+        "unit": "шт",
+        "grams": 80
+      }
     },
     {
       "id": "av-093541",
@@ -5923,7 +5932,10 @@
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
       "reliability": "verified",
-      "piece": 150
+      "piece": {
+        "unit": "шт",
+        "grams": 150
+      }
     },
     {
       "id": "av-357723",

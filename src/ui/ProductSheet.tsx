@@ -67,7 +67,7 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
           </p>
           <p className="small muted">
             Источник: {p.source}. Проверено: {p.checkedAt}.{' '}
-            {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">Карточка товара</a>}
+            {p.url && /^https:\/\//.test(p.url) && <a href={p.url} target="_blank" rel="noopener noreferrer">Карточка товара</a>}
             {p.reliability === 'verified' && ' Наличие в интернет-каталоге не гарантирует наличие в конкретном магазине.'}
           </p>
         </details>

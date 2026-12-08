@@ -18,7 +18,11 @@ const isNum = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
 const isDate = (x: unknown) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
 
 /** Проверка импортируемого файла. Возвращает данные или список понятных ошибок. */
+/** Резервная копия больше 20 МБ — точно не наша (обычная — десятки килобайт). */
+export const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
+
 export function parseBackup(text: string): { ok: true; data: AppData } | { ok: false; errors: string[] } {
+  if (text.length > MAX_BACKUP_BYTES) return { ok: false, errors: ['Файл слишком большой для резервной копии Well Fed.'] };
   let json: unknown;
   try { json = JSON.parse(text); } catch { return { ok: false, errors: ['Файл не похож на JSON. Выбери файл резервной копии Well Fed.'] }; }
   if (!isObj(json) || json.app !== 'well-fed' || !isObj(json.data)) return { ok: false, errors: ['Это не резервная копия Well Fed.'] };
@@ -39,8 +43,19 @@ export function parseBackup(text: string): { ok: true; data: AppData } | { ok: f
     const p = d.profile as any;
     if (!isNum(p.calorieTarget) || !isNum(p.goalWeight)) errors.push('Профиль повреждён.');
   }
+  if (d.userProducts != null && !isArr(d.userProducts)) errors.push('Раздел «свои продукты» повреждён.');
+  if (isArr(d.userProducts)) d.userProducts.forEach((p: any, i: number) => {
+    if (!isObj(p) || typeof p.id !== 'string' || typeof p.name !== 'string' || !isObj(p.per100) || !isNum(p.per100.kcal) || !isNum(p.packageWeight)) errors.push(`Свой продукт №${i + 1} повреждён.`);
+  });
+  if (d.prefs != null && (!isObj(d.prefs) || (d.prefs as any).scores != null && !isObj((d.prefs as any).scores))) errors.push('Настройки подбора повреждены.');
+  if (d.cart != null && !isArr(d.cart)) errors.push('Корзина повреждена.');
   if (errors.length) return { ok: false, errors: errors.slice(0, 8) };
-  return { ok: true, data: migrate(d) };
+  const data = migrate(d);
+  // Безопасность: ссылки только https, лишние поля в корзине и «показанном» отбрасываем
+  data.userProducts = (data.userProducts ?? []).map((p) => ({ ...p, url: typeof p.url === 'string' && /^https:\/\//.test(p.url) ? p.url : null }));
+  data.cart = (data.cart ?? []).filter((l: any) => isObj(l) && typeof l.productId === 'string' && isNum(l.grams) && isNum(l.packs));
+  if (data.prefs.shown && !isObj(data.prefs.shown)) data.prefs = { ...data.prefs, shown: {} };
+  return { ok: true, data };
 }
 
 /** Пора ли напомнить о резервной копии: раз в 10 дней с последней копии (или с начала пользования). */

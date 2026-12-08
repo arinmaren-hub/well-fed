@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
@@ -10,6 +11,30 @@ const base = process.env.BASE_PATH ?? '/';
 const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as { version: string };
 const commit = (process.env.GITHUB_SHA ?? '').slice(0, 7) || 'local';
 
+// Политика безопасности страницы: скрипты и данные только с нашего адреса, никаких внешних загрузок.
+// Встроенный скрипт темы (против белой вспышки) разрешён по точному хешу.
+const csp = {
+  name: 'wf-csp',
+  apply: 'build' as const,
+  transformIndexHtml(html: string) {
+    const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
+    const policy = [
+      "default-src 'self'",
+      `script-src 'self' ${hashes.join(' ')}`,
+      "style-src 'self' 'unsafe-inline'",
+      "img-src 'self' data: blob:",
+      "font-src 'self'",
+      "connect-src 'self'",
+      "worker-src 'self'",
+      "manifest-src 'self'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'none'",
+    ].join('; ');
+    return html.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n    <meta http-equiv="Content-Security-Policy" content="${policy}" />\n    <meta name="referrer" content="no-referrer" />`);
+  },
+};
+
 export default defineConfig({
   base,
   define: {
@@ -19,6 +44,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    csp,
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
