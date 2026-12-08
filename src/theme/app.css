@@ -201,3 +201,11 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
 .venue-row[aria-pressed='true'] { outline: 2px solid var(--wf-accent); }
 .sticky-summary { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); z-index: 2; background: var(--wf-bg); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--wf-divider); }
 .hero .link-btn { color: inherit; text-decoration: underline; min-height: 36px; }
+
+/* Свайп слева направо в списке покупок: под строкой — «Убрать» */
+.swipe-row { position: relative; overflow: hidden; border-radius: var(--wf-radius); touch-action: pan-y; }
+.swipe-action { position: absolute; inset: 0 auto 0 0; width: 96px; border: 0; border-radius: var(--wf-radius) 0 0 var(--wf-radius); background: var(--wf-note-bg); color: var(--wf-note-text); font-weight: 600; cursor: pointer; }
+.swipe-content { position: relative; transition: transform var(--wf-dur) var(--wf-ease); }
+.swipe-row.dragging .swipe-content { transition: none; user-select: none; -webkit-user-select: none; }
+@media (prefers-reduced-motion: reduce) { .swipe-content { transition: none; } }
+.planned-missing { color: var(--wf-note-text); }

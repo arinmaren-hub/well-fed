@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { addToShopping } from '../domain/shopping';
 import { logCombo } from '../app/actions';
 import { useStore } from '../app/store';
 import { nutrientsFor, portionLabel } from '../domain/nutrition';
@@ -40,7 +41,7 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
   const allFav = ids.every((id) => data.prefs.favorites.includes(id));
   const [logged, setLogged] = useState(false); // защита от двойного нажатия: один вариант записывается один раз
   const logIt = () => { if (logged) return; setLogged(true); commit((d) => logCombo(d, combo.items, meal, product), undefined, `combo:${todayISO()}:${meal}:${combo.key}`); };
-  const toShopping = () => { update((d) => ({ ...d, shoppingExtra: [...d.shoppingExtra, ...combo.items.filter((i) => !combo.fromFridge.includes(i.productId))] })); toast('Добавлено в список покупок'); };
+  const toShopping = () => { update((d) => addToShopping(d, combo.items.filter((i) => !combo.fromFridge.includes(i.productId)))); toast('Добавлено в список покупок'); };
   const toggleFav = () => { update((d) => ({ ...d, prefs: ids.reduce((pr, id) => (allFav || !pr.favorites.includes(id) ? toggleFavorite(pr, id) : pr), d.prefs) })); toast(allFav ? 'Убрала из любимого' : 'Запомнила на будущее'); };
   const hot = items.filter((x) => x.p.heating !== 'none');
 

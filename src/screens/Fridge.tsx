@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { addToShopping } from '../domain/shopping';
 import { currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
 import { humanDate, todayISO } from '../domain/dates';
@@ -110,7 +111,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
               <div key={c.key} className="card">
                 <p style={{ margin: 0 }}>Есть <b>{shortName(anchor).toLowerCase()}</b>. Докупи {buyNames}, и получится полноценный {mealText}.</p>
                 <p className="small muted" style={{ margin: '6px 0 10px' }}>Вместе: {Math.round(c.kcal)} ккал · {Math.round(c.protein)} г белка</p>
-                <button className="btn small secondary" onClick={() => { update((d) => ({ ...d, shoppingExtra: [...d.shoppingExtra, ...c.items.filter((i) => c.toBuy.includes(i.productId))] })); toast('Добавлено в список покупок'); }}>В список покупок</button>
+                <button className="btn small secondary" onClick={() => { update((d) => addToShopping(d, c.items.filter((i) => c.toBuy.includes(i.productId)))); toast('Добавлено в список покупок'); }}>В список покупок</button>
               </div>
             );
           })}

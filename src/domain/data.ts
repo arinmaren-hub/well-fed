@@ -51,6 +51,8 @@ export function migrate(raw: any): AppData {
     profile: d.profile ? { ...d.profile, equipment: { ...defaultEquipment(), ...(d.profile.equipment ?? {}) } } : null,
     // Старое название категории с оценкой еды заменено нейтральным
     userProducts: Array.isArray(d.userProducts) ? d.userProducts.map((p: any) => (p && p.category === 'Вредности' ? { ...p, category: 'Чипсы и снеки' } : p)) : base.userProducts,
+    // Убранное из списка покупок: только строки (повреждённое значение не ломает загрузку)
+    ...(d.shoppingRemoved !== undefined ? { shoppingRemoved: Array.isArray(d.shoppingRemoved) ? d.shoppingRemoved.filter((x: unknown) => typeof x === 'string') : [] } : {}),
     schemaVersion: SCHEMA_VERSION,
   };
 }
