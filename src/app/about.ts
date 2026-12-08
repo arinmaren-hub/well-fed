@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.12.1',
+    date: '2026-12-08',
+    items: ['Проверка обновления и отката с прежних версий, без изменений в работе приложения'],
+  },
+  {
     version: '1.12.0',
     date: '2026-12-08',
     items: [
