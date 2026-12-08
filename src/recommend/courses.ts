@@ -148,7 +148,7 @@ export function typicalServing(p: Product): number | null {
   if (/^пирог/i.test(n) && p.packageWeight > 300) return 180;
   if (/^печенье/i.test(n)) return 30;
   // Набор (мини-)пирожных без веса штуки — несколько штук, а не вся коробка
-  if (/^набор (мини|пирожн)/i.test(n) && p.packageWeight > 90 && !p.serving) return 60;
+  if (/^набор (мини|пирожн|тарталет)/i.test(n) && p.packageWeight > 90 && !p.serving) return 60;
   // Большой хычин или хачапури (больше 280 г) обычно делят: порция — половина
   if (/^(хычин|хачапури)/i.test(n) && p.packageWeight > 280) return Math.round(p.packageWeight / 2);
   if (p.serving && p.serving < p.packageWeight) return p.serving;

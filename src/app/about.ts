@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.16.5',
+    date: '2026-12-08',
+    items: [
+      'Каталог Азбуки: 680 товаров. Добавлены салаты, супы, горячие блюда и завтраки «Уже Готово», «Азбука Life» и «Вкусно детям», паштеты, гарниры и тарталетки',
+    ],
+  },
+  {
     version: '1.16.4',
     date: '2026-12-08',
     items: [
