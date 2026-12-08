@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.4.1',
+    date: '2026-12-08',
+    items: [
+      'В каталоге +23 товара: ряженка, снежок, творожки, питьевые йогурты «Активиа», рисовые каши, яблоки Гала, черри, орехи, салаты, горбуша',
+    ],
+  },
+  {
     version: '1.4.0',
     date: '2026-12-08',
     items: [
