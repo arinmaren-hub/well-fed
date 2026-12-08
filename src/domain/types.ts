@@ -59,12 +59,14 @@ export interface Product {
   reliability: Reliability;
   /** Требует приготовления (сырое мясо и т. п.) — в рекомендации не попадает */
   needsCooking?: boolean;
+  /** Блюдо кафе или ресторана (не магазинный товар): берётся порцией целиком, в «Магазине» не показывается */
+  venue?: boolean;
 }
 
 export interface StoreCatalog {
   schemaVersion: number;
   catalogVersion: string;
-  store: { id: string; name: string; site: string | null };
+  store: { id: string; name: string; site: string | null; kind?: 'shop' | 'venue' };
   products: Product[];
 }
 
