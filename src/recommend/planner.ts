@@ -182,7 +182,8 @@ export interface ShoppingLine {
 /** Список покупок с учётом того, что уже есть дома. */
 export function shoppingList(products: Product[], plan: Plan, fridge: FridgeItem[], today: string): ShoppingLine[] {
   const need = new Map<string, number>();
-  for (const d of plan.days) for (const m of d.meals) if (!m.away) for (const i of m.items) need.set(i.productId, (need.get(i.productId) ?? 0) + i.grams);
+  // Прошедшие дни плана не покупаем (у «дополнительного» дня даты нет)
+  for (const d of plan.days) if (!d.date || d.date >= today) for (const m of d.meals) if (!m.away) for (const i of m.items) need.set(i.productId, (need.get(i.productId) ?? 0) + i.grams);
   const out: ShoppingLine[] = [];
   for (const [id, g] of need) {
     const p = products.find((x) => x.id === id);

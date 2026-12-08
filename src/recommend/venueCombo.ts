@@ -91,6 +91,8 @@ export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number
   const food = lines.filter((l) => !isDrink(l.item) && !isSauce(l.item));
   const has = (roles: string[]) => food.some((l) => roles.includes(l.item.role));
   const inTray = new Set(lines.map((l) => l.item.id));
+  // Поднос из одних напитков: никакой еды не предлагаем (намерение «только напиток»).
+  const drinksOnly = !food.length;
 
   // 1. Перебор по калориям — что заменить
   const over = t.kmin - mealKcal;
@@ -114,7 +116,7 @@ export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number
   }
 
   // 3. Нет овощей к основному — предложить лёгкий салат или овощи
-  if (has(['sandwich', 'main', 'meal']) && !has(['veg', 'salad']) && meal !== 'breakfast') {
+  if (!drinksOnly && has(['sandwich', 'main', 'meal']) && !has(['veg', 'salad']) && meal !== 'breakfast') {
     const veg = options(venue, (i) => (i.role === 'veg' || i.role === 'salad') && !inTray.has(i.id)).slice(0, 2);
     if (veg.length) tips.push({ text: 'А может ещё салат? С овощами сытнее почти без лишних калорий:', add: veg.map((o) => lineOf(o.item, o.v)) });
   }
@@ -122,7 +124,7 @@ export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number
   // Гарнир «раз есть запас калорий» не предлагаем: без явной просьбы никаких дополнений и увеличений порции.
 
   // 5. Белка мало — самая белковая позиция, которая влезает в план
-  if (!t.proteinPartial && t.protein < mealProtein * 0.6 && meal !== 'snack') {
+  if (!drinksOnly && !t.proteinPartial && t.protein < mealProtein * 0.6 && meal !== 'snack') {
     const room = mealKcal - t.kcal;
     const prot = options(venue, (i) => ['sandwich', 'main', 'meal', 'salad', 'breakfast'].includes(i.role) && !inTray.has(i.id))
       .filter((o) => o.kcal <= Math.max(room, 250) && o.protein >= 15)

@@ -1,7 +1,7 @@
 import { productIndex } from './engine';
 // Анализ корзины «Я в магазине».
 import { dayBudget, mealBudget } from '../domain/day';
-import { displayName, nutrientsFor, sumNutrients } from '../domain/nutrition';
+import { displayName, nutrientsFor, plausibleNutrition, sumNutrients } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
 import type { CartLine as StoredCartLine, ComboItem, MealType, Product } from '../domain/types';
 import { canHeat, fridgeMap, householdOk, safety, type Ctx } from './engine';
@@ -61,15 +61,16 @@ const kcalOf = (p: Product, g: number) => nutrientsFor(p, g).kcal;
 const protOf = (p: Product, g: number) => nutrientsFor(p, g).protein;
 
 function candidates(ctx: Ctx, roles: string[], meal: MealType, exclude: Set<string>): Product[] {
+  const home = fridgeMap(ctx.fridge, ctx.today);
   return ctx.products.filter(
-    // в корзину магазина — только товары магазина, без блюд кафе
-    (p) => roles.includes(p.role) && !p.venue && !exclude.has(p.id) && p.per100.kcal != null && householdOk(p, ctx.profile) && safety(p, ctx.profile, ctx.prefs).ok &&
+    // в корзину магазина — только товары магазина, без блюд кафе и без того, что уже есть дома
+    (p) => roles.includes(p.role) && !p.venue && !exclude.has(p.id) && !home.has(p.id) && plausibleNutrition(p) && householdOk(p, ctx.profile) && safety(p, ctx.profile, ctx.prefs).ok &&
       (p.meals.includes(meal) || ['dairy', 'veg', 'fruit', 'side'].includes(p.role)),
   );
 }
 
 function prefBoost(ctx: Ctx, p: Product) {
-  return (ctx.prefs.scores[p.id] ?? 0) + (ctx.prefs.favorites.includes(p.id) ? 3 : 0) + (fridgeMap(ctx.fridge, ctx.today).has(p.id) ? 4 : 0);
+  return (ctx.prefs.scores[p.id] ?? 0) + (ctx.prefs.favorites.includes(p.id) ? 3 : 0);
 }
 
 export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario, meal: MealType, days = 3): CartAnalysis {

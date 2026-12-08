@@ -122,12 +122,14 @@ describe('Гибкий план', () => {
     expect(after).toBeLessThan(before);
     expect(toggleAway(away, 0, 1).days[0].meals[1].away).toBe(false);
   });
-  it('«Не сегодня»: приём переезжает на завтра и заменяет там такой же, другие дни не трогаем', () => {
+  it('«Не сегодня»: приём переезжает на завтра, завтрашний такой же не теряется, другие дни не трогаем', () => {
     const m = plan.days[0].meals[0];
     const moved = moveToNextDay(plan, 0, 0);
     expect(moved.days[0].meals).toHaveLength(plan.days[0].meals.length - 1);
-    expect(moved.days[1].meals.find((x) => x.meal === m.meal)!.items).toEqual(m.items);
-    expect(moved.days[1].meals).toHaveLength(plan.days[1].meals.length);
+    expect(moved.days[1].meals.at(-1)!.items).toEqual(m.items);
+    // Аудит R14: раньше завтрашний такой же приём молча заменялся
+    expect(moved.days[1].meals).toHaveLength(plan.days[1].meals.length + 1);
+    for (const x of plan.days[1].meals) expect(moved.days[1].meals).toContainEqual(x);
   });
   it('«Отменить» возвращает план', () => {
     const d = testData({ plan });

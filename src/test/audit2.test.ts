@@ -32,9 +32,15 @@ describe('Пересмотр целей питания', () => {
     const w = series([[24, 100], [18, 99], [12, 98], [6, 97.4], [0, 96.5]]);
     expect(goalReview(p, w, { theme: 'system', onboarded: true, targetsReview: { date: addDays(TODAY, -40), weight: 100.5 } }, TODAY)?.reason).toBe('fast');
   });
-  it('в режиме поддержания не спрашивает', () => {
-    const w = series([[60, 100], [0, 90]]);
+  it('в режиме поддержания молчит при малых колебаниях', () => {
+    const w = series([[60, 100], [0, 99]]);
     expect(goalReview({ ...p, mode: 'maintain' }, w, { theme: 'system', onboarded: true }, TODAY)).toBeNull();
+  });
+  it('в режиме поддержания заметное снижение веса не остаётся без внимания (аудит R12)', () => {
+    const w = series([[60, 100], [0, 90]]);
+    const r = goalReview({ ...p, mode: 'maintain' }, w, { theme: 'system', onboarded: true }, TODAY);
+    expect(r?.reason).toBe('maintainDrop');
+    expect(r!.suggested.calorieTarget).toBeGreaterThanOrEqual(p.calorieTarget - 1);
   });
 });
 

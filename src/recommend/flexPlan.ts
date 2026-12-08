@@ -20,8 +20,8 @@ export function moveToNextDay(plan: Plan, dayIndex: number, mealIndex: number): 
   if (ni < 0) days.splice(dayIndex + 1, 0, { date: nextDate, meals: [moved] });
   else {
     const nd = days[ni];
-    const same = nd.meals.findIndex((m) => m.meal === meal.meal);
-    days[ni] = { ...nd, meals: same < 0 ? [...nd.meals, moved] : nd.meals.map((m, k) => (k === same ? moved : m)) };
+    // Если на завтра уже есть такой же приём, не заменяем его молча: перенесённый встаёт рядом
+    days[ni] = { ...nd, meals: [...nd.meals, moved] };
   }
   return { ...plan, days };
 }

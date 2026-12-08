@@ -12,19 +12,28 @@ export function logEaten(d: AppData, p: Product, grams: number, meal: MealType, 
   return { ...d, diary: [...d.diary, entry], prefs: hotLearning(chosen(d.prefs, [p.id]), p.serve === 'hot') };
 }
 
-export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (id: string) => Product | undefined): AppData {
+/** Партия для списания: непросроченная, с ближайшим сроком (FIFO по сроку годности). */
+export function pickLot(fridge: AppData['fridge'], productId: string, today: string) {
+  return fridge
+    .filter((x) => x.productId === productId && x.remainingGrams > 0 && !(x.expiresAt && x.expiresAt < today))
+    .sort((a, b) => (a.expiresAt ?? '9999').localeCompare(b.expiresAt ?? '9999') || a.purchasedAt.localeCompare(b.purchasedAt))[0];
+}
+
+export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (id: string) => Product | undefined, today = todayISO()): AppData {
   let next = d;
   for (const i of items) {
     const p = find(i.productId);
     if (!p) continue;
-    // Если продукт есть дома — списываем из холодильника
-    const f = next.fridge.find((x) => x.productId === p.id && x.remainingGrams > 0);
-    if (f) {
-      const r = consumeFromFridge(next.fridge, f.id, i.grams, p, todayISO(), meal);
+    // Если продукт есть дома — списываем из холодильника, начиная с партии с ближайшим сроком
+    let rest = i.grams;
+    for (let guard = 0; rest > 1 && guard < 20; guard++) {
+      const f = pickLot(next.fridge, p.id, today);
+      if (!f) break;
+      const r = consumeFromFridge(next.fridge, f.id, rest, p, today, meal);
       next = { ...next, fridge: r.fridge, diary: [...next.diary, r.entry], prefs: chosen(next.prefs, [p.id]) };
-      const rest = i.grams - (r.entry.grams ?? 0);
-      if (rest > 1) next = logEaten(next, p, rest, meal);
-    } else next = logEaten(next, p, i.grams, meal);
+      rest -= r.entry.grams ?? rest;
+    }
+    if (rest > 1) next = logEaten(next, p, rest, meal, today);
   }
   return next;
 }

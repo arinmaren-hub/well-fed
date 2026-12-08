@@ -1,4 +1,4 @@
-import { gateTemplates, situationIntent, type Intent } from './intent';
+import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
 // Локальный алгоритм рекомендаций Well Fed.
 // Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
 // белок → сытость → предпочтения → разнообразие → продукты дома → удобство покупки.
@@ -7,7 +7,7 @@ import { gateTemplates, situationIntent, type Intent } from './intent';
 import { allergyVerdict, productAllergens } from '../domain/allergens';
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
 import { daysBetween } from '../domain/dates';
-import { displayName, nutrientsFor, round, sumNutrients } from '../domain/nutrition';
+import { displayName, nutrientsFor, plausibleNutrition, round, sumNutrients } from '../domain/nutrition';
 import type { ComboItem, DiaryEntry, FridgeItem, MealType, Preferences, Product, Profile, Role } from '../domain/types';
 
 export interface Ctx {
@@ -70,14 +70,15 @@ function textHits(p: Product, words: string[]): boolean {
   return words.some((w) => w.trim().length > 2 && name.includes(w.trim().toLowerCase().slice(0, Math.max(4, w.trim().length - 2))));
 }
 
+/** Мясо и птица (без рыбы). Имена сравниваются после замены «ё» на «е». */
+const MEAT = /копчен|ветчин|колбас|куриц|курин|кур[иыа]\b|цыпл|индейк|говяд|телят|свин|бекон|карбонад|мяс|утк[аиуой]|утин|гус[ья]|перепел|кролик|баран|ягн|оленин|печень(?! трески)|язык|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|сардел|пельмен|плов|болоньез|прошутто|хамон|салями|пепперони|чоризо|бастурм|буженин|грудинк|окорок|чихиртм|фрикадел|тефтел|гуляш|шашлык|люля|шаверм|шаурм|наггетс|стрипс|чикен|бургер|паштет|холодец|сало\b|фо |карбонара|чили кон карне/i;
+/** Рыба и морепродукты. */
+const FISH = /уха|эсколар|горбуш|минта|дорад|сибас|суши|ролл|рыб|тун[ец]|тунц|лосос|семг|форел|треск|судак|сельд(?!ере)|скумбри|анчоус|сардин|шпрот|кильк|палтус|угор|унаги|кижуч|нерк|балык|(?<!кабачковая |баклажанная |овощная )икр(?!а (кабачк|баклажан|овощ))|кревет|краб|раков|лангуст|кальмар|мидии|осьмин|гребеш|морепродукт|фиш\b/i;
+const dietText = (p: Product) => p.name.toLowerCase().replace(/ё/g, 'е');
 const DIET_RULES: Record<string, RegExp> = {
-  'без свинины': /свин|бекон|пастрами|карбонад|копчен|сосиск|пепперони|прошутто/i,
-  'вегетарианское': /куриц|кур|индейк|говяд|свин|мяс|утк|рыб|тун|лосос|треск|кревет|кальмар|печень|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|пельмен|плов|болоньезе|прошутто|чихиртма|фо |карбонара|чили кон карне/i,
+  'без свинины': /свин|бекон|пастрами|карбонад|корейк|рульк|пепперони|прошутто|хамон|салями|чоризо|сало\b|грудинк|буженин|(ветчин|колбас|сосиск|сардел)(?![а-я ]*(из |с )?(индейк|куриц|курин|говяд|говяж|телят))/i,
   'без алкоголя': /вино|пиво|коктейл/i,
 };
-/** Мясо и птица (без рыбы) — для поста, где рыба разрешена. */
-const MEAT = /копчен|ветчин|колбас|куриц|кур[иы]|индейк|говяд|свин|мяс|утк|печень(?! трески)|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|пельмен|плов|болоньезе|прошутто|чихиртма|фо |карбонара|чили кон карне|бекон|ветчин/i;
-const FISH = /уха|эсколар|горбуш|минта|дорадо|сибас|суши|ролл|рыб|тун[ец]|тунц|лосос|сёмг|семг|треск|судак|сельд|кревет|кальмар|мидии|осьмин|краб/i;
 
 /** В пост белка из разрешённых продуктов меньше — не гонимся за полной нормой, иначе подбор упирается в 1–2 блюда. */
 export function fastingProteinFactor(profile: Profile): number {
@@ -91,10 +92,11 @@ export function isFasting(profile: Profile): boolean {
 
 /** Пост: без мяса, птицы, молочного и яиц. «Пост с рыбой» — рыба и морепродукты разрешены. */
 function fastingOk(p: Product, fishAllowed: boolean): boolean {
-  if (MEAT.test(p.name)) return false;
+  const t = dietText(p);
+  if (MEAT.test(t)) return false;
   // Обычно содержат яйца или молочное, даже если это не видно по названию
   if (/цезар|протеинов|майонез|сливоч|пармезан|сыр(?!ник)|сырник/i.test(p.name)) return false;
-  if (!fishAllowed && FISH.test(p.name)) return false;
+  if (!fishAllowed && FISH.test(t)) return false;
   const { declared, inferred } = productAllergens(p);
   for (const a of ['молоко', 'яйцо']) if (declared.has(a) || inferred.has(a)) return false;
   if (!fishAllowed) for (const a of ['рыба', 'ракообразные', 'моллюски']) if (declared.has(a) || inferred.has(a)) return false;
@@ -119,7 +121,8 @@ function safetyRaw(p: Product, profile: Profile, prefs: Preferences): SafetyResu
   if (profile.dislikes.length && textHits(p, profile.dislikes)) return { ok: false };
   for (const d of profile.diet) {
     const re = DIET_RULES[d];
-    if (re && re.test(p.name)) return { ok: false };
+    if (re && re.test(dietText(p))) return { ok: false };
+    if (d === 'вегетарианское' && (MEAT.test(dietText(p)) || FISH.test(dietText(p)))) return { ok: false };
     if (d === 'пост' && !fastingOk(p, false)) return { ok: false };
     if (d === 'пост, рыба можно' && !fastingOk(p, true)) return { ok: false };
   }
@@ -150,6 +153,12 @@ function portionOptions(p: Product): number[] {
   if ((p.role === 'side' || p.role === 'veg') && p.portionable && w >= 300) opts.push(w / 2);
   // Орехи и семечки — горсть (около 30 г), а не целая пачка
   if (/орех|миндал|кешью|фундук|семечк/i.test(p.name)) return [30];
+  // Рыба холодного копчения и слабосолёная — закуска, около 80 г, а не вся упаковка
+  if (/балык|холодного копчения|слабосол|малосол|вялен/i.test(p.name) && w > 80) return [80];
+  // Фрукты на развес (мандарины 1 кг) — одна порция около 200 г
+  if (p.role === 'fruit' && w > 300) return [200];
+  // Большие салаты и закуски (500 г) — не больше ~250 г за раз
+  if ((p.role === 'veg' || p.role === 'salad' || p.role === 'snack') && w > 350) return [...new Set([Math.round(w / 2), 250].filter((g) => g <= 300))];
   return [...new Set(opts.map((g) => Math.round(g)))];
 }
 
@@ -165,7 +174,10 @@ const BASES: [string, RegExp][] = [
   ['картофель', /картоф|пюре/i],
   ['сладкое', /десерт|тирамису|панна|батончик|мусс/i],
 ];
-const SWEET_BREAKFAST = /творог|творож|сырник|запеканк|каша|оладь|блинчики (с яблок|с солён|на топл)|йогурт|кефир|гранол|мюсли/i;
+const SWEET_BREAKFAST = /творог|творож|сырник|запеканк|каша|овсян|чиа|оладь|панкейк|блинчики (с яблок|с солён|на топл|со сгущ|с варён|с варен|с творог|с ягод|с джем|с вишн)|йогурт|кефир|гранол|мюсли|смузи-?боул/i;
+/** Сладкое к завтраку или перекусу: не сочетаем с солёными блюдами (овсянка + капустный салат). */
+const isSweetDish = (p: Product) => (p.role === 'breakfast' || p.role === 'dairy' || p.role === 'snack') && (SWEET_BREAKFAST.test(p.name) || SWEET_NAME.test(p.name));
+const SAVORY_ROLES: Role[] = ['veg', 'salad', 'main', 'side', 'soup', 'meal', 'sandwich'];
 
 /** Штраф за то, что продукт уже недавно предлагали (даже если его не выбрали). */
 export function shownPenalty(prefs: Preferences, id: string, today: string): number {
@@ -255,6 +267,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   const products = items.map((i) => idx.get(i.productId)!);
   if (products.some((p) => !p)) return null;
   if (!compatible(products)) return null;
+  if (products.some(isSweetDish) && products.some((p) => SAVORY_ROLES.includes(p.role))) return null;
   // Завтрак с овощами — только солёный (фриттата, омлет, сосиски) и только лёгкие овощи, без винегретов
   if (input.meal === 'breakfast' && products.some((p) => p.role === 'veg')) {
     if (products.some((p) => p.role === 'veg' && !/помидор|черри|огур|овощ/i.test(p.name))) return null;
@@ -395,9 +408,13 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
     if (opts.onlyStores && !opts.onlyStores.includes(p.store)) return false;
     if (opts.excludeProducts?.has(p.id)) return false;
     if (opts.fridgeOnly && !fridgeIds.has(p.id)) return false;
-    if (p.per100.kcal == null) return false;
+    if (!plausibleNutrition(p)) return false;
     if (!p.meals.includes(meal) && !(role === 'dairy' || role === 'fruit' || role === 'veg' || role === 'bread' || role === 'dessert')) return false;
     if (!householdOk(p, ctx.profile)) return false;
+    const intent = opts.intent ?? situationIntent(opts.situation);
+    // Сладкое по названию — только по явной просьбе; а на «Хочу сладкого» завтрак тоже должен быть сладким
+    if (!sweetsAllowed(intent) && role !== 'drink' && role !== 'breakfast' && role !== 'dairy' && SWEET_NAME.test(p.name)) return false;
+    if (intent === 'dessert' && (role === 'breakfast' || role === 'dairy') && !SWEET_BREAKFAST.test(p.name) && !SWEET_NAME.test(p.name)) return false;
     return safety(p, ctx.profile, ctx.prefs).ok;
   });
 }
@@ -501,7 +518,9 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
       }
     }
     const combos = generateCombos(ctx, { ...opts, meal, kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier] * fastingProteinFactor(ctx.profile), limit: 60 });
-    const fresh = (c: Combo) => !c.items.some((i) => usedProducts.has(i.productId)) && !variants.some((v) => Math.abs(v.kcal - c.kcal) < 60);
+    // Лёгкий вариант всё равно должен быть приёмом пищи: не меньше половины обычного (кроме перекуса)
+    const floor = meal === 'snack' ? 0 : mb.kcal * 0.5;
+    const fresh = (c: Combo) => c.kcal >= floor && !c.items.some((i) => usedProducts.has(i.productId)) && !variants.some((v) => Math.abs(v.kcal - c.kcal) < 60);
     const baseFree = (c: Combo) => !c.items.some((i) => { const p = productIndex(ctx.products).get(i.productId); return p && basesOf(p).some((b) => usedBases.has(b)); });
     // Сначала ищем вариант на другой основе (не три творожных подряд), иначе — просто с другими продуктами
     // Если среди лучших 60 нет варианта на другой основе, смотрим глубже, и только потом соглашаемся на повтор основы

@@ -117,7 +117,7 @@ export function weekSummary(profile: Profile, diary: DiaryEntry[], today: string
 }
 
 export interface GoalReview {
-  reason: 'kg5' | 'plateau' | 'fast';
+  reason: 'kg5' | 'plateau' | 'fast' | 'maintainDrop';
   text: string;
   weight: number;
   suggested: ReturnType<typeof suggestTargets>;
@@ -128,12 +128,19 @@ export interface GoalReview {
  * Поводы: вес снизился на 5 кг с прошлой настройки; 3+ недели вес стоит; 3+ недели снижается быстрее 1 % в неделю.
  */
 export function goalReview(profile: Profile, w: WeightEntry[], settings: Settings, today: string): GoalReview | null {
-  if (profile.mode !== 'lose') return null;
   const ma = movingAverage(w);
   if (!ma.length) return null;
   const avg = ma[ma.length - 1].avg;
   const base = settings.targetsReview ?? { date: settings.startedAt ?? sortedWeights(w)[0].date, weight: profile.startWeight };
   const since = daysBetween(base.date, today);
+  // Режим «поддерживать»: заметное снижение веса без такой цели — мягкий вопрос, а не молчание
+  if (profile.mode === 'maintain') {
+    const drop = base.weight - avg;
+    if (since < 14 || drop < Math.max(2, base.weight * 0.03)) return null;
+    const keep = suggestTargets({ ...profile, currentWeight: base.weight });
+    return { reason: 'maintainDrop', weight: avg, suggested: keep, text: `Цель сейчас — поддерживать вес, а он снизился примерно на ${drop.toFixed(1).replace('.', ',')} кг. Проверь, все ли приёмы пищи записаны. Если снижение не задумано, можно есть немного больше: для веса ${base.weight} кг рекомендуется ${keep.calorieTarget} ккал, сейчас ${profile.calorieTarget} ккал. Если вес уходит без понятной причины, стоит обсудить это с врачом.` };
+  }
+  if (profile.mode !== 'lose') return null;
   const suggested = suggestTargets({ ...profile, currentWeight: Math.round(avg * 10) / 10 });
   const diff = suggested.calorieTarget - profile.calorieTarget;
   const tail = diff !== 0

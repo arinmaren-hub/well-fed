@@ -12,10 +12,14 @@ const NO_UPSELL: Intent[] = ['browse', 'log_consumed', 'purchase', 'beverage_onl
 
 export const mayUpsell = (intent: Intent) => !NO_UPSELL.includes(intent);
 
-/** Сладкое и вредности предлагаются только по явной просьбе. */
+/** Сладкое и снеки предлагаются только по явной просьбе. */
 export const sweetsAllowed = (intent: Intent) => intent === 'dessert';
 
 const SWEET_ROLES: Role[] = ['dessert', 'treat'];
+
+/** Сладкое по названию, даже если роль у товара другая (протеиновый торт, печенье, батончик). */
+export const SWEET_NAME = /десерт|торт|пирожн|чизкейк|тирамису|эклер|профитрол|макарон[сc]|мусс\b|панна-?котт|шоколад|конфет|мармелад|зефир|пастил|морожен|пломбир|вафл|печенье|кекс|маффин|пончик|донат|штрудель|медовик|наполеон|брауни|батончик|чипс|сгущ/i;
+
 
 /** Убирает из шаблонов то, что не подходит под намерение (например, десерт к перекусу без запроса). */
 export function gateTemplates(templates: Role[][], intent: Intent): Role[][] {

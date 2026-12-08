@@ -132,7 +132,7 @@ describe('6. Ужин из уже купленных продуктов', () => 
     expect(combos.length).toBeGreaterThan(0);
     const c = combos[0];
     expect(c.items.every((i) => c.fromFridge.includes(i.productId))).toBe(true);
-    const after = logCombo(d, c.items, 'dinner', byId(d));
+    const after = logCombo(d, c.items, 'dinner', byId(d), TODAY);
     const totalLeft = after.fridge.reduce((s, f) => s + f.remainingGrams, 0);
     const before = d.fridge.reduce((s, f) => s + f.remainingGrams, 0);
     expect(totalLeft).toBe(before - c.items.reduce((s, i) => s + i.grams, 0));

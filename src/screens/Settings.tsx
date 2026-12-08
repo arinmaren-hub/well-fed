@@ -35,7 +35,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const set = (x: Partial<Profile>) => update((d) => ({ ...d, profile: { ...d.profile!, ...x } }));
   const fileRef = useRef<HTMLInputElement>(null);
   const [importErrors, setImportErrors] = useState<string[]>([]);
-  const [pendingImport, setPendingImport] = useState<{ d: AppData; from: string } | null>(null);
+  const [pendingImport, setPendingImport] = useState<{ d: AppData; from: string; skipped: string[] } | null>(null);
   const [snaps, setSnaps] = useState<string[]>([]);
   useEffect(() => { listSnapshots().then(setSnaps).catch(() => setSnaps([])); }, [data.settings.onboarded]);
   const snapLabel = (k: string) => k === 'before-import' ? 'До последнего восстановления из файла' : new Date(k.slice(5) + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
@@ -67,7 +67,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
     const r = parseBackup(await f.text());
     if (!r.ok) { setImportErrors(r.errors); return; }
     setImportErrors([]);
-    setPendingImport({ d: r.data, from: f.name }); // сначала спрашиваем: текущие данные будут заменены
+    setPendingImport({ d: r.data, from: f.name, skipped: r.skipped }); // сначала спрашиваем: текущие данные будут заменены
   };
 
   const scored = Object.entries(data.prefs.scores).filter(([, s]) => s !== 0).sort((a, b) => b[1] - a[1]);
@@ -153,7 +153,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
         {importErrors.length > 0 && <div className="note" role="alert">{importErrors.map((x) => <div key={x}>{x}</div>)}</div>}
         {pendingImport && (
           <div className="note" role="alert">
-            <div>Заменить текущие данные на копию «{pendingImport.from}»? В копии {pendingImport.d.diary.length} записей дневника. Текущие данные сохранятся как автокопия «До последнего восстановления из файла».</div>
+            <div>Заменить текущие данные на копию «{pendingImport.from}»? В копии {pendingImport.d.diary.length} записей дневника. Текущие данные сохранятся как автокопия «До последнего восстановления из файла».{pendingImport.skipped.length > 0 && ` Повреждённые записи пропущу (${pendingImport.skipped.length}): ${pendingImport.skipped.slice(0, 3).join(', ')}${pendingImport.skipped.length > 3 ? ' и другие' : ''}.`}</div>
             <div className="grid2" style={{ marginTop: 8 }}>
               <button className="btn" onClick={() => void applyImport()}>Заменить</button>
               <button className="btn ghost" onClick={() => setPendingImport(null)}>Отмена</button>

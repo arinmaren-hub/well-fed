@@ -6,12 +6,20 @@ export const round = (n: number, d = 0) => {
 };
 
 /** Пищевая ценность для заданного веса. Неизвестные значения остаются null. */
+/** Правдоподобные данные о калорийности: конечное число 0–900 ккал на 100 г и положительный вес упаковки. */
+export function plausibleNutrition(p: Product): boolean {
+  const k = p.per100.kcal;
+  return k != null && Number.isFinite(k) && k >= 0 && k <= 900 && Number.isFinite(p.packageWeight) && p.packageWeight > 0;
+}
+
+const safeNum = (x: number) => (Number.isFinite(x) && x > 0 ? x : 0);
+
 export function nutrientsFor(p: Product, grams: number): Nutrients {
-  const f = grams / 100;
-  const v = (x: number | null) => (x == null ? null : x * f);
+  const f = safeNum(grams) / 100;
+  const v = (x: number | null) => (x == null ? null : safeNum(x) * f);
   const n: Nutrients = {
-    kcal: (p.per100.kcal ?? 0) * f,
-    protein: (p.per100.protein ?? 0) * f,
+    kcal: safeNum(p.per100.kcal ?? 0) * f,
+    protein: safeNum(p.per100.protein ?? 0) * f,
     fat: v(p.per100.fat),
     carbs: v(p.per100.carbs),
     fiber: v(p.per100.fiber),
