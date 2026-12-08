@@ -185,3 +185,6 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
 .group-head { width: 100%; display: flex; align-items: center; gap: 12px; padding: 16px; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; }
 .chev { width: 22px; height: 22px; transform: rotate(90deg); transition: transform var(--wf-dur) var(--wf-ease); }
 .chev.open { transform: rotate(-90deg); }
+.action.wide { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; min-height: 0; text-align: left; }
+.action-note { display: block; margin-top: 4px; font-size: 13px; font-weight: 400; line-height: 1.35; color: var(--wf-text-2); }
+.action.wide svg { flex: none; width: 24px; height: 24px; }

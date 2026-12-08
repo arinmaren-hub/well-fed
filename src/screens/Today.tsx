@@ -96,6 +96,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
         <button className="action" onClick={() => go('fridge')}><Icon name="fridge" />Что есть дома?</button>
         <button className="action" onClick={() => go('plan')}><Icon name="plan" />Мой рацион</button>
         <button className="action" onClick={() => go('progress')}><Icon name="progress" />Мой прогресс</button>
+        <button className="action wide" onClick={() => go('shop', 'restaurant')}><Icon name="restaurant" /><span>Я в ресторане<span className="action-note">В разработке: скоро можно будет выбрать заведение и блюдо из его меню. Пока — быстрая оценка блюда.</span></span></button>
       </nav>
 
       {nextCombo && (
