@@ -129,7 +129,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; 
   border-top: 1px solid var(--wf-divider); padding-bottom: env(safe-area-inset-bottom); }
 .nav ul { display: flex; max-width: 560px; margin: 0 auto; padding: 0; list-style: none; }
 .nav li { flex: 1; }
-.nav button { width: 100%; height: var(--wf-nav-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; color: var(--wf-text-2-large); font-size: 11.5px; cursor: pointer; }
+.nav button { width: 100%; height: var(--wf-nav-h); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; color: var(--wf-text-2); font-size: 11.5px; cursor: pointer; }
 .nav button svg { width: 24px; height: 24px; }
 .nav button[aria-current='page'] { color: var(--wf-accent); font-weight: 600; }
 

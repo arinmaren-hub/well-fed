@@ -109,7 +109,7 @@ await page.getByRole('button', { name: /Составить/ }).click();
 await page.locator('.card b', { hasText: 'Ужин' }).first().waitFor();
 await shot('06-plan-dark');
 await page.getByRole('button', { name: 'Заменить приём' }).first().click();
-await page.getByRole('tab', { name: /Покупки/ }).click();
+await page.getByRole('button', { name: /Покупки/ }).click();
 await shot('07-shopping-dark');
 
 await page.getByRole('button', { name: 'Прогресс' }).click();

@@ -1,7 +1,7 @@
 {
   "name": "well-fed",
   "private": true,
-  "version": "1.5.1",
+  "version": "1.6.0",
   "description": "Well Fed — персональный помощник по питанию. Good food. Less thinking.",
   "type": "module",
   "scripts": {
@@ -11,7 +11,8 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "validate:catalog": "node scripts/validate-catalog.mjs",
-    "icons": "node scripts/make-icons.mjs"
+    "icons": "node scripts/make-icons.mjs",
+    "e2e": "node scripts/smoke-test.mjs && node scripts/a11y-check.mjs"
   },
   "dependencies": {
     "idb": "^8.0.4",
@@ -24,6 +25,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "^31.0.1",
     "playwright-core": "^1.65.2",

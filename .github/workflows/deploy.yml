@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Проверка типов
+        run: npm run typecheck
       - name: Тесты
         run: npm test
       - name: Сборка
@@ -33,6 +35,13 @@ jobs:
           BASE_PATH: /${{ github.event.repository.name }}/
       - name: Страница 404 для прямых ссылок
         run: cp dist/index.html dist/404.html
+      - name: Сквозная проверка в браузере (без неё публикации не будет)
+        run: |
+          mkdir -p /tmp/srv && cp -r dist "/tmp/srv/${{ github.event.repository.name }}"
+          (cd /tmp/srv && python3 -m http.server 4173 >/dev/null 2>&1 &)
+          sleep 1
+          URL="http://localhost:4173/${{ github.event.repository.name }}/" OUT=/tmp/smoke node scripts/smoke-test.mjs
+          URL="http://localhost:4173/${{ github.event.repository.name }}/" node scripts/a11y-check.mjs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

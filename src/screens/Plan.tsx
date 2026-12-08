@@ -50,10 +50,10 @@ export function Plan() {
   return (
     <div className="stack-l">
       <div className="topbar"><span className="logo">Мой рацион</span></div>
-      <div className="segmented" role="tablist">
-        <button role="tab" aria-pressed={tab === 'plan'} onClick={() => setTab('plan')}>Меню</button>
-        <button role="tab" aria-pressed={tab === 'list'} onClick={() => setTab('list')}>Покупки{list.filter((l) => l.packs > 0).length ? ` · ${list.filter((l) => l.packs > 0).length}` : ''}</button>
-        <button role="tab" aria-pressed={tab === 'saved'} onClick={() => setTab('saved')}>Любимые дни</button>
+      <div className="segmented" role="group" aria-label="Раздел рациона">
+        <button aria-pressed={tab === 'plan'} onClick={() => setTab('plan')}>Меню</button>
+        <button aria-pressed={tab === 'list'} onClick={() => setTab('list')}>Покупки{list.filter((l) => l.packs > 0).length ? ` · ${list.filter((l) => l.packs > 0).length}` : ''}</button>
+        <button aria-pressed={tab === 'saved'} onClick={() => setTab('saved')}>Любимые дни</button>
       </div>
 
       {tab === 'plan' && (

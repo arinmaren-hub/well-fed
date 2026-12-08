@@ -4,14 +4,17 @@ import { Icon } from './Icon';
 /** Модальное окно в виде нижнего листа. Закрывается по фону, крестику и Escape. */
 export function Sheet({ title, onClose, children }: { title?: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
+  // onClose часто создаётся заново при каждой отрисовке: держим его в ref, чтобы фокус не прыгал при вводе текста
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
-    const h = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const h = (e: KeyboardEvent) => e.key === 'Escape' && close.current();
     document.addEventListener('keydown', h);
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', h); document.body.style.overflow = ''; prev?.focus?.(); };
-  }, [onClose]);
+  }, []);
   return (
     <>
       <div className="scrim" onClick={onClose} />
