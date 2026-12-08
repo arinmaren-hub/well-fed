@@ -10,19 +10,47 @@ import { recentProductIds, dayBudget, mealBudget } from '../domain/day';
 import { Icon } from '../ui/Icon';
 import { VariantCard } from '../ui/VariantCard';
 
+type Source = 'home' | 'shop' | 'cafe' | 'any';
+const SOURCES: { id: Source; label: string }[] = [
+  { id: 'home', label: 'Из того, что дома' },
+  { id: 'shop', label: 'Куплю в магазине' },
+  { id: 'cafe', label: 'Поем в кафе' },
+  { id: 'any', label: 'Неважно, реши сама' },
+];
+
 export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situation; onRestaurant: () => void; onBack: () => void }) {
   const { ctx, update, data } = useStore();
   const [situation, setSituation] = useState<Situation | null>(initial ?? null);
   const [seed, setSeed] = useState(0);
   const [overrides, setOverrides] = useState<Record<number, Variant>>({});
   const [shownKeys, setShownKeys] = useState<Set<string>>(new Set());
+  const [source, setSource] = useState<Source>(initial === 'fridge' ? 'home' : 'any');
+  const [showAll, setShowAll] = useState(false);
 
   const result = useMemo(() => {
     if (!situation) return null;
-    const c = ctx();
-    return generateVariants(c, { situation, fridgeOnly: situation === 'fridge', seed, excludeKeys: shownKeys });
+    const c0 = ctx();
+    // «Куплю в магазине»: только товары магазина, без блюд кафе; «Из того, что дома»: только подтверждённое в холодильнике
+    const c = source === 'shop' ? { ...c0, products: c0.products.filter((p) => !p.venue) } : c0;
+    return generateVariants(c, { situation, fridgeOnly: source === 'home' || situation === 'fridge', seed, excludeKeys: shownKeys });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [situation, seed, data.prefs.disliked.length]);
+  }, [situation, source, seed, data.prefs.disliked.length]);
+
+  // Сначала один лучший вариант, остальные по просьбе. Голодному лучший — сытный, иначе сбалансированный.
+  const ordered = useMemo(() => {
+    if (!result) return [];
+    const vs = result.variants.map((v, idx) => ({ v, idx }));
+    const want = situation === 'hungry' ? 'hearty' : 'balanced';
+    const best = vs.findIndex((x) => x.v.tier === want);
+    if (best > 0) vs.unshift(...vs.splice(best, 1));
+    return vs;
+  }, [result, situation]);
+  const visible = showAll ? ordered : ordered.slice(0, 1);
+  const chooseSource = (s: Source) => {
+    if (s === 'cafe') { onRestaurant(); return; }
+    setSource(s); setSeed(0); setOverrides({}); setShownKeys(new Set()); setShowAll(false);
+    if (!situation || situation === 'fridge') setSituation(situationMeal('surprise', new Date().getHours()) as Situation);
+  };
 
   // Запоминаем показанное — в следующий раз подбор предложит что-то другое
   useEffect(() => {
@@ -56,11 +84,14 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
         <span className="logo">Что мне поесть?</span>
         <span style={{ width: 44 }} />
       </div>
-      {!situation && <p className="muted" style={{ margin: 0 }}>Давай подберём что-нибудь вкусное. Какая ситуация?</p>}
-      <div className={situation ? 'chips' : 'chips wrap'}>
-        {SITUATIONS.map((s) => (
+      <div className="chips wrap" role="group" aria-label="Откуда еда">
+        {SOURCES.map((x) => <button key={x.id} className="chip" aria-pressed={x.id !== 'cafe' && source === x.id} onClick={() => chooseSource(x.id)}>{x.label}</button>)}
+      </div>
+      {!situation && <p className="muted" style={{ margin: 0 }}>Можно сразу выбрать, откуда еда, или уточнить, чего хочется:</p>}
+      <div className={situation ? 'chips' : 'chips wrap'} role="group" aria-label="Чего хочется">
+        {SITUATIONS.filter((s) => s.id !== 'restaurant' && s.id !== 'fridge').map((s) => (
           <button key={s.id} className="chip" aria-pressed={situation === s.id}
-            onClick={() => { if (s.id === 'restaurant') onRestaurant(); else { setSituation(s.id); setSeed(0); setOverrides({}); setShownKeys(new Set()); } }}>
+            onClick={() => { setSituation(s.id as Situation); setSeed(0); setOverrides({}); setShownKeys(new Set()); setShowAll(false); }}>
             {s.label}
           </button>
         ))}
@@ -68,12 +99,14 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
       {situation && result && (
         <>
           <p className="muted small" style={{ margin: 0 }}>
+            {source === 'home' ? 'Только из того, что записано в холодильнике.' : source === 'shop' ? 'Из того, что можно купить в магазине.' : ''}{' '}
             {situation === 'hot' ? 'Хочется горячего? Вот несколько вариантов.' : situation === 'sweet' ? 'Сладкое вполне можно вписать в день.' : situation === 'fridge' ? 'Вот что можно собрать из твоих покупок.' : `Подбираю на ${MEAL_LABEL[meal].toLowerCase()} с учётом того, что уже съедено сегодня.`}
           </p>
-          {result.variants.map((v, idx) => {
+          {visible.map(({ v, idx }) => {
             const shown = overrides[idx] ?? v;
             return <VariantCard key={shown.key} combo={shown} tier={shown.tier} meal={meal} onAnother={() => another(v)} onChange={(items) => changeItems(idx, v, items)} />;
           })}
+          {!showAll && ordered.length > 1 && <button className="btn ghost small" onClick={() => setShowAll(true)}>Ещё варианты ({ordered.length - 1})</button>}
           {result.note && <p className="tip">{result.note}</p>}
           {isFasting(data.profile!) && (
             <p className="tiny muted" style={{ margin: 0 }}>
@@ -81,7 +114,7 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
               Постный белок: хумус, фасоль, нут, чечевица, тофу, орехи{data.profile!.diet.includes('пост, рыба можно') ? ', рыба и морепродукты' : ''}.
             </p>
           )}
-          {situation === 'fridge' && !result.variants.length && (
+          {(situation === 'fridge' || source === 'home') && !result.variants.length && (
             <p className="tip">Дома пока не из чего собрать полноценный приём пищи. Попробуй «Я в магазине», там подскажу, что докупить.</p>
           )}
         </>

@@ -252,7 +252,11 @@ export interface AppData {
   cart?: CartLine[];
   /** Черновики «Собрать трапезу» в заведениях: по id заведения. Не влияют на КБЖУ, пока не нажали «Уже съел». */
   mealDrafts?: Record<string, MealDraft>;
+  /** Главный экран: «Скрыть» (время по ключу карточки) и ответы на «Уже успел сегодня поесть?» */
+  home?: HomeState;
 }
+
+export interface HomeState { dismissed: Record<string, string>; askedOn?: string; notEatenOn?: string }
 
 export interface MealDraft { lines: { itemId: string; v: number }[]; meal: MealType; updatedAt: string }
 

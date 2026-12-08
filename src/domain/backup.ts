@@ -63,6 +63,13 @@ export function parseBackup(text: string): { ok: true; data: AppData } | { ok: f
     }
     data.mealDrafts = out;
   }
+  if (data.home != null) {
+    const h = data.home as any;
+    const dismissed: Record<string, string> = {};
+    if (isObj(h) && isObj(h.dismissed)) for (const [k, v] of Object.entries(h.dismissed)) if (typeof v === 'string') dismissed[k] = v;
+    const day = (x: unknown) => (typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x) ? x : undefined);
+    data.home = { dismissed, askedOn: isObj(h) ? day(h.askedOn) : undefined, notEatenOn: isObj(h) ? day(h.notEatenOn) : undefined };
+  }
   if (data.prefs.shown && !isObj(data.prefs.shown)) data.prefs = { ...data.prefs, shown: {} };
   return { ok: true, data };
 }

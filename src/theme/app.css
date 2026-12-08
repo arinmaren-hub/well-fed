@@ -200,3 +200,4 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
 .venue-row { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 0; }
 .venue-row[aria-pressed='true'] { outline: 2px solid var(--wf-accent); }
 .sticky-summary { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); z-index: 2; background: var(--wf-bg); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--wf-divider); }
+.hero .link-btn { color: inherit; text-decoration: underline; min-height: 36px; }

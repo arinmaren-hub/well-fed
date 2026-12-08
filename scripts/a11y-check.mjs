@@ -28,6 +28,8 @@ for (const scheme of ['dark', 'light']) {
   const browser = await chromium.launch({ channel: 'chrome' });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, locale: 'ru-RU', hasTouch: true, isMobile: true, bypassCSP: true });
   const page = await ctx.newPage();
+  // 16:30 без записей: на главном появляется вопрос «Уже успел сегодня поесть?» — проверяем и его
+  await page.clock.setFixedTime(new Date('2026-12-08T16:30:00'));
   await page.goto(APP);
   await audit(page, `${scheme}: приветствие`);
   await page.getByRole('button', { name: 'Дальше' }).click();
@@ -43,6 +45,8 @@ for (const scheme of ['dark', 'light']) {
   await page.getByRole('button', { name: 'Готово' }).click();
   await page.getByText('Что мне поесть?').first().waitFor();
   await audit(page, `${scheme}: Сегодня`);
+  if (!(await page.locator('[data-card="ask-ate"]').count())) console.log('• предупреждение: карточки «Уже успел сегодня поесть?» нет');
+  else { await page.getByRole('button', { name: 'Ещё не ел' }).click(); await audit(page, `${scheme}: Сегодня, карточка «Ещё не ел»`); }
   await page.getByRole('button', { name: 'Что мне поесть?' }).click();
   await page.getByRole('button', { name: 'Хочу пообедать' }).click();
   await page.locator('.variant').first().waitFor();
@@ -62,7 +66,7 @@ for (const scheme of ['dark', 'light']) {
   }
   await page.goto(APP + '#/today/restaurant'); await page.waitForTimeout(400);
   if (await page.locator('.sheet').isVisible().catch(() => false)) {
-    await audit(page, `${scheme}: Я в ресторане`);
+    await audit(page, `${scheme}: Я в кафе`);
     const sk = page.getByRole('button', { name: /Skuratov/ }).first();
     await audit(page, `${scheme}: список заведений`);
     const back = () => page.getByRole('button', { name: '← Все заведения' }).click();

@@ -44,7 +44,12 @@ await page.getByRole('button', { name: 'Что мне поесть?' }).click();
 await page.getByRole('button', { name: 'Хочу пообедать' }).click();
 await page.locator('.variant').first().waitFor();
 const variants = await page.locator('.variant').count();
-log('Вариантов на обед:', variants);
+if (variants !== 1) errors.push('сначала должен показываться один лучший вариант');
+await page.getByRole('button', { name: /^Ещё варианты/ }).click();
+log('Вариантов на обед: сначала', variants, ', после «Ещё варианты»', await page.locator('.variant').count());
+await page.getByRole('button', { name: 'Куплю в магазине' }).click();
+await page.locator('.variant').first().waitFor();
+log('Источник «Куплю в магазине»: вариантов', await page.locator('.variant').count());
 await shot('03-what-to-eat-dark');
 await page.getByRole('button', { name: 'А что ещё?' }).first().click();
 await page.getByRole('button', { name: 'Добавить в любимое' }).first().click();
@@ -62,16 +67,21 @@ await page.getByRole('button', { name: 'Выбрать этот вариант' 
 await page.getByRole('button', { name: 'Уже съел', exact: true }).first().click();
 log('Вариант выбран и записан');
 
-// «Я в ресторане» с главного: после закрытия возвращаемся на «Сегодня», а не в магазин
+// «Я в кафе» с главного: после закрытия возвращаемся на «Сегодня», а не в магазин
 await page.getByRole('button', { name: 'Сегодня', exact: true }).click();
-await page.getByRole('button', { name: /Я в ресторане/ }).click();
+// Только что поел: на главном нет пищевой карточки, цифры и кнопки на месте
+const foodCard = await page.locator('[data-card]').count();
+log('Главный после еды: карточек', foodCard);
+if (foodCard) errors.push('после записи еды на главном снова предлагается еда');
+if (!(await page.getByText('ккал осталось').or(page.getByText('ккал сверх плана')).first().isVisible())) errors.push('на главном пропали цифры дня');
+await page.getByRole('button', { name: /Я в кафе/ }).click();
 await page.locator('.sheet').waitFor();
 await page.keyboard.press('Escape');
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 const backHome = await page.getByText('Что мне поесть?').first().isVisible();
 const inShop = (await page.evaluate(() => location.hash)).startsWith('#/shop');
-log('Закрыл «Я в ресторане» → на главном:', backHome && !inShop);
-if (!backHome || inShop) errors.push('после «Я в ресторане» открывается магазин вместо главного');
+log('Закрыл «Я в кафе» → на главном:', backHome && !inShop);
+if (!backHome || inShop) errors.push('после «Я в кафе» открывается магазин вместо главного');
 await page.getByRole('button', { name: 'Магазин', exact: true }).click();
 await page.getByRole('button', { name: /Мой список покупок/ }).click();
 await page.getByRole('heading', { name: 'Список покупок' }).waitFor();
@@ -170,7 +180,7 @@ const cachedVenueFiles = await page.evaluate(async () => {
 log('Файлов меню заведений в офлайн-кэше:', cachedVenueFiles);
 if (cachedVenueFiles < 5) errors.push('Меню заведений не закэшированы для офлайна');
 await page.getByRole('button', { name: 'Сегодня', exact: true }).click().catch(() => {});
-await page.getByRole('button', { name: /Я в ресторане/ }).click();
+await page.getByRole('button', { name: /Я в кафе/ }).click();
 await page.getByRole('button', { name: 'Вкусно — и точка' }).waitFor({ timeout: 8000 }).then(() => log('Без интернета: меню заведений доступны')).catch(() => errors.push('Без интернета меню заведений не открылись'));
 await page.keyboard.press('Escape');
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
