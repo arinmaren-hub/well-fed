@@ -231,4 +231,8 @@ export interface AppData {
   shoppingExtra: ComboItem[];
   purchases: PurchaseRecord[];
   recLog: RecommendationLog[];
+  /** Корзина в магазине — сохраняется, пока не нажали «Купил» или «Съел» */
+  cart?: CartLine[];
 }
+
+export interface CartLine { key: string; productId: string; packs: number; grams: number }

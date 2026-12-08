@@ -5,7 +5,7 @@ import { uid } from '../domain/dates';
 import { nutrientsFor, portionLabel } from '../domain/nutrition';
 import { searchProducts } from '../domain/search';
 import { MEAL_LABEL } from '../domain/targets';
-import type { MealType, Product } from '../domain/types';
+import type { CartLine, MealType, Product } from '../domain/types';
 import { analyzeCart, SCENARIO_LABEL, type CartScenario } from '../recommend/cart';
 import { canHeat, generateCombos } from '../recommend/engine';
 import { FiberLine, Macros, shortName } from '../ui/common';
@@ -18,7 +18,7 @@ import { CatalogRequestSheet } from '../ui/CatalogRequestSheet';
 import { RestaurantSheet } from './Restaurant';
 import { ShoppingList, useShoppingList } from '../ui/ShoppingList';
 
-export interface Line { key: string; productId: string; packs: number; grams: number }
+export type Line = CartLine;
 
 type Filter = 'all' | 'fav' | 'recent' | 'frequent' | 'pairs' | 'now' | 'togo' | 'heat' | 'hotmeal';
 const MINE: { id: Filter; label: string }[] = [
@@ -49,7 +49,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 ];
 
 export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) {
-  const { products, data, toast, ctx, product } = useStore();
+  const { products, data, toast, ctx, product, update } = useStore();
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [category, setCategory] = useState('');
@@ -57,7 +57,8 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const [scenario, setScenario] = useState<CartScenario>('meal');
   const [meal, setMeal] = useState<MealType>(currentMeal());
   const [days, setDays] = useState(3);
-  const [lines, setLines] = useState<Line[]>([]);
+  const lines: Line[] = data.cart ?? [];
+  const setLines = (f: (l: Line[]) => Line[]) => update((d) => ({ ...d, cart: f(d.cart ?? []) }));
   const [cartOpen, setCartOpen] = useState(false);
   const [open, setOpen] = useState<Product | null>(null);
   const [addOpen, setAddOpen] = useState(false);
