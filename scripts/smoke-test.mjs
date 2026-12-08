@@ -201,7 +201,7 @@ log('Файлов меню заведений в офлайн-кэше:', cached
 if (cachedVenueFiles < 5) errors.push('Меню заведений не закэшированы для офлайна');
 await page.getByRole('button', { name: 'Сегодня', exact: true }).click().catch(() => {});
 await page.getByRole('button', { name: /Я в кафе/ }).click();
-await page.getByRole('button', { name: 'Вкусно — и точка' }).waitFor({ timeout: 8000 }).then(() => log('Без интернета: меню заведений доступны')).catch(() => errors.push('Без интернета меню заведений не открылись'));
+await page.getByRole('button', { name: /^Вкусно — и точка/ }).waitFor({ timeout: 8000 }).then(() => log('Без интернета: меню заведений доступны')).catch(() => errors.push('Без интернета меню заведений не открылись'));
 await page.keyboard.press('Escape');
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 await page.getByRole('button', { name: 'Магазин', exact: true }).click();
@@ -240,7 +240,7 @@ log('Напиток из Skuratov записан в дневник');
 // «Вкусно — и точка»: подбор комбо и своё комбо с подсказками
 const diaryCount = () => page.evaluate(async () => { const db = await new Promise((r) => { const q = indexedDB.open('well-fed', 1); q.onsuccess = () => r(q.result); }); return await new Promise((r) => { const q = db.transaction('kv').objectStore('kv').get('appdata'); q.onsuccess = () => r(q.result.diary.length); }); });
 await page.getByRole('button', { name: /Я в кафе/ }).click();
-await page.getByRole('button', { name: 'Вкусно — и точка' }).click();
+await page.getByRole('button', { name: /^Вкусно — и точка/ }).click();
 await page.getByRole('button', { name: 'Помоги выбрать' }).click();
 await page.getByRole('button', { name: 'Обед', exact: true }).click();
 const vitCards = await page.locator('.sheet article.card').count();
@@ -261,7 +261,7 @@ await page.getByRole('button', { name: /Я в кафе/ }).click();
 const draftMark = await page.getByRole('button', { name: /^Вкусно — и точка.*в трапезе 2/ }).count();
 log('ВИТ: черновик после закрытия окна', draftMark ? 'сохранился' : 'потерялся');
 if (!draftMark) errors.push('ВИТ: черновик «Собрать трапезу» не сохранился');
-await page.getByRole('button', { name: 'Вкусно — и точка' }).click();
+await page.getByRole('button', { name: /^Вкусно — и точка/ }).click();
 await page.getByRole('button', { name: /^Собрать трапезу · 2/ }).click();
 const tray = page.getByRole('dialog', { name: 'Трапеза' });
 const tipText = await tray.locator('.tip').allTextContents();
@@ -284,7 +284,7 @@ if (afterVit <= beforeVit) errors.push('ВИТ: комбо не записало
 
 // «Братья Караваевы»: подбор ужина из нескольких блюд
 await page.getByRole('button', { name: /Я в кафе/ }).click();
-await page.getByRole('button', { name: 'Братья Караваевы' }).click();
+await page.getByRole('button', { name: /^Братья Караваевы/ }).click();
 await page.getByRole('button', { name: 'Помоги выбрать' }).click();
 await page.getByRole('button', { name: 'Ужин', exact: true }).click();
 const karFirst = page.locator('.sheet article.card').first();

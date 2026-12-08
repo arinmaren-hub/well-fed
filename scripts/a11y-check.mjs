@@ -78,7 +78,7 @@ for (const scheme of ['dark', 'light']) {
     await audit(page, `${scheme}: список заведений`);
     const back = () => page.getByRole('button', { name: '← Все заведения' }).click();
     if (await sk.isVisible().catch(() => false)) { await sk.click(); await audit(page, `${scheme}: Skuratov`); await back(); }
-    await page.getByRole('button', { name: 'Вкусно — и точка' }).click();
+    await page.getByRole('button', { name: /^Вкусно — и точка/ }).click();
     await page.getByRole('button', { name: 'Помоги выбрать' }).click();
     await page.locator('.sheet article.card').first().waitFor().catch(() => {});
     await audit(page, `${scheme}: Вкусно — и точка, подбор`);
@@ -88,7 +88,7 @@ for (const scheme of ['dark', 'light']) {
     await audit(page, `${scheme}: Вкусно — и точка, трапеза`);
     await page.keyboard.press('Escape');
     await back();
-    await page.getByRole('button', { name: 'Братья Караваевы' }).click();
+    await page.getByRole('button', { name: /^Братья Караваевы/ }).click();
     await audit(page, `${scheme}: Братья Караваевы`);
     await back();
     await page.getByRole('button', { name: 'Другое заведение' }).click();

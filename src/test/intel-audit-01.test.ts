@@ -16,7 +16,6 @@ import { catalogProducts } from '../data/catalog';
 import { find, testCtx, testData, testProfile, TODAY } from './fixtures';
 
 const named = (name: string, over: Partial<Product> = {}): Product => ({ ...catalogProducts().find((p) => p.role === 'snack')!, id: 'x-' + name, name, allergens: [], allergensKnown: false, category: '', ...over });
-const byName = (re: RegExp) => catalogProducts().find((p) => re.test(p.name));
 
 describe('R1 аллергены по названию', () => {
   it.each([
@@ -30,7 +29,7 @@ describe('R2 только напитки в кафе', () => {
   it('к подносу из одних напитков еду не предлагаем', () => {
     const ctx = testCtx(testData(), 15);
     for (const venue of chains()) {
-      const drink = venue.items.find((i) => i.role === 'drink' && i.variants.some((v) => v.kcal != null || v.per100));
+      const drink = venue.items.find((i) => i.role === 'drink' && i.variants.length > 0);
       if (!drink) continue;
       const li = lineInfo(venue, { itemId: drink.id, v: 0 });
       if (!li) continue;
@@ -135,6 +134,7 @@ describe('R7–R10 сладкое и порции', () => {
         const p = catalogProducts().find((x) => x.id === i.productId)!;
         if (p.role === 'fruit') expect(i.grams, p.name).toBeLessThanOrEqual(300);
         if (/балык|холодного копчения/i.test(p.name)) expect(i.grams, p.name).toBeLessThanOrEqual(80);
+        if (/Гауда|нарезка/i.test(p.name) && ['snack', 'dairy'].includes(p.role)) expect(i.grams, p.name).toBeLessThanOrEqual(40);
       }
     }
   });

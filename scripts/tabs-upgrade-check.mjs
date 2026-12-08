@@ -18,7 +18,20 @@ const log = (...a) => console.log('•', ...a);
 mkdirSync(SRV, { recursive: true });
 const serve = (dir) => { rmSync(`${SRV}/well-fed`, { force: true, recursive: false }); symlinkSync(realpathSync(dir), `${SRV}/well-fed`); };
 serve(OLD);
-const server = spawn('python3', ['-m', 'http.server', String(PORT)], { cwd: SRV, stdio: 'ignore' });
+// Важно: обычный http.server отвечает 304 на If-Modified-Since, если файл старее даты в запросе. После переключения
+// на сборку с более старыми файлами браузер оставлял у себя index.html другой сборки, её скрипты уже не находились,
+// и страница зависала на заставке. Это и были «редкие таймауты». Здесь сервер всегда отдаёт файл целиком и без кэша.
+const PY = `import http.server, sys
+class H(http.server.SimpleHTTPRequestHandler):
+    def send_head(self):
+        del self.headers['If-Modified-Since']
+        return super().send_head()
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-store')
+        super().end_headers()
+    def log_message(self, *a): pass
+http.server.ThreadingHTTPServer(('', int(sys.argv[1])), H).serve_forever()`;
+const server = spawn('python3', ['-c', PY, String(PORT)], { cwd: SRV, stdio: 'ignore' });
 await new Promise((r) => setTimeout(r, 800));
 
 const today = new Date();

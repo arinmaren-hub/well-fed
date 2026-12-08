@@ -40,6 +40,28 @@
           for (var i = 0; i < metas.length; i++) { metas[i].removeAttribute('media'); metas[i].setAttribute('content', dark ? '#17221D' : '#F4F0E6'); }
         } catch (e) {}
       })();
+      // Запуск: если файл сборки не загрузился (страница из кэша ссылается на файлы прошлой версии),
+      // один раз перезагружаем с обходом кэша. Если приложение так и не открылось, показываем кнопку.
+      (function () {
+        var KEY = 'wf-boot-retry';
+        function retry() {
+          try { if (sessionStorage.getItem(KEY)) return false; sessionStorage.setItem(KEY, '1'); } catch (e) { return false; }
+          var u = new URL(location.href); u.searchParams.set('r', String(Date.now())); location.replace(u.toString()); return true;
+        }
+        window.addEventListener('error', function (ev) {
+          var t = ev.target;
+          if (t && (t.tagName === 'SCRIPT' || t.tagName === 'LINK') && /\/assets\//.test(t.src || t.href || '')) retry();
+        }, true);
+        setTimeout(function () {
+          var boot = document.getElementById('boot');
+          if (!boot || boot.querySelector('button')) return;
+          var b = document.createElement('button');
+          b.textContent = 'Открыть заново';
+          b.style.cssText = 'margin-top:24px;min-height:48px;padding:0 24px;border-radius:999px;border:0;font-size:16px';
+          b.onclick = function () { try { sessionStorage.removeItem(KEY); } catch (e) {} var u = new URL(location.href); u.searchParams.set('r', String(Date.now())); location.replace(u.toString()); };
+          boot.appendChild(b);
+        }, 12000);
+      })();
     </script>
   </head>
   <body>

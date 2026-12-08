@@ -24,6 +24,9 @@ function showLoadError() {
 
 loadData().catch((e) => { console.error(e); showLoadError(); return null; }).then((data) => {
   if (!data) return;
+  // Приложение запустилось: сбрасываем отметку о повторной загрузке и убираем служебный параметр из адреса
+  try { sessionStorage.removeItem('wf-boot-retry'); } catch { /* приватный режим */ }
+  if (new URL(location.href).searchParams.has('r')) { const u = new URL(location.href); u.searchParams.delete('r'); history.replaceState(history.state, '', u.toString()); }
   applyTheme(data.settings.theme);
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

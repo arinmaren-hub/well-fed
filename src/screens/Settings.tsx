@@ -41,7 +41,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const snapLabel = (k: string) => k === 'before-import' ? 'До последнего восстановления из файла' : new Date(k.slice(5) + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
   const openSnap = async (k: string) => {
     const d = await loadSnapshot(k).catch(() => null);
-    if (d) setPendingImport({ d, from: snapLabel(k) }); else toast('Не получилось открыть автокопию');
+    if (d) setPendingImport({ d, from: snapLabel(k), skipped: [] }); else toast('Не получилось открыть автокопию');
   };
   const applyImport = async () => {
     if (!pendingImport) return;

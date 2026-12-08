@@ -44,7 +44,7 @@ export function parseBackup(text: string): { ok: true; data: AppData; skipped: s
     if (!isNum(p.calorieTarget) || !isNum(p.goalWeight)) errors.push('Профиль повреждён.');
   }
   if (d.userProducts != null && !isArr(d.userProducts)) errors.push('Раздел «свои продукты» повреждён.');
-  keep('userProducts', (p) => isObj(p) && typeof p.id === 'string' && typeof p.name === 'string' && isObj(p.per100) && isNum(p.per100.kcal) && p.per100.kcal >= 0 && p.per100.kcal <= 900 && isNum(p.packageWeight) && p.packageWeight > 0, (i) => `свой продукт №${i + 1}`);
+  keep('userProducts', (p: any) => { const k = p?.per100?.kcal; const w = p?.packageWeight; return isObj(p) && typeof p.id === 'string' && typeof p.name === 'string' && isObj(p.per100) && isNum(k) && k >= 0 && k <= 900 && isNum(w) && w > 0; }, (i) => `свой продукт №${i + 1}`);
   // Если повреждено всё или большинство записей, это не та копия: не восстанавливаем
   const kept = ['diary', 'weights', 'fridge', 'userProducts'].reduce((n, k) => n + (isArr(d[k]) ? (d[k] as unknown[]).length : 0), 0);
   if (skipped.length && skipped.length >= kept) errors.push(`Повреждены записи: ${skipped.slice(0, 3).join(', ')}${skipped.length > 3 ? ` и ещё ${skipped.length - 3}` : ''}. Похоже, файл испорчен.`);
@@ -84,8 +84,8 @@ export function parseBackup(text: string): { ok: true; data: AppData; skipped: s
   if (data.drinkConfigs != null) {
     const out: Record<string, { size: number | null; milk: string | null; addons: string[]; at: string }> = {};
     if (isObj(data.drinkConfigs)) for (const [k, c] of Object.entries(data.drinkConfigs as Record<string, any>)) {
-      if (!isObj(c) || typeof c.at !== 'string') continue;
-      out[k] = { size: isNum(c.size) ? c.size : null, milk: typeof c.milk === 'string' ? c.milk : null, addons: isArr(c.addons) ? c.addons.filter((a: unknown) => typeof a === 'string') : [], at: c.at };
+      if (!isObj(c) || typeof (c as any).at !== 'string') continue;
+      out[k] = { size: isNum(c.size) ? (c.size as number) : null, milk: typeof c.milk === 'string' ? c.milk : null, addons: isArr(c.addons) ? c.addons.filter((a: unknown) => typeof a === 'string') : [], at: String(c.at) };
     }
     data.drinkConfigs = out;
   }
