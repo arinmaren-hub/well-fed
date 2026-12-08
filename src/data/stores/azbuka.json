@@ -17299,10 +17299,10 @@
       "name": "Хачапури от шеф-пекаря «Азбуки вкуса», 100 г",
       "manufacturer": "Азбука вкуса",
       "category": "Выпечка",
-      "role": "snack",
+      "role": "sandwich",
       "meals": [
         "breakfast",
-        "snack"
+        "lunch"
       ],
       "cuisine": null,
       "serve": "hot",
@@ -17336,10 +17336,10 @@
       "name": "Хачапури пеновани с грибами и сыром от шеф-пекаря АВ, 100 г",
       "manufacturer": "Азбука вкуса",
       "category": "Выпечка",
-      "role": "snack",
+      "role": "sandwich",
       "meals": [
         "breakfast",
-        "snack"
+        "lunch"
       ],
       "cuisine": null,
       "serve": "hot",
@@ -18095,9 +18095,8 @@
       "category": "Выпечка",
       "role": "sandwich",
       "meals": [
-        "lunch",
-        "dinner",
-        "snack"
+        "breakfast",
+        "lunch"
       ],
       "cuisine": null,
       "serve": "hot",
