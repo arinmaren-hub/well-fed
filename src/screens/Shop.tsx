@@ -306,7 +306,7 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
             ))}
             {lines.length > 1 && (
               <details onToggle={(e) => setCooking((e.target as HTMLDetailsElement).open)}>
-                <summary>Что из этого приготовить</summary>
+                <summary>Собрать трапезу</summary>
                 {cooking && <CartMeals lines={lines.map((l) => ({ productId: l.productId, grams: l.packs * product(l.productId)!.packageWeight }))}
                   onAdd={(items) => { setLines((ls) => [...ls, ...items.filter((it) => !ls.some((l) => l.productId === it.productId)).map((it) => ({ key: uid(), productId: it.productId, packs: 1, grams: it.grams }))]); toast('Добавила недостающее в корзину'); }} />}
               </details>

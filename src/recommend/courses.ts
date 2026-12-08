@@ -8,7 +8,7 @@ export type Flavor = 'sweet' | 'savory' | 'neutral';
 
 /** Закуски: к столу, но не замена основному блюду обеда или ужина. */
 const STARTER = /балык|холодного копчения|слабосол|малосол|вялен|сельд(?!ере)|сельдь под шубой|^икра (?!кабачк|баклажан|овощ)|паштет|хамон|прошутто|салями|бастурм|буженин|карпаччо|тартар|оливки|маслины|пикули|корнишон|хумус|антипаст|намазк|закуска (?!из (кур|инд|гов|теля))/i;
-const SWEET_HINT = /яблок|сгущ|варень|джем|клубни|ягод|вишн|малин|черник|голубик|смородин|банан|\bмёд|\bмед\b|шоколад|карамел|ванил|сладк|топпинг|изюм|кураг|чернослив|груш|персик|абрикос|манго|кокос|пудинг|нутелл|фруктов/i;
+const SWEET_HINT = /яблок|сгущ|варень|джем|клубни|ягод|вишн|малин|черник|голубик|смородин|банан|(?:^|[^а-яё])мёд|(?:^|[^а-яё])мед(?![а-яё])|шоколад|карамел|ванил|сладк|топпинг|изюм|кураг|чернослив|груш|персик|абрикос|манго|кокос|пудинг|нутелл|фруктов/i;
 const SAVORY_HINT = /мяс|кур(ин|иц)|цыпл|индейк|говяд|телят|свин|ветчин|бекон|колбас|сосиск|фарш|печен[ьи]|с[её]мг|лосос|форел|треск|рыб|икр|кревет|краб|сыр(?!ник|ок|ки)|гриб|картоф|капуст|шпинат|чеснок|томат|перц|яйц|омлет|фритат|фриттат|зелен|укроп/i;
 const SWEET_BASE = /сырник|каша|овсян|гранол|мюсли|чиа|панкейк|оладь|блин|вафл|запеканк|творог|творож|йогурт|кефир|смузи/i;
 
@@ -41,24 +41,96 @@ export function flavorOf(p: Product): Flavor {
 const isDessertLike = (p: Product) => p.role === 'dessert' || p.role === 'treat' || sweetName(p.name);
 const MAIN_COURSES: Course[] = ['main', 'soup', 'sandwich'];
 
+// ---------- совместимость ----------
+
+/** Мясо, к которому по кулинарной традиции подают фрукты и ягоды (утка с яблоками, свинина с брусникой). */
+const FRUIT_FRIENDLY_MEAT = /свин|утк|утин|гус|дич|оленин|кабан|индейк|буженин|окорок/i;
+const MEAT_FRUIT = /яблок|груш|айв|брусник|клюкв|инжир|слив|чернослив|кураг|гранат/i;
+/** Рыба и морепродукты с цитрусовыми. */
+const FISH = /рыб|лосос|с[её]мг|форел|треск|судак|сибас|дорадо|тунец|кревет|кальмар|мид[иі]|осьмин/i;
+const CITRUS = /лимон|лайм|грейпфрут/i;
+/** Молочное как заправка или напиток к блюду: сметана к борщу, айран к шашлыку, цацики. */
+const SOUR_CREAM = /сметан/i;
+const SOUR_CREAM_DISH = /борщ|щи(?![а-яё])|солянк|рассольник|свекольник|пельмен|вареник|голубц|драник|бефстроган|жульен|котлет|тефтел|чахохбил|блин/i;
+const SOUR_MILK_DRINK = /айран|(?:^|[^а-яё])тан(?![а-яё])|мацони|катык/i;
+const SOUR_MILK_DISH = /шашлык|кебаб|люля|плов|шаурм|манты|хинкал|долм|лагман|чебурек|кутаб|самс|лепёшк|лепешк/i;
+const YOGURT_SAUCE = /цацики|дзадзики|соус/i;
+
 /**
- * Кулинарная совместимость приёма пищи (не калории):
- * десерт не идёт с солёным; в обед/ужин к основному не добавляют фрукт, йогурт или сладкое;
- * не больше одного основного; обед/ужин из одних закусок — не обед.
+ * Обоснованные кулинарные исключения: пара «солёное блюдо + фрукт/молочное/сладкое», которая принята в кухне.
+ * a — основное или суп, b — фрукт, молочное или сладкое.
  */
-export function mealCompatible(products: Product[], meal: MealType): boolean {
+export function culinaryException(a: Product, b: Product): boolean {
+  const cb = courseOf(b);
+  if (cb === 'fruit' && FRUIT_FRIENDLY_MEAT.test(a.name) && MEAT_FRUIT.test(b.name)) return true;
+  if (cb === 'fruit' && FISH.test(a.name) && CITRUS.test(b.name)) return true;
+  if (SOUR_CREAM.test(b.name) && SOUR_CREAM_DISH.test(a.name)) return true;
+  if (SOUR_MILK_DRINK.test(b.name) && SOUR_MILK_DISH.test(a.name)) return true;
+  if (YOGURT_SAUCE.test(b.name) && /йогурт|кисломолоч/i.test(b.name) && (courseOf(a) === 'main' || courseOf(a) === 'sandwich')) return true;
+  return false;
+}
+
+export interface CompatOptions {
+  /** Выбрано человеком: конфликты только между выбранным не запрещаются (его выбор), запрещено лишь то, что добавляет подбор */
+  fixed?: Set<string>;
+  /** Подбор внутри заведения: десерт отдельной подачей после основного допустим (если человек попросил сладкое) */
+  venue?: boolean;
+}
+export interface Compat { ok: boolean; reason?: string }
+
+/** Полноценный ли это обед/ужин: есть основное, суп или сытный белковый салат. Завтрак и перекус — всегда да. */
+export function isFullMeal(products: Product[], meal: MealType): boolean {
+  if (meal !== 'lunch' && meal !== 'dinner') return true;
+  return products.some((p) => MAIN_COURSES.includes(courseOf(p))) || products.some((p) => courseOf(p) === 'salad' && SAVORY_HINT.test(p.name) && (p.per100.protein ?? 0) >= 7);
+}
+
+/**
+ * Кулинарная совместимость приёма пищи (не калории), с учётом контекста.
+ * Подбор сам по себе (без выбора человека): десерт не идёт с солёным; к основному не добавляют фрукт, йогурт или сладкое,
+ * кроме принятых в кухне пар (утка с яблоком, рыба с лимоном, борщ со сметаной, шашлык с айраном);
+ * не больше одного основного; обед/ужин из одних закусок — не обед.
+ * Выбранное человеком не запрещается: правила касаются только того, что добавляет подбор.
+ */
+export function mealCompatibility(products: Product[], meal: MealType, opts: CompatOptions = {}): Compat {
+  const fixed = opts.fixed ?? new Set<string>();
+  const isFixed = (p: Product) => fixed.has(p.id);
   const courses = products.map(courseOf);
   const flavors = products.map(flavorOf);
-  const savoryCourse = products.some((_p, k) => flavors[k] === 'savory' && ['main', 'side', 'salad', 'soup', 'sandwich', 'starter'].includes(courses[k]));
   const mainMeal = meal === 'lunch' || meal === 'dinner';
-  if (savoryCourse && products.some((p, k) => flavors[k] === 'sweet' && courses[k] !== 'drink' && (mainMeal || isDessertLike(p)))) return false;
-  if (courses.filter((c) => c === 'main').length > 1) return false;
-  if (mainMeal) {
-    const hasMain = courses.some((c) => MAIN_COURSES.includes(c)) || products.some((p, k) => courses[k] === 'salad' && SAVORY_HINT.test(p.name) && (p.per100.protein ?? 0) >= 7);
-    if (!hasMain) return false;
-    if (courses.some((c) => c === 'main' || c === 'soup') && courses.some((c) => c === 'dairy' || c === 'fruit')) return false;
+  // Пара конфликтует, только если хотя бы один продукт добавил подбор
+  const pairBad = (i: number, j: number) => !(isFixed(products[i]) && isFixed(products[j]));
+  for (let i = 0; i < products.length; i++) {
+    if (!(flavors[i] === 'savory' && ['main', 'side', 'salad', 'soup', 'sandwich', 'starter'].includes(courses[i]))) continue;
+    for (let j = 0; j < products.length; j++) {
+      if (i === j || flavors[j] !== 'sweet' || courses[j] === 'drink') continue;
+      if (!(mainMeal || isDessertLike(products[j]))) continue;
+      if (!pairBad(i, j)) continue;
+      if (culinaryException(products[i], products[j])) continue;
+      // В заведении десерт — отдельная подача после основного, не «смешивание»
+      if (opts.venue && isDessertLike(products[j]) && products.every((p) => p.venue)) continue;
+      return { ok: false, reason: 'sweet-savory' };
+    }
   }
-  return true;
+  const mains = products.filter((_p, k) => courses[k] === 'main');
+  if (mains.length > 1 && !mains.every(isFixed)) return { ok: false, reason: 'two-mains' };
+  if (mainMeal) {
+    // Обед только из выбранного человеком — его решение; подбор же должен собрать полноценный приём
+    if (!products.every(isFixed) && !isFullMeal(products, meal)) return { ok: false, reason: 'no-main' };
+    for (let i = 0; i < products.length; i++) {
+      if (courses[i] !== 'main' && courses[i] !== 'soup') continue;
+      for (let j = 0; j < products.length; j++) {
+        if (courses[j] !== 'dairy' && courses[j] !== 'fruit') continue;
+        if (!pairBad(i, j) || culinaryException(products[i], products[j])) continue;
+        return { ok: false, reason: 'main-with-dairy-or-fruit' };
+      }
+    }
+  }
+  return { ok: true };
+}
+
+/** Совместимость для подбора без выбора человека (прежний интерфейс). */
+export function mealCompatible(products: Product[], meal: MealType, opts: CompatOptions = {}): boolean {
+  return mealCompatibility(products, meal, opts).ok;
 }
 
 // ---------- порции ----------
@@ -68,7 +140,7 @@ export function typicalServing(p: Product): number | null {
   const n = p.name;
   if (/^(смесь )?(орех|миндал|кешью|фундук|семечк|фисташ|пекан|грецк|кедров)/i.test(n)) return 30;
   if (/^икра (?!кабачк|баклажан|овощ)/i.test(n)) return 30;
-  if (/^(сыр(?!ник|ок|ки)|моцарелл|пармезан|бри\b|камамбер|фет[аы]\b|брынз|рикотт|маскарпоне|халуми|сулугун|адыгейск|гауд|чеддер|грана)/i.test(n) && !/творож|плавлен/i.test(n)) return 40;
+  if (/^(сыр(?!ник|ок|ки)|моцарелл|пармезан|бри(?![а-яё])|камамбер|фет[аы](?![а-яё])|брынз|рикотт|маскарпоне|халуми|сулугун|адыгейск|гауд|чеддер|грана)/i.test(n) && !/творож|плавлен/i.test(n)) return 40;
   if (/балык|холодного копчения|слабосол|малосол|вялен|хамон|прошутто|салями|бастурм|буженин/i.test(n)) return 80;
   if (/хумус|паштет|намазк|^икра (кабачк|баклажан|овощ)/i.test(n)) return 70;
   // Целые торты и пироги, печенье пачкой: порция — кусок, а не упаковка
@@ -161,4 +233,112 @@ export function learnedPortions(diary: DiaryEntry[], today: string): Map<string,
   }
   learnedCache.set(diary, m);
   return m;
+}
+
+// ---------- состав готового блюда ----------
+
+/** Семейство соуса: два разных тяжёлых соуса в одном приёме конкурируют. */
+export type SauceFamily = 'creamy' | 'tomato' | 'asian' | 'herb' | 'mushroom' | 'other';
+
+export interface DishComposition {
+  /** Основная кулинарная роль */
+  course: Course;
+  /** Есть ли внутри блюда белковая основа (мясо, рыба, яйцо, бобовые) */
+  protein: boolean;
+  /** Есть ли внутри гарнир или крахмальная основа (рис, картофель, паста, лапша, крупа, блин) */
+  starch: boolean;
+  /** Есть ли внутри овощи */
+  veg: boolean;
+  /** Соус блюда, если есть */
+  sauce: SauceFamily | null;
+  /** Самостоятельное блюдо: белок вместе с гарниром или овощами (котлета с пюре, треска с брокколи) */
+  standalone: boolean;
+  /** Готовое овощное блюдо (фаршированный перец, рагу, тыква с рикоттой) — не простой овощной гарнир */
+  composedVeg: boolean;
+  /** Простая добавка: свежие или отварные овощи, простой салат, отварная крупа без соуса */
+  simple: boolean;
+  /** Что разумно к нему добавить */
+  complements: ('starch' | 'veg' | 'none')[];
+}
+
+const PROTEIN_RE = /карне|плов|голубц|ветчин|колбас|сосиск|крабов|фалафел|фасол(?!ь стручк)|кур(ин|иц)|цыпл|индейк|говяд|говяж|телят|свин|утк|утин|кролик|оленин|баран|ягн|мяс|котлет|биточ|тефтел|фрикадел|боллы|ёжики|ежики|болоньез|фарш|печен[ьи]|язык|карбонад|лосос|с[её]мг|треск|рыб|судак|щук|форел|эсколар|лакедр|корюшк|угор|тунец|тунц|кревет|морепрод|гребеш|краб|кальмар|каракатиц|раков|яйц|омлет|чечевиц|нут(?![а-яё])|тофу|пельмен|равиоли|перепёл|перепел|суфле из/i;
+const STARCH_RE = /голубц|(?:^|[^а-яё])рис|рисом|риса|гречк|гречн|картоф|пюре|паст[аыеу](?![а-яё])|пенне|спагетти|лингвини|феттучини|фарфалле|лазань|лапш|удон|фунчоз|плов|ризотто|киноа|булгур|кускус|перлов|полб|пшен|батат|блин|равиоли|пельмен|суши|кимпаб|поке|паэлья|гарнир|гратен|ширатаки|макарон|клёцк|клецк|хлеб|лаваш|тортиль|бенто|унадзю|каша/i;
+const VEG_RE = /овощ|брокколи|капуст|кабач|баклажан|перец|перц|томат|помидор|черри|огур|морков|тыкв|цукини|шпинат|романо|сельдер|свёкл|свекл|фасоль стручк|стручков|салат|винегрет|рагу|кольраби|водоросл|гриб|шампиньон|вешенк|лисичк|опят|маслят/i;
+const SAUCE_RE = /соус|болоньез|карбонар|альфредо|песто|терияки|велюте|том ям|чимичурри|айоли|спайси|чатни|сливочн|сырн[аоы]|четыре сыра|в бульоне|подлив|сметанн|кари|карри|свит чили|чили кон/i;
+
+function sauceFamily(n: string): SauceFamily | null {
+  if (!SAUCE_RE.test(n)) return null;
+  if (/сливочн|альфредо|карбонар|сырн|четыре сыра|велюте|сметанн|айоли|трюфел/i.test(n)) return 'creamy';
+  if (/томатн|болоньез|чили|аррабьят|кетчуп|чили кон/i.test(n)) return 'tomato';
+  if (/терияки|соев|том ям|свит чили|спайси|имбир|унадзю|кари|карри|манго-чили|кисло-сладк/i.test(n)) return 'asian';
+  if (/песто|чимичурри|зелен/i.test(n)) return 'herb';
+  if (/грибн/i.test(n)) return 'mushroom';
+  return 'other';
+}
+
+/** Только смысловая часть названия: без бренда и веса («, «Уже Готово», 300 г»). */
+const dishName = (n: string) => n.replace(/[«"]([^»"]*)[»"]/g, (_m, x: string) => (/уже готово|азбука|считаем|вкусно|открывая|экстра|просто|life|taste/i.test(x) ? ' ' : ` ${x} `)).replace(/,?\s*\d+([.,]\d+)?\s*(г|мл|шт)\.?/gi, ' ').replace(/от бренд-шефа АВ|TASTE OF|Taste of|a la carte/gi, ' ');
+
+const compCache = new WeakMap<Product, DishComposition>();
+/**
+ * Состав блюда по названию и роли. Для готовой еды важно, что уже внутри:
+ * «филе куриное с рисом» — это белок и гарнир сразу, к нему не нужен второй гарнир или второе сложное блюдо.
+ */
+export function compositionOf(p: Product): DishComposition {
+  const hit = compCache.get(p);
+  if (hit) return hit;
+  const n = dishName(p.name);
+  const course = courseOf(p);
+  const role = p.role;
+  const protein = PROTEIN_RE.test(n) && !/без мяса|постн|котлеты? (морковн|картофельн|капустн|овощн)/i.test(n) || role === 'main' && course !== 'starter';
+  const starch = STARCH_RE.test(n) || (role === 'side' && !/^(морковь|тыкв|цукини|фасоль)/i.test(n.trim()) && !/овощи запеч|запечённ(ая|ые) с трав/i.test(n));
+  const veg = VEG_RE.test(n) || role === 'veg' || role === 'salad';
+  const sauce = sauceFamily(n);
+  const mainish = course === 'main' || role === 'meal' || role === 'sandwich';
+  const standalone = role === 'meal' ? (protein || starch) : mainish && protein && (starch || veg);
+  // Овощное блюдо «со сложной начинкой»: фаршированное, с мясом, сыром, соусом, рагу или тушёное
+  const composedVeg = (role === 'veg' || role === 'side') && !starch &&
+    (/фарширован|рагу|рикотт|с сыр|моцарел|пармезан|мясн|утин|креветк|тушён|тушен|гриль|жарен/i.test(n) || sauce != null);
+  const heavyDressing = /оливье|крабов|цезарь|шуб|майонез|слоён|моцарел|паст[аыу]|фузилли|тортеллини/i.test(n);
+  const simple = !sauce && !composedVeg && !heavyDressing && (
+    (role === 'veg' || role === 'salad') && !protein && !starch ||
+    role === 'side' && /отварн|на пару|запечённ|запеченн|с маслом|натуральн/i.test(n) && !protein ||
+    role === 'fruit' || role === 'bread');
+  const complements: DishComposition['complements'] = standalone
+    ? (starch && veg ? ['none'] : starch ? ['veg', 'none'] : ['starch', 'veg', 'none'])
+    : mainish ? ['starch', 'veg'] : ['none'];
+  const c: DishComposition = { course, protein, starch, veg, sauce, standalone, composedVeg, simple, complements };
+  compCache.set(p, c);
+  return c;
+}
+
+/**
+ * Мягкая оценка кулинарной связности набора: штрафы за дублирование (два гарнира, два сложных блюда, конкурирующие соусы)
+ * и небольшой плюс за простую добавку к самостоятельному блюду. Не запрет: при сильном голоде штрафы мягче.
+ * Пары из выбранного человеком не штрафуются.
+ */
+export function coherencePenalty(products: Product[], opts: { fixed?: Set<string>; hungry?: boolean } = {}): { penalty: number; reasons: string[] } {
+  const fixed = opts.fixed ?? new Set<string>();
+  const comps = products.map(compositionOf);
+  const reasons: string[] = [];
+  let penalty = 0;
+  const pairFree = (i: number, j: number) => fixed.has(products[i].id) && fixed.has(products[j].id);
+  const food = (k: number) => comps[k].course !== 'drink' && comps[k].course !== 'dessert';
+  for (let i = 0; i < products.length; i++) {
+    for (let j = i + 1; j < products.length; j++) {
+      if (!food(i) || !food(j) || pairFree(i, j)) continue;
+      const a = comps[i], b = comps[j];
+      // Два крахмальных гарнира: курица с рисом + перловка, лазанья + паста, бефстроганов с пюре + гречка, плов + картофель
+      if (a.starch && b.starch && a.course !== 'soup' && b.course !== 'soup' && a.course !== 'bread' && b.course !== 'bread') { penalty += 35; reasons.push('double-starch'); }
+      // Самостоятельное блюдо + ещё одно сложное блюдо (фаршированный перец, рагу, блюдо в соусе)
+      const heavy = (c: DishComposition) => c.standalone || c.composedVeg || (c.sauce != null && c.course !== 'soup');
+      if ((a.standalone && heavy(b)) || (b.standalone && heavy(a))) { penalty += 25; reasons.push('composite-redundant'); }
+      // Конкурирующие соусы
+      if (a.sauce && b.sauce && a.course !== 'soup' && b.course !== 'soup') { penalty += a.sauce === b.sauce ? 8 : 15; reasons.push('competing-sauces'); }
+    }
+  }
+  // Простая добавка к самостоятельному блюду — то, что нужно (лосось с овощами + зелёный салат)
+  if (comps.some((c) => c.standalone) && comps.some((c, k) => c.simple && !c.starch && !fixed.has(products[k].id))) penalty -= 4;
+  if (opts.hungry) penalty = penalty > 0 ? penalty * 0.5 : penalty;
+  return { penalty, reasons };
 }

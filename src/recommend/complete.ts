@@ -4,7 +4,7 @@ import type { AppData, Availability, ComboItem, MealType, Product, Role } from '
 import { nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { dayBudget, mealBudget } from '../domain/day';
 import { recentProductIds } from '../domain/day';
-import { courseOf, mealCompatible, servingOptions } from './courses';
+import { compositionOf, courseOf, isFullMeal, servingOptions } from './courses';
 import { fridgeMap, generateCombos, productIndex, safety, scoreCombo, situationMeal, type Combo, type Ctx } from './engine';
 const isDrink = (p: Product) => p.role === 'drink';
 
@@ -110,7 +110,11 @@ export function selectionSufficient(ctx: Ctx, items: ComboItem[], meal: MealType
   if (!ps.length) return false;
   const kcal = sumNutrients(items.map((i) => nutrientsFor(idx.get(i.productId)!, i.grams))).kcal;
   const mb = mealBudget(ctx.profile, dayBudget(ctx.profile, ctx.diary, ctx.today, ctx.hour), meal);
-  return kcal >= mb.kcal * 0.8 && mealCompatible(ps, meal);
+  if (!isFullMeal(ps, meal)) return false;
+  if (kcal >= mb.kcal * 0.8) return true;
+  // Одно самостоятельное блюдо (белок с гарниром) — уже полноценный приём, даже если калорий меньше ориентира
+  const comps = ps.map(compositionOf);
+  return comps.some((c) => c.standalone && c.protein && c.starch) && kcal >= mb.kcal * 0.55;
 }
 
 /**
@@ -135,7 +139,7 @@ export function completeMeal(ctx: Ctx, locked: ComboItem[], opts: CompleteOption
   if (opts.intent === 'beverage' || ps.every((p) => isDrink(p))) return none('Это напиток: еду к нему сама не добавляю.', true);
   if (selectionSufficient(ctx, safe, meal)) return none('Этого достаточно для приёма пищи, добавлять ничего не нужно.', true);
   const mains = ps.filter((p) => courseOf(p) === 'main');
-  if (mains.length > 1) return none('Здесь несколько основных блюд: это на разные приёмы пищи. Удобнее разложить их в корзине через «Что из этого приготовить».');
+  if (mains.length > 1) return none('Здесь несколько основных блюд: это на разные приёмы пищи. Удобнее разложить их в корзине через «Собрать трапезу».');
 
   const roles = ps.map((p) => p.role);
   const templates = completionTemplates(roles, meal);

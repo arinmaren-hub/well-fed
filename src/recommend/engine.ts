@@ -1,5 +1,5 @@
 import { comboHabits, comboKey } from './habits';
-import { flavorOf, learnedPortions, mealCompatible, servingOptions } from './courses';
+import { coherencePenalty, flavorOf, learnedPortions, mealCompatibility, servingOptions } from './courses';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
 // Локальный алгоритм рекомендаций Well Fed.
 // Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
@@ -75,12 +75,12 @@ function textHits(p: Product, words: string[]): boolean {
 }
 
 /** Мясо и птица (без рыбы). Имена сравниваются после замены «ё» на «е». */
-const MEAT = /копчен|ветчин|колбас|куриц|курин|кур[иыа]\b|цыпл|индейк|говяд|телят|свин|бекон|карбонад|мяс|утк[аиуой]|утин|гус[ья]|перепел|кролик|баран|ягн|оленин|печень(?! трески)|язык|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|сардел|пельмен|плов|болоньез|прошутто|хамон|салями|пепперони|чоризо|бастурм|буженин|грудинк|окорок|чихиртм|фрикадел|тефтел|гуляш|шашлык|люля|шаверм|шаурм|наггетс|стрипс|чикен|бургер|паштет|холодец|сало\b|фо |карбонара|чили кон карне/i;
+const MEAT = /копчен|ветчин|колбас|куриц|курин|кур[иыа](?![а-яё])|цыпл|индейк|говяд|телят|свин|бекон|карбонад|мяс|утк[аиуой]|утин|гус[ья]|перепел|кролик|баран|ягн|оленин|печень(?! трески)|язык|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|сардел|пельмен|плов|болоньез|прошутто|хамон|салями|пепперони|чоризо|бастурм|буженин|грудинк|окорок|чихиртм|фрикадел|тефтел|гуляш|шашлык|люля|шаверм|шаурм|наггетс|стрипс|чикен|бургер|паштет|холодец|сало(?![а-яё])|фо |карбонара|чили кон карне/i;
 /** Рыба и морепродукты. */
-const FISH = /уха|эсколар|горбуш|минта|дорад|сибас|суши|ролл|рыб|тун[ец]|тунц|лосос|семг|форел|треск|судак|сельд(?!ере)|скумбри|анчоус|сардин|шпрот|кильк|палтус|угор|унаги|кижуч|нерк|балык|(?<!кабачковая |баклажанная |овощная )икр(?!а (кабачк|баклажан|овощ))|кревет|краб|раков|лангуст|кальмар|мидии|осьмин|гребеш|морепродукт|фиш\b/i;
+const FISH = /уха|эсколар|горбуш|минта|дорад|сибас|суши|ролл|рыб|тун[ец]|тунц|лосос|семг|форел|треск|судак|сельд(?!ере)|скумбри|анчоус|сардин|шпрот|кильк|палтус|угор|унаги|кижуч|нерк|балык|(?<!кабачковая |баклажанная |овощная )икр(?!а (кабачк|баклажан|овощ))|кревет|краб|раков|лангуст|кальмар|мидии|осьмин|гребеш|морепродукт|фиш(?![а-яё])/i;
 const dietText = (p: Product) => p.name.toLowerCase().replace(/ё/g, 'е');
 const DIET_RULES: Record<string, RegExp> = {
-  'без свинины': /свин|бекон|пастрами|карбонад|корейк|рульк|пепперони|прошутто|хамон|салями|чоризо|сало\b|грудинк|буженин|(ветчин|колбас|сосиск|сардел)(?![а-я ]*(из |с )?(индейк|куриц|курин|говяд|говяж|телят))/i,
+  'без свинины': /свин|бекон|пастрами|карбонад|корейк|рульк|пепперони|прошутто|хамон|салями|чоризо|сало(?![а-яё])|грудинк|буженин|(ветчин|колбас|сосиск|сардел)(?![а-я ]*(из |с )?(индейк|куриц|курин|говяд|говяж|телят))/i,
   'без алкоголя': /вино|пиво|коктейл/i,
 };
 
@@ -252,8 +252,10 @@ export interface ScoreInput {
   venueMode?: boolean;
   /** Привычные сочетания (ключи наборов продуктов) */
   usualCombos?: Set<string>;
-  /** Набор изменён пользователем вручную (убрал продукт) */
+  /** Набор изменён пользователем вручную (убрал продукт): всё оставшееся — его выбор */
   userEdited?: boolean;
+  /** Продукты, выбранные человеком («А с чем сочетать?», замена одного продукта): правила касаются только добавленного */
+  fixed?: Set<string>;
   /** Выученные порции: медиана съеденного по продукту */
   learned?: Map<string, number>;
 }
@@ -269,9 +271,9 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   if (products.some((p) => !p)) return null;
   if (!compatible(products)) return null;
   if (products.some(isSweetDish) && products.some((p) => SAVORY_ROLES.includes(p.role))) return null;
-  // Аудит 02: кулинарная совместимость (сладкое/солёное, основное + гарнир, без йогурта и фруктов к основному)
-  // Правку пользователя («убрать» продукт) не отменяем: совместимость проверяется только в подборе
-  if (!input.userEdited && !mealCompatible(products, input.meal)) return null;
+  // Кулинарная совместимость с учётом контекста: выбранное человеком не запрещается, правила — для того, что добавляет подбор
+  const fixed = input.userEdited ? new Set(products.map((p) => p.id)) : input.fixed;
+  if (!mealCompatibility(products, input.meal, { fixed, venue: input.venueMode }).ok) return null;
   // Завтрак с овощами — только солёный (фриттата, омлет, сосиски) и только лёгкие овощи, без винегретов
   if (input.meal === 'breakfast' && products.some((p) => p.role === 'veg')) {
     if (products.some((p) => p.role === 'veg' && !/помидор|черри|огур|овощ/i.test(p.name))) return null;
@@ -299,6 +301,11 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   score += Math.min(satiety, 0.8) * 12;
   const hasVeg = products.some((p) => p.role === 'veg' || p.category === 'Овощи' || p.category === 'Салаты');
   if (hasVeg && input.meal !== 'snack') { score += 3; reasons.push('Есть овощи: блюдо будет сытнее'); }
+
+  // Составные блюда: два гарнира, самостоятельное блюдо + ещё одно сложное, конкурирующие соусы — мягкий штраф.
+  // Он сильнее бонуса «есть дома»: запасы не должны перевешивать кулинарную связность.
+  const coh = coherencePenalty(products, { fixed, hungry: situation === 'hungry' });
+  score -= coh.penalty;
 
   // 7. Предпочтения
   let pref = 0;
@@ -457,7 +464,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
   const recent = recentProductIds(ctx.diary, ctx.today, 5);
   const usualCombos = new Set(comboHabits(ctx.diary, ctx.today).map((h) => comboKey(h.keys)));
   const learned = learnedPortions(ctx.diary, ctx.today);
-  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos, learned };
+  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos, learned, fixed: opts.locked ? new Set(opts.locked.map((l) => l.productId)) : undefined };
 
   const out: Combo[] = [];
   const seen = new Set<string>();
