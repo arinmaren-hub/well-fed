@@ -71,6 +71,11 @@ export function typicalServing(p: Product): number | null {
   if (/^(сыр(?!ник|ок|ки)|моцарелл|пармезан|бри\b|камамбер|фет[аы]\b|брынз|рикотт|маскарпоне|халуми|сулугун|адыгейск|гауд|чеддер|грана)/i.test(n) && !/творож|плавлен/i.test(n)) return 40;
   if (/балык|холодного копчения|слабосол|малосол|вялен|хамон|прошутто|салями|бастурм|буженин/i.test(n)) return 80;
   if (/хумус|паштет|намазк|^икра (кабачк|баклажан|овощ)/i.test(n)) return 70;
+  // Целые торты и пироги, печенье пачкой: порция — кусок, а не упаковка
+  if (/^торт/i.test(n) && p.packageWeight > 200) return 100;
+  if (/^пирог/i.test(n) && p.packageWeight > 300) return 180;
+  if (/^печенье/i.test(n)) return 30;
+  if (p.serving && p.serving < p.packageWeight) return p.serving;
   return null;
 }
 

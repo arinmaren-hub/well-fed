@@ -37,6 +37,7 @@ const DEPTS: { name: string; icon: string; cats: string[] }[] = [
   { name: 'Супы', icon: 'bowl', cats: ['Супы'] },
   { name: 'Завтраки', icon: 'sparkle', cats: ['Завтраки', 'Сырники', 'Каши'] },
   { name: 'Сэндвичи и хлеб', icon: 'leaf', cats: ['Сэндвичи', 'Хлеб'] },
+  { name: 'Выпечка', icon: 'sparkle', cats: ['Выпечка'] },
   { name: 'Молочное и сыры', icon: 'drop', cats: ['Молочные продукты', 'Сыры', 'Протеиновые продукты'] },
   { name: 'Овощи и фрукты', icon: 'leaf', cats: ['Овощи', 'Фрукты и ягоды'] },
   { name: 'Орехи и семечки', icon: 'leaf', cats: ['Орехи'] },
