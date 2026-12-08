@@ -133,7 +133,7 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
       for (const { p, g } of mainPool)
         suggestions.push({ id: `add-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `+${Math.round(kcalOf(p, g))} ккал и ${Math.round(protOf(p, g))} г белка: закроет ещё один приём пищи.`, add: [{ productId: p.id, grams: g }] });
     } else if (kcalPct > 1.2) {
-      summary += scenario === 'day' ? ' Это больше, чем нужно на сегодня: часть можно оставить на завтра, отметив «Оставил на потом».' : ' Запас с избытком: часть можно не брать.';
+      summary += scenario === 'day' ? ' Это больше, чем нужно на сегодня: часть можно оставить на завтра, отметив «Оставить на потом».' : ' Запас с избытком: часть можно не брать.';
     }
     // Белок при явном планировании: только основные блюда, без молочных «добивок»
     if (protPct < 0.8 && kcalPct >= 0.75) {

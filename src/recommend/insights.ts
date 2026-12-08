@@ -20,7 +20,7 @@ export function todayInsights(ctx: Ctx): Insight[] {
   const gap = daysWithoutRecords(ctx.diary, ctx.today);
 
   if (gap >= 2)
-    out.push({ id: 'back', text: `С возвращением. За последние ${gap} дн. записей нет. Я не считаю, что ты ничего не ел. Просто продолжим с сегодняшнего дня.` });
+    out.push({ id: 'back', text: `С возвращением. За последние ${gap} дн. записей нет. Я не считаю, что еды не было. Просто продолжим с сегодняшнего дня.` });
 
   // Холодильник: что съесть в первую очередь
   const fm = fridgeMap(ctx.fridge, ctx.today);

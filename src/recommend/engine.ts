@@ -29,7 +29,7 @@ export const SITUATIONS: { id: Situation | 'restaurant'; label: string }[] = [
   { id: 'dinner', label: 'Хочу поужинать' },
   { id: 'snack', label: 'Хочу перекусить' },
   { id: 'sweet', label: 'Хочу сладкого' },
-  { id: 'hungry', label: 'Очень голоден' },
+  { id: 'hungry', label: 'Очень хочется есть' },
   { id: 'hot', label: 'Хочу горячую еду' },
   { id: 'tasty', label: 'Хочу чего-нибудь вкусного' },
   { id: 'quick', label: 'Нужно быстро что-нибудь купить' },

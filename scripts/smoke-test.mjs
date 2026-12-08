@@ -64,7 +64,7 @@ await shot('03b-more-actions-dark');
 await page.keyboard.press('Escape');
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 await page.getByRole('button', { name: 'Выбрать этот вариант' }).first().click();
-await page.getByRole('button', { name: 'Уже съел', exact: true }).first().click();
+await page.getByRole('button', { name: 'Съедено', exact: true }).first().click();
 log('Вариант выбран и записан');
 
 // «Я в кафе» с главного: после закрытия возвращаемся на «Сегодня», а не в магазин
@@ -102,15 +102,15 @@ await shot('04-cart-analysis-dark');
 const sugg = await page.locator('.sheet .card b').allTextContents();
 log('Подсказки к сэндвичу:', sugg.join(' | '));
 await page.locator('.sheet .card button').first().click();
-await page.getByRole('button', { name: 'Купил, съем позже' }).click();
+await page.getByRole('button', { name: 'Куплено, на потом', exact: true }).click();
 log('Корзина отмечена как купленная');
 
 await page.getByRole('button', { name: 'Холодильник' }).click();
 await page.locator('.product').first().waitFor();
 const fridgeCount = await page.locator('.product').count();
 log('Позиций в холодильнике:', fridgeCount);
-await page.getByRole('button', { name: 'Уже съел', exact: true }).first().click();
-await page.getByRole('button', { name: /Съел половину|Съел всё/ }).first().click();
+await page.getByRole('button', { name: 'Съедено', exact: true }).first().click();
+await page.getByRole('button', { name: /Съедена половина|Съедено всё/ }).first().click();
 await shot('05-fridge-dark');
 
 await page.getByRole('button', { name: 'Рацион' }).click();
@@ -233,7 +233,7 @@ log('Skuratov, латте:', t350, '→ 450 мл', t450, '→ овсяное', t
 if (t350 === t450 || t450 === tOat) errors.push('в меню заведения объём или молоко не меняют итог');
 await page.getByRole('button', { name: 'Ванильный сироп' }).click();
 await shot('14-venue-skuratov-light');
-await page.getByRole('button', { name: 'Уже выпил' }).click();
+await page.getByRole('button', { name: 'Выпито' }).click();
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 log('Напиток из Skuratov записан в дневник');
 
@@ -263,7 +263,7 @@ log('ВИТ: черновик после закрытия окна', draftMark ?
 if (!draftMark) errors.push('ВИТ: черновик «Собрать трапезу» не сохранился');
 await page.getByRole('button', { name: 'Вкусно — и точка' }).click();
 await page.getByRole('button', { name: /^Собрать трапезу · 2/ }).click();
-const tray = page.locator('.sheet .sticky-summary');
+const tray = page.getByRole('dialog', { name: 'Трапеза' });
 const tipText = await tray.locator('.tip').allTextContents();
 log('ВИТ, подсказки к трапезе:', tipText.length, '|', tipText.map((t) => t.slice(0, 50)).join(' | '));
 if (!tipText.length) errors.push('ВИТ: нет подсказок к трапезе');
@@ -271,7 +271,11 @@ const addChip = tray.locator('.tip .chip').first();
 if (await addChip.count()) { await addChip.click(); log('Добавлено из подсказки, позиций в трапезе:', await tray.locator('.list-row').count()); }
 await shot('15-vit-combo-light');
 const beforeVit = await diaryCount();
-await tray.getByRole('button', { name: 'Уже съел', exact: true }).click();
+// Окно трапезы модальное: под ним меню не прокручивается, у одинаковых позиций есть количество
+const qtyRows = await tray.locator('.qty').count();
+log('ВИТ: строк с количеством в трапезе', qtyRows);
+if (!qtyRows) errors.push('ВИТ: в окне трапезы нет выбора количества');
+await tray.getByRole('button', { name: 'Съедено', exact: true }).click();
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 await page.waitForTimeout(400);
 const afterVit = await diaryCount();
@@ -288,7 +292,7 @@ await karFirst.waitFor();
 const karItems = await karFirst.locator('li').count();
 log('Караваевы, ужин: вариантов', await page.locator('.sheet article.card').count(), ', блюд в первом', karItems);
 await shot('16-karavaevy-light');
-await karFirst.getByRole('button', { name: 'Уже съел' }).click();
+await karFirst.getByRole('button', { name: 'Съедено' }).click();
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 await page.waitForTimeout(400);
 const afterKar = await diaryCount();
@@ -323,10 +327,10 @@ const moreBtn = page.getByRole('button', { name: /^Ещё действия:/ }).
 if (await moreBtn.count()) {
   const f0 = await fridgeLen(), d0 = await diaryCount();
   await moreBtn.click();
-  await page.getByRole('button', { name: 'Выбросил', exact: true }).click();
-  await page.locator('.toast', { hasText: 'выбросил' }).waitFor({ timeout: 5000 }).catch(() => errors.push('нет сообщения после «Выбросил»'));
+  await page.getByRole('button', { name: 'Выброшено', exact: true }).click();
+  await page.locator('.toast', { hasText: 'выброшено' }).waitFor({ timeout: 5000 }).catch(() => errors.push('нет сообщения после «Выбросил»'));
   const f1 = await fridgeLen(), d1 = await diaryCount();
-  await page.locator('.toast', { hasText: 'выбросил' }).getByRole('button', { name: 'Отменить' }).click();
+  await page.locator('.toast', { hasText: 'выброшено' }).getByRole('button', { name: 'Отменить' }).click();
   await page.waitForTimeout(700);
   const f2 = await fridgeLen();
   log('Холодильник: «Выбросил» и «Отменить»:', f0, '→', f1, '→', f2, '; дневник', d0, '→', d1);

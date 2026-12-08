@@ -22,7 +22,7 @@ export function ShoppingList() {
   return (
     <section className="stack">
       {!toBuy.length && <p className="empty">Список пуст. Составь рацион или нажми «В список покупок» у любого варианта.</p>}
-      {toBuy.length > 0 && <p className="small muted" style={{ margin: 0 }}>Отмечай, что уже положил в корзину. В конце нажми «Купил отмеченное», и продукты попадут в холодильник.</p>}
+      {toBuy.length > 0 && <p className="small muted" style={{ margin: 0 }}>Отмечай, что уже в корзине. В конце нажми «Отмеченное куплено», и продукты попадут в холодильник.</p>}
       {toBuy.map((l) => {
         const checked = data.shoppingChecked.includes(l.productId);
         return (
@@ -44,7 +44,7 @@ export function ShoppingList() {
               return { ...nd, shoppingChecked: [], shoppingExtra: nd.shoppingExtra.filter((x) => !d.shoppingChecked.includes(x.productId)) };
             });
             toast('Отмеченные покупки в холодильнике');
-          }}>Купил отмеченное{checkedCount ? ` (${checkedCount})` : ''}</button>
+          }}>Отмеченное куплено{checkedCount ? ` (${checkedCount})` : ''}</button>
           {!data.plan && <button className="btn ghost" onClick={() => update((d) => ({ ...d, shoppingExtra: [], shoppingChecked: [] }))}>Очистить список</button>}
         </div>
       )}

@@ -70,7 +70,7 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
           <button className="btn block" onClick={() => { setChosen(true); update((d) => ({ ...d, prefs: chosen(d.prefs, ids) })); }}>Выбрать этот вариант</button>
         ) : (
           <div className="grid2">
-            <button className="btn" onClick={logIt} disabled={logged}><Icon name="check" />{logged ? 'Записала' : 'Уже съел'}</button>
+            <button className="btn" onClick={logIt} disabled={logged}><Icon name="check" />{logged ? 'Записала' : 'Съедено'}</button>
             {!items.some(({ p }) => p.venue) && <button className="btn secondary" onClick={toShopping}>В список покупок</button>}
           </div>
         )}
@@ -93,7 +93,7 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
             <Action title="Добавить в список покупок" hint="Продукты, которых нет дома, попадут в список покупок (он есть в «Магазине»)."
               onClick={() => { setMore(false); toShopping(); }} />
             {!chosenState && (
-              <Action title="Уже съел" hint="Запишу в дневник на сегодня."
+              <Action title="Съедено" hint="Запишу в дневник на сегодня."
                 onClick={() => { setMore(false); logIt(); }} />
             )}
           </div>
@@ -126,7 +126,7 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
           <p className="small muted">Этот продукт больше не появится в рекомендациях. Вернуть можно в настройках.</p>
           <div className="stack">
             {items.map(({ p }) => (
-              <button key={p.id} className="btn ghost block" onClick={() => { update((d) => ({ ...d, prefs: dislike(d.prefs, p.id) })); setDislikeMode(false); toast('Понял, больше не предлагаю'); onAnother?.(); }}>{shortName(p)}</button>
+              <button key={p.id} className="btn ghost block" onClick={() => { update((d) => ({ ...d, prefs: dislike(d.prefs, p.id) })); setDislikeMode(false); toast('Поняла, больше не предлагаю'); onAnother?.(); }}>{shortName(p)}</button>
             ))}
           </div>
         </Sheet>

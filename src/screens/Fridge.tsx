@@ -52,7 +52,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
                     {p?.heating === 'none' ? <span className="badge">без разогрева</span> : <span className="badge">лучше тёплым</span>}
                   </div>
                   <div className="row wrap" style={{ marginTop: 10, gap: 6 }}>
-                    {st !== 'expired' && <button className="btn small" onClick={() => setEat(f)}>Уже съел</button>}
+                    {st !== 'expired' && <button className="btn small" onClick={() => setEat(f)}>Съедено</button>}
                     <button className="btn ghost small" aria-label={`Ещё действия: ${p ? shortName(p) : f.name}`} onClick={() => setEditItem(f)}>Ещё…</button>
                   </div>
                 </div>
@@ -74,7 +74,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
 
       {!items.length && (
         <div className="card empty">
-          <p style={{ marginTop: 0 }}>Холодильник пуст. Когда отметишь покупку как «Купил» или «Оставил на потом», продукты появятся здесь.</p>
+          <p style={{ marginTop: 0 }}>Холодильник пуст. Когда отметишь покупку как «Куплено, на потом», продукты появятся здесь.</p>
           <button className="btn small" onClick={goShop}>Перейти в магазин</button>
         </div>
       )}
@@ -118,7 +118,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
       {eat && <EatFromFridge item={eat} onClose={() => setEat(null)} />}
       {editItem && <StockSheet item={editItem} onClose={() => setEditItem(null)} />}
       {reviewOpen && <StockReview items={toReview} onClose={() => setReviewOpen(false)} />}
-      {addOpen && <ProductSearchSheet title="Добавить в холодильник" onClose={() => setAddOpen(false)} extra={<p className="small muted" style={{ margin: 0 }}>Выбери продукт и нажми «Купил на потом».</p>} />}
+      {addOpen && <ProductSearchSheet title="Добавить в холодильник" onClose={() => setAddOpen(false)} extra={<p className="small muted" style={{ margin: 0 }}>Выбери продукт и нажми «Куплено, на потом».</p>} />}
     </div>
   );
 }
@@ -144,10 +144,10 @@ function EatFromFridge({ item, onClose }: { item: FridgeItem; onClose: () => voi
       <div className="stack">
         <p className="small muted" style={{ margin: 0 }}>Осталось {Math.round(item.remainingGrams)} {unitLabel(p)}.</p>
         <div className="grid2">
-          <button className="btn" onClick={() => doEat(item.remainingGrams)}>{item.opened ? 'Доел остаток' : 'Съел всё'}</button>
-          {item.remainingGrams > half + 5 && <button className="btn secondary" onClick={() => doEat(half)}>Съел половину</button>}
+          <button className="btn" onClick={() => doEat(item.remainingGrams)}>{item.opened ? 'Остаток съеден' : 'Съедено всё'}</button>
+          {item.remainingGrams > half + 5 && <button className="btn secondary" onClick={() => doEat(half)}>Съедена половина</button>}
         </div>
-        <AmountInput p={p} grams={grams} setGrams={setGrams} label="Или укажи, сколько съел" />
+        <AmountInput p={p} grams={grams} setGrams={setGrams} label="Или укажи, сколько съедено" />
         <label className="field">Приём пищи
           <select className="input" value={m} onChange={(e) => setM(e.target.value as MealType)}>
             {(Object.keys(MEAL_LABEL) as MealType[]).map((x) => <option key={x} value={x}>{MEAL_LABEL[x]}</option>)}
@@ -183,7 +183,7 @@ function StockSheet({ item, onClose }: { item: FridgeItem; onClose: () => void }
         {p && <AmountInput p={p} grams={grams} setGrams={setGrams} label="Или точное количество" />}
         {p && <button className="btn ghost block" onClick={() => setLeft(Number(grams) || 0)}>Сохранить количество</button>}
         <div className="grid2">
-          <button className="btn secondary" onClick={() => gone('Отметила: выбросил')}>Выбросил</button>
+          <button className="btn secondary" onClick={() => gone('Отметила: выброшено')}>Выброшено</button>
           <button className="btn secondary" onClick={() => gone('Убрала: этого уже нет дома')}>Этого уже нет дома</button>
         </div>
         <p className="tiny muted" style={{ margin: 0 }}>Выброшенное не считается съеденным и не попадает в дневник.</p>
