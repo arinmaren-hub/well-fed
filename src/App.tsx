@@ -35,19 +35,19 @@ export function App() {
 
   let screen;
   if (route.tab === 'today' && route.sub === 'eat')
-    screen = <WhatToEat key={situation ?? 'none'} initial={situation} onBack={() => history.back()} onRestaurant={() => go({ tab: 'today', sub: 'restaurant' })} />;
+    screen = <WhatToEat key={situation ?? 'none'} initial={situation} onBack={() => go({ tab: 'today' })} onRestaurant={() => go({ tab: 'today', sub: 'restaurant' })} />;
   else if (route.tab === 'today')
     screen = (
       <>
         <Today openEat={openEat} go={(tab, sub) => go({ tab, sub })} />
         {/* «Я в ресторане» с главного экрана: окно поверх «Сегодня», закрытие возвращает туда же */}
-        {route.sub === 'restaurant' && <RestaurantSheet onClose={() => history.back()} />}
+        {route.sub === 'restaurant' && <RestaurantSheet onClose={() => go({ tab: 'today' })} />}
       </>
     );
   else if (route.tab === 'shop') screen = <Shop sub={route.sub} go={(sub) => go({ tab: 'shop', sub })} />;
   else if (route.tab === 'fridge') screen = <Fridge goShop={() => go({ tab: 'shop' })} />;
   else if (route.tab === 'plan') screen = <Plan />;
-  else if (route.sub === 'settings') screen = <Settings onBack={() => history.back()} />;
+  else if (route.sub === 'settings') screen = <Settings onBack={() => go({ tab: 'progress' })} />;
   else screen = <Progress openSettings={() => go({ tab: 'progress', sub: 'settings' })} />;
 
   return (
