@@ -19,16 +19,17 @@ const at = (d: AppData) => d; // читаемость
 const byId = (d: AppData) => (id: string) => testCtx(d).products.find((p) => p.id === id);
 const withDate = (d: AppData, date = TODAY) => ({ ...d, diary: d.diary.map((e) => ({ ...e, date })) });
 
-describe('1. Покупает сэндвич и хочет дополнить его', () => {
-  it('предлагает белок, овощи и/или замену с конкретными цифрами', () => {
+describe('1. Покупает сэндвич и собирает приём пищи', () => {
+  // Сводная спецификация §2: без явной просьбы белковые «добивки» не предлагаются, только кулинарное дополнение (овощи) или замена
+  it('предлагает овощи и/или замену с конкретными цифрами, без белковой добивки', () => {
     const ctx = testCtx(testData(), 13);
     const a = analyzeCart(ctx, [{ key: 'a', productId: 'av-581752', grams: 160 }], 'meal', 'lunch');
     expect(a.totals.kcal).toBeCloseTo(383.2, 1);
     const kinds = a.suggestions.map((s) => s.kind);
     expect(kinds).toContain('add');
-    const prot = a.suggestions.find((s) => s.id.startsWith('prot-'));
-    expect(prot?.reason).toMatch(/\d+ г белка/);
-    expect(a.suggestions.some((s) => s.id.startsWith('veg-'))).toBe(true);
+    expect(a.suggestions.find((s) => s.id.startsWith('prot-'))).toBeUndefined();
+    const veg = a.suggestions.find((s) => s.id.startsWith('veg-'));
+    expect(veg?.reason).toMatch(/\d+ ккал/);
   });
 });
 

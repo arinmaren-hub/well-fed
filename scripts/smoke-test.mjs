@@ -181,6 +181,7 @@ await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 
 // Кафе: размер порции должен менять цифры прямо в карточке блюда
 await page.getByRole('button', { name: /Я в кафе/ }).click();
+await page.getByRole('button', { name: 'Другое заведение' }).click();
 await page.getByRole('button', { name: 'Пиво' }).click();
 const cardKcal = () => page.locator('.sheet .card').first().locator('b').last().textContent();
 const mid = await cardKcal();
@@ -189,6 +190,7 @@ const big = await cardKcal();
 log('Порция в кафе: обычная', mid, '→ большая', big);
 if (mid === big) errors.push('размер порции в кафе не меняет калорийность');
 // Меню заведения (в разработке): объём и молоко меняют итог
+await page.getByRole('button', { name: '← Все заведения' }).click();
 await page.getByRole('button', { name: /Skuratov Coffee/ }).click();
 await page.getByRole('button', { name: 'Латте', exact: true }).click();
 const total = () => page.locator('.sheet .card [aria-live]').textContent();
@@ -209,26 +211,37 @@ log('Напиток из Skuratov записан в дневник');
 const diaryCount = () => page.evaluate(async () => { const db = await new Promise((r) => { const q = indexedDB.open('well-fed', 1); q.onsuccess = () => r(q.result); }); return await new Promise((r) => { const q = db.transaction('kv').objectStore('kv').get('appdata'); q.onsuccess = () => r(q.result.diary.length); }); });
 await page.getByRole('button', { name: /Я в кафе/ }).click();
 await page.getByRole('button', { name: 'Вкусно — и точка' }).click();
+await page.getByRole('button', { name: 'Помоги выбрать' }).click();
 await page.getByRole('button', { name: 'Обед', exact: true }).click();
 const vitCards = await page.locator('.sheet article.card').count();
 log('ВИТ, подобранных комбо на обед:', vitCards);
 if (!vitCards) errors.push('ВИТ: нет подобранных комбо');
-await page.getByRole('button', { name: 'Собрать своё' }).click();
+await page.getByRole('button', { name: 'Скрыть подборку' }).click();
 await page.getByRole('button', { name: 'Бургеры', exact: true }).click();
-await page.locator('.sheet .chips.wrap .chip').first().click();
-await page.getByRole('button', { name: 'Добавить в комбо' }).click();
+await page.locator('.sheet .item-row').first().click();
+await page.getByRole('button', { name: 'В трапезу' }).click();
 await page.getByRole('button', { name: 'Картофель', exact: true }).click();
-await page.getByRole('button', { name: 'Картофель фри', exact: true }).click();
+await page.locator('.sheet .item-row', { hasText: /^Картофель фри/ }).first().click();
 await page.getByRole('button', { name: /^двойной/ }).click();
-await page.getByRole('button', { name: 'Добавить в комбо' }).click();
-const tipText = await page.locator('.sheet section.card .tip').allTextContents();
-log('ВИТ, подсказки к комбо:', tipText.length, '|', tipText.map((t) => t.slice(0, 50)).join(' | '));
-if (!tipText.length) errors.push('ВИТ: нет подсказок к комбо');
-const addChip = page.locator('.sheet section.card .tip .chip').first();
-if (await addChip.count()) { await addChip.click(); log('Добавлено из подсказки, позиций в комбо:', await page.locator('.sheet section.card .list-row').count()); }
+await page.getByRole('button', { name: 'В трапезу' }).click();
+// Черновик трапезы переживает закрытие окна
+await page.keyboard.press('Escape');
+await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
+await page.getByRole('button', { name: /Я в кафе/ }).click();
+const draftMark = await page.getByRole('button', { name: /Вкусно — и точка.*в трапезе 2/ }).count();
+log('ВИТ: черновик после закрытия окна', draftMark ? 'сохранился' : 'потерялся');
+if (!draftMark) errors.push('ВИТ: черновик «Собрать трапезу» не сохранился');
+await page.getByRole('button', { name: 'Вкусно — и точка' }).click();
+await page.getByRole('button', { name: /^Собрать трапезу · 2/ }).click();
+const tray = page.locator('.sheet .sticky-summary');
+const tipText = await tray.locator('.tip').allTextContents();
+log('ВИТ, подсказки к трапезе:', tipText.length, '|', tipText.map((t) => t.slice(0, 50)).join(' | '));
+if (!tipText.length) errors.push('ВИТ: нет подсказок к трапезе');
+const addChip = tray.locator('.tip .chip').first();
+if (await addChip.count()) { await addChip.click(); log('Добавлено из подсказки, позиций в трапезе:', await tray.locator('.list-row').count()); }
 await shot('15-vit-combo-light');
 const beforeVit = await diaryCount();
-await page.getByRole('button', { name: 'Уже съел', exact: true }).click();
+await tray.getByRole('button', { name: 'Уже съел', exact: true }).click();
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 await page.waitForTimeout(400);
 const afterVit = await diaryCount();
@@ -238,6 +251,7 @@ if (afterVit <= beforeVit) errors.push('ВИТ: комбо не записало
 // «Братья Караваевы»: подбор ужина из нескольких блюд
 await page.getByRole('button', { name: /Я в кафе/ }).click();
 await page.getByRole('button', { name: 'Братья Караваевы' }).click();
+await page.getByRole('button', { name: 'Помоги выбрать' }).click();
 await page.getByRole('button', { name: 'Ужин', exact: true }).click();
 const karFirst = page.locator('.sheet article.card').first();
 await karFirst.waitFor();

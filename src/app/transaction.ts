@@ -31,6 +31,8 @@ export function transaction(prev: AppData, next: AppData, txId: string): Tx {
   const hotChanged = next.prefs.hotPreference !== prev.prefs.hotPreference;
   const hotDelta = next.prefs.hotPreference - prev.prefs.hotPreference;
 
+  const draftChanged = next.mealDrafts !== prev.mealDrafts;
+
   const undo = (cur: AppData): AppData => {
     const out: AppData = { ...cur };
     for (const k of LISTS) {
@@ -43,6 +45,7 @@ export function transaction(prev: AppData, next: AppData, txId: string): Tx {
     const scores = { ...cur.prefs.scores };
     for (const id of scoreKeys) { if (prevScores[id] === undefined) delete scores[id]; else scores[id] = prevScores[id]; }
     out.prefs = { ...cur.prefs, scores, hotPreference: hotChanged ? cur.prefs.hotPreference - hotDelta : cur.prefs.hotPreference };
+    if (draftChanged) out.mealDrafts = prev.mealDrafts;
     return out;
   };
   return { next: tagged, undo };

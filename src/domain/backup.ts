@@ -54,6 +54,15 @@ export function parseBackup(text: string): { ok: true; data: AppData } | { ok: f
   // Безопасность: ссылки только https, лишние поля в корзине и «показанном» отбрасываем
   data.userProducts = (data.userProducts ?? []).map((p) => ({ ...p, url: typeof p.url === 'string' && /^https:\/\//.test(p.url) ? p.url : null }));
   data.cart = (data.cart ?? []).filter((l: any) => isObj(l) && typeof l.productId === 'string' && isNum(l.grams) && isNum(l.packs));
+  // Черновики трапез: только корректные строки меню, остальное отбрасываем
+  if (data.mealDrafts != null) {
+    const out: NonNullable<typeof data.mealDrafts> = {};
+    if (isObj(data.mealDrafts)) for (const [k, v] of Object.entries(data.mealDrafts as Record<string, any>)) {
+      const lines = isObj(v) && isArr(v.lines) ? v.lines.filter((l: any) => isObj(l) && typeof l.itemId === 'string' && isNum(l.v)).map((l: any) => ({ itemId: l.itemId, v: l.v })) : [];
+      if (lines.length && ['breakfast', 'lunch', 'dinner', 'snack'].includes(v.meal)) out[k] = { lines, meal: v.meal, updatedAt: String(v.updatedAt ?? '') };
+    }
+    data.mealDrafts = out;
+  }
   if (data.prefs.shown && !isObj(data.prefs.shown)) data.prefs = { ...data.prefs, shown: {} };
   return { ok: true, data };
 }

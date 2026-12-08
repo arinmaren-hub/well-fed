@@ -22,13 +22,23 @@ export function HeatingInfo({ p }: { p: Product }) {
   );
 }
 
+type Portion = 'quarter' | 'half' | 'most' | 'full' | 'custom';
+/** Доли порции: так быстрее, чем взвешивать. «Почти всё» = 80%. */
+export const FRACTIONS: { id: Exclude<Portion, 'custom'>; label: string; k: number; suffix: string }[] = [
+  { id: 'quarter', label: 'Четверть', k: 0.25, suffix: ' четверть' },
+  { id: 'half', label: 'Половина', k: 0.5, suffix: ' половину' },
+  { id: 'most', label: 'Почти всё', k: 0.8, suffix: ' почти всё' },
+  { id: 'full', label: 'Всё', k: 1, suffix: '' },
+];
+
 export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose: () => void; onAddToCart?: (grams: number) => void }) {
   const { data, update, toast, commit } = useStore();
   const piece = pieceOf(p);
-  const [portion, setPortion] = useState<'full' | 'half' | 'custom'>(piece ? 'custom' : 'full');
+  const [portion, setPortion] = useState<Portion>(piece ? 'custom' : 'full');
   const [custom, setCustom] = useState(String(piece ? piece.grams : p.packageWeight));
   const [meal, setMeal] = useState<MealType>(currentMeal());
-  const grams = portion === 'full' ? p.packageWeight : portion === 'half' ? Math.round(p.packageWeight / 2) : Math.max(1, Number(custom) || 0);
+  const frac = FRACTIONS.find((f) => f.id === portion);
+  const grams = frac ? Math.max(1, Math.round(p.packageWeight * frac.k)) : Math.max(1, Number(custom) || 0);
   const n = nutrientsFor(p, grams);
   const fav = data.prefs.favorites.includes(p.id);
   const al = productAllergens(p);
@@ -43,11 +53,12 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
           <span className="badge">{storeName(p.store)}</span>
         </div>
         <p className="small" style={{ margin: 0 }}>{p.name}</p>
-        <div className="segmented" role="group" aria-label="Порция">
-          {piece && <button aria-pressed={portion === 'custom'} onClick={() => { setPortion('custom'); setCustom(String(piece.grams)); }}>{piece.unit === 'горсть' ? 'Горстями' : 'Штуками'}</button>}
-          <button aria-pressed={portion === 'full'} onClick={() => setPortion('full')}>{p.venue ? 'Порция' : 'Упаковка'} {p.packageWeight} {unitLabel(p)}</button>
-          <button aria-pressed={portion === 'half'} onClick={() => setPortion('half')}>Половина</button>
-          {!piece && <button aria-pressed={portion === 'custom'} onClick={() => setPortion('custom')}>Свой вес</button>}
+        <div className="small muted">{p.venue ? 'Порция' : 'Упаковка'} {p.packageWeight} {unitLabel(p)}. Сколько из неё?</div>
+        <div className="chips wrap" role="group" aria-label="Порция">
+          {piece && <button className="chip" aria-pressed={portion === 'custom'} onClick={() => { setPortion('custom'); setCustom(String(piece.grams)); }}>{piece.unit === 'горсть' ? 'Горстями' : 'Штуками'}</button>}
+          {FRACTIONS.map((f) => <button key={f.id} className="chip" aria-pressed={portion === f.id} onClick={() => setPortion(f.id)}>{f.label}</button>)}
+          <button className="chip" aria-pressed={portion === 'custom' && !piece && Number(custom) > p.packageWeight} onClick={() => { setPortion('custom'); setCustom(String(p.packageWeight * 2)); }}>Больше одной порции</button>
+          {!piece && <button className="chip" aria-pressed={portion === 'custom' && Number(custom) <= p.packageWeight} onClick={() => setPortion('custom')}>Свой вес</button>}
         </div>
         {portion === 'custom' && (
           <AmountInput p={p} grams={custom} setGrams={setCustom} />
@@ -84,7 +95,7 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
           <button className={onAddToCart ? 'btn secondary' : 'btn'} onClick={() => {
             commit((d) => logEaten(d, p, grams, meal), `Записала: ${Math.round(n.kcal)} ккал`);
             onClose();
-          }}><Icon name="check" />{p.unit === 'ml' || /\d\s*мл/.test(p.name) ? 'Уже выпил' : 'Уже съел'}{portion === 'half' ? ' половину' : ''}</button>
+          }}><Icon name="check" />{p.unit === 'ml' || /\d\s*мл/.test(p.name) ? 'Уже выпил' : 'Уже съел'}{frac?.suffix ?? ''}</button>
           <button className="btn ghost" onClick={() => { update((d) => buy(d, p, 1)); toast('Добавлено в холодильник'); onClose(); }}>Купил на потом</button>
           {portion !== 'full' && (
             <button className="btn ghost" onClick={() => { commit((d) => buyAndEat(d, p, 1, grams, meal), 'Записала. Остаток в холодильнике'); onClose(); }}>Купил, съел часть</button>

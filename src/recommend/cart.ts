@@ -45,7 +45,8 @@ const protOf = (p: Product, g: number) => nutrientsFor(p, g).protein;
 
 function candidates(ctx: Ctx, roles: string[], meal: MealType, exclude: Set<string>): Product[] {
   return ctx.products.filter(
-    (p) => roles.includes(p.role) && !exclude.has(p.id) && p.per100.kcal != null && householdOk(p, ctx.profile) && safety(p, ctx.profile, ctx.prefs).ok &&
+    // в корзину магазина — только товары магазина, без блюд кафе
+    (p) => roles.includes(p.role) && !p.venue && !exclude.has(p.id) && p.per100.kcal != null && householdOk(p, ctx.profile) && safety(p, ctx.profile, ctx.prefs).ok &&
       (p.meals.includes(meal) || ['dairy', 'veg', 'fruit', 'side'].includes(p.role)),
   );
 }
@@ -155,10 +156,10 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
     }
   }
 
-  // Белок
-  if (lines.length && totals.protein < mb.protein * 0.75 && meal !== 'snack') {
+  // Белок: только кулинарное основное блюдо и только если основного в корзине нет (спецификация §2: без молочных «добивок»)
+  if (lines.length && totals.protein < mb.protein * 0.75 && meal !== 'snack' && !products.some((p) => ['main', 'meal', 'salad', 'sandwich', 'breakfast', 'soup'].includes(p.role))) {
     const gap = mb.protein - totals.protein;
-    const pool = candidates(ctx, ['dairy', 'main'], meal, inCart)
+    const pool = candidates(ctx, ['main'], meal, inCart)
       .filter((p) => kcalOf(p, p.packageWeight) < Math.max(250, (mb.kcal - totals.kcal) + 120))
       .sort((a, b) => {
         const fa = protOf(a, a.packageWeight) / kcalOf(a, a.packageWeight) + prefBoost(ctx, a) * 0.03;
@@ -184,7 +185,7 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
   // Мало для приёма пищи
   if (lines.length && ratio < 0.6 && meal !== 'snack' && !hasMainOnly) {
     const room = mb.kcal - totals.kcal;
-    const pool = candidates(ctx, ['soup', 'salad', 'dairy', 'side', 'fruit'], meal, inCart)
+    const pool = candidates(ctx, ['soup', 'salad', 'side'], meal, inCart)
       .filter((p) => Math.abs(kcalOf(p, p.packageWeight) - room) < room * 0.6)
       .sort((a, b) => protOf(b, b.packageWeight) - protOf(a, a.packageWeight))
       .slice(0, 1);

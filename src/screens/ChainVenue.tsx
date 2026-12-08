@@ -23,31 +23,57 @@ const STATUS_NOTE: Record<string, string> = {
   missing: 'КБЖУ для этой позиции нет, записать не получится.',
 };
 
+const norm = (s: string) => s.toLowerCase().replace(/ё/g, 'е').replace(/[^a-zа-я0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+/** Поиск по меню: все слова запроса должны встретиться в названии или разделе. */
+export function searchMenu(items: ChainItem[], q: string): ChainItem[] {
+  const words = norm(q).split(' ').filter(Boolean);
+  if (!words.length) return items;
+  return items.filter((i) => { const h = norm(`${i.name} ${i.group}`); return words.every((w) => h.includes(w)); });
+}
+const ateLabel = (i: ChainItem) => (i.kind === 'drink' || i.role === 'drink' ? 'Уже выпил' : 'Уже съел');
+const itemKcal = (i: ChainItem) => {
+  const ks = i.variants.map(variantNut).filter((n) => n.known);
+  if (!ks.length) return 'нет данных';
+  const lo = Math.min(...ks.map((n) => n.kmin)), hi = Math.max(...ks.map((n) => n.kmax));
+  return kcalText(lo, hi);
+};
+
 export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => void }) {
-  const { toast, ctx, products, data, commit } = useStore();
+  const { ctx, products, data, update, commit } = useStore();
   const allergies = data.profile?.allergies ?? [];
-  const isVit = venue.id === 'vkusnoitochka';
-  const [mode, setMode] = useState<'pick' | 'menu'>('pick');
-  const [meal, setMeal] = useState<MealType>(currentMeal());
+  const draft = data.mealDrafts?.[venue.id];
+  const [help, setHelp] = useState(false);
+  const [trayOpen, setTrayOpen] = useState(false);
+  const [meal, setMealState] = useState<MealType>(draft?.meal ?? currentMeal());
   const [seed, setSeed] = useState(0);
-  const [lines, setLines] = useState<Line[]>([]);
+  const lines: Line[] = useMemo(() => (draft?.lines ?? []).filter((l) => lineInfo(venue, l)), [draft, venue]);
   const groups = useMemo(() => [...new Set(venue.items.map((i) => i.group))], [venue]);
   const [group, setGroup] = useState(groups[0]);
+  const [q, setQ] = useState('');
   const [item, setItem] = useState<ChainItem | null>(null);
   const [vi, setVi] = useState(0);
 
   const c = ctx();
   const target = mealTarget(c, meal);
-  const suggestions = useMemo(() => (mode === 'pick' ? suggestOrders(c, venue, meal, seed) : null), [mode, meal, seed, venue]); // eslint-disable-line react-hooks/exhaustive-deps
+  const suggestions = useMemo(() => (help ? suggestOrders(c, venue, meal, seed) : null), [help, meal, seed, venue]); // eslint-disable-line react-hooks/exhaustive-deps
   const infos = lines.map((l) => lineInfo(venue, l)).filter(Boolean) as LineInfo[];
   const sum = totals(infos);
   const tips = comboTips(venue, infos, target.kcal, target.protein, meal);
   const loggable = infos.filter((l) => l.known && l.variant.status !== 'review');
+  const shown = q.trim() ? searchMenu(venue.items, q) : venue.items.filter((i) => i.group === group);
 
-  const addLine = (l: Line) => setLines((x) => [...x, l]);
-  const removeLine = (i: number) => setLines((x) => x.filter((_, k) => k !== i));
+  /** Черновик хранится локально и не меняет дневник, пока не нажали «Уже съел». */
+  const saveDraft = (next: Line[], m: MealType = meal) => update((d) => {
+    const drafts = { ...(d.mealDrafts ?? {}) };
+    if (next.length) drafts[venue.id] = { lines: next, meal: m, updatedAt: new Date().toISOString() };
+    else delete drafts[venue.id];
+    return { ...d, mealDrafts: drafts };
+  });
+  const setMeal = (m: MealType) => { setMealState(m); if (lines.length) saveDraft(lines, m); };
+  const addLine = (l: Line) => saveDraft([...lines, l]);
+  const removeLine = (i: number) => saveDraft(lines.filter((_, k) => k !== i));
 
-  const logAll = (src: LineInfo[]) => {
+  const logAll = (src: LineInfo[], clearDraft: boolean) => {
     const list = src.filter((l) => l.known && l.variant.status !== 'review');
     if (!list.length) return;
     commit((d) => {
@@ -62,6 +88,11 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
           nutrients: { kcal: r0(l.kcal), protein: l.protein ?? 0, ...(l.protein == null ? { proteinUnknown: true } : {}), fat: l.fat, carbs: l.carbs, fiber: null },
           approximate: true, source: 'restaurant' as const }], prefs: p ? chosen(next.prefs, [p.id]) : next.prefs };
       }
+      if (clearDraft && next.mealDrafts?.[venue.id]) {
+        const drafts = { ...next.mealDrafts };
+        delete drafts[venue.id];
+        next = { ...next, mealDrafts: drafts };
+      }
       return next;
     }, 'Записала как примерную оценку');
     onDone();
@@ -69,6 +100,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
 
   const variant = item?.variants[vi] ?? null;
   const vn = variant ? variantNut(variant) : null;
+  const canLog = !!vn?.known && variant?.status !== 'review';
 
   return (
     <div className="stack">
@@ -76,46 +108,86 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
         {venue.name}, {venue.city}. КБЖУ взяты со сторонних сайтов, не от сети, поэтому всё записывается как приблизительная оценка. Наличие лучше проверить на месте.
       </div>
 
-      <div className="segmented" role="group" aria-label="Как выбрать">
-        <button aria-pressed={mode === 'pick'} onClick={() => setMode('pick')}>{isVit ? 'Подобрать комбо' : 'Подобрать еду'}</button>
-        <button aria-pressed={mode === 'menu'} onClick={() => setMode('menu')}>{isVit ? 'Собрать своё' : 'Выбрать из меню'}{lines.length ? ` · ${lines.length}` : ''}</button>
-      </div>
+      <button className="btn secondary block" aria-expanded={help} onClick={() => setHelp((h) => !h)}>{help ? 'Скрыть подборку' : 'Помоги выбрать'}</button>
 
       <div className="chips" role="group" aria-label="Приём пищи">
         {MEALS.map((m) => <button key={m} className="chip" aria-pressed={meal === m} onClick={() => setMeal(m)}>{MEAL_LABEL[m]}</button>)}
       </div>
-      <p className="tiny muted" style={{ margin: 0 }}>По плану на {MEAL_LABEL[meal].toLowerCase()} сейчас ≈ {r0(target.kcal)} ккал и {r0(target.protein)} г белка.</p>
 
-      {mode === 'pick' && suggestions && (
+      {help && suggestions && (
         <>
+          <p className="tiny muted" style={{ margin: 0 }}>По плану на {MEAL_LABEL[meal].toLowerCase()} сейчас ≈ {r0(target.kcal)} ккал и {r0(target.protein)} г белка.</p>
           {allergies.length > 0 && <p className="note" style={{ margin: 0 }}>Блюда с аллергенами по названию исключены, но полный состав блюд заведения неизвестен: при аллергии ({allergies.join(', ')}) безопасность не гарантирована. Уточни у персонала.</p>}
-          {suggestions.orders.map(({ lines: ls, variant: v }) => {
+          {suggestions.orders.map(({ lines: ls, variant: v }, idx) => {
             const li = ls.map((l) => lineInfo(venue, l)!);
             const t = totals(li);
             return (
               <article key={v.key} className="card stack" style={{ gap: 8 }}>
+                {idx === 0 && <span className="tiny muted">Лучший вариант</span>}
                 <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
                   {li.map((l) => <li key={l.item.id + l.variant.productId}>{l.item.name}{variantLabel(l.variant) ? <span className="muted"> · {variantLabel(l.variant)}</span> : null}</li>)}
                 </ul>
                 <div className="row between"><b>{kcalText(t.kmin, t.kmax)}</b><span className="small muted">белок ≈ {r0(t.protein)} г</span></div>
                 {v.reasons[0] && <div className="tiny muted">{v.reasons.filter((x) => !x.startsWith('Можно взять'))[0] ?? ''}</div>}
                 <div className="grid2">
-                  <button className="btn" onClick={() => logAll(li)}>Уже съел</button>
-                  <button className="btn secondary" onClick={() => { setLines(ls); setMode('menu'); }}>Изменить</button>
+                  <button className="btn" onClick={() => logAll(li, false)}>Уже съел</button>
+                  <button className="btn secondary" onClick={() => { saveDraft(ls); setHelp(false); setTrayOpen(true); }}>Изменить</button>
                 </div>
               </article>
             );
           })}
           {suggestions.note && <p className="tip" style={{ margin: 0 }}>{suggestions.note}</p>}
-          {suggestions.orders.length > 0 && <button className="btn ghost small" onClick={() => setSeed((s) => s + 1)}>Другие варианты</button>}
+          {suggestions.orders.length > 0 && <button className="btn ghost small" onClick={() => setSeed((s) => s + 1)}>А что ещё?</button>}
         </>
       )}
 
-      {mode === 'menu' && (
-        <>
-          {lines.length > 0 && (
-            <section className="card stack" style={{ gap: 8 }} aria-live="polite">
-              <b>{isVit ? 'Моё комбо' : 'Мой заказ'}</b>
+      <label className="field">
+        <span className="visually-hidden">Поиск по меню</span>
+        <input className="input" type="search" name="wf-menu-search" autoComplete="off" enterKeyHint="search" placeholder={`Найти в меню «${venue.name}»`} value={q} onChange={(e) => { setQ(e.target.value); setItem(null); }} />
+      </label>
+      {!q.trim() && (
+        <div className="chips" role="group" aria-label="Раздел меню">
+          {groups.map((g) => <button key={g} className="chip" aria-pressed={group === g} onClick={() => { setGroup(g); setItem(null); }}>{g}</button>)}
+        </div>
+      )}
+
+      <div role="list" aria-label="Позиции меню">
+        {shown.length === 0 && <p className="small muted">Ничего не нашла. Попробуй другое слово.</p>}
+        {shown.map((i) => (
+          <div key={i.id} role="listitem">
+            <button className="list-row item-row" aria-expanded={item?.id === i.id} onClick={() => { setItem(item?.id === i.id ? null : i); setVi(0); }}>
+              <span className="grow">{i.name}{q.trim() ? <span className="tiny muted"> · {i.group}</span> : null}</span>
+              <span className="small muted">{itemKcal(i)}</span>
+            </button>
+            {item?.id === i.id && variant && vn && (
+              <div className="card stack" style={{ gap: 8, margin: '8px 0' }}>
+                {item.variants.length > 1 && (
+                  <div className="chips wrap" role="group" aria-label="Вариант">
+                    {item.variants.map((v, k) => <button key={k} className="chip" aria-pressed={vi === k} onClick={() => setVi(k)}>{variantLabel(v) || `вариант ${k + 1}`}</button>)}
+                  </div>
+                )}
+                {item.variants.length === 1 && variantLabel(variant) && <div className="small muted">{variantLabel(variant)}</div>}
+                <div className="row between" aria-live="polite"><span className="small">Калорийность</span><b>{vn.known ? kcalText(vn.kmin, vn.kmax) : 'нет данных'}</b></div>
+                {vn.known && <div className="tiny muted">Б {vn.protein == null ? '—' : r0(vn.protein)} · Ж {vn.fat == null ? '—' : r0(vn.fat)} · У {vn.carbs == null ? '—' : r0(vn.carbs)} г</div>}
+                {STATUS_NOTE[variant.status] && <p className="tip" style={{ margin: 0 }}>{STATUS_NOTE[variant.status]}</p>}
+                {venueAllergyNote(item.name, item.group, allergies) && <p className="note" style={{ margin: 0 }}>{venueAllergyNote(item.name, item.group, allergies)}</p>}
+                <div className="grid2">
+                  <button className="btn" disabled={!canLog} onClick={() => { const li = lineInfo(venue, { itemId: item.id, v: vi }); if (li) logAll([li], false); }}>{ateLabel(item)}</button>
+                  <button className="btn secondary" disabled={!canLog} onClick={() => { addLine({ itemId: item.id, v: vi }); setItem(null); }}>В трапезу</button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {lines.length > 0 && (
+        <section className="sticky-summary stack" style={{ gap: 8 }} aria-live="polite">
+          <button className="btn secondary block" aria-expanded={trayOpen} onClick={() => setTrayOpen((o) => !o)}>
+            Собрать трапезу · {lines.length} · {kcalText(sum.kmin, sum.kmax)}
+          </button>
+          {trayOpen && (
+            <>
               {infos.map((l, i) => (
                 <div key={i} className="list-row">
                   <span className="grow small">{l.item.name}{variantLabel(l.variant) ? <span className="muted"> · {variantLabel(l.variant)}</span> : null}
@@ -123,7 +195,6 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
                   <button className="icon-btn" aria-label={`Убрать «${l.item.name}»`} onClick={() => removeLine(i)}>×</button>
                 </div>
               ))}
-              <div className="row between"><span>Итого</span><b>{kcalText(sum.kmin, sum.kmax)}</b></div>
               <div className="tiny muted">Белок {sum.proteinPartial ? 'не менее ' : '≈ '}{r0(sum.protein)} г · Ж ≈ {r0(sum.fat)} · У ≈ {r0(sum.carbs)} г</div>
               {tips.map((t) => (
                 <div key={t.text} className="tip" style={{ margin: 0 }}>
@@ -133,37 +204,13 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
                   </div>}
                 </div>
               ))}
-              <button className="btn block" disabled={!loggable.length} onClick={() => logAll(infos)}>Уже съел</button>
-            </section>
+              <div className="grid2">
+                <button className="btn" disabled={!loggable.length} onClick={() => logAll(infos, true)}>Уже съел</button>
+                <button className="btn ghost" onClick={() => { saveDraft([]); setTrayOpen(false); }}>Очистить</button>
+              </div>
+            </>
           )}
-
-          <div className="chips" role="group" aria-label="Раздел меню">
-            {groups.map((g) => <button key={g} className="chip" aria-pressed={group === g} onClick={() => { setGroup(g); setItem(null); }}>{g}</button>)}
-          </div>
-          <div className="chips wrap">
-            {venue.items.filter((i) => i.group === group).map((i) => (
-              <button key={i.id} className="chip" aria-pressed={item?.id === i.id} onClick={() => { setItem(i); setVi(0); }}>{i.name}</button>
-            ))}
-          </div>
-          {item && variant && vn && (
-            <div className="card stack" style={{ gap: 8 }}>
-              <b>{item.name}</b>
-              {item.variants.length > 1 && (
-                <div className="chips wrap" role="group" aria-label="Вариант">
-                  {item.variants.map((v, i) => <button key={i} className="chip" aria-pressed={vi === i} onClick={() => setVi(i)}>{variantLabel(v) || `вариант ${i + 1}`}</button>)}
-                </div>
-              )}
-              {item.variants.length === 1 && variantLabel(variant) && <div className="small muted">{variantLabel(variant)}</div>}
-              <div className="row between" aria-live="polite"><span className="small">Калорийность</span><b>{vn.known ? kcalText(vn.kmin, vn.kmax) : 'нет данных'}</b></div>
-              {vn.known && <div className="tiny muted">Б {vn.protein == null ? '—' : r0(vn.protein)} · Ж {vn.fat == null ? '—' : r0(vn.fat)} · У {vn.carbs == null ? '—' : r0(vn.carbs)} г</div>}
-              {STATUS_NOTE[variant.status] && <p className="tip" style={{ margin: 0 }}>{STATUS_NOTE[variant.status]}</p>}
-              {venueAllergyNote(item.name, item.group, allergies) && <p className="note" style={{ margin: 0 }}>{venueAllergyNote(item.name, item.group, allergies)}</p>}
-              <button className="btn" disabled={!vn.known || variant.status === 'review'} onClick={() => { addLine({ itemId: item.id, v: vi }); toast(`Добавлено: ${item.name}`); }}>
-                {isVit ? 'Добавить в комбо' : 'Добавить в заказ'}
-              </button>
-            </div>
-          )}
-        </>
+        </section>
       )}
     </div>
   );

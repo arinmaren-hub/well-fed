@@ -250,6 +250,10 @@ export interface AppData {
   recLog: RecommendationLog[];
   /** Корзина в магазине — сохраняется, пока не нажали «Купил» или «Съел» */
   cart?: CartLine[];
+  /** Черновики «Собрать трапезу» в заведениях: по id заведения. Не влияют на КБЖУ, пока не нажали «Уже съел». */
+  mealDrafts?: Record<string, MealDraft>;
 }
+
+export interface MealDraft { lines: { itemId: string; v: number }[]; meal: MealType; updatedAt: string }
 
 export interface CartLine { key: string; productId: string; packs: number; grams: number }

@@ -193,3 +193,10 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
 .dept svg { width: 22px; height: 22px; color: var(--wf-text-2-large); }
 .dept:active { transform: scale(0.98); }
 .hero-card { background: var(--wf-accent); color: var(--wf-on-accent); } .hero-card svg { color: var(--wf-on-accent); }
+
+/* Меню заведения: вертикальный список и закреплённая сводка «Собрать трапезу» */
+.item-row { width: 100%; background: none; border: 0; border-bottom: 1px solid var(--wf-divider); color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 48px; }
+.item-row[aria-expanded='true'] { font-weight: 600; }
+.venue-row { width: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 0; }
+.venue-row[aria-pressed='true'] { outline: 2px solid var(--wf-accent); }
+.sticky-summary { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); z-index: 2; background: var(--wf-bg); padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--wf-divider); }

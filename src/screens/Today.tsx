@@ -196,24 +196,34 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
   );
 }
 
-function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose: () => void }) {
-  const { update, product } = useStore();
+/** Изменить запись: количество, приём пищи, дата (можно перенести на вчера) и время. Сохранение с точной отменой. */
+export function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose: () => void }) {
+  const { commit, product } = useStore();
   const [grams, setGrams] = useState(String(entry.grams ?? ''));
   const [kcal, setKcal] = useState(String(Math.round(entry.nutrients.kcal)));
   const [meal, setMeal] = useState<MealType>(entry.meal);
+  const [date, setDate] = useState(entry.date);
+  const [time, setTime] = useState(entry.time ?? '');
+  const today = todayISO();
+  const yesterday = addDays(today, -1);
+  // В будущее записывать нельзя: дату позже сегодняшней не принимаем
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= today;
+  const validTime = time === '' || /^\d{2}:\d{2}$/.test(time);
   const save = () => {
-    update((d) => ({
+    if (!validDate || !validTime) return;
+    commit((d) => ({
       ...d,
       diary: d.diary.map((e) => {
         if (e.id !== entry.id) return e;
+        const base = { ...e, meal, date, time: time || e.time };
         if (entry.grams && Number(grams) > 0) {
           const f = Number(grams) / entry.grams;
           const sc = (x: number | null) => (x == null ? null : x * f);
-          return { ...e, meal, grams: Number(grams), nutrients: { ...e.nutrients, kcal: e.nutrients.kcal * f, protein: e.nutrients.protein * f, fat: sc(e.nutrients.fat), carbs: sc(e.nutrients.carbs), fiber: sc(e.nutrients.fiber) } };
+          return { ...base, grams: Number(grams), nutrients: { ...e.nutrients, kcal: e.nutrients.kcal * f, protein: e.nutrients.protein * f, fat: sc(e.nutrients.fat), carbs: sc(e.nutrients.carbs), fiber: sc(e.nutrients.fiber) } };
         }
-        return { ...e, meal, nutrients: { ...e.nutrients, kcal: Number(kcal) || 0 } };
+        return { ...base, nutrients: { ...e.nutrients, kcal: Number(kcal) || 0 } };
       }),
-    }));
+    }), date !== entry.date ? `Перенесла на ${date === yesterday ? 'вчера' : date === today ? 'сегодня' : date.split('-').reverse().join('.')}` : 'Сохранила');
     onClose();
   };
   return (
@@ -230,7 +240,20 @@ function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose: () => 
             {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
           </select>
         </label>
-        <button className="btn block" onClick={save}>Сохранить</button>
+        <div className="chips" role="group" aria-label="Когда">
+          <button className="chip" aria-pressed={date === today} onClick={() => setDate(today)}>Сегодня</button>
+          <button className="chip" aria-pressed={date === yesterday} onClick={() => setDate(yesterday)}>Вчера</button>
+        </div>
+        <div className="grid2">
+          <label className="field">Дата
+            <input className="input" type="date" name="wf-entry-date" max={today} value={date} onChange={(e) => setDate(e.target.value)} />
+          </label>
+          <label className="field">Время
+            <input className="input" type="time" name="wf-entry-time" value={time} onChange={(e) => setTime(e.target.value)} />
+          </label>
+        </div>
+        {!validDate && <p className="note" role="alert" style={{ margin: 0 }}>Дата должна быть не позже сегодняшней.</p>}
+        <button className="btn block" disabled={!validDate || !validTime} onClick={save}>Сохранить</button>
       </div>
     </Sheet>
   );
