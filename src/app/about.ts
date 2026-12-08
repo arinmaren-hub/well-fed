@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.8.1',
+    date: '2026-12-08',
+    items: ['Каталог Азбуки: +26 позиций (язык заливной, салат с языком, говяжьи щёчки, гребешки, шаурма, кимпаб, щи, крем-суп, гарниры, лёгкие десерты) — 352 товара'],
+  },
+  {
     version: '1.8.0',
     date: '2026-12-08',
     items: [
