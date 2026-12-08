@@ -1954,7 +1954,7 @@
    "id": "kar-g73",
    "name": "Полба с запеченными овощами",
    "group": "Гарниры",
-   "role": "veg",
+   "role": "side",
    "kind": "food",
    "variants": [
     {

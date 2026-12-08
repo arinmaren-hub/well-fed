@@ -189,6 +189,60 @@ await page.getByRole('button', { name: 'Записать в дневник' }).c
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
 log('Напиток из Skuratov записан в дневник');
 
+// «Вкусно — и точка»: подбор комбо и своё комбо с подсказками
+const diaryCount = () => page.evaluate(async () => { const db = await new Promise((r) => { const q = indexedDB.open('well-fed', 1); q.onsuccess = () => r(q.result); }); return await new Promise((r) => { const q = db.transaction('kv').objectStore('kv').get('appdata'); q.onsuccess = () => r(q.result.diary.length); }); });
+await page.getByRole('button', { name: /Я в кафе/ }).click();
+await page.getByRole('button', { name: 'Вкусно — и точка' }).click();
+await page.getByRole('button', { name: 'Обед', exact: true }).click();
+const vitCards = await page.locator('.sheet article.card').count();
+log('ВИТ, подобранных комбо на обед:', vitCards);
+if (!vitCards) errors.push('ВИТ: нет подобранных комбо');
+await page.getByRole('button', { name: 'Собрать своё' }).click();
+await page.getByRole('button', { name: 'Бургеры', exact: true }).click();
+await page.locator('.sheet .chips.wrap .chip').first().click();
+await page.getByRole('button', { name: 'Добавить в комбо' }).click();
+await page.getByRole('button', { name: 'Картофель', exact: true }).click();
+await page.getByRole('button', { name: 'Картофель фри', exact: true }).click();
+await page.getByRole('button', { name: /^двойной/ }).click();
+await page.getByRole('button', { name: 'Добавить в комбо' }).click();
+const tipText = await page.locator('.sheet section.card .tip').allTextContents();
+log('ВИТ, подсказки к комбо:', tipText.length, '|', tipText.map((t) => t.slice(0, 50)).join(' | '));
+if (!tipText.length) errors.push('ВИТ: нет подсказок к комбо');
+const addChip = page.locator('.sheet section.card .tip .chip').first();
+if (await addChip.count()) { await addChip.click(); log('Добавлено из подсказки, позиций в комбо:', await page.locator('.sheet section.card .list-row').count()); }
+await shot('15-vit-combo-light');
+const beforeVit = await diaryCount();
+await page.getByRole('button', { name: 'Записать в дневник' }).click();
+await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
+await page.waitForTimeout(400);
+const afterVit = await diaryCount();
+log('ВИТ: записей в дневнике', beforeVit, '→', afterVit);
+if (afterVit <= beforeVit) errors.push('ВИТ: комбо не записалось');
+
+// «Братья Караваевы»: подбор ужина из нескольких блюд
+await page.getByRole('button', { name: /Я в кафе/ }).click();
+await page.getByRole('button', { name: 'Братья Караваевы' }).click();
+await page.getByRole('button', { name: 'Ужин', exact: true }).click();
+const karFirst = page.locator('.sheet article.card').first();
+await karFirst.waitFor();
+const karItems = await karFirst.locator('li').count();
+log('Караваевы, ужин: вариантов', await page.locator('.sheet article.card').count(), ', блюд в первом', karItems);
+await shot('16-karavaevy-light');
+await karFirst.getByRole('button', { name: 'Съел' }).click();
+await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
+await page.waitForTimeout(400);
+const afterKar = await diaryCount();
+log('Караваевы: записей в дневнике', afterVit, '→', afterKar);
+if (afterKar !== afterVit + karItems) errors.push('Караваевы: ужин записался не полностью');
+
+// Блюд заведений нет в «Магазине»
+await page.goto(URL + '#/shop');
+await page.getByRole('searchbox').first().fill('Биг Спешиал');
+await page.waitForTimeout(400);
+const shopHits = await page.locator('.product').count();
+log('Поиск «Биг Спешиал» в магазине:', shopHits);
+if (shopHits) errors.push('блюда заведения попали в «Магазин»');
+
 await browser.close();
 const filtered = errors.filter((e) => !/Failed to load resource.*(favicon)/.test(e));
 if (filtered.length) { console.error('ОШИБКИ:\n' + filtered.join('\n')); process.exit(1); }

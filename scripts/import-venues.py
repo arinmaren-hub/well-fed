@@ -66,7 +66,7 @@ def role_kar(cat, name):
         if re.search(r'сэндвич|бриошь|буррито', n): return 'sandwich', ['lunch', 'dinner', 'snack']
         if re.search(r'онигири|ролл|суши|рулетики', n): return 'meal', ['lunch', 'dinner', 'snack']
         return 'meal', ['lunch', 'dinner']
-    if cat == 'Гарниры': return ('veg' if 'овощ' in n else 'side'), ['lunch', 'dinner']
+    if cat == 'Гарниры': return ('veg' if 'овощ' in n and not re.search(r'полб|рис|гречк|булгур|киноа|кускус|паст|картоф', n) else 'side'), ['lunch', 'dinner']
     if cat == 'Салаты': return 'salad', ['lunch', 'dinner']
     if cat == 'Закуски': return ('sandwich' if re.search(r'сэндвич|круассан', n) else 'meal'), ['lunch', 'dinner', 'snack']
     if cat == 'Выпечка': return 'dessert', ['breakfast', 'snack']

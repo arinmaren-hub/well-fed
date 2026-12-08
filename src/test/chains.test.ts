@@ -1,0 +1,97 @@
+import { describe, expect, it } from 'vitest';
+import { CHAINS, comboTips, lineInfo, suggestOrders, totals, variantNut, mealTarget, type LineInfo } from '../recommend/venueCombo';
+import { catalogProducts, isVenueProduct } from '../data/catalog';
+import { nutrientsFor } from '../domain/nutrition';
+import { shoppingList } from '../recommend/planner';
+import { generatePlan } from '../recommend/planner';
+import { testCtx, testData, testProfile } from './fixtures';
+import type { MealType } from '../domain/types';
+
+const vit = CHAINS.find((c) => c.id === 'vkusnoitochka')!;
+const kar = CHAINS.find((c) => c.id === 'karavaevy')!;
+
+describe('Заведения: данные', () => {
+  it('все категории и варианты сохранены', () => {
+    expect(vit.items.length).toBe(113);
+    expect(kar.items.length).toBe(180);
+    expect(new Set(vit.items.map((i) => i.group)).size).toBe(11);
+    expect(new Set(kar.items.map((i) => i.group)).size).toBe(12);
+  });
+
+  it('продукт каталога совпадает с вариантом меню по калориям', () => {
+    const products = catalogProducts();
+    for (const c of CHAINS) for (const it of c.items) for (const v of it.variants) {
+      if (!v.productId) continue;
+      const p = products.find((x) => x.id === v.productId)!;
+      expect(p, v.productId).toBeTruthy();
+      expect(p.reliability).toBe('approximate');
+      expect(isVenueProduct(p)).toBe(true);
+      expect(Math.abs(nutrientsFor(p, p.packageWeight).kcal - v.nutrition!.kcal)).toBeLessThan(2);
+    }
+  });
+
+  it('без данных — не выдаём ноль за значение', () => {
+    const missing = vit.items.flatMap((i) => i.variants).filter((v) => v.status === 'missing');
+    expect(missing.length).toBeGreaterThan(0);
+    for (const v of missing) expect(variantNut(v).known).toBe(false);
+  });
+
+  it('расхождение источников показывается диапазоном', () => {
+    const v = vit.items.find((i) => i.name === 'Биг Спешиал')!.variants[0];
+    const n = variantNut(v);
+    expect(n.kmin).toBe(756);
+    expect(n.kmax).toBe(800);
+  });
+});
+
+describe('Заведения: подбор и подсказки', () => {
+  for (const [venue, meals] of [[vit, ['breakfast', 'lunch', 'dinner', 'snack']], [kar, ['breakfast', 'lunch', 'dinner']]] as const) {
+    for (const meal of meals as readonly MealType[]) {
+      it(`${venue.name}: подбор на «${meal}» только из этого заведения`, () => {
+        const ctx = testCtx(testData(), meal === 'breakfast' ? 9 : 14);
+        const r = suggestOrders(ctx, venue, meal);
+        expect(r.orders.length).toBeGreaterThan(0);
+        for (const o of r.orders) for (const i of o.variant.items) expect(i.productId.startsWith(venue.id === 'vkusnoitochka' ? 'vit-' : 'kar-')).toBe(true);
+      });
+    }
+  }
+
+  it('Караваевы: обед из нескольких блюд', () => {
+    const ctx = testCtx(testData(), 13);
+    const r = suggestOrders(ctx, kar, 'lunch');
+    expect(r.orders.some((o) => o.lines.length >= 2)).toBe(true);
+  });
+
+  it('аллергия на молоко соблюдается и в заведении', () => {
+    const ctx = testCtx(testData({ profile: testProfile({ allergies: ['молоко'] }) }), 13);
+    const r = suggestOrders(ctx, vit, 'lunch');
+    for (const o of r.orders) for (const i of o.variant.items) {
+      const p = ctx.products.find((x) => x.id === i.productId)!;
+      expect(/сыр|молок|сливоч/i.test(p.name), p.name).toBe(false);
+    }
+  });
+
+  it('ВИТ: подсказки — заменить сладкий напиток, добавить овощи, уменьшить картофель', () => {
+    const ctx = testCtx(testData(), 13);
+    const find = (name: string, label?: string) => { const it = vit.items.find((i) => i.name === name)!; return { itemId: it.id, v: label ? it.variants.findIndex((v) => v.label === label) : 0 }; };
+    const burger = vit.items.find((i) => i.group === 'Бургеры' && i.variants[0].nutrition)!;
+    const cola = vit.items.find((i) => isFinite(variantNut(i.variants[0]).kcal) && i.role === 'drink' && variantNut(i.variants[0]).kcal > 150)!;
+    const lines = [{ itemId: burger.id, v: 0 }, find('Картофель фри', 'двойной'), { itemId: cola.id, v: 0 }].map((l) => lineInfo(vit, l)!) as LineInfo[];
+    const mb = mealTarget(ctx, 'lunch');
+    const tips = comboTips(vit, lines, mb.kcal, mb.protein, 'lunch');
+    const text = tips.map((t) => t.text).join('\n');
+    expect(text).toMatch(/Больше плана/);
+    expect(text).toMatch(/порция — на \d+ ккал меньше/);
+    expect(text).toMatch(/без сахара/);
+    expect(text).toMatch(/овощи или салат/);
+    for (const t of tips) for (const a of t.add ?? []) expect(lineInfo(vit, a)?.known).toBe(true);
+    expect(totals(lines).kmin).toBeGreaterThan(mb.kcal);
+  });
+
+  it('рацион может включать заведения, но они не попадают в список покупок', () => {
+    const ctx = testCtx(testData());
+    const { plan } = generatePlan(ctx, { startDate: ctx.today, days: 7 });
+    const list = shoppingList(ctx.products, plan, [], ctx.today);
+    for (const l of list) expect(isVenueProduct(ctx.products.find((p) => p.id === l.productId)!)).toBe(false);
+  });
+});

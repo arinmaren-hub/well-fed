@@ -72,7 +72,7 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
         ) : (
           <div className="grid2">
             <button className="btn" onClick={logIt} disabled={logged}><Icon name="check" />{logged ? 'Записано' : 'Съел'}</button>
-            <button className="btn secondary" onClick={toShopping}>В список покупок</button>
+            {!items.some(({ p }) => p.venue) && <button className="btn secondary" onClick={toShopping}>В список покупок</button>}
           </div>
         )}
         <div className="row wrap">

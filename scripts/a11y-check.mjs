@@ -65,6 +65,15 @@ for (const scheme of ['dark', 'light']) {
     await audit(page, `${scheme}: Я в ресторане`);
     const sk = page.getByRole('button', { name: /Skuratov/ }).first();
     if (await sk.isVisible().catch(() => false)) { await sk.click(); await audit(page, `${scheme}: Skuratov`); }
+    await page.getByRole('button', { name: 'Вкусно — и точка' }).click();
+    await page.locator('.sheet article.card').first().waitFor().catch(() => {});
+    await audit(page, `${scheme}: Вкусно — и точка, подбор`);
+    await page.getByRole('button', { name: 'Собрать своё' }).click();
+    await page.locator('.sheet .chips.wrap .chip').first().click();
+    await page.getByRole('button', { name: 'Добавить в комбо' }).click();
+    await audit(page, `${scheme}: Вкусно — и точка, своё комбо`);
+    await page.getByRole('button', { name: 'Братья Караваевы' }).click();
+    await audit(page, `${scheme}: Братья Караваевы`);
     await page.keyboard.press('Escape');
   }
   await page.goto(APP + '#/progress'); await page.waitForTimeout(300);

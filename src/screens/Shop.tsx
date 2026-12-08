@@ -1,3 +1,4 @@
+import { isVenueProduct } from '../data/catalog';
 import { useMemo, useState } from 'react';
 import { buy, buyAndEat, currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
@@ -49,7 +50,9 @@ const FILTERS: { id: Filter; label: string }[] = [
 ];
 
 export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) {
-  const { products, data, toast, ctx, product, update } = useStore();
+  const { products: all, data, toast, ctx, product, update } = useStore();
+  // Блюда кафе в «Магазине» не показываем: их выбирают в «Я в кафе»
+  const products = useMemo(() => all.filter((p) => !isVenueProduct(p)), [all]);
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [category, setCategory] = useState('');
