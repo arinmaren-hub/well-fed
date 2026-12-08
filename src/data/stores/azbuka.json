@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026-12-08.13",
+  "catalogVersion": "2026-12-08.14",
   "store": {
     "id": "azbuka",
     "name": "Азбука вкуса",
@@ -20042,6 +20042,41 @@
       "price": 770,
       "url": "https://av.ru/i/562171/",
       "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-413106",
+      "store": "azbuka",
+      "name": "Уха с сёмгой «Азбука вкуса», 270 г",
+      "manufacturer": "Азбука вкуса",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": null,
+      "serve": "hot",
+      "packageWeight": 270,
+      "per100": {
+        "kcal": 86.4,
+        "protein": 5.1,
+        "fat": 4.4,
+        "carbs": 6.6,
+        "fiber": null
+      },
+      "price": 418,
+      "url": "https://av.ru/i/413106/",
+      "allergens": [
+        "рыба"
+      ],
       "allergensKnown": false,
       "heating": "recommended",
       "heatingInstructions": null,

@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.16.3',
+    date: '2026-12-08',
+    items: ['Каталог Азбуки: 570 товаров, добавлена уха с сёмгой 270 г (по просьбе)'],
+  },
+  {
     version: '1.16.2',
     date: '2026-12-08',
     items: [
