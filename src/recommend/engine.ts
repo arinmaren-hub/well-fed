@@ -174,6 +174,9 @@ export function basesOf(p: Product): string[] {
   return BASES.filter(([, re]) => re.test(p.name)).map(([b]) => b);
 }
 export function compatible(products: Product[]): boolean {
+  // Блюда кафе не смешиваем с магазинными и с другими заведениями: заказ — в одном месте
+  const venues = new Set(products.filter((p) => p.venue).map((p) => p.store));
+  if (venues.size > 1 || (venues.size === 1 && products.some((p) => !p.venue))) return false;
   const seen = new Set<string>();
   for (const p of products) {
     for (const b of basesOf(p)) {
@@ -219,6 +222,8 @@ export interface ScoreInput {
   proteinTarget: number;
   recent: Map<string, number>;
   fridgeIds: Map<string, FridgeItem>;
+  /** Подбор внутри одного заведения */
+  venueMode?: boolean;
 }
 
 function fridgeExpiringSoon(f: FridgeItem, today: string) {
@@ -291,7 +296,13 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   const hot = products.some((p) => p.serve === 'hot');
   if (situation === 'hot' && !hot) return null;
   if (situation === 'quick' && products.some((p) => p.heating !== 'none')) return null;
-  if (hot && !canHeat(ctx.profile)) {
+  const venue = products.find((p) => p.venue);
+  if (venue) {
+    // В общем подборе заведение — запасной вариант: чуть ниже домашней еды; внутри заведения штрафа нет
+    if (!input.venueMode) score -= 3;
+    reasons.push(`Можно взять в «${venue.brand ?? venue.store}»`);
+  }
+  if (hot && !venue && !canHeat(ctx.profile)) {
     score -= 25;
     warnings.push('Блюдо обычно едят тёплым, а оборудования для разогрева в настройках нет.');
   }
@@ -352,11 +363,14 @@ export interface GenerateOptions {
   seed?: number;
   /** Свои шаблоны вместо стандартных */
   templates?: Role[][];
+  /** Только эти магазины или заведения (например, подбор внутри «Вкусно — и точка») */
+  onlyStores?: string[];
 }
 
 function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fridgeIds: Map<string, FridgeItem>): Product[] {
   return ctx.products.filter((p) => {
     if (p.role !== role) return false;
+    if (opts.onlyStores && !opts.onlyStores.includes(p.store)) return false;
     if (opts.excludeProducts?.has(p.id)) return false;
     if (opts.fridgeOnly && !fridgeIds.has(p.id)) return false;
     if (p.per100.kcal == null) return false;
@@ -385,7 +399,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
   const proteinTarget = opts.proteinTarget ?? mb.protein * fastingProteinFactor(ctx.profile);
   const fridgeIds = fridgeMap(ctx.fridge, ctx.today);
   const recent = recentProductIds(ctx.diary, ctx.today, 5);
-  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds };
+  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores };
 
   const out: Combo[] = [];
   const seen = new Set<string>();

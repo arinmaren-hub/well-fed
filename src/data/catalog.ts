@@ -2,9 +2,14 @@
 // положите JSON в src/data/stores/ и добавьте его в массив STORES ниже.
 import azbuka from './stores/azbuka.json';
 import generic from './stores/generic.json';
+import karavaevy from './stores/karavaevy.json';
+import vkusnoitochka from './stores/vkusnoitochka.json';
 import type { Product, StoreCatalog } from '../domain/types';
 
-export const STORES: StoreCatalog[] = [azbuka as StoreCatalog, generic as StoreCatalog];
+export const STORES: StoreCatalog[] = [azbuka as StoreCatalog, generic as StoreCatalog, vkusnoitochka as StoreCatalog, karavaevy as StoreCatalog];
+
+/** Кафе и рестораны: их блюда участвуют в подборе и рационах, но не в «Магазине». */
+export const isVenueProduct = (p: { venue?: boolean }) => p.venue === true;
 
 export const CATALOG_VERSION = STORES.map((s) => `${s.store.id}@${s.catalogVersion}`).join(',');
 

@@ -1,0 +1,4482 @@
+{
+ "id": "vkusnoitochka",
+ "name": "Вкусно — и точка",
+ "city": "Москва",
+ "source": "Сторонние сайты (ufitlab.ru, nutribirdapp.ru), не данные сети",
+ "officialMenu": "https://vkusnoitochka.ru/menu/new",
+ "retrieved": "2026-12-08",
+ "items": [
+  {
+   "id": "vit-g1",
+   "name": "Биг Спешиал",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 326,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-001",
+     "nutrition": {
+      "kcal": 756.0,
+      "protein": 41.0,
+      "fat": 42.0,
+      "carbs": 52.0
+     },
+     "alt": {
+      "kcal": 800.0,
+      "protein": 43.0,
+      "fat": 47.0,
+      "carbs": 49.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 756–800 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g2",
+   "name": "Биг Спешиал Джуниор",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 222,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-002",
+     "nutrition": {
+      "kcal": 545.0,
+      "protein": 30.0,
+      "fat": 30.0,
+      "carbs": 38.0
+     },
+     "alt": {
+      "kcal": 573.0,
+      "protein": 31.0,
+      "fat": 33.0,
+      "carbs": 36.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 545–573 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g3",
+   "name": "Биг Спешиал Ролл",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 226,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-003",
+     "nutrition": {
+      "kcal": 487.0,
+      "protein": 25.0,
+      "fat": 28.0,
+      "carbs": 33.0
+     },
+     "alt": {
+      "kcal": 525.0,
+      "protein": 27.0,
+      "fat": 30.0,
+      "carbs": 36.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 487–525 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g4",
+   "name": "Биг Спешиал Ролл Три сыра",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 265,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-004",
+     "nutrition": {
+      "kcal": 548.0,
+      "protein": 30.0,
+      "fat": 33.0,
+      "carbs": 33.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g5",
+   "name": "Биг Спешиал Три сыра",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 344,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-005",
+     "nutrition": {
+      "kcal": 779.0,
+      "protein": 46.0,
+      "fat": 43.0,
+      "carbs": 51.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g6",
+   "name": "Биг Хит",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 216,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-006",
+     "nutrition": {
+      "kcal": 503.0,
+      "protein": 25.0,
+      "fat": 25.0,
+      "carbs": 45.0
+     },
+     "alt": {
+      "kcal": 524.0,
+      "protein": 27.0,
+      "fat": 28.0,
+      "carbs": 40.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 503–524 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g7",
+   "name": "Гамбургер",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 97,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-007",
+     "nutrition": {
+      "kcal": 252.0,
+      "protein": 12.0,
+      "fat": 8.0,
+      "carbs": 33.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g8",
+   "name": "Гранд",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 193,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-008",
+     "nutrition": {
+      "kcal": 478.0,
+      "protein": 30.0,
+      "fat": 22.0,
+      "carbs": 40.0
+     },
+     "alt": {
+      "kcal": 514.0,
+      "protein": 30.0,
+      "fat": 26.0,
+      "carbs": 38.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 478–514 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g9",
+   "name": "Гранд Де Люкс",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 240,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-009",
+     "nutrition": {
+      "kcal": 546.0,
+      "protein": 30.0,
+      "fat": 28.0,
+      "carbs": 43.0
+     },
+     "alt": {
+      "kcal": 570.0,
+      "protein": 31.0,
+      "fat": 31.0,
+      "carbs": 40.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 546–570 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g10",
+   "name": "Гранд Де Люкс Томатный релиш",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 251,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-010",
+     "nutrition": {
+      "kcal": 577.0,
+      "protein": 32.0,
+      "fat": 30.0,
+      "carbs": 45.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g11",
+   "name": "Гранд Томатный релиш",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 204,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-011",
+     "nutrition": {
+      "kcal": 509.0,
+      "protein": 31.0,
+      "fat": 24.0,
+      "carbs": 43.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g12",
+   "name": "Двойной Биг Спешиал",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 433,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-012",
+     "nutrition": {
+      "kcal": 1042.0,
+      "protein": 67.0,
+      "fat": 63.0,
+      "carbs": 52.0
+     },
+     "alt": {
+      "kcal": 1098.0,
+      "protein": 70.0,
+      "fat": 69.0,
+      "carbs": 49.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 1042–1098 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g13",
+   "name": "Двойной Биг Хит",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 284,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-013",
+     "nutrition": {
+      "kcal": 676.0,
+      "protein": 40.0,
+      "fat": 37.0,
+      "carbs": 46.0
+     },
+     "alt": {
+      "kcal": 711.0,
+      "protein": 43.0,
+      "fat": 41.0,
+      "carbs": 41.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 676–711 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g14",
+   "name": "Двойной Гранд",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 272,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-014",
+     "nutrition": {
+      "kcal": 671.0,
+      "protein": 48.0,
+      "fat": 35.0,
+      "carbs": 40.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g15",
+   "name": "Двойной Чизбургер",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 158,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-015",
+     "nutrition": {
+      "kcal": 416.0,
+      "protein": 24.0,
+      "fat": 21.0,
+      "carbs": 34.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g16",
+   "name": "Тройной Чизбургер Три Сыра",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 202,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-016",
+     "nutrition": {
+      "kcal": 538.0,
+      "protein": 34.0,
+      "fat": 29.0,
+      "carbs": 34.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g17",
+   "name": "Чизбургер",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 109,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-017",
+     "nutrition": {
+      "kcal": 291.0,
+      "protein": 14.0,
+      "fat": 11.0,
+      "carbs": 33.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g18",
+   "name": "Биг Чикен Бургер",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 313,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-018",
+     "nutrition": {
+      "kcal": 678.0,
+      "protein": 37.0,
+      "fat": 32.0,
+      "carbs": 58.0
+     },
+     "alt": {
+      "kcal": 700.0,
+      "protein": 44.0,
+      "fat": 35.0,
+      "carbs": 51.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 678–700 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g19",
+   "name": "Биг Чикен бургер Кунжутный",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 321,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-019",
+     "nutrition": {
+      "kcal": 735.0,
+      "protein": 39.0,
+      "fat": 37.0,
+      "carbs": 59.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g20",
+   "name": "Цезарь Ролл",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 195,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-020",
+     "nutrition": {
+      "kcal": 429.0,
+      "protein": 17.0,
+      "fat": 22.0,
+      "carbs": 41.0
+     },
+     "alt": {
+      "kcal": 472.0,
+      "protein": 19.0,
+      "fat": 22.0,
+      "carbs": 48.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 429–472 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g21",
+   "name": "Чикен Премьер",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 221,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-021",
+     "nutrition": {
+      "kcal": 476.0,
+      "protein": 22.0,
+      "fat": 20.0,
+      "carbs": 52.0
+     },
+     "alt": {
+      "kcal": 525.0,
+      "protein": 26.0,
+      "fat": 24.0,
+      "carbs": 51.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 476–525 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g22",
+   "name": "Чикен Хит",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 190,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-022",
+     "nutrition": {
+      "kcal": 445.0,
+      "protein": 19.0,
+      "fat": 19.0,
+      "carbs": 50.0
+     },
+     "alt": {
+      "kcal": 484.0,
+      "protein": 21.0,
+      "fat": 22.0,
+      "carbs": 49.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 445–484 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g23",
+   "name": "Чикенбургер",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 127,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-023",
+     "nutrition": {
+      "kcal": 331.0,
+      "protein": 10.0,
+      "fat": 14.0,
+      "carbs": 40.0
+     },
+     "alt": {
+      "kcal": 337.0,
+      "protein": 12.0,
+      "fat": 16.0,
+      "carbs": 37.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 331–337 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g24",
+   "name": "Двойной Фиш Бургер",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 191,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-024",
+     "nutrition": {
+      "kcal": 464.0,
+      "protein": 22.0,
+      "fat": 20.0,
+      "carbs": 50.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g25",
+   "name": "Фиш Бургер",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 130,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-025",
+     "nutrition": {
+      "kcal": 327.0,
+      "protein": 13.0,
+      "fat": 13.0,
+      "carbs": 40.0
+     },
+     "alt": {
+      "kcal": 331.0,
+      "protein": 15.0,
+      "fat": 14.0,
+      "carbs": 36.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 327–331 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g26",
+   "name": "Шримп Ролл",
+   "group": "Бургеры",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 160,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-026",
+     "nutrition": {
+      "kcal": 397.0,
+      "protein": 14.0,
+      "fat": 17.0,
+      "carbs": 46.0
+     },
+     "alt": {
+      "kcal": 411.0,
+      "protein": 15.0,
+      "fat": 17.0,
+      "carbs": 49.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 397–411 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g27",
+   "name": "Картофель по-деревенски",
+   "group": "Картофель",
+   "role": "side",
+   "kind": "food",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 220,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-027",
+     "nutrition": {
+      "kcal": 441.0,
+      "protein": 6.0,
+      "fat": 20.0,
+      "carbs": 57.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "двойной",
+     "milk": null,
+     "size": 330,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-028",
+     "nutrition": {
+      "kcal": 661.0,
+      "protein": 9.0,
+      "fat": 29.0,
+      "carbs": 85.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 165,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-029",
+     "nutrition": {
+      "kcal": 331.0,
+      "protein": 5.0,
+      "fat": 15.0,
+      "carbs": 42.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g28",
+   "name": "Картофель фри",
+   "group": "Картофель",
+   "role": "side",
+   "kind": "food",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 147,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-030",
+     "nutrition": {
+      "kcal": 425.0,
+      "protein": 5.0,
+      "fat": 20.0,
+      "carbs": 53.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "двойной",
+     "milk": null,
+     "size": 220,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-031",
+     "nutrition": {
+      "kcal": 636.0,
+      "protein": 8.0,
+      "fat": 30.0,
+      "carbs": 80.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 76,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-032",
+     "nutrition": {
+      "kcal": 220.0,
+      "protein": 3.0,
+      "fat": 10.0,
+      "carbs": 28.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 110,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-033",
+     "nutrition": {
+      "kcal": 318.0,
+      "protein": 4.0,
+      "fat": 15.0,
+      "carbs": 40.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g29",
+   "name": "Большие креветки",
+   "group": "Снеки",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": "4 шт.",
+     "milk": null,
+     "size": 68,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-034",
+     "nutrition": {
+      "kcal": 170.0,
+      "protein": 9.0,
+      "fat": 8.0,
+      "carbs": 14.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "6 шт.",
+     "milk": null,
+     "size": 102,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-035",
+     "nutrition": {
+      "kcal": 256.0,
+      "protein": 14.0,
+      "fat": 13.0,
+      "carbs": 21.0
+     },
+     "alt": {
+      "kcal": 271.0,
+      "protein": 15.0,
+      "fat": 14.0,
+      "carbs": 22.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 256–271 ккал"
+     ]
+    },
+    {
+     "label": "9 шт.",
+     "milk": null,
+     "size": 153,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-036",
+     "nutrition": {
+      "kcal": 383.0,
+      "protein": 21.0,
+      "fat": 19.0,
+      "carbs": 32.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g30",
+   "name": "Бокс",
+   "group": "Снеки",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": "Большой",
+     "milk": null,
+     "size": 432,
+     "unit": "g",
+     "price": null,
+     "status": "missing",
+     "productId": null,
+     "nutrition": null,
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "КБЖУ нет"
+     ]
+    },
+    {
+     "label": "Средний",
+     "milk": null,
+     "size": 152,
+     "unit": "g",
+     "price": null,
+     "status": "missing",
+     "productId": null,
+     "nutrition": null,
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "КБЖУ нет"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g31",
+   "name": "Корн-доги мини",
+   "group": "Снеки",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 96,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-038",
+     "nutrition": {
+      "kcal": 215.0,
+      "protein": 8.0,
+      "fat": 12.0,
+      "carbs": 19.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g32",
+   "name": "Куриная грудка",
+   "group": "Снеки",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 92,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-039",
+     "nutrition": {
+      "kcal": 210.0,
+      "protein": 22.0,
+      "fat": 10.0,
+      "carbs": 7.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g33",
+   "name": "Куриные крылышки",
+   "group": "Снеки",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": "3 шт.",
+     "milk": null,
+     "size": 75,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-040",
+     "nutrition": {
+      "kcal": 210.0,
+      "protein": 12.75,
+      "fat": 13.5,
+      "carbs": 9.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "5 шт.",
+     "milk": null,
+     "size": 125,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-041",
+     "nutrition": {
+      "kcal": 350.0,
+      "protein": 21.25,
+      "fat": 22.5,
+      "carbs": 15.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "7 шт.",
+     "milk": null,
+     "size": 175,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-042",
+     "nutrition": {
+      "kcal": 490.0,
+      "protein": 29.75,
+      "fat": 31.5,
+      "carbs": 21.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g34",
+   "name": "Мега Бокс",
+   "group": "Снеки",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 864,
+     "unit": "g",
+     "price": null,
+     "status": "missing",
+     "productId": null,
+     "nutrition": null,
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "КБЖУ нет"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g35",
+   "name": "Наггетсы",
+   "group": "Снеки",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": "18 шт.",
+     "milk": null,
+     "size": 322,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-044",
+     "nutrition": {
+      "kcal": 794.0,
+      "protein": 50.0,
+      "fat": 42.0,
+      "carbs": 56.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "4 шт.",
+     "milk": null,
+     "size": 72,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-045",
+     "nutrition": {
+      "kcal": 178.0,
+      "protein": 11.0,
+      "fat": 9.0,
+      "carbs": 12.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "6 шт.",
+     "milk": null,
+     "size": 107,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-046",
+     "nutrition": {
+      "kcal": 264.0,
+      "protein": 17.0,
+      "fat": 14.0,
+      "carbs": 19.0
+     },
+     "alt": {
+      "kcal": 268.0,
+      "protein": 17.0,
+      "fat": 14.0,
+      "carbs": 19.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 264–268 ккал"
+     ]
+    },
+    {
+     "label": "9 шт.",
+     "milk": null,
+     "size": 161,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-047",
+     "nutrition": {
+      "kcal": 397.0,
+      "protein": 25.0,
+      "fat": 21.0,
+      "carbs": 28.0
+     },
+     "alt": {
+      "kcal": 402.0,
+      "protein": 25.0,
+      "fat": 21.0,
+      "carbs": 28.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 397–402 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g36",
+   "name": "Снек Бокс",
+   "group": "Снеки",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 196,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-048",
+     "nutrition": {
+      "kcal": 500.0,
+      "protein": 20.0,
+      "fat": 24.0,
+      "carbs": 49.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g37",
+   "name": "Стрипсы",
+   "group": "Снеки",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": "3 шт.",
+     "milk": null,
+     "size": 99,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-050",
+     "nutrition": {
+      "kcal": 223.0,
+      "protein": 14.0,
+      "fat": 10.0,
+      "carbs": 19.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "5 шт.",
+     "milk": null,
+     "size": 165,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-051",
+     "nutrition": {
+      "kcal": 371.0,
+      "protein": 23.0,
+      "fat": 17.0,
+      "carbs": 31.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    },
+    {
+     "label": "7 шт.",
+     "milk": null,
+     "size": 231,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-052",
+     "nutrition": {
+      "kcal": 520.0,
+      "protein": 32.0,
+      "fat": 24.0,
+      "carbs": 44.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g38",
+   "name": "Сырные палочки Моцарелла",
+   "group": "Снеки",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 84,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-053",
+     "nutrition": {
+      "kcal": 258.0,
+      "protein": 13.0,
+      "fat": 9.0,
+      "carbs": 30.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g39",
+   "name": "Овощной салат",
+   "group": "Салаты и овощи",
+   "role": "veg",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 94,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-054",
+     "nutrition": {
+      "kcal": 36.0,
+      "protein": 1.0,
+      "fat": 2.0,
+      "carbs": 2.0
+     },
+     "alt": {
+      "kcal": 31.0,
+      "protein": 0.8,
+      "fat": 2.0,
+      "carbs": 1.8
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 31–36 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g40",
+   "name": "Салат Цезарь",
+   "group": "Салаты и овощи",
+   "role": "salad",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 156,
+     "unit": "g",
+     "price": null,
+     "status": "conflict",
+     "productId": "vit-055",
+     "nutrition": {
+      "kcal": 189.0,
+      "protein": 14.0,
+      "fat": 9.0,
+      "carbs": 12.0
+     },
+     "alt": {
+      "kcal": 199.0,
+      "protein": 13.0,
+      "fat": 9.7,
+      "carbs": 14.0
+     },
+     "kcalRange": null,
+     "notes": [
+      "Источники расходятся: 189–199 ккал"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g41",
+   "name": "Салат Цезарь с креветками",
+   "group": "Салаты и овощи",
+   "role": "salad",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 141,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-056",
+     "nutrition": {
+      "kcal": 177.0,
+      "protein": 11.0,
+      "fat": 9.0,
+      "carbs": 13.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g42",
+   "name": "Морковные палочки",
+   "group": "Салаты и овощи",
+   "role": "veg",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 80,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-057",
+     "nutrition": {
+      "kcal": 28.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 6.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g43",
+   "name": "Яблочные дольки",
+   "group": "Салаты и овощи",
+   "role": "fruit",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 80,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-058",
+     "nutrition": {
+      "kcal": 38.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 8.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g44",
+   "name": "Печенье Апельсин-миндаль",
+   "group": "Выпечка",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 75,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-059",
+     "nutrition": {
+      "kcal": 305.0,
+      "protein": 4.0,
+      "fat": 14.0,
+      "carbs": 40.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g45",
+   "name": "Печенье Малина-белый шоколад",
+   "group": "Выпечка",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 75,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-060",
+     "nutrition": {
+      "kcal": 332.0,
+      "protein": 4.0,
+      "fat": 13.0,
+      "carbs": 49.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g46",
+   "name": "Печенье шоколадное с кусочками шоколада",
+   "group": "Выпечка",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 70,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-061",
+     "nutrition": {
+      "kcal": 310.0,
+      "protein": 4.0,
+      "fat": 15.0,
+      "carbs": 40.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g47",
+   "name": "Творожник",
+   "group": "Выпечка",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 70,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-062",
+     "nutrition": {
+      "kcal": 197.0,
+      "protein": 6.0,
+      "fat": 9.0,
+      "carbs": 23.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g48",
+   "name": "Улитка с карамелью",
+   "group": "Выпечка",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 95,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-063",
+     "nutrition": {
+      "kcal": 333.0,
+      "protein": 5.0,
+      "fat": 23.0,
+      "carbs": 27.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g49",
+   "name": "Круассан",
+   "group": "Выпечка",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 62,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-064",
+     "nutrition": {
+      "kcal": 213.0,
+      "protein": 4.0,
+      "fat": 12.0,
+      "carbs": 22.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g50",
+   "name": "Круассан классический",
+   "group": "Выпечка",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 68,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-065",
+     "nutrition": {
+      "kcal": 232.0,
+      "protein": 4.0,
+      "fat": 12.0,
+      "carbs": 28.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g51",
+   "name": "Шоколадный круассан",
+   "group": "Выпечка",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 72,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-066",
+     "nutrition": {
+      "kcal": 274.0,
+      "protein": 5.0,
+      "fat": 14.0,
+      "carbs": 33.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g52",
+   "name": "Капкейк Солёная карамель",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 95,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-067",
+     "nutrition": {
+      "kcal": 388.0,
+      "protein": 4.0,
+      "fat": 25.0,
+      "carbs": 37.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g53",
+   "name": "Клубничный чизкейк",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 115,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-068",
+     "nutrition": {
+      "kcal": 296.0,
+      "protein": 5.0,
+      "fat": 15.0,
+      "carbs": 35.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g54",
+   "name": "Макарони",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": "1 шт.",
+     "milk": null,
+     "size": 16,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-069",
+     "nutrition": {
+      "kcal": 68.0,
+      "protein": 1.0,
+      "fat": 3.0,
+      "carbs": 9.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g55",
+   "name": "Малиновая тарталетка",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 120,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-070",
+     "nutrition": {
+      "kcal": 311.0,
+      "protein": 4.0,
+      "fat": 16.0,
+      "carbs": 38.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g56",
+   "name": "Малиновый мусс",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 100,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-071",
+     "nutrition": {
+      "kcal": 229.0,
+      "protein": 2.0,
+      "fat": 13.0,
+      "carbs": 25.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g57",
+   "name": "Орешки со сгущенным молоком",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 88,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-072",
+     "nutrition": {
+      "kcal": 356.0,
+      "protein": 6.0,
+      "fat": 10.0,
+      "carbs": 59.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g58",
+   "name": "Пирожное Картошка",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 60,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-073",
+     "nutrition": {
+      "kcal": 341.0,
+      "protein": 3.0,
+      "fat": 22.0,
+      "carbs": 33.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g59",
+   "name": "Пирожное Профитроль карамельный",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 40,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-074",
+     "nutrition": {
+      "kcal": 155.0,
+      "protein": 3.0,
+      "fat": 10.0,
+      "carbs": 14.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g60",
+   "name": "Премиальный яблочный пирог",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 145,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-075",
+     "nutrition": {
+      "kcal": 285.0,
+      "protein": 3.0,
+      "fat": 9.0,
+      "carbs": 47.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g61",
+   "name": "Торт шоколадный",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 112,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-076",
+     "nutrition": {
+      "kcal": 419.0,
+      "protein": 5.0,
+      "fat": 25.0,
+      "carbs": 45.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g62",
+   "name": "Чизкейк классический",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 125,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-077",
+     "nutrition": {
+      "kcal": 426.0,
+      "protein": 8.0,
+      "fat": 29.0,
+      "carbs": 40.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g63",
+   "name": "Шоколадный тарт с вишней",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 120,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-078",
+     "nutrition": {
+      "kcal": 298.0,
+      "protein": 4.0,
+      "fat": 11.0,
+      "carbs": 46.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g64",
+   "name": "Айс Де Люкс Ананас-питахайя",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 192,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-079",
+     "nutrition": {
+      "kcal": 273.0,
+      "protein": 5.0,
+      "fat": 5.0,
+      "carbs": 51.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g65",
+   "name": "Айс Де Люкс Карамель",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 203,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-080",
+     "nutrition": {
+      "kcal": 374.0,
+      "protein": 7.0,
+      "fat": 9.0,
+      "carbs": 68.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g66",
+   "name": "Айс Де Люкс Клубника",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 200,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-081",
+     "nutrition": {
+      "kcal": 318.0,
+      "protein": 6.0,
+      "fat": 7.0,
+      "carbs": 58.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g67",
+   "name": "Айс Де Люкс Черника",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 199,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-082",
+     "nutrition": {
+      "kcal": 308.0,
+      "protein": 6.0,
+      "fat": 7.0,
+      "carbs": 56.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g68",
+   "name": "Айс Де Люкс Шоколад",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 201,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-083",
+     "nutrition": {
+      "kcal": 371.0,
+      "protein": 7.0,
+      "fat": 11.0,
+      "carbs": 60.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g69",
+   "name": "Вафельный рожок",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 98,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-084",
+     "nutrition": {
+      "kcal": 164.0,
+      "protein": 4.0,
+      "fat": 4.0,
+      "carbs": 29.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g70",
+   "name": "Мороженое Карамель",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 175,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-085",
+     "nutrition": {
+      "kcal": 312.0,
+      "protein": 5.0,
+      "fat": 7.0,
+      "carbs": 58.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g71",
+   "name": "Мороженое Клубника",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 172,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-086",
+     "nutrition": {
+      "kcal": 256.0,
+      "protein": 5.0,
+      "fat": 5.0,
+      "carbs": 48.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g72",
+   "name": "Мороженое Маракуйя с косточкой",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 173,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-087",
+     "nutrition": {
+      "kcal": 260.0,
+      "protein": 5.0,
+      "fat": 5.0,
+      "carbs": 50.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g73",
+   "name": "Мороженое Шоколад",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 173,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-088",
+     "nutrition": {
+      "kcal": 308.0,
+      "protein": 6.0,
+      "fat": 9.0,
+      "carbs": 49.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g74",
+   "name": "Коктейль ванильный",
+   "group": "Коктейли",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 500,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-089",
+     "nutrition": {
+      "kcal": 380.0,
+      "protein": 9.0,
+      "fat": 8.0,
+      "carbs": 69.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-090",
+     "nutrition": {
+      "kcal": 229.0,
+      "protein": 5.0,
+      "fat": 5.0,
+      "carbs": 42.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-091",
+     "nutrition": {
+      "kcal": 303.0,
+      "protein": 7.0,
+      "fat": 6.0,
+      "carbs": 55.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g75",
+   "name": "Коктейль клубничный",
+   "group": "Коктейли",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 500,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-092",
+     "nutrition": {
+      "kcal": 387.0,
+      "protein": 9.0,
+      "fat": 8.0,
+      "carbs": 71.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-093",
+     "nutrition": {
+      "kcal": 232.0,
+      "protein": 6.0,
+      "fat": 5.0,
+      "carbs": 42.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-094",
+     "nutrition": {
+      "kcal": 309.0,
+      "protein": 7.0,
+      "fat": 6.0,
+      "carbs": 57.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g76",
+   "name": "Коктейль шоколадный",
+   "group": "Коктейли",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 500,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-095",
+     "nutrition": {
+      "kcal": 384.0,
+      "protein": 10.0,
+      "fat": 8.0,
+      "carbs": 68.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-096",
+     "nutrition": {
+      "kcal": 231.0,
+      "protein": 6.0,
+      "fat": 5.0,
+      "carbs": 41.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-097",
+     "nutrition": {
+      "kcal": 305.0,
+      "protein": 8.0,
+      "fat": 6.0,
+      "carbs": 54.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g77",
+   "name": "Молочный коктейль Черешня",
+   "group": "Коктейли",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-098",
+     "nutrition": {
+      "kcal": 216.0,
+      "protein": 5.0,
+      "fat": 4.0,
+      "carbs": 39.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g78",
+   "name": "Американо",
+   "group": "Горячие напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-099",
+     "nutrition": {
+      "kcal": 14.0,
+      "protein": 1.0,
+      "fat": 0.0,
+      "carbs": 1.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 200,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-100",
+     "nutrition": {
+      "kcal": 7.0,
+      "protein": 1.0,
+      "fat": 0.0,
+      "carbs": 1.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-101",
+     "nutrition": {
+      "kcal": 10.0,
+      "protein": 1.0,
+      "fat": 0.0,
+      "carbs": 1.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g79",
+   "name": "Венский кофе",
+   "group": "Горячие напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": "коровье",
+     "size": 350,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-102",
+     "nutrition": {
+      "kcal": 177.0,
+      "protein": 2.0,
+      "fat": 17.0,
+      "carbs": 4.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "коровье",
+     "size": 250,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-103",
+     "nutrition": {
+      "kcal": 174.0,
+      "protein": 2.0,
+      "fat": 17.0,
+      "carbs": 4.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g80",
+   "name": "Горячий шоколад",
+   "group": "Горячие напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": null,
+     "milk": "коровье",
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-104",
+     "nutrition": {
+      "kcal": 345.0,
+      "protein": 9.0,
+      "fat": 20.0,
+      "carbs": 33.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g81",
+   "name": "Двойной эспрессо",
+   "group": "Горячие напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 70,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-105",
+     "nutrition": {
+      "kcal": 2.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 0.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g82",
+   "name": "Капучино",
+   "group": "Горячие напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": "коровье",
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-106",
+     "nutrition": {
+      "kcal": 132.0,
+      "protein": 7.0,
+      "fat": 7.0,
+      "carbs": 10.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "большой",
+     "milk": "коровье",
+     "size": 310,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-107",
+     "nutrition": {
+      "kcal": 130.0,
+      "protein": 7.0,
+      "fat": 8.0,
+      "carbs": 10.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": "коровье",
+     "size": 200,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-108",
+     "nutrition": {
+      "kcal": 71.0,
+      "protein": 4.0,
+      "fat": 4.0,
+      "carbs": 6.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": "коровье",
+     "size": 165,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-109",
+     "nutrition": {
+      "kcal": 75.0,
+      "protein": 4.0,
+      "fat": 4.0,
+      "carbs": 6.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "коровье",
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-110",
+     "nutrition": {
+      "kcal": 113.0,
+      "protein": 6.0,
+      "fat": 6.0,
+      "carbs": 9.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "коровье",
+     "size": 260,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-111",
+     "nutrition": {
+      "kcal": 120.0,
+      "protein": 6.0,
+      "fat": 7.0,
+      "carbs": 9.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "большой",
+     "milk": "кокосовое",
+     "size": 325,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-112",
+     "nutrition": {
+      "kcal": 76.0,
+      "protein": 4.0,
+      "fat": 3.0,
+      "carbs": 8.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": "кокосовое",
+     "size": 176,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-113",
+     "nutrition": {
+      "kcal": 42.0,
+      "protein": 2.0,
+      "fat": 2.0,
+      "carbs": 4.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "кокосовое",
+     "size": 255,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-114",
+     "nutrition": {
+      "kcal": 59.0,
+      "protein": 3.0,
+      "fat": 3.0,
+      "carbs": 6.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "большой",
+     "milk": "миндальное",
+     "size": 325,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-124",
+     "nutrition": {
+      "kcal": 57.0,
+      "protein": 1.0,
+      "fat": 3.0,
+      "carbs": 6.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": "миндальное",
+     "size": 176,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-125",
+     "nutrition": {
+      "kcal": 31.0,
+      "protein": 1.0,
+      "fat": 2.0,
+      "carbs": 3.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "миндальное",
+     "size": 255,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-126",
+     "nutrition": {
+      "kcal": 44.0,
+      "protein": 1.0,
+      "fat": 2.0,
+      "carbs": 5.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g83",
+   "name": "Латте",
+   "group": "Горячие напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": "кокосовое",
+     "size": 310,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-115",
+     "nutrition": {
+      "kcal": 72.0,
+      "protein": 4.0,
+      "fat": 3.0,
+      "carbs": 7.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "кокосовое",
+     "size": 270,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-116",
+     "nutrition": {
+      "kcal": 67.0,
+      "protein": 3.0,
+      "fat": 3.0,
+      "carbs": 7.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "большой",
+     "milk": "коровье",
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-120",
+     "nutrition": {
+      "kcal": 135.0,
+      "protein": 7.0,
+      "fat": 7.0,
+      "carbs": 11.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "большой",
+     "milk": "коровье",
+     "size": 320,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-121",
+     "nutrition": {
+      "kcal": 140.0,
+      "protein": 7.0,
+      "fat": 8.0,
+      "carbs": 10.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "коровье",
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-122",
+     "nutrition": {
+      "kcal": 122.0,
+      "protein": 6.0,
+      "fat": 7.0,
+      "carbs": 10.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "коровье",
+     "size": 275,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-123",
+     "nutrition": {
+      "kcal": 120.0,
+      "protein": 6.0,
+      "fat": 7.0,
+      "carbs": 10.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "большой",
+     "milk": "миндальное",
+     "size": 310,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-127",
+     "nutrition": {
+      "kcal": 54.0,
+      "protein": 1.0,
+      "fat": 3.0,
+      "carbs": 6.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "миндальное",
+     "size": 270,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-128",
+     "nutrition": {
+      "kcal": 50.0,
+      "protein": 1.0,
+      "fat": 3.0,
+      "carbs": 5.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g84",
+   "name": "Флэт уайт",
+   "group": "Горячие напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": "кокосовое",
+     "size": 345,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-117",
+     "nutrition": {
+      "kcal": 84.0,
+      "protein": 4.0,
+      "fat": 4.0,
+      "carbs": 9.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "кокосовое",
+     "size": 245,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-118",
+     "nutrition": {
+      "kcal": 59.0,
+      "protein": 3.0,
+      "fat": 3.0,
+      "carbs": 6.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "большой",
+     "milk": "миндальное",
+     "size": 345,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-129",
+     "nutrition": {
+      "kcal": 63.0,
+      "protein": 1.0,
+      "fat": 3.0,
+      "carbs": 7.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "миндальное",
+     "size": 245,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-130",
+     "nutrition": {
+      "kcal": 44.0,
+      "protein": 1.0,
+      "fat": 2.0,
+      "carbs": 5.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "большой",
+     "milk": "коровье",
+     "size": 350,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-133",
+     "nutrition": {
+      "kcal": 151.0,
+      "protein": 7.0,
+      "fat": 8.0,
+      "carbs": 11.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "коровье",
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-134",
+     "nutrition": {
+      "kcal": 101.0,
+      "protein": 5.0,
+      "fat": 5.0,
+      "carbs": 8.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g85",
+   "name": "Кофе глясе",
+   "group": "Горячие напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 280,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-119",
+     "nutrition": {
+      "kcal": 123.0,
+      "protein": 4.0,
+      "fat": 3.0,
+      "carbs": 20.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g86",
+   "name": "Раф",
+   "group": "Горячие напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": "коровье",
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-131",
+     "nutrition": {
+      "kcal": 316.0,
+      "protein": 8.0,
+      "fat": 24.0,
+      "carbs": 19.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": "коровье",
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-132",
+     "nutrition": {
+      "kcal": 285.0,
+      "protein": 6.0,
+      "fat": 22.0,
+      "carbs": 17.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g87",
+   "name": "Айс кофе карамель миндальный",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 194,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-135",
+     "nutrition": {
+      "kcal": 90.0,
+      "protein": 1.0,
+      "fat": 1.0,
+      "carbs": 19.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g88",
+   "name": "Айс матча",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": null,
+     "milk": "кокосовое",
+     "size": 310,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-136",
+     "nutrition": {
+      "kcal": 334.0,
+      "protein": 9.0,
+      "fat": 20.0,
+      "carbs": 29.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g89",
+   "name": "Бамбл кофе",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 294,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-137",
+     "nutrition": {
+      "kcal": 162.0,
+      "protein": 2.0,
+      "fat": 2.0,
+      "carbs": 34.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g90",
+   "name": "Добрый Апельсин",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 500,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-138",
+     "nutrition": {
+      "kcal": 95.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 23.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 250,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-139",
+     "nutrition": {
+      "kcal": 48.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 12.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-140",
+     "nutrition": {
+      "kcal": 76.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 18.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g91",
+   "name": "Добрый Кола",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 500,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-141",
+     "nutrition": {
+      "kcal": 212.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 53.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 250,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-142",
+     "nutrition": {
+      "kcal": 106.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 27.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-143",
+     "nutrition": {
+      "kcal": 170.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 42.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g92",
+   "name": "Добрый Кола без сахара",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 500,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-144",
+     "nutrition": {
+      "kcal": 1.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 1.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-145",
+     "nutrition": {
+      "kcal": 1.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 0.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g93",
+   "name": "Добрый Лимон-Лайм",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 500,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-146",
+     "nutrition": {
+      "kcal": 95.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 23.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 250,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-147",
+     "nutrition": {
+      "kcal": 47.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 12.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-148",
+     "nutrition": {
+      "kcal": 76.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 18.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g94",
+   "name": "Липтон Зеленый",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 500,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-149",
+     "nutrition": {
+      "kcal": 134.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 34.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 250,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-150",
+     "nutrition": {
+      "kcal": 67.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 17.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-151",
+     "nutrition": {
+      "kcal": 107.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 27.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g95",
+   "name": "Липтон Лимон",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 500,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-152",
+     "nutrition": {
+      "kcal": 134.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 34.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 250,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-153",
+     "nutrition": {
+      "kcal": 67.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 17.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-154",
+     "nutrition": {
+      "kcal": 107.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 27.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g96",
+   "name": "Физз Черноголовка Вишня",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 500,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-155",
+     "nutrition": {
+      "kcal": 225.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 55.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 250,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-156",
+     "nutrition": {
+      "kcal": 113.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 28.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-157",
+     "nutrition": {
+      "kcal": 180.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 44.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g97",
+   "name": "Флоат апельсиновый",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 294,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-158",
+     "nutrition": {
+      "kcal": 209.0,
+      "protein": 5.0,
+      "fat": 5.0,
+      "carbs": 37.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g98",
+   "name": "Электрический лимонад",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-159",
+     "nutrition": {
+      "kcal": 94.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 24.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g99",
+   "name": "Эспрессо-тоник Гранат",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 344,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-160",
+     "nutrition": {
+      "kcal": 107.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 26.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g100",
+   "name": "Яблочный сок",
+   "group": "Холодные напитки",
+   "role": "drink",
+   "kind": "drink",
+   "variants": [
+    {
+     "label": "большой",
+     "milk": null,
+     "size": 500,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-161",
+     "nutrition": {
+      "kcal": 240.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 57.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "маленький",
+     "milk": null,
+     "size": 300,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-162",
+     "nutrition": {
+      "kcal": 144.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 34.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    },
+    {
+     "label": "средний",
+     "milk": null,
+     "size": 400,
+     "unit": "ml",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-163",
+     "nutrition": {
+      "kcal": 192.0,
+      "protein": 0.0,
+      "fat": 0.0,
+      "carbs": 45.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Для напитка 1 мл считается как 1 г"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g101",
+   "name": "Блины",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 110,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-164",
+     "nutrition": {
+      "kcal": 207.0,
+      "protein": 8.3,
+      "fat": 6.6,
+      "carbs": 29.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g102",
+   "name": "Сырники",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 120,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-165",
+     "nutrition": {
+      "kcal": 221.0,
+      "protein": 18.0,
+      "fat": 2.6,
+      "carbs": 31.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g103",
+   "name": "Маффин с яйцом и сыром",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 116,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-166",
+     "nutrition": {
+      "kcal": 289.0,
+      "protein": 16.0,
+      "fat": 13.0,
+      "carbs": 26.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g104",
+   "name": "Омлет",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 149,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-167",
+     "nutrition": {
+      "kcal": 292.0,
+      "protein": 17.0,
+      "fat": 13.0,
+      "carbs": 26.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g105",
+   "name": "Маффин с яйцом и свиной котлетой",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 161,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-168",
+     "nutrition": {
+      "kcal": 434.0,
+      "protein": 25.0,
+      "fat": 25.0,
+      "carbs": 26.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g106",
+   "name": "Утренний Ролл",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 225,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-169",
+     "nutrition": {
+      "kcal": 550.0,
+      "protein": 25.0,
+      "fat": 29.0,
+      "carbs": 46.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g107",
+   "name": "Пирожок с вишнёвой начинкой",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 80,
+     "unit": "g",
+     "price": null,
+     "status": "secondary",
+     "productId": "vit-170",
+     "nutrition": {
+      "kcal": 290.0,
+      "protein": 2.4,
+      "fat": 12.0,
+      "carbs": 43.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": []
+    }
+   ]
+  },
+  {
+   "id": "vit-g108",
+   "name": "Соус Сырный",
+   "group": "Соусы",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 25,
+     "unit": "ml",
+     "price": null,
+     "status": "estimate",
+     "productId": null,
+     "nutrition": null,
+     "alt": null,
+     "kcalRange": [
+      90.0,
+      92.2
+     ],
+     "notes": [
+      "Оценка: на порцию пересчитано из данных на 100 г, вес порции не подтверждён",
+      "Пересчёт мл в граммы не подтверждён"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g109",
+   "name": "Соус 1000 островов",
+   "group": "Соусы",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 25,
+     "unit": "ml",
+     "price": null,
+     "status": "estimate",
+     "productId": null,
+     "nutrition": null,
+     "alt": null,
+     "kcalRange": [
+      77.5,
+      77.5
+     ],
+     "notes": [
+      "Оценка: на порцию пересчитано из данных на 100 г, вес порции не подтверждён",
+      "Пересчёт мл в граммы не подтверждён"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g110",
+   "name": "Соус Горчичный",
+   "group": "Соусы",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 25,
+     "unit": "ml",
+     "price": null,
+     "status": "estimate",
+     "productId": null,
+     "nutrition": null,
+     "alt": null,
+     "kcalRange": [
+      53.8,
+      53.8
+     ],
+     "notes": [
+      "Оценка: на порцию пересчитано из данных на 100 г, вес порции не подтверждён",
+      "Пересчёт мл в граммы не подтверждён"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g111",
+   "name": "Соус Сладкий Чили",
+   "group": "Соусы",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 25,
+     "unit": "ml",
+     "price": null,
+     "status": "estimate",
+     "productId": null,
+     "nutrition": null,
+     "alt": null,
+     "kcalRange": [
+      42.5,
+      42.5
+     ],
+     "notes": [
+      "Оценка: на порцию пересчитано из данных на 100 г, вес порции не подтверждён",
+      "Пересчёт мл в граммы не подтверждён"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g112",
+   "name": "Соус Кисло-сладкий",
+   "group": "Соусы",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 25,
+     "unit": "ml",
+     "price": null,
+     "status": "estimate",
+     "productId": null,
+     "nutrition": null,
+     "alt": null,
+     "kcalRange": [
+      40.0,
+      42.5
+     ],
+     "notes": [
+      "Оценка: на порцию пересчитано из данных на 100 г, вес порции не подтверждён",
+      "Пересчёт мл в граммы не подтверждён"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "vit-g113",
+   "name": "Соус Барбекю",
+   "group": "Соусы",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 25,
+     "unit": "ml",
+     "price": null,
+     "status": "estimate",
+     "productId": null,
+     "nutrition": null,
+     "alt": null,
+     "kcalRange": [
+      40.0,
+      40.0
+     ],
+     "notes": [
+      "Оценка: на порцию пересчитано из данных на 100 г, вес порции не подтверждён",
+      "Пересчёт мл в граммы не подтверждён"
+     ]
+    }
+   ]
+  }
+ ]
+}
