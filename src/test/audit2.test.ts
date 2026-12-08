@@ -1,4 +1,5 @@
 // Второй этап аудита: тесты на поведение, найденное при проверке.
+import { compositionKnown } from '../domain/allergens';
 import { describe, expect, it } from 'vitest';
 import { goalReview } from '../domain/progress';
 import { addDays } from '../domain/dates';
@@ -107,14 +108,11 @@ describe('Аллергены: неизвестный состав не выда�
       expect(['contains', 'likely'], `${p.name} → ${a}`).toContain(allergyVerdict(p, [a]).verdict);
     }
   });
-  it('без подтверждённого состава — «safe-unknown», а в подборе явное предупреждение с названием аллергии', () => {
+  it('без подтверждённого состава — «safe-unknown»; в подбор при аллергии такие продукты не попадают (Аудит 02)', () => {
     const ctx = testCtx(testData({ profile: testProfile({ allergies: ['арахис'] }) }));
     const r = generateVariants(ctx, { situation: 'lunch' });
     expect(r.variants.length).toBeGreaterThan(0);
-    for (const v of r.variants) {
-      const unknown = v.items.some((i) => !ctx.products.find((p) => p.id === i.productId)!.allergensKnown);
-      if (unknown) expect(v.warnings[0]).toMatch(/арахис.*безопасность не гарантирована/);
-    }
+    for (const v of r.variants) for (const i of v.items) expect(compositionKnown(ctx.products.find((p) => p.id === i.productId)!)).toBe(true);
   });
   it('блюдо заведения никогда не помечается безопасным при аллергии', () => {
     expect(venueAllergyNote('Американо', 'Горячие напитки', ['молоко'])).toMatch(/не гарантирована/);

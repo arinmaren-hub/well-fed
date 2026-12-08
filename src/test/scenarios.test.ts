@@ -1,4 +1,5 @@
 // Пользовательские сценарии из технического задания (раздел 22).
+import { compositionKnown } from '../domain/allergens';
 import { describe, expect, it } from 'vitest';
 import { buy, buyAndEat, logCombo, logEaten, markSkipped, quickEstimate } from '../app/actions';
 import { allStores } from '../data/catalog';
@@ -266,10 +267,9 @@ describe('Безопасность и предпочтения', () => {
       const p = find(i.productId);
       expect(p.allergens.some((a) => /глютен|молоко/.test(a))).toBe(false);
     }
-    // предупреждение нужно, только если состав хотя бы одного продукта неизвестен
-    const unknown = combos.filter((c) => c.items.some((i) => !find(i.productId).allergensKnown));
-    expect(unknown.length).toBeGreaterThan(0);
-    expect(unknown.every((c) => c.warnings.length > 0)).toBe(true);
+    // Аудит 02: при аллергии продукты с неподтверждённым составом не рекомендуются вовсе
+    expect(combos.length).toBeGreaterThan(0);
+    expect(combos.every((c) => c.items.every((i) => compositionKnown(find(i.productId))))).toBe(true);
   });
   it('«не люблю» полностью исключает продукт', () => {
     const d = testData();

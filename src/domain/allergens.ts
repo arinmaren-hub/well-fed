@@ -37,13 +37,25 @@ export function productAllergens(p: Product): { declared: Set<string>; inferred:
   return { declared, inferred };
 }
 
+/**
+ * Цельный свежий продукт из одного ингредиента (банан, огурец, голубика): его состав — он сам.
+ * Всё приготовленное, смешанное или с добавками сюда не входит.
+ */
+const PRODUCE_CATS = new Set(['Фрукты и ягоды', 'Овощи']);
+const PROCESSED = / с |,? ?со |соус|салат|запеч|запечён|жарен|туш[её]н|фарширов|микс|рагу|закуск|гриль|на пару|маринов|квашен|мочён|по-|уже готово|считаем калории|бренд-шеф|чимичурри|боул|сушен|вялен|цукат|глазир|в шоколад/i;
+export function isWholeProduce(p: Product): boolean {
+  return PRODUCE_CATS.has(p.category) && !PROCESSED.test(` ${p.name} `);
+}
+/** Состав подтверждён: аллергены сняты с карточки или продукт — цельный свежий овощ/фрукт. */
+export const compositionKnown = (p: Product) => !!p.allergensKnown || isWholeProduce(p);
+
 export type AllergyVerdict = 'safe-unknown' | 'contains' | 'likely' | 'none';
 
 /**
  * Проверка продукта на аллергены пользователя.
  * - contains — аллерген заявлен: продукт исключается;
  * - likely — аллерген вероятен по названию: продукт исключается;
- * - safe-unknown — аллерген не заявлен, но полный состав не подтверждён: показываем с предупреждением;
+ * - safe-unknown — аллерген не заявлен, но полный состав не подтверждён: в подборки не попадает (Аудит 02), в магазине — с предупреждением;
  * - none — у пользователя нет аллергий.
  */
 export function allergyVerdict(p: Product, userAllergies: string[]): { verdict: AllergyVerdict; hits: string[] } {
@@ -54,6 +66,6 @@ export function allergyVerdict(p: Product, userAllergies: string[]): { verdict: 
   if (hitsD.length) return { verdict: 'contains', hits: hitsD };
   const hitsI = ua.filter((a) => inferred.has(a));
   if (hitsI.length) return { verdict: 'likely', hits: hitsI };
-  if (!p.allergensKnown) return { verdict: 'safe-unknown', hits: [] };
+  if (!compositionKnown(p)) return { verdict: 'safe-unknown', hits: [] };
   return { verdict: 'none', hits: [] };
 }

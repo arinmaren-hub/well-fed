@@ -1,4 +1,5 @@
 import { comboHabits, comboKey } from './habits';
+import { learnedPortions, mealCompatible, servingOptions } from './courses';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
 // Локальный алгоритм рекомендаций Well Fed.
 // Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
@@ -81,10 +82,11 @@ const DIET_RULES: Record<string, RegExp> = {
   'без алкоголя': /вино|пиво|коктейл/i,
 };
 
-/** В пост белка из разрешённых продуктов меньше — не гонимся за полной нормой, иначе подбор упирается в 1–2 блюда. */
+/** В строгий пост белка из разрешённых продуктов меньше — не гонимся за полной нормой, иначе подбор упирается в 1–2 блюда. */
 export function fastingProteinFactor(profile: Profile): number {
   if (profile.diet.includes('пост')) return 0.6;
-  if (profile.diet.includes('пост, рыба можно')) return 0.8;
+  // С рыбой и морепродуктами полной нормы белка достичь можно (Аудит 02, P05): не занижаем цель
+  if (profile.diet.includes('пост, рыба можно')) return 1;
   return 1;
 }
 export function isFasting(profile: Profile): boolean {
@@ -107,6 +109,8 @@ function fastingOk(p: Product, fishAllowed: boolean): boolean {
 export interface SafetyResult {
   ok: boolean;
   warning?: string;
+  /** Исключено только потому, что состав не подтверждён (при аллергии). */
+  unknownComposition?: boolean;
 }
 
 const safetyCache = new WeakMap<Profile, WeakMap<Preferences, WeakMap<Product, SafetyResult>>>();
@@ -129,8 +133,9 @@ function safetyRaw(p: Product, profile: Profile, prefs: Preferences): SafetyResu
   }
   const v = allergyVerdict(p, profile.allergies);
   if (v.verdict === 'contains' || v.verdict === 'likely') return { ok: false };
-  if (v.verdict === 'safe-unknown')
-    return { ok: true, warning: `Состав не подтверждён: при аллергии (${profile.allergies.join(', ')}) безопасность не гарантирована. Проверь состав на упаковке или у продавца.` };
+  // Аудит 02 (P0): при аллергии продукт с неподтверждённым составом не рекомендуем.
+  // Совпадение по названию не доказывает отсутствие аллергена, поэтому «не нашли слово» ≠ «безопасно».
+  if (v.verdict === 'safe-unknown') return { ok: false, unknownComposition: true };
   return { ok: true };
 }
 
@@ -147,23 +152,7 @@ export function canHeat(profile: Profile) {
 
 // ---------- порции ----------
 
-function portionOptions(p: Product): number[] {
-  const w = p.packageWeight;
-  const opts = [w];
-  if (p.portionable && w >= 250) opts.push(w / 2);
-  if ((p.role === 'side' || p.role === 'veg') && p.portionable && w >= 300) opts.push(w / 2);
-  // Орехи и семечки — горсть (около 30 г), а не целая пачка
-  if (/орех|миндал|кешью|фундук|семечк/i.test(p.name)) return [30];
-  // Рыба холодного копчения и слабосолёная — закуска, около 80 г, а не вся упаковка
-  if (/балык|холодного копчения|слабосол|малосол|вялен/i.test(p.name) && w > 80) return [80];
-  // Сыр к перекусу или завтраку — около 40 г, а не вся нарезка (150 г это ~500 ккал)
-  if (/сыр(?!ник|ок|ки)|моцарелл|бри\b|камамбер/i.test(p.name) && !/творож|плавлен/i.test(p.name) && (p.role === 'snack' || p.role === 'dairy') && w > 60) return [40];
-  // Фрукты на развес (мандарины 1 кг) — одна порция около 200 г
-  if (p.role === 'fruit' && w > 300) return [200];
-  // Большие салаты и закуски (500 г) — не больше ~250 г за раз
-  if ((p.role === 'veg' || p.role === 'salad' || p.role === 'snack') && w > 350) return [...new Set([Math.round(w / 2), 250].filter((g) => g <= 300))];
-  return [...new Set(opts.map((g) => Math.round(g)))];
-}
+// Порции: src/recommend/courses.ts servingOptions() — по виду продукта и выученной порции, а не по весу пачки.
 
 // ---------- совместимость ----------
 
@@ -242,7 +231,7 @@ export function situationMeal(s: Situation, hour: number): MealType {
 
 function templatesFor(s: Situation, meal: MealType): Template[] {
   if (s === 'sweet') return [['dessert'], ['dessert', 'dairy'], ['breakfast'], ['dairy', 'fruit'], ['fruit']];
-  if (s === 'hungry' && meal !== 'snack') return [...TEMPLATES[meal], ['meal', 'dairy'], ['main', 'side', 'veg']];
+  if (s === 'hungry' && meal !== 'snack') return [...TEMPLATES[meal], ['soup', 'main'], ['main', 'side', 'veg']];
   return TEMPLATES[meal];
 }
 
@@ -260,6 +249,8 @@ export interface ScoreInput {
   venueMode?: boolean;
   /** Привычные сочетания (ключи наборов продуктов) */
   usualCombos?: Set<string>;
+  /** Выученные порции: медиана съеденного по продукту */
+  learned?: Map<string, number>;
 }
 
 function fridgeExpiringSoon(f: FridgeItem, today: string) {
@@ -273,6 +264,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   if (products.some((p) => !p)) return null;
   if (!compatible(products)) return null;
   if (products.some(isSweetDish) && products.some((p) => SAVORY_ROLES.includes(p.role))) return null;
+  // Аудит 02: кулинарная совместимость (сладкое/солёное, основное + гарнир, без йогурта и фруктов к основному)
+  if (!mealCompatible(products, input.meal)) return null;
   // Завтрак с овощами — только солёный (фриттата, омлет, сосиски) и только лёгкие овощи, без винегретов
   if (input.meal === 'breakfast' && products.some((p) => p.role === 'veg')) {
     if (products.some((p) => p.role === 'veg' && !/помидор|черри|огур|овощ/i.test(p.name))) return null;
@@ -285,7 +278,9 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
 
   // 4. Калорийность — диапазон ±15 % без штрафа
   const d = Math.abs(totals.kcal - kcalTarget) / kcalTarget;
-  score += d <= 0.15 ? 30 : Math.max(-30, 30 - (d - 0.15) * 120);
+  // Аудит 02: штраф растёт и дальше (раньше упирался в −30 уже при +65 %, и огромный ужин мог победить за счёт прочих баллов).
+  // Это не потолок: сытный вариант по-прежнему возможен, при «очень голоден» цель уже увеличена.
+  score += d <= 0.15 ? 30 : Math.max(-90, 30 - (d - 0.15) * 120);
 
   // 5. Белок
   const pr = totals.protein / Math.max(1, proteinTarget);
@@ -348,6 +343,14 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     warnings.push('Блюдо обычно едят тёплым, а оборудования для разогрева в настройках нет.');
   }
   score += ctx.prefs.hotPreference * (hot ? 3 : -3);
+
+  // Привычная порция: человек обычно ест столько — предпочитаем её
+  if (input.learned) for (const it of items) {
+    const lg = input.learned.get(it.productId);
+    if (lg == null) continue;
+    if (lg === it.grams) score += 8;
+    else if (it.grams > lg * 1.3) score -= 6; // обычно столько не съедает
+  }
 
   // 10. Удобство: меньше позиций — проще купить
   score -= (products.length - 1) * 2;
@@ -448,7 +451,8 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
   const fridgeIds = fridgeMap(ctx.fridge, ctx.today);
   const recent = recentProductIds(ctx.diary, ctx.today, 5);
   const usualCombos = new Set(comboHabits(ctx.diary, ctx.today).map((h) => comboKey(h.keys)));
-  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos };
+  const learned = learnedPortions(ctx.diary, ctx.today);
+  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos, learned };
 
   const out: Combo[] = [];
   const seen = new Set<string>();
@@ -473,7 +477,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
       }
       for (const p of trimmed[i]) {
         if (used.has(p.id)) continue;
-        for (const g of portionOptions(p)) {
+        for (const g of servingOptions(p, learned.get(p.id), opts.situation === 'hungry')) {
           used.add(p.id);
           walk(i + 1, [...acc, { productId: p.id, grams: g }], used);
           used.delete(p.id);
@@ -545,7 +549,9 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
   variants.sort((a, b) => a.kcal - b.kcal);
   const names: Tier[] = variants.length === 3 ? ['light', 'balanced', 'hearty'] : variants.length === 2 ? ['light', 'balanced'] : ['balanced'];
   variants.forEach((v, i) => (v.tier = names[i]));
-  if (!variants.length) note = 'Не получилось подобрать подходящую комбинацию с учётом ограничений. Попробуй другую ситуацию или добавь свои продукты в каталог.';
+  if (!variants.length) note = ctx.profile.allergies.length
+    ? 'Не нашла подходящих блюд с подтверждённым составом. При аллергии блюда с неизвестным составом не предлагаю: их можно выбрать вручную, проверив упаковку.'
+    : 'Не получилось подобрать подходящую комбинацию с учётом ограничений. Попробуй другую ситуацию или добавь свои продукты в каталог.';
   return { variants, note };
 }
 

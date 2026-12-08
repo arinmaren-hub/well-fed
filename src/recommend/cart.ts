@@ -84,7 +84,8 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
 
   for (const p of products) {
     const s = safety(p, ctx.profile, ctx.prefs);
-    if (!s.ok) warnings.push(`${short(p)}: не подходит под твои ограничения (аллергены, исключения или нелюбимые продукты).`);
+    if (s.unknownComposition) warnings.push(`${short(p)}: состав не подтверждён, при аллергии (${ctx.profile.allergies.join(', ')}) безопасность не гарантирована. Проверь упаковку.`);
+    else if (!s.ok) warnings.push(`${short(p)}: не подходит под твои ограничения (аллергены, исключения или нелюбимые продукты).`);
     else if (s.warning && ctx.profile.allergies.length) warnings.push(`${short(p)}: ${s.warning}`);
     if (p.serve === 'hot' && !canHeat(ctx.profile)) warnings.push(`${short(p)} обычно едят тёплым: в настройках нет оборудования для разогрева.`);
   }
@@ -119,7 +120,8 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
         ? `На ${n} дн. это примерно ${Math.round(totals.kcal / n)} ккал и ${Math.round(totals.protein / n)} г белка в день.`
         : `Корзина покрывает около ${Math.round(kcalPct * 100)}% нужной калорийности ${when} и ${Math.round(protPct * 100)}% белка.`;
     // «Ничего не докупать» — только если хватает подтверждённых запасов, без учёта корзины
-    if (stock.items && stockPct >= 0.9 && (protTarget ? stock.protein / protTarget : 1) >= 0.8) {
+    const enough = stock.items > 0 && stockPct >= 0.9 && (protTarget ? stock.protein / protTarget : 1) >= 0.8;
+    if (enough) {
       summary = `${scenario === 'day' ? 'Давай сегодня ничего не докупать' : `Давай ${when} ничего не докупать`}: дома хватает (≈ ${Math.round(stock.kcal)} ккал, ${Math.round(stock.protein)} г белка).` + (lines.length ? ' Корзина будет сверх нужного, её можно оставить на потом.' : '');
     } else if (kcalPct < 0.75) {
       if (stock.items && stockPct >= 0.6) summary += ' У тебя уже почти всё есть, не хватает одного приёма пищи.';
@@ -137,7 +139,8 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
       summary += scenario === 'day' ? ' Это больше, чем нужно на сегодня: часть можно оставить на завтра, отметив «Оставить на потом».' : ' Запас с избытком: часть можно не брать.';
     }
     // Белок при явном планировании: только основные блюда, без молочных «добивок»
-    if (protPct < 0.8 && kcalPct >= 0.75) {
+    // Аудит 02: при достаточных запасах никаких предложений докупить (ни блюда, ни белка)
+    if (!enough && protPct < 0.8 && kcalPct >= 0.75) {
       const pool = candidates(ctx, ['main', 'meal'], 'lunch', inCart)
         .sort((a, b) => protOf(b, b.packageWeight) / kcalOf(b, b.packageWeight) - protOf(a, a.packageWeight) / kcalOf(a, a.packageWeight))
         .slice(0, 1);

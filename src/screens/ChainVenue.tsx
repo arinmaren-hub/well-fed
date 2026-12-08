@@ -162,7 +162,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
       {help && suggestions && (
         <>
           <p className="tiny muted" style={{ margin: 0 }}>По плану на {MEAL_LABEL[meal].toLowerCase()} сейчас ≈ {r0(target.kcal)} ккал и {r0(target.protein)} г белка.</p>
-          {allergies.length > 0 && <p className="note" style={{ margin: 0 }}>Блюда с аллергенами по названию исключены, но полный состав блюд заведения неизвестен: при аллергии ({allergies.join(', ')}) безопасность не гарантирована. Уточни у персонала.</p>}
+          {allergies.length > 0 && <p className="note" style={{ margin: 0 }}>Полный состав блюд заведения неизвестен, поэтому при аллергии ({allergies.join(', ')}) я их в подборку не включаю. Выбрать блюдо можно в меню ниже, уточнив состав у персонала.</p>}
           {suggestions.orders.map(({ lines: ls, variant: v }, idx) => {
             const li = ls.map((l) => lineInfo(venue, l)!);
             const t = totals(li);

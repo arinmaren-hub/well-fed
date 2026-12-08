@@ -36,7 +36,8 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
   let bestScore = -Infinity;
   for (const c of combos) {
     const rep = c.items.reduce((s, i) => s + (usedCount.get(i.productId) ?? 0), 0);
-    const s = c.score - rep * 14;
+    // Аудит 02: недобор белка в приёме плана штрафуется явно — иначе к концу дня белка не хватает (пост с рыбой)
+    const s = c.score - rep * 14 - Math.max(0, protein - c.protein) * 1.5;
     if (s > bestScore) { bestScore = s; best = c; }
   }
   return { meal, items: best.items };
@@ -80,7 +81,7 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
       const target = ctx.profile.calorieTarget;
       const protMin = ctx.profile.proteinMin * fastingProteinFactor(ctx.profile);
       let t = mealsTotals(ctx, meals);
-      for (let tries = 0; tries < 2 && (t.kcal < target * 0.9 || t.protein < protMin * 0.9); tries++) {
+      for (let tries = 0; tries < 2 && (t.kcal < target * 0.9 || t.protein < protMin); tries++) {
         const used = new Set(meals.flatMap((m) => m.items.map((i) => i.productId)));
         const extra = buildMeal(dayCtx, 'snack', Math.max(120, target - t.kcal), Math.max(8, protMin - t.protein), usedCount, used, d * 31 + 17 + tries);
         if (!extra) break;
