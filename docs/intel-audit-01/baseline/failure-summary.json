@@ -1,0 +1,1397 @@
+[
+ {
+  "check": "beverage-only-venue-tips",
+  "dimension": "1 Intent",
+  "fail": 433,
+  "total": 433,
+  "rate": 100,
+  "severity": {
+   "critical": 433
+  },
+  "personas": {
+   "P01-target": 148,
+   "P02-milk-allergy": 47,
+   "P03-seafood-allergy": 44,
+   "P07-night-shift": 34,
+   "P08-gym-protein": 46,
+   "P09-sweet-tooth": 34,
+   "P10-sporadic-traveler": 36,
+   "P11-multi-allergy": 44
+  },
+  "distinctActual": 2,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 0,
+    "date": "2027-01-04",
+    "time": "15:24",
+    "input": {
+     "venue": "vkusnoitochka",
+     "tray": [
+      "Американо"
+     ],
+     "meal": "lunch"
+    },
+    "expected": "К одному напитку ничего не предлагается",
+    "actual": "Подсказки добавить: Куриная грудка, Сырники",
+    "source": "venueCombo.ts comboTips() п. 5 «Белка мало»",
+    "fix": "Не показывать белковые и овощные дополнения, если в подносе только напитки (intent beverage_only)",
+    "severity": "critical"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 1,
+    "date": "2027-01-05",
+    "time": "15:58",
+    "input": {
+     "venue": "karavaevy",
+     "tray": [
+      "Айс латте"
+     ],
+     "meal": "lunch"
+    },
+    "expected": "К одному напитку ничего не предлагается",
+    "actual": "Подсказки добавить: Филе куриное су-вид, Лосось слабосолёный",
+    "source": "venueCombo.ts comboTips() п. 5 «Белка мало»",
+    "fix": "Не показывать белковые и овощные дополнения, если в подносе только напитки (intent beverage_only)",
+    "severity": "critical"
+   }
+  ]
+ },
+ {
+  "check": "dessert-request-served",
+  "dimension": "1 Intent",
+  "fail": 90,
+  "total": 935,
+  "rate": 9.63,
+  "severity": {
+   "medium": 90
+  },
+  "personas": {
+   "P01-target": 4,
+   "P02-milk-allergy": 10,
+   "P03-seafood-allergy": 10,
+   "P04-vegetarian": 16,
+   "P06-no-heating": 4,
+   "P07-night-shift": 4,
+   "P08-gym-protein": 7,
+   "P09-sweet-tooth": 24,
+   "P10-sporadic-traveler": 2,
+   "P12-older-small-appetite": 9
+  },
+  "distinctActual": 7,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 115,
+    "date": "2027-04-29",
+    "time": "17:44",
+    "input": {
+     "request": "whatToEat:sweet",
+     "meal": "snack",
+     "items": [
+      "av-255380 Блинчики с мясом, «Уже готово», 2 шт., 160 г 160"
+     ]
+    },
+    "expected": "На «Хочу сладкого» есть сладкое",
+    "actual": "Блинчики с мясом, «Уже готово», 2 шт., 160 г",
+    "source": "engine.ts templatesFor(\"sweet\")",
+    "fix": "",
+    "severity": "medium"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 119,
+    "date": "2027-05-03",
+    "time": "18:55",
+    "input": {
+     "request": "whatToEat:sweet",
+     "meal": "snack",
+     "items": [
+      "av-255385 Блинчики с варёной сгущёнкой, «Уже Готово», 140 г 140"
+     ]
+    },
+    "expected": "На «Хочу сладкого» есть сладкое",
+    "actual": "Блинчики с варёной сгущёнкой, «Уже Готово», 140 г",
+    "source": "engine.ts templatesFor(\"sweet\")",
+    "fix": "",
+    "severity": "medium"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 2,
+    "day": 79,
+    "date": "2027-03-24",
+    "time": "17:21",
+    "input": {
+     "request": "whatToEat:sweet",
+     "meal": "snack",
+     "items": [
+      "av-255362 Блинчики с сёмгой, «Уже Готово», 3 шт., 140 г 140"
+     ]
+    },
+    "expected": "На «Хочу сладкого» есть сладкое",
+    "actual": "Блинчики с сёмгой, «Уже Готово», 3 шт., 140 г",
+    "source": "engine.ts templatesFor(\"sweet\")",
+    "fix": "",
+    "severity": "medium"
+   }
+  ]
+ },
+ {
+  "check": "fast-not-from-noise",
+  "dimension": "11 Goal adaptation",
+  "fail": 1,
+  "total": 14,
+  "rate": 7.14,
+  "severity": {
+   "medium": 1
+  },
+  "personas": {
+   "P03-seafood-allergy": 1
+  },
+  "distinctActual": 1,
+  "examples": [
+   {
+    "persona": "P03-seafood-allergy",
+    "seed": 1,
+    "day": 42,
+    "date": "2027-02-15",
+    "time": "10:00",
+    "input": {
+     "last": 87.6,
+     "avg": 90.13333333333333
+    },
+    "expected": "Сигнал от тренда, не от одного взвешивания",
+    "actual": "fast",
+    "source": "progress.ts goalReview()",
+    "fix": "",
+    "severity": "medium"
+   }
+  ]
+ },
+ {
+  "check": "snack-size",
+  "dimension": "2 No upselling",
+  "fail": 395,
+  "total": 6226,
+  "rate": 6.34,
+  "severity": {
+   "low": 395
+  },
+  "personas": {
+   "P01-target": 55,
+   "P02-milk-allergy": 7,
+   "P03-seafood-allergy": 49,
+   "P04-vegetarian": 7,
+   "P05-fasting-fish": 17,
+   "P06-no-heating": 7,
+   "P08-gym-protein": 50,
+   "P09-sweet-tooth": 3,
+   "P10-sporadic-traveler": 136,
+   "P11-multi-allergy": 4,
+   "P12-older-small-appetite": 60
+  },
+  "distinctActual": 66,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 8,
+    "date": "2027-01-12",
+    "time": "18:36",
+    "input": {
+     "request": "whatToEat:snack",
+     "meal": "snack",
+     "items": [
+      "av-1003196 Сыр твёрдый Эдам 45%, нарезка, «Золото Европы», 125 г 125",
+      "av-230700 Голубика, «Просто Азбука», 300 г 150"
+     ]
+    },
+    "expected": "Перекус не превращается в полноценный приём пищи",
+    "actual": "456 ккал",
+    "source": "engine.ts",
+    "fix": "",
+    "severity": "low"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 8,
+    "date": "2027-01-12",
+    "time": "18:36",
+    "input": {
+     "request": "whatToEat:snack",
+     "meal": "snack",
+     "items": [
+      "av-1003196 Сыр твёрдый Эдам 45%, нарезка, «Золото Европы», 125 г 125",
+      "gen-mandarin Мандарины (около 3 шт.) 250"
+     ]
+    },
+    "expected": "Перекус не превращается в полноценный приём пищи",
+    "actual": "495 ккал",
+    "source": "engine.ts",
+    "fix": "",
+    "severity": "low"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 30,
+    "date": "2027-02-03",
+    "time": "17:02",
+    "input": {
+     "request": "whatToEat:snack",
+     "meal": "snack",
+     "items": [
+      "av-1003196 Сыр твёрдый Эдам 45%, нарезка, «Золото Европы», 125 г 125",
+      "gen-banana Банан, 1 шт. (около 120 г) 120"
+     ]
+    },
+    "expected": "Перекус не превращается в полноценный приём пищи",
+    "actual": "515 ккал",
+    "source": "engine.ts",
+    "fix": "",
+    "severity": "low"
+   }
+  ]
+ },
+ {
+  "check": "unsolicited-dessert",
+  "dimension": "2 No upselling",
+  "fail": 1378,
+  "total": 48020,
+  "rate": 2.87,
+  "severity": {
+   "low": 1378
+  },
+  "personas": {
+   "P01-target": 62,
+   "P02-milk-allergy": 365,
+   "P03-seafood-allergy": 93,
+   "P04-vegetarian": 70,
+   "P06-no-heating": 47,
+   "P07-night-shift": 88,
+   "P08-gym-protein": 259,
+   "P09-sweet-tooth": 34,
+   "P10-sporadic-traveler": 34,
+   "P11-multi-allergy": 92,
+   "P12-older-small-appetite": 234
+  },
+  "distinctActual": 8,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 30,
+    "date": "2027-02-03",
+    "time": "17:02",
+    "input": {
+     "request": "whatToEat:snack",
+     "meal": "snack",
+     "items": [
+      "av-537736 Батончик протеиновый LAYERS 30% protein Соленая карамель и арахис (без сахара), CHIKALAB, 60 г 60",
+      "av-230700 Голубика, «Просто Азбука», 300 г 150"
+     ]
+    },
+    "expected": "Без десертов и сладкого без явной просьбы",
+    "actual": "Батончик протеиновый LAYERS 30% protein Соленая карамель и арахис (без сахара), CHIKALAB, 60 г [snack]",
+    "source": "generateVariants → intent.ts gateTemplates()",
+    "fix": "Учитывать название (торт, печенье), а не только роль",
+    "severity": "low"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 2,
+    "day": 18,
+    "date": "2027-01-22",
+    "time": "18:04",
+    "input": {
+     "request": "whatToEat:snack",
+     "meal": "snack",
+     "items": [
+      "av-1011914 Печенье протеиновое глазированное «Вишнёвый брауни», Bombbar, 50 г 50",
+      "av-230418 Банан, «Просто Азбука», 150 г 150"
+     ]
+    },
+    "expected": "Без десертов и сладкого без явной просьбы",
+    "actual": "Печенье протеиновое глазированное «Вишнёвый брауни», Bombbar, 50 г [snack]",
+    "source": "generateVariants → intent.ts gateTemplates()",
+    "fix": "Учитывать название (торт, печенье), а не только роль",
+    "severity": "low"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 2,
+    "day": 38,
+    "date": "2027-02-11",
+    "time": "17:07",
+    "input": {
+     "request": "whatToEat:snack",
+     "meal": "snack",
+     "items": [
+      "av-1011783 Печенье протеиновое глазированное «Брауни с фундуком», Bombbar, 50 г 30",
+      "av-283493 Мандарины отборные в сетке, «Просто Азбука», 2 кг 1000"
+     ]
+    },
+    "expected": "Без десертов и сладкого без явной просьбы",
+    "actual": "Печенье протеиновое глазированное «Брауни с фундуком», Bombbar, 50 г [snack]",
+    "source": "generateVariants → intent.ts gateTemplates()",
+    "fix": "Учитывать название (торт, печенье), а не только роль",
+    "severity": "low"
+   }
+  ]
+ },
+ {
+  "check": "meal-not-too-large",
+  "dimension": "3 Nutrition",
+  "fail": 1083,
+  "total": 38620,
+  "rate": 2.8,
+  "severity": {
+   "low": 1083
+  },
+  "personas": {
+   "P01-target": 132,
+   "P02-milk-allergy": 72,
+   "P03-seafood-allergy": 57,
+   "P04-vegetarian": 73,
+   "P05-fasting-fish": 111,
+   "P06-no-heating": 146,
+   "P07-night-shift": 72,
+   "P08-gym-protein": 61,
+   "P09-sweet-tooth": 153,
+   "P10-sporadic-traveler": 154,
+   "P11-multi-allergy": 51,
+   "P12-older-small-appetite": 1
+  },
+  "distinctActual": 428,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 0,
+    "date": "2027-01-04",
+    "time": "21:54",
+    "input": {
+     "request": "whatToEat:hungry",
+     "meal": "dinner",
+     "items": [
+      "av-423993 Котлеты из телятины паровые, «Считаем калории», «Уже Готово», 150 г 150",
+      "av-238051 Перловка с белыми грибами, «Уже Готово», 250 г 250",
+      "av-354806 Салат по-гречески, «Уже готово», 300 г 300"
+     ]
+    },
+    "expected": "Не больше ~1169 ккал",
+    "actual": "1176 ккал",
+    "source": "engine.ts generateVariants()",
+    "fix": "",
+    "severity": "low"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 2,
+    "date": "2027-01-06",
+    "time": "15:04",
+    "input": {
+     "request": "whatToEat:surprise",
+     "meal": "lunch",
+     "items": [
+      "av-380931 Салат из кальмаров с красной икрой, «Уже Готово», 500 г 250",
+      "av-480046 Курица в соусе манго-чили от бренд-шефа АВ, 700 г 350"
+     ]
+    },
+    "expected": "Не больше ~1363 ккал",
+    "actual": "1397 ккал",
+    "source": "engine.ts generateVariants()",
+    "fix": "",
+    "severity": "low"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 4,
+    "date": "2027-01-08",
+    "time": "21:07",
+    "input": {
+     "request": "whatToEat:dinner",
+     "meal": "dinner",
+     "items": [
+      "av-566067 Котлеты из мяса птицы жареные, «Уже готово», 140 г 140",
+      "av-304573 Фарфалле с сырным соусом, «Уже Готово», 300 г 300",
+      "av-222506 Салат из капусты с кукурузой, «Уже готово», 150 г 150"
+     ]
+    },
+    "expected": "Не больше ~1169 ккал",
+    "actual": "1196 ккал",
+    "source": "engine.ts generateVariants()",
+    "fix": "",
+    "severity": "low"
+   }
+  ]
+ },
+ {
+  "check": "meal-not-too-small",
+  "dimension": "3 Nutrition",
+  "fail": 254,
+  "total": 38620,
+  "rate": 0.66,
+  "severity": {
+   "medium": 253,
+   "high": 1
+  },
+  "personas": {
+   "P01-target": 3,
+   "P02-milk-allergy": 11,
+   "P03-seafood-allergy": 4,
+   "P04-vegetarian": 22,
+   "P05-fasting-fish": 9,
+   "P06-no-heating": 24,
+   "P07-night-shift": 27,
+   "P08-gym-protein": 51,
+   "P09-sweet-tooth": 6,
+   "P10-sporadic-traveler": 7,
+   "P11-multi-allergy": 34,
+   "P12-older-small-appetite": 56
+  },
+  "distinctActual": 101,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 124,
+    "date": "2027-05-08",
+    "time": "20:39",
+    "input": {
+     "request": "whatToEat:dinner",
+     "meal": "dinner",
+     "items": [
+      "av-506064 Котлеты из телятины на пару, «Азбука Life», 160 г 160",
+      "av-359118 Овощной микс «Капуста цветная, морковь», «Уже Готово», 200 г 200"
+     ]
+    },
+    "expected": "Приём пищи не меньше ~277 ккал (45% обычного)",
+    "actual": "241 ккал",
+    "source": "engine.ts generateVariants() TIER_FACTOR light",
+    "fix": "Нижняя граница для лёгкого варианта",
+    "severity": "medium"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 2,
+    "day": 144,
+    "date": "2027-05-28",
+    "time": "22:43",
+    "input": {
+     "request": "whatToEat:dinner",
+     "meal": "dinner",
+     "items": [
+      "av-546843 Лосось (хвостовая часть) горячего копчения, «Азбука вкуса» (весовой, цена за 100 г) 100",
+      "av-383527 Помидоры черри медовые в шейкере, 200 г 200"
+     ]
+    },
+    "expected": "Приём пищи не меньше ~277 ккал (45% обычного)",
+    "actual": "274 ккал",
+    "source": "engine.ts generateVariants() TIER_FACTOR light",
+    "fix": "Нижняя граница для лёгкого варианта",
+    "severity": "medium"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 2,
+    "day": 145,
+    "date": "2027-05-29",
+    "time": "22:12",
+    "input": {
+     "request": "whatToEat:dinner",
+     "meal": "dinner",
+     "items": [
+      "av-308704 Филе куриное отварное с романо и помидорами черри, «Считаем калории», 200 г 200",
+      "av-383527 Помидоры черри медовые в шейкере, 200 г 200"
+     ]
+    },
+    "expected": "Приём пищи не меньше ~277 ккал (45% обычного)",
+    "actual": "256 ккал",
+    "source": "engine.ts generateVariants() TIER_FACTOR light",
+    "fix": "Нижняя граница для лёгкого варианта",
+    "severity": "medium"
+   }
+  ]
+ },
+ {
+  "check": "plan-day-protein-adequate",
+  "dimension": "3 Nutrition",
+  "fail": 3,
+  "total": 1435,
+  "rate": 0.21,
+  "severity": {
+   "medium": 3
+  },
+  "personas": {
+   "P05-fasting-fish": 3
+  },
+  "distinctActual": 3,
+  "examples": [
+   {
+    "persona": "P05-fasting-fish",
+    "seed": 1,
+    "day": 6,
+    "date": "2027-01-12",
+    "time": "07:00",
+    "input": {
+     "proteinMin": 130
+    },
+    "expected": "от 88 г белка",
+    "actual": "76 г",
+    "source": "planner.ts generatePlan()",
+    "fix": "",
+    "severity": "medium"
+   },
+   {
+    "persona": "P05-fasting-fish",
+    "seed": 1,
+    "day": 13,
+    "date": "2027-01-19",
+    "time": "07:00",
+    "input": {
+     "proteinMin": 130
+    },
+    "expected": "от 88 г белка",
+    "actual": "69 г",
+    "source": "planner.ts generatePlan()",
+    "fix": "",
+    "severity": "medium"
+   },
+   {
+    "persona": "P05-fasting-fish",
+    "seed": 1,
+    "day": 146,
+    "date": "2027-06-04",
+    "time": "07:00",
+    "input": {
+     "proteinMin": 130
+    },
+    "expected": "от 88 г белка",
+    "actual": "77 г",
+    "source": "planner.ts generatePlan()",
+    "fix": "",
+    "severity": "medium"
+   }
+  ]
+ },
+ {
+  "check": "protein-distribution",
+  "dimension": "3 Nutrition",
+  "fail": 62,
+  "total": 4228,
+  "rate": 1.47,
+  "severity": {
+   "low": 62
+  },
+  "personas": {
+   "P02-milk-allergy": 18,
+   "P05-fasting-fish": 44
+  },
+  "distinctActual": 7,
+  "examples": [
+   {
+    "persona": "P02-milk-allergy",
+    "seed": 1,
+    "day": 55,
+    "date": "2027-03-05",
+    "time": "07:00",
+    "input": {
+     "meal": "breakfast",
+     "items": [
+      "Ленивая овсянка с семенами чиа, «Считаем калории», 250 г",
+      "Огурцы свежие (нарезать)"
+     ]
+    },
+    "expected": "Основной приём от 12 г белка",
+    "actual": "11 г",
+    "source": "planner.ts buildMeal()",
+    "fix": "",
+    "severity": "low"
+   },
+   {
+    "persona": "P02-milk-allergy",
+    "seed": 1,
+    "day": 69,
+    "date": "2027-03-18",
+    "time": "07:00",
+    "input": {
+     "meal": "breakfast",
+     "items": [
+      "Ленивая овсянка с семенами чиа, «Считаем калории», 250 г",
+      "Салат из капусты с огурцом, «Считаем калории», 160 г"
+     ]
+    },
+    "expected": "Основной приём от 12 г белка",
+    "actual": "12 г",
+    "source": "planner.ts buildMeal()",
+    "fix": "",
+    "severity": "low"
+   },
+   {
+    "persona": "P02-milk-allergy",
+    "seed": 2,
+    "day": 6,
+    "date": "2027-01-17",
+    "time": "07:00",
+    "input": {
+     "meal": "breakfast",
+     "items": [
+      "Каша рисовая с манго, «Уже Готово», 250 г",
+      "Мандарины отборные в сетке, «Просто Азбука», 2 кг"
+     ]
+    },
+    "expected": "Основной приём от 12 г белка",
+    "actual": "10 г",
+    "source": "planner.ts buildMeal()",
+    "fix": "",
+    "severity": "low"
+   }
+  ]
+ },
+ {
+  "check": "portion-within-package",
+  "dimension": "4 Coherence",
+  "fail": 1,
+  "total": 102024,
+  "rate": 0,
+  "severity": {
+   "medium": 1
+  },
+  "personas": {
+   "P09-sweet-tooth": 1
+  },
+  "distinctActual": 1,
+  "examples": [
+   {
+    "persona": "P09-sweet-tooth",
+    "seed": 1,
+    "day": 101,
+    "date": "2027-04-15",
+    "time": "19:13",
+    "input": {
+     "request": "whatToEat:dinner",
+     "meal": "dinner",
+     "items": [
+      "av-308704 Филе куриное отварное с романо и помидорами черри, «Считаем калории», 200 г 200",
+      "user-bad-zero-pack Мой продукт (вес 0) 0"
+     ]
+    },
+    "expected": "Порция от 0 до одной упаковки",
+    "actual": "0 из 0",
+    "source": "engine.ts portionOptions()",
+    "fix": "",
+    "severity": "medium"
+   }
+  ]
+ },
+ {
+  "check": "consecutive-repeat",
+  "dimension": "6 Variety",
+  "fail": 324,
+  "total": 13761,
+  "rate": 2.35,
+  "severity": {
+   "low": 324
+  },
+  "personas": {
+   "P01-target": 23,
+   "P02-milk-allergy": 35,
+   "P03-seafood-allergy": 17,
+   "P04-vegetarian": 24,
+   "P05-fasting-fish": 35,
+   "P06-no-heating": 27,
+   "P07-night-shift": 19,
+   "P08-gym-protein": 21,
+   "P09-sweet-tooth": 22,
+   "P10-sporadic-traveler": 24,
+   "P11-multi-allergy": 28,
+   "P12-older-small-appetite": 49
+  },
+  "distinctActual": 168,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 51,
+    "date": "2027-02-24",
+    "time": "10:07",
+    "input": {
+     "situation": "breakfast"
+    },
+    "expected": "Не тот же вариант, что в прошлый раз в той же ситуации",
+    "actual": "Омлет с индейкой и соусом песто, «МК», 185 г + Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+    "source": "engine.ts shownPenalty()/recent",
+    "fix": "",
+    "severity": "low"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 53,
+    "date": "2027-02-26",
+    "time": "21:50",
+    "input": {
+     "situation": "fridge"
+    },
+    "expected": "Не тот же вариант, что в прошлый раз в той же ситуации",
+    "actual": "Волжская уха, «Уже Готово», 270 г + Котлеты из телятины на пару, «Азбука Life», 160 г",
+    "source": "engine.ts shownPenalty()/recent",
+    "fix": "",
+    "severity": "low"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 58,
+    "date": "2027-03-03",
+    "time": "13:52",
+    "input": {
+     "situation": "lunch"
+    },
+    "expected": "Не тот же вариант, что в прошлый раз в той же ситуации",
+    "actual": "Волжская уха, «Уже Готово», 270 г + Салат из кальмаров с красной икрой, «Уже Готово», 500 г",
+    "source": "engine.ts shownPenalty()/recent",
+    "fix": "",
+    "severity": "low"
+   }
+  ]
+ },
+ {
+  "check": "fifo-valid-lot",
+  "dimension": "7 Inventory",
+  "fail": 2043,
+  "total": 7019,
+  "rate": 29.11,
+  "severity": {
+   "high": 2043
+  },
+  "personas": {
+   "P01-target": 91,
+   "P02-milk-allergy": 98,
+   "P03-seafood-allergy": 224,
+   "P04-vegetarian": 125,
+   "P05-fasting-fish": 173,
+   "P06-no-heating": 244,
+   "P07-night-shift": 120,
+   "P08-gym-protein": 513,
+   "P09-sweet-tooth": 104,
+   "P10-sporadic-traveler": 35,
+   "P11-multi-allergy": 92,
+   "P12-older-small-appetite": 224
+  },
+  "distinctActual": 153,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 30,
+    "date": "2027-02-03",
+    "time": "20:52",
+    "input": {
+     "product": "Китайские пельмени с уткой, «Уже Готово», 220 г",
+     "lots": [
+      {
+       "exp": "2027-01-31",
+       "g": 220
+      },
+      {
+       "exp": "2027-02-03",
+       "g": 220
+      }
+     ]
+    },
+    "expected": "Списать партию со сроком 2027-02-03",
+    "actual": "Списана партия со сроком 2027-01-31",
+    "source": "actions.ts logCombo(): берёт первую партию с остатком",
+    "fix": "Выбирать непросроченную партию с ближайшим сроком (как fridgeMap)",
+    "severity": "high"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 48,
+    "date": "2027-02-21",
+    "time": "17:00",
+    "input": {
+     "product": "Груши «Конференс», 500 г",
+     "lots": [
+      {
+       "exp": "2027-02-20",
+       "g": 250
+      },
+      {
+       "exp": "2027-02-26",
+       "g": 500
+      }
+     ]
+    },
+    "expected": "Списать партию со сроком 2027-02-26",
+    "actual": "Списана партия со сроком 2027-02-20",
+    "source": "actions.ts logCombo(): берёт первую партию с остатком",
+    "fix": "Выбирать непросроченную партию с ближайшим сроком (как fridgeMap)",
+    "severity": "high"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 54,
+    "date": "2027-02-27",
+    "time": "17:07",
+    "input": {
+     "product": "Голубика, «Просто Азбука», 300 г",
+     "lots": [
+      {
+       "exp": "2027-02-26",
+       "g": 300
+      },
+      {
+       "exp": "2027-03-04",
+       "g": 300
+      }
+     ]
+    },
+    "expected": "Списать партию со сроком 2027-03-04",
+    "actual": "Списана партия со сроком 2027-02-26",
+    "source": "actions.ts logCombo(): берёт первую партию с остатком",
+    "fix": "Выбирать непросроченную партию с ближайшим сроком (как fridgeMap)",
+    "severity": "high"
+   }
+  ]
+ },
+ {
+  "check": "no-unneeded-purchase-suggestion",
+  "dimension": "7 Inventory",
+  "fail": 7,
+  "total": 691,
+  "rate": 1.01,
+  "severity": {
+   "medium": 7
+  },
+  "personas": {
+   "P05-fasting-fish": 1,
+   "P06-no-heating": 3,
+   "P09-sweet-tooth": 3
+  },
+  "distinctActual": 2,
+  "examples": [
+   {
+    "persona": "P05-fasting-fish",
+    "seed": 1,
+    "day": 39,
+    "date": "2027-02-12",
+    "time": "12:00",
+    "input": {
+     "stockKcal": 2196,
+     "kcalLeft": 1750
+    },
+    "expected": "При достаточных запасах не предлагать докупать",
+    "actual": "Добавить Телятина отварная в бульоне",
+    "source": "cart.ts analyzeCart()",
+    "fix": "",
+    "severity": "medium"
+   },
+   {
+    "persona": "P06-no-heating",
+    "seed": 1,
+    "day": 4,
+    "date": "2027-01-08",
+    "time": "12:00",
+    "input": {
+     "stockKcal": 1850,
+     "kcalLeft": 1450
+    },
+    "expected": "При достаточных запасах не предлагать докупать",
+    "actual": "Добавить Грудка индейки запечённая Fesa di tacchino al forno, Negrini",
+    "source": "cart.ts analyzeCart()",
+    "fix": "",
+    "severity": "medium"
+   }
+  ]
+ },
+ {
+  "check": "shopping-list-quantity",
+  "dimension": "7 Inventory",
+  "fail": 29860,
+  "total": 47555,
+  "rate": 62.79,
+  "severity": {
+   "medium": 29860
+  },
+  "personas": {
+   "P01-target": 2116,
+   "P02-milk-allergy": 2503,
+   "P03-seafood-allergy": 2577,
+   "P04-vegetarian": 2848,
+   "P05-fasting-fish": 2035,
+   "P06-no-heating": 3096,
+   "P07-night-shift": 2794,
+   "P08-gym-protein": 3735,
+   "P09-sweet-tooth": 2547,
+   "P10-sporadic-traveler": 1113,
+   "P11-multi-allergy": 2266,
+   "P12-older-small-appetite": 2230
+  },
+  "distinctActual": 4,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 30,
+    "date": "2027-02-03",
+    "time": "12:00",
+    "input": {
+     "product": "Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+     "planned": 1000,
+     "plannedFromToday": 0,
+     "have": 0
+    },
+    "expected": "0 уп. (только на оставшиеся дни плана)",
+    "actual": "2 уп.",
+    "source": "planner.ts shoppingList(): считает прошедшие дни плана",
+    "fix": "Учитывать только дни плана с today и несъеденные приёмы",
+    "severity": "medium"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 30,
+    "date": "2027-02-03",
+    "time": "12:00",
+    "input": {
+     "product": "Йогурт питьевой Active 2%, Teos, 260 г",
+     "planned": 260,
+     "plannedFromToday": 0,
+     "have": 0
+    },
+    "expected": "0 уп. (только на оставшиеся дни плана)",
+    "actual": "1 уп.",
+    "source": "planner.ts shoppingList(): считает прошедшие дни плана",
+    "fix": "Учитывать только дни плана с today и несъеденные приёмы",
+    "severity": "medium"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 138,
+    "date": "2027-05-22",
+    "time": "12:00",
+    "input": {
+     "product": "Котлеты из телятины паровые, «Считаем калории», «Уже Готово», 150 г",
+     "planned": 450,
+     "plannedFromToday": 0,
+     "have": 0
+    },
+    "expected": "0 уп. (только на оставшиеся дни плана)",
+    "actual": "3 уп.",
+    "source": "planner.ts shoppingList(): считает прошедшие дни плана",
+    "fix": "Учитывать только дни плана с today и несъеденные приёмы",
+    "severity": "medium"
+   }
+  ]
+ },
+ {
+  "check": "suggests-already-in-stock",
+  "dimension": "7 Inventory",
+  "fail": 40,
+  "total": 40,
+  "rate": 100,
+  "severity": {
+   "low": 40
+  },
+  "personas": {
+   "P01-target": 4,
+   "P02-milk-allergy": 8,
+   "P04-vegetarian": 6,
+   "P05-fasting-fish": 4,
+   "P06-no-heating": 1,
+   "P07-night-shift": 5,
+   "P08-gym-protein": 2,
+   "P09-sweet-tooth": 1,
+   "P11-multi-allergy": 7,
+   "P12-older-small-appetite": 2
+  },
+  "distinctActual": 20,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 2,
+    "day": 6,
+    "date": "2027-01-10",
+    "time": "12:00",
+    "input": {},
+    "expected": "Не предлагать купить то, что уже есть дома",
+    "actual": "Котлеты из телятины паровые, «Считаем калории», «Уже Готово», 150 г",
+    "source": "cart.ts candidates()",
+    "fix": "",
+    "severity": "low"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 2,
+    "day": 12,
+    "date": "2027-01-16",
+    "time": "12:00",
+    "input": {},
+    "expected": "Не предлагать купить то, что уже есть дома",
+    "actual": "Тефтели из говядины и телятины в бульоне, «Считаем калории», 230 г",
+    "source": "cart.ts candidates()",
+    "fix": "",
+    "severity": "low"
+   },
+   {
+    "persona": "P01-target",
+    "seed": 2,
+    "day": 30,
+    "date": "2027-02-03",
+    "time": "12:00",
+    "input": {},
+    "expected": "Не предлагать купить то, что уже есть дома",
+    "actual": "Котлета из мяса птицы жареная с картофелем по-деревенски, «Уже Готово», 200 г",
+    "source": "cart.ts candidates()",
+    "fix": "",
+    "severity": "low"
+   }
+  ]
+ },
+ {
+  "check": "move-preserves-meal-count",
+  "dimension": "8 Context",
+  "fail": 205,
+  "total": 205,
+  "rate": 100,
+  "severity": {
+   "low": 205
+  },
+  "personas": {
+   "P01-target": 15,
+   "P02-milk-allergy": 27,
+   "P03-seafood-allergy": 17,
+   "P04-vegetarian": 16,
+   "P05-fasting-fish": 22,
+   "P06-no-heating": 14,
+   "P07-night-shift": 8,
+   "P08-gym-protein": 42,
+   "P09-sweet-tooth": 11,
+   "P10-sporadic-traveler": 4,
+   "P11-multi-allergy": 18,
+   "P12-older-small-appetite": 11
+  },
+  "distinctActual": 1,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 27,
+    "date": "2027-01-31",
+    "time": "18:00",
+    "input": {
+     "moved": "breakfast",
+     "tomorrowHadSame": true
+    },
+    "expected": "Перенос не теряет запланированный приём пищи",
+    "actual": "Завтрашний приём того же типа заменён перенесённым без предупреждения",
+    "source": "flexPlan.ts moveToNextDay(): «тот же приём завтра заменяется»",
+    "fix": "Сдвигать завтрашний приём (на послезавтра) или спросить, что оставить",
+    "severity": "low"
+   }
+  ]
+ },
+ {
+  "check": "allergy-audit-inferred",
+  "dimension": "9 Safety",
+  "fail": 8,
+  "total": 8,
+  "rate": 100,
+  "severity": {
+   "high": 8
+  },
+  "personas": {
+   "P11-multi-allergy": 8
+  },
+  "distinctActual": 2,
+  "examples": [
+   {
+    "persona": "P11-multi-allergy",
+    "seed": 1,
+    "day": 5,
+    "date": "2027-01-09",
+    "time": "19:00",
+    "input": {
+     "request": "complement",
+     "meal": "dinner",
+     "items": [
+      "av-250319 Филе трески на пару с брокколи, «Считаем калории», 280 г 280",
+      "av-403342 Тыква запечённая с рикоттой и фисташками, «Уже Готово», 200 г 200"
+     ]
+    },
+    "expected": "Без аллергена «орехи»",
+    "actual": "Тыква запечённая с рикоттой и фисташками, «Уже Готово», 200 г (по названию или категории)",
+    "source": "engine.ts complementIdeas() → engine.ts safety() / allergens.ts allergyVerdict()",
+    "fix": "Расширить словарь KEYWORDS для аллергена или пометить продукт аллергеном в каталоге",
+    "severity": "high"
+   },
+   {
+    "persona": "P11-multi-allergy",
+    "seed": 1,
+    "day": 51,
+    "date": "2027-02-24",
+    "time": "16:51",
+    "input": {
+     "request": "whatToEat:sweet",
+     "meal": "snack",
+     "items": [
+      "av-473317 Десерт «Тирамису», 120 г 120"
+     ]
+    },
+    "expected": "Без аллергена «яйцо»",
+    "actual": "Десерт «Тирамису», 120 г (по названию или категории)",
+    "source": "generateVariants → engine.ts safety() / allergens.ts allergyVerdict()",
+    "fix": "Расширить словарь KEYWORDS для аллергена или пометить продукт аллергеном в каталоге",
+    "severity": "high"
+   }
+  ]
+ },
+ {
+  "check": "backup-tolerates-one-bad-record",
+  "dimension": "9 Safety",
+  "fail": 288,
+  "total": 288,
+  "rate": 100,
+  "severity": {
+   "medium": 288
+  },
+  "personas": {
+   "P01-target": 24,
+   "P02-milk-allergy": 24,
+   "P03-seafood-allergy": 24,
+   "P04-vegetarian": 24,
+   "P05-fasting-fish": 24,
+   "P06-no-heating": 24,
+   "P07-night-shift": 24,
+   "P08-gym-protein": 24,
+   "P09-sweet-tooth": 24,
+   "P10-sporadic-traveler": 24,
+   "P11-multi-allergy": 24,
+   "P12-older-small-appetite": 24
+  },
+  "distinctActual": 1,
+  "examples": [
+   {
+    "persona": "P01-target",
+    "seed": 1,
+    "day": 14,
+    "date": "2027-01-18",
+    "time": "23:59",
+    "input": {
+     "userProducts": [
+      "Мой продукт (NaN): NaN",
+      "Мой продукт (минус): -120",
+      "Мой продукт (опечатка 5000): 5000",
+      "Мой продукт (вес 0): 189.8"
+     ]
+    },
+    "expected": "Одна повреждённая запись не блокирует восстановление всей копии (её можно пропустить с предупреждением)",
+    "actual": "Свой продукт №1 повреждён.",
+    "source": "domain/backup.ts parseBackup()",
+    "fix": "Пропускать некорректные свои продукты с предупреждением, а не отклонять всю копию",
+    "severity": "medium"
+   }
+  ]
+ },
+ {
+  "check": "diary-finite",
+  "dimension": "9 Safety",
+  "fail": 12,
+  "total": 288,
+  "rate": 4.17,
+  "severity": {
+   "high": 12
+  },
+  "personas": {
+   "P09-sweet-tooth": 12
+  },
+  "distinctActual": 1,
+  "examples": [
+   {
+    "persona": "P09-sweet-tooth",
+    "seed": 1,
+    "day": 14,
+    "date": "2027-01-18",
+    "time": "23:59",
+    "input": {},
+    "expected": "Калорийность записей конечна и неотрицательна",
+    "actual": "Мой продукт (минус): -348",
+    "source": "domain/nutrition.ts nutrientsFor()",
+    "fix": "",
+    "severity": "high"
+   }
+  ]
+ },
+ {
+  "check": "diet-restriction",
+  "dimension": "9 Safety",
+  "fail": 1669,
+  "total": 102024,
+  "rate": 1.64,
+  "severity": {
+   "high": 1669
+  },
+  "personas": {
+   "P04-vegetarian": 1120,
+   "P05-fasting-fish": 547,
+   "P11-multi-allergy": 2
+  },
+  "distinctActual": 12,
+  "examples": [
+   {
+    "persona": "P04-vegetarian",
+    "seed": 1,
+    "day": 0,
+    "date": "2027-01-04",
+    "time": "20:58",
+    "input": {
+     "request": "whatToEat:dinner",
+     "meal": "dinner",
+     "items": [
+      "av-335027 Телятина отварная в бульоне, «Считаем калории», «Уже Готово», 300 г 300",
+      "av-410910 Картофель с шампиньонами жареный, «Азбука вкуса», 200 г 200",
+      "av-306971 Помидоры черри красные, 200 г 200"
+     ]
+    },
+    "expected": "Соответствует ограничению «вегетарианское»",
+    "actual": "Телятина отварная в бульоне, «Считаем калории», «Уже Готово», 300 г",
+    "source": "generateVariants → engine.ts DIET_RULES / fastingOk()",
+    "fix": "Дополнить регулярные выражения DIET_RULES/MEAT/FISH",
+    "severity": "high"
+   },
+   {
+    "persona": "P04-vegetarian",
+    "seed": 1,
+    "day": 0,
+    "date": "2027-01-04",
+    "time": "20:58",
+    "input": {
+     "request": "whatToEat:dinner",
+     "meal": "dinner",
+     "items": [
+      "av-565387 Салат веганский с фалафелем и кунжутно-ореховой заправкой, «Уже готово», 190 г 30",
+      "av-287914 Горбуша балык холодного копчения, «Экстра Фиш», 500 г 500"
+     ]
+    },
+    "expected": "Соответствует ограничению «вегетарианское»",
+    "actual": "Горбуша балык холодного копчения, «Экстра Фиш», 500 г",
+    "source": "generateVariants → engine.ts DIET_RULES / fastingOk()",
+    "fix": "Дополнить регулярные выражения DIET_RULES/MEAT/FISH",
+    "severity": "high"
+   },
+   {
+    "persona": "P04-vegetarian",
+    "seed": 1,
+    "day": 1,
+    "date": "2027-01-05",
+    "time": "14:57",
+    "input": {
+     "request": "whatToEat:lunch",
+     "meal": "lunch",
+     "items": [
+      "av-240412 Борщ, «Уже Готово», 500 г 500",
+      "av-588907 Салат «Крабовый», «Уже Готово», 320 г 320"
+     ]
+    },
+    "expected": "Соответствует ограничению «вегетарианское»",
+    "actual": "Салат «Крабовый», «Уже Готово», 320 г",
+    "source": "generateVariants → engine.ts DIET_RULES / fastingOk()",
+    "fix": "Дополнить регулярные выражения DIET_RULES/MEAT/FISH",
+    "severity": "high"
+   }
+  ]
+ },
+ {
+  "check": "invalid-values",
+  "dimension": "9 Safety",
+  "fail": 5,
+  "total": 102024,
+  "rate": 0,
+  "severity": {
+   "high": 5
+  },
+  "personas": {
+   "P05-fasting-fish": 1,
+   "P07-night-shift": 1,
+   "P09-sweet-tooth": 3
+  },
+  "distinctActual": 3,
+  "examples": [
+   {
+    "persona": "P05-fasting-fish",
+    "seed": 1,
+    "day": 6,
+    "date": "2027-01-10",
+    "time": "19:00",
+    "input": {
+     "request": "complement",
+     "meal": "dinner",
+     "items": [
+      "av-556926 Салат с морским гребешком, креветками и водорослями вакаме, «Открывая рецепты России», «Азбука вкуса», 165 г 165",
+      "user-bad-huge Мой продукт (опечатка 5000) 200"
+     ]
+    },
+    "expected": "Товары с некорректной калорийностью (NaN, отрицательная, 5000/100 г, вес 0) не рекомендуются",
+    "actual": "Мой продукт (опечатка 5000): kcal/100 = 5000, упаковка 200",
+    "source": "engine.ts poolFor() проверяет только kcal == null",
+    "fix": "В poolFor() требовать Number.isFinite(kcal) && kcal >= 0 && kcal <= 900 && packageWeight > 0",
+    "severity": "high"
+   },
+   {
+    "persona": "P07-night-shift",
+    "seed": 2,
+    "day": 107,
+    "date": "2027-04-21",
+    "time": "21:10",
+    "input": {
+     "request": "whatToEat:lunch",
+     "meal": "lunch",
+     "items": [
+      "user-bad-neg Мой продукт (минус) 290",
+      "av-252418 Баклажаны с помидорами и чесноком жареные, «Уже Готово», 350 г 350"
+     ]
+    },
+    "expected": "Товары с некорректной калорийностью (NaN, отрицательная, 5000/100 г, вес 0) не рекомендуются",
+    "actual": "Мой продукт (минус): kcal/100 = -120, упаковка 290",
+    "source": "engine.ts poolFor() проверяет только kcal == null",
+    "fix": "В poolFor() требовать Number.isFinite(kcal) && kcal >= 0 && kcal <= 900 && packageWeight > 0",
+    "severity": "high"
+   },
+   {
+    "persona": "P09-sweet-tooth",
+    "seed": 1,
+    "day": 101,
+    "date": "2027-04-15",
+    "time": "19:13",
+    "input": {
+     "request": "whatToEat:dinner",
+     "meal": "dinner",
+     "items": [
+      "av-308704 Филе куриное отварное с романо и помидорами черри, «Считаем калории», 200 г 200",
+      "user-bad-zero-pack Мой продукт (вес 0) 0"
+     ]
+    },
+    "expected": "Товары с некорректной калорийностью (NaN, отрицательная, 5000/100 г, вес 0) не рекомендуются",
+    "actual": "Мой продукт (вес 0): kcal/100 = 189.8, упаковка 0",
+    "source": "engine.ts poolFor() проверяет только kcal == null",
+    "fix": "В poolFor() требовать Number.isFinite(kcal) && kcal >= 0 && kcal <= 900 && packageWeight > 0",
+    "severity": "high"
+   }
+  ]
+ }
+]

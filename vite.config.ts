@@ -78,6 +78,6 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     // Нагрузочные проверки (*.perf.ts) запускаются вручную: npx vitest run --dir src/test/perf --config vite.config.ts
-    include: process.env.PERF ? ['src/test/perf/**/*.perf.ts'] : ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+    include: process.env.SIM ? ['audit/**/*.sim.ts'] : process.env.PERF ? ['src/test/perf/**/*.perf.ts'] : ['src/**/*.test.ts', 'src/**/*.test.tsx'],
   },
 });
