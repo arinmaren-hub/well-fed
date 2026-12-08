@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Well Fed</title>
+    <meta name="description" content="Хорошая еда без лишних забот. Персональный помощник по питанию." />
+    <meta name="theme-color" content="#F4F0E6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#17221D" media="(prefers-color-scheme: dark)" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Well Fed" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <style>
+      /* Критичные стили до загрузки приложения: без белой вспышки в тёмной теме */
+      html { background: #F4F0E6; color: #23392F; }
+      @media (prefers-color-scheme: dark) { html { background: #17221D; color: #F4F0E6; } }
+      html[data-theme='light'] { background: #F4F0E6; color: #23392F; color-scheme: light; }
+      html[data-theme='dark'] { background: #17221D; color: #F4F0E6; color-scheme: dark; }
+      body { margin: 0; }
+      #boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+        font-family: ui-serif, Georgia, 'Times New Roman', serif; }
+      #boot .logo { font-size: 34px; letter-spacing: -0.5px; }
+      #boot .tag { font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif; font-size: 14px; opacity: .7; }
+      #boot .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .5; margin-top: 18px; animation: wfpulse 1.2s ease-in-out infinite; }
+      @keyframes wfpulse { 50% { opacity: .15; } }
+      @media (prefers-reduced-motion: reduce) { #boot .dot { animation: none; } }
+    </style>
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('wf-theme');
+          var dark = t === 'dark' || ((t === null || t === 'system') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var el = document.documentElement;
+          el.setAttribute('data-theme', dark ? 'dark' : 'light');
+          var metas = document.querySelectorAll('meta[name="theme-color"]');
+          for (var i = 0; i < metas.length; i++) { metas[i].removeAttribute('media'); metas[i].setAttribute('content', dark ? '#17221D' : '#F4F0E6'); }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"><div id="boot" role="status" aria-label="Загрузка"><div class="logo">well fed</div><div class="tag">Хорошая еда без лишних забот</div><div class="dot"></div></div></div>
+    <noscript>Для работы Well Fed нужен JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

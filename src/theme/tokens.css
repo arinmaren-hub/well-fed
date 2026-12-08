@@ -1,0 +1,74 @@
+/* Централизованные дизайн-токены Well Fed.
+   Все цвета интерфейса берутся только отсюда. Компоненты используют семантические токены (--wf-*). */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --wf-bg: #F4F0E6;            /* основной фон */
+  --wf-surface: #E1E7D9;       /* карточки */
+  --wf-surface-2: #DCE3D3;     /* дополнительные поверхности (светлый оливковый) */
+  --wf-surface-raised: #FBF9F3;/* поля ввода, модальные окна */
+  --wf-text: #23392F;          /* основной текст */
+  --wf-text-2: #5B685A;        /* второстепенный текст: #657264, затемнён до AA 4.5:1 на карточках */
+  --wf-text-2-large: #657264;  /* второстепенный крупный текст и иконки — исходный цвет палитры */
+  --wf-accent: #23392F;        /* акцент */
+  --wf-on-accent: #F4F0E6;
+  --wf-accent-2: #A8B99A;      /* дополнительный акцент (шалфейный) */
+  --wf-on-accent-2: #23392F;
+  --wf-sand: #D8C6A7;          /* тёплый песочный */
+  --wf-divider: rgba(35, 57, 47, 0.14);
+  --wf-focus: #23392F;
+  --wf-note-bg: #EFE4CF;       /* мягкое уведомление вместо агрессивного красного */
+  --wf-note-text: #5E4521;
+  --wf-scrim: rgba(23, 34, 29, 0.38);
+  --wf-shadow: 0 1px 2px rgba(35, 57, 47, 0.06), 0 8px 24px rgba(35, 57, 47, 0.08);
+  --wf-chart-line: #23392F;
+  --wf-chart-avg: #A8B99A;
+  --wf-chart-grid: rgba(35, 57, 47, 0.12);
+  --wf-nav-bg: rgba(244, 240, 230, 0.92);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  /* Тёмная тема спроектирована отдельно, а не инвертирована: глубокий хвойный фон,
+     мягкий кремовый текст без чистого белого, приглушённый шалфейный акцент. */
+  --wf-bg: #17221D;
+  --wf-surface: #26382E;
+  --wf-surface-2: #304438;
+  --wf-surface-raised: #2B3F33;
+  --wf-text: #F4F0E6;
+  --wf-text-2: #A8B99A;
+  --wf-text-2-large: #A8B99A;
+  --wf-accent: #B5C9A6;
+  --wf-on-accent: #17221D;
+  --wf-accent-2: #3D5446;
+  --wf-on-accent-2: #F4F0E6;
+  --wf-sand: #8C7A5C;
+  --wf-divider: #3D4E43;
+  --wf-focus: #B5C9A6;
+  --wf-note-bg: #3B3626;
+  --wf-note-text: #E9D9B4;
+  --wf-scrim: rgba(0, 0, 0, 0.5);
+  --wf-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 8px 24px rgba(0, 0, 0, 0.25);
+  --wf-chart-line: #B5C9A6;
+  --wf-chart-avg: #D8C6A7;
+  --wf-chart-grid: #3D4E43;
+  --wf-nav-bg: rgba(23, 34, 29, 0.94);
+}
+
+:root {
+  --wf-radius-s: 10px;
+  --wf-radius: 18px;
+  --wf-radius-l: 26px;
+  --wf-space: 16px;
+  --wf-font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --wf-font-display: 'New York', ui-serif, Georgia, 'Times New Roman', serif;
+  --wf-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --wf-dur: 180ms;
+  --wf-nav-h: 64px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --wf-dur: 0ms; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+}

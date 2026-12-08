@@ -1,0 +1,89 @@
+import { addDays, daysBetween } from './dates';
+import type { Profile, WeightEntry } from './types';
+
+export function sortedWeights(w: WeightEntry[]) {
+  return [...w].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Скользящее среднее за 7 календарных дней (по всем взвешиваниям в окне). */
+export function movingAverage(w: WeightEntry[]): { date: string; avg: number }[] {
+  const s = sortedWeights(w);
+  return s.map((e) => {
+    const from = addDays(e.date, -6);
+    const win = s.filter((x) => x.date >= from && x.date <= e.date);
+    return { date: e.date, avg: win.reduce((t, x) => t + x.kg, 0) / win.length };
+  });
+}
+
+function avgAt(ma: { date: string; avg: number }[], date: string): number | null {
+  const before = ma.filter((m) => m.date <= date);
+  return before.length ? before[before.length - 1].avg : null;
+}
+
+export function changeOver(w: WeightEntry[], days: number, today: string): number | null {
+  const ma = movingAverage(w);
+  if (ma.length < 2) return null;
+  const now = ma[ma.length - 1].avg;
+  const past = avgAt(ma, addDays(today, -days));
+  if (past == null) return null;
+  return now - past;
+}
+
+/** Темп снижения, кг/нед: линейная регрессия за последние 28 дней. Нужны ≥4 взвешивания на протяжении ≥14 дней. */
+export function pacePerWeek(w: WeightEntry[], today: string): number | null {
+  const from = addDays(today, -28);
+  const pts = sortedWeights(w).filter((x) => x.date >= from);
+  if (pts.length < 4 || daysBetween(pts[0].date, pts[pts.length - 1].date) < 14) return null;
+  const xs = pts.map((p) => daysBetween(pts[0].date, p.date));
+  const ys = pts.map((p) => p.kg);
+  const mx = xs.reduce((a, b) => a + b, 0) / xs.length;
+  const my = ys.reduce((a, b) => a + b, 0) / ys.length;
+  const num = xs.reduce((s, x, i) => s + (x - mx) * (ys[i] - my), 0);
+  const den = xs.reduce((s, x) => s + (x - mx) ** 2, 0);
+  if (!den) return null;
+  return (num / den) * 7;
+}
+
+export interface ProgressSummary {
+  current: number | null;
+  avg7: number | null;
+  week: number | null;
+  month: number | null;
+  total: number | null;
+  percent: number;
+  pace: number | null;
+  nextMilestone: number | null;
+  reachedMilestones: number[];
+  goalReached: boolean;
+  notes: string[];
+}
+
+export function progressSummary(profile: Profile, w: WeightEntry[], today: string): ProgressSummary {
+  const s = sortedWeights(w);
+  const ma = movingAverage(w);
+  const avg7 = ma.length ? ma[ma.length - 1].avg : null;
+  const current = s.length ? s[s.length - 1].kg : null;
+  const ref = avg7 ?? profile.currentWeight;
+  const start = profile.startWeight;
+  const span = start - profile.goalWeight;
+  const percent = span > 0 ? Math.max(0, Math.min(100, ((start - ref) / span) * 100)) : 100;
+  const pace = pacePerWeek(w, today);
+  const reached = profile.milestones.filter((m) => ref <= m);
+  const next = profile.milestones.filter((m) => ref > m).sort((a, b) => b - a)[0] ?? null;
+  const notes: string[] = [];
+  const goalReached = profile.mode === 'lose' && ref <= profile.goalWeight;
+  if (pace != null && profile.mode === 'lose') {
+    if (-pace > ref * 0.01)
+      notes.push('Вес снижается быстрее 1 % в неделю. Если есть слабость, головокружение или плохое самочувствие — стоит обсудить питание с врачом. Возможно, имеет смысл есть немного больше.');
+    if (Math.abs(pace) < 0.1 && s.length >= 6)
+      notes.push('Последние недели вес почти не меняется. Прежде чем что-то менять, проверь: все ли приёмы пищи записаны, совпадают ли порции с упаковками и взвешиваешься ли ты в похожих условиях (утром, до еды). Колебания воды тоже могут скрывать прогресс.');
+  }
+  if (s.length && s.length < 4) notes.push('Пока данных мало: динамику лучше оценивать по нескольким неделям, вес естественно колеблется на 0,5–1,5 кг из‑за воды.');
+  return {
+    current, avg7,
+    week: changeOver(w, 7, today),
+    month: changeOver(w, 30, today),
+    total: avg7 != null ? avg7 - start : null,
+    percent, pace, nextMilestone: next, reachedMilestones: reached, goalReached, notes,
+  };
+}

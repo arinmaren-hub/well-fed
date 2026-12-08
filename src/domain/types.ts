@@ -1,0 +1,223 @@
+// Центральные типы данных Well Fed.
+
+export type Reliability = 'verified' | 'approximate' | 'user' | 'demo';
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
+export type Role =
+  | 'meal' // полноценное блюдо
+  | 'main' // мясо/птица/рыба без гарнира
+  | 'side' // гарнир
+  | 'veg' // овощи и овощные салаты
+  | 'salad' // салат с белком
+  | 'soup'
+  | 'sandwich'
+  | 'breakfast'
+  | 'dairy'
+  | 'snack'
+  | 'fruit'
+  | 'bread'
+  | 'dessert'
+  | 'drink';
+
+export interface Per100 {
+  kcal: number | null;
+  protein: number | null;
+  fat: number | null;
+  carbs: number | null;
+  /** null — неизвестно. Никогда не считаем неизвестное нулём. */
+  fiber: number | null;
+}
+
+export interface Product {
+  id: string;
+  store: string;
+  name: string;
+  manufacturer: string | null;
+  category: string;
+  role: Role;
+  meals: MealType[];
+  cuisine: string | null;
+  serve: 'hot' | 'cold';
+  packageWeight: number;
+  per100: Per100;
+  price: number | null;
+  url: string | null;
+  /** Аллергены, заявленные на карточке товара */
+  allergens: string[];
+  /** true, если полный состав подтверждён (для каталога — false) */
+  allergensKnown: boolean;
+  heating: 'none' | 'recommended' | 'required';
+  heatingInstructions: string | null;
+  airfryer: 'confirmed' | 'unknown' | 'no';
+  portionable: boolean;
+  source: string;
+  checkedAt: string;
+  reliability: Reliability;
+  /** Требует приготовления (сырое мясо и т. п.) — в рекомендации не попадает */
+  needsCooking?: boolean;
+}
+
+export interface StoreCatalog {
+  schemaVersion: number;
+  catalogVersion: string;
+  store: { id: string; name: string; site: string | null };
+  products: Product[];
+}
+
+export type Sex = 'male' | 'female';
+export type Activity = 'low' | 'moderate' | 'high' | 'very_high';
+export type GoalMode = 'lose' | 'maintain';
+
+export interface Profile {
+  name: string;
+  sex: Sex;
+  age: number;
+  heightCm: number;
+  startWeight: number;
+  currentWeight: number;
+  goalWeight: number;
+  activity: Activity;
+  mode: GoalMode;
+  calorieTarget: number;
+  proteinMin: number;
+  proteinMax: number;
+  fatTarget: number;
+  fiberTarget: number;
+  mealsPerDay: number; // 2–5, без учёта перекусов
+  snacks: boolean;
+  allergies: string[];
+  dislikes: string[]; // свободный текст: «творог», «грибы»
+  diet: string[]; // «без свинины», «вегетарианское» и т. п.
+  equipment: Equipment;
+  milestones: number[];
+  whoopAvgKcal: number | null;
+}
+
+export interface Equipment {
+  fridge: boolean;
+  airfryer: boolean;
+  microwave: boolean;
+  stove: boolean;
+  oven: boolean;
+  freezer: boolean;
+}
+
+export type ThemeMode = 'light' | 'dark' | 'system';
+
+export interface Settings {
+  theme: ThemeMode;
+  onboarded: boolean;
+}
+
+export interface Nutrients {
+  kcal: number;
+  protein: number;
+  fat: number | null;
+  carbs: number | null;
+  fiber: number | null;
+}
+
+/** Запись о съеденном. Пищевая ценность сохраняется снимком, чтобы обновление каталога не меняло историю. */
+export interface DiaryEntry {
+  id: string;
+  date: string; // YYYY-MM-DD
+  time: string; // HH:MM
+  meal: MealType;
+  productId: string | null;
+  name: string;
+  grams: number | null;
+  nutrients: Nutrients;
+  approximate: boolean;
+  source: 'catalog' | 'user' | 'restaurant' | 'estimate' | 'fridge' | 'skip';
+}
+
+export interface FridgeItem {
+  id: string;
+  productId: string;
+  name: string;
+  packageWeight: number;
+  remainingGrams: number;
+  purchasedAt: string;
+  expiresAt: string | null;
+  opened: boolean;
+}
+
+export interface WeightEntry {
+  id: string;
+  date: string;
+  kg: number;
+}
+
+export interface WhoopEntry {
+  id: string;
+  date: string;
+  kcal: number;
+}
+
+export interface Preferences {
+  /** Накопленный рейтинг продукта: + выбор/съедено, − отказ */
+  scores: Record<string, number>;
+  favorites: string[];
+  disliked: string[]; // id продуктов, исключённых полностью
+  hotPreference: number; // −1…+1
+}
+
+export interface ComboItem {
+  productId: string;
+  grams: number;
+}
+
+export interface PlannedMeal {
+  meal: MealType;
+  items: ComboItem[];
+  locked?: boolean;
+}
+
+export interface PlanDay {
+  date: string;
+  meals: PlannedMeal[];
+}
+
+export interface SavedDay {
+  id: string;
+  title: string;
+  meals: PlannedMeal[];
+}
+
+export interface Plan {
+  createdAt: string;
+  days: PlanDay[];
+}
+
+export interface PurchaseRecord {
+  id: string;
+  date: string;
+  productId: string;
+  packs: number;
+}
+
+export interface RecommendationLog {
+  id: string;
+  date: string;
+  context: string;
+  productIds: string[];
+  action: 'chosen' | 'rejected' | 'shown';
+}
+
+export interface AppData {
+  schemaVersion: number;
+  settings: Settings;
+  profile: Profile | null;
+  diary: DiaryEntry[];
+  fridge: FridgeItem[];
+  weights: WeightEntry[];
+  whoop: WhoopEntry[];
+  prefs: Preferences;
+  userProducts: Product[];
+  plan: Plan | null;
+  savedDays: SavedDay[];
+  shoppingChecked: string[];
+  /** Дополнительные позиции списка покупок (из рекомендаций) */
+  shoppingExtra: ComboItem[];
+  purchases: PurchaseRecord[];
+  recLog: RecommendationLog[];
+}

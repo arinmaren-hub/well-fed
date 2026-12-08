@@ -1,0 +1,173 @@
+import { useRef, useState } from 'react';
+import { useStore } from '../app/store';
+import { THEME_LABEL } from '../app/theme';
+import { CATALOG_VERSION, STORES } from '../data/catalog';
+import { makeBackup, parseBackup } from '../domain/backup';
+import { emptyData } from '../domain/data';
+import { todayISO } from '../domain/dates';
+import { emptyPrefs, undislike } from '../domain/prefs';
+import { defaultMilestones } from '../domain/targets';
+import type { Product, Profile, ThemeMode } from '../domain/types';
+import { clearAll } from '../db/storage';
+import { shortName } from '../ui/common';
+import { Icon } from '../ui/Icon';
+import { Sheet } from '../ui/Sheet';
+import { AddProductSheet } from './AddProduct';
+import { BodyFields, HabitFields, RestrictionFields, TargetFields } from './ProfileForm';
+
+export function Settings({ onBack }: { onBack: () => void }) {
+  const { data, update, replaceAll, toast, product } = useStore();
+  const p = data.profile!;
+  const set = (x: Partial<Profile>) => update((d) => ({ ...d, profile: { ...d.profile!, ...x } }));
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [importErrors, setImportErrors] = useState<string[]>([]);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editProduct, setEditProduct] = useState<Product | null>(null);
+  const [install, setInstall] = useState(false);
+
+  const exportBackup = () => {
+    const blob = new Blob([JSON.stringify(makeBackup(data), null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `well-fed-backup-${todayISO()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast('Резервная копия сохранена');
+  };
+
+  const importBackup = async (f: File) => {
+    const r = parseBackup(await f.text());
+    if (!r.ok) { setImportErrors(r.errors); return; }
+    setImportErrors([]);
+    replaceAll(r.data);
+    toast('Данные восстановлены из резервной копии');
+  };
+
+  const scored = Object.entries(data.prefs.scores).filter(([, s]) => s !== 0).sort((a, b) => b[1] - a[1]);
+
+  return (
+    <div className="stack-l">
+      <div className="topbar">
+        <button className="icon-btn" onClick={onBack} aria-label="Назад"><Icon name="back" /></button>
+        <span className="logo">Настройки</span>
+        <span style={{ width: 44 }} />
+      </div>
+
+      <section className="stack">
+        <h2 style={{ marginTop: 0 }}>Оформление</h2>
+        <div className="segmented" role="group" aria-label="Тема">
+          {(['light', 'dark', 'system'] as ThemeMode[]).map((t) => (
+            <button key={t} aria-pressed={data.settings.theme === t} onClick={() => update((d) => ({ ...d, settings: { ...d.settings, theme: t } }))}>{THEME_LABEL[t]}</button>
+          ))}
+        </div>
+      </section>
+
+      <details className="card"><summary>Мои данные</summary><BodyFields p={p} set={set} />
+        <button className="btn ghost small" style={{ marginTop: 10 }} onClick={() => set({ milestones: defaultMilestones(p.startWeight, p.goalWeight) })}>Пересчитать промежуточные цели</button>
+        <p className="tiny muted">Стартовый вес: {p.startWeight} кг. Промежуточные цели: {p.milestones.join(', ')} кг.</p>
+      </details>
+      <details className="card"><summary>Цели питания</summary>
+        <div className="segmented" role="group" aria-label="Режим" style={{ marginBottom: 10 }}>
+          <button aria-pressed={p.mode === 'lose'} onClick={() => set({ mode: 'lose' })}>Снижение веса</button>
+          <button aria-pressed={p.mode === 'maintain'} onClick={() => set({ mode: 'maintain' })}>Поддержание</button>
+        </div>
+        <TargetFields p={p} set={set} />
+      </details>
+      <details className="card"><summary>Приёмы пищи и кухня</summary><HabitFields p={p} set={set} /></details>
+      <details className="card"><summary>Аллергии и ограничения</summary><RestrictionFields p={p} set={set} /></details>
+
+      <details className="card"><summary>Мои предпочтения</summary>
+        <p className="small muted">Well Fed учится на выборе: что ты выбираешь и ешь — предлагается чаще, от чего отказываешься — реже. Разнообразие при этом сохраняется.</p>
+        <h3>Нравится чаще всего</h3>
+        {scored.filter(([, s]) => s > 0).slice(0, 12).map(([id, s]) => { const pr = product(id); return pr && (
+          <div key={id} className="list-row"><span className="grow">{shortName(pr)}</span><span className="small muted">+{Math.round(s)}</span>
+            <button className="icon-btn" aria-label="Сбросить" onClick={() => update((d) => { const sc = { ...d.prefs.scores }; delete sc[id]; return { ...d, prefs: { ...d.prefs, scores: sc } }; })}><Icon name="close" /></button></div>
+        ); })}
+        {!scored.some(([, s]) => s > 0) && <p className="small muted">Пока пусто.</p>}
+        <h3 style={{ marginTop: 12 }}>Предлагается реже</h3>
+        {scored.filter(([, s]) => s < 0).map(([id, s]) => { const pr = product(id); return pr && (
+          <div key={id} className="list-row"><span className="grow">{shortName(pr)}</span><span className="small muted">{s.toFixed(1)}</span>
+            <button className="icon-btn" aria-label="Сбросить" onClick={() => update((d) => { const sc = { ...d.prefs.scores }; delete sc[id]; return { ...d, prefs: { ...d.prefs, scores: sc } }; })}><Icon name="close" /></button></div>
+        ); })}
+        <h3 style={{ marginTop: 12 }}>Не люблю — не предлагать</h3>
+        {data.prefs.disliked.map((id) => { const pr = product(id); return pr && (
+          <div key={id} className="list-row"><span className="grow">{shortName(pr)}</span><button className="btn ghost small" onClick={() => update((d) => ({ ...d, prefs: undislike(d.prefs, id) }))}>Вернуть</button></div>
+        ); })}
+        {!data.prefs.disliked.length && <p className="small muted">Пусто.</p>}
+        <p className="small muted">Горячая еда: {data.prefs.hotPreference > 0.15 ? 'чаще выбираешь горячее' : data.prefs.hotPreference < -0.15 ? 'чаще выбираешь холодное' : 'без явного предпочтения'}. В избранном: {data.prefs.favorites.length}.</p>
+        <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, prefs: emptyPrefs() })); toast('Предпочтения сброшены'); }}>Сбросить все предпочтения</button>
+      </details>
+
+      <details className="card"><summary>Мои продукты ({data.userProducts.length})</summary>
+        {data.userProducts.map((up) => (
+          <div key={up.id} className="list-row"><span className="grow">{up.name}<br /><span className="small muted">{up.packageWeight} г · {up.per100.kcal} ккал/100 г</span></span>
+            <button className="icon-btn" aria-label="Изменить" onClick={() => setEditProduct(up)}><Icon name="edit" /></button>
+            <button className="icon-btn" aria-label="Удалить" onClick={() => update((d) => ({ ...d, userProducts: d.userProducts.filter((x) => x.id !== up.id) }))}><Icon name="trash" /></button></div>
+        ))}
+        {!data.userProducts.length && <p className="small muted">Свои продукты добавляются кнопкой «+» в разделе «Магазин».</p>}
+      </details>
+
+      <section className="card stack">
+        <h3>Резервная копия</h3>
+        <p className="small muted" style={{ margin: 0 }}>Все данные хранятся только на этом устройстве. При очистке данных браузера, удалении приложения или потере телефона история может быть утрачена — сохраняй копию, например, раз в неделю.</p>
+        <div className="grid2">
+          <button className="btn secondary" onClick={exportBackup}><Icon name="download" />Сохранить</button>
+          <button className="btn ghost" onClick={() => fileRef.current?.click()}><Icon name="upload" />Восстановить</button>
+        </div>
+        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importBackup(f); e.target.value = ''; }} />
+        {importErrors.length > 0 && <div className="note" role="alert">{importErrors.map((x) => <div key={x}>{x}</div>)}</div>}
+      </section>
+
+      <section className="card stack">
+        <h3>Каталог</h3>
+        <p className="small muted" style={{ margin: 0 }}>
+          {STORES.map((s) => `${s.store.name}: ${s.products.length} поз.`).join(' · ')}. Версия: {CATALOG_VERSION}.
+          «Проверено» — данные с официальной карточки товара на дату проверки. «Приблизительно» — усреднённые справочные значения или оценки. «Мой продукт» — введено тобой.
+          Обновление каталога не меняет историю: пищевая ценность съеденного сохраняется в момент записи.
+        </p>
+      </section>
+
+      <section className="stack">
+        <button className="btn ghost block" onClick={() => setInstall(true)}>Как установить на телефон</button>
+        <button className="btn ghost block" onClick={() => setConfirmDelete(true)}>Удалить все мои данные</button>
+      </section>
+      <p className="tiny muted center">Well Fed · Good food. Less thinking. · Без аналитики и трекеров</p>
+
+      {editProduct && <AddProductSheet existing={editProduct} onClose={() => setEditProduct(null)} />}
+      {install && <InstallSheet onClose={() => setInstall(false)} />}
+      {confirmDelete && (
+        <Sheet title="Удалить все данные?" onClose={() => setConfirmDelete(false)}>
+          <p>Будут удалены профиль, дневник, холодильник, история веса, предпочтения и свои продукты. Отменить это нельзя. Если хочешь сохранить историю — сначала сделай резервную копию.</p>
+          <div className="grid2">
+            <button className="btn ghost" onClick={() => setConfirmDelete(false)}>Отмена</button>
+            <button className="btn" onClick={async () => { await clearAll(); replaceAll(emptyData()); setConfirmDelete(false); }}>Удалить</button>
+          </div>
+        </Sheet>
+      )}
+    </div>
+  );
+}
+
+export function InstallSheet({ onClose }: { onClose: () => void }) {
+  return (
+    <Sheet title="Установка на телефон" onClose={onClose}>
+      <div className="stack small">
+        <div className="card"><b>iPhone (Safari)</b>
+          <ol style={{ paddingLeft: 18, margin: '6px 0 0' }}>
+            <li>Открой ссылку на приложение в Safari.</li>
+            <li>Нажми кнопку «Поделиться» (квадрат со стрелкой вверх).</li>
+            <li>Выбери «На экран „Домой“» и нажми «Добавить».</li>
+          </ol>
+        </div>
+        <div className="card"><b>Android (Chrome)</b>
+          <ol style={{ paddingLeft: 18, margin: '6px 0 0' }}>
+            <li>Открой ссылку в Chrome.</li>
+            <li>Нажми меню «⋮» в правом верхнем углу.</li>
+            <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
+          </ol>
+        </div>
+        <p className="muted">После первой загрузки основные функции работают без интернета.</p>
+      </div>
+    </Sheet>
+  );
+}

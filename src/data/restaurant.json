@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "note": "Ориентировочные оценки Well Fed для типичной ресторанной порции. Это не данные конкретных ресторанов: реальная калорийность зависит от рецепта, масла и размера порции.",
+  "dishes": [
+    { "id": "r-steak", "name": "Стейк", "portion": "200–250 г готового мяса", "kcal": [450, 750], "protein": [45, 60], "meals": ["lunch", "dinner"], "hot": true },
+    { "id": "r-shashlik", "name": "Шашлык (свинина или баранина)", "portion": "200–250 г", "kcal": [500, 800], "protein": [35, 50], "meals": ["lunch", "dinner"], "hot": true },
+    { "id": "r-shashlik-chicken", "name": "Шашлык из курицы", "portion": "200–250 г", "kcal": [350, 550], "protein": [40, 55], "meals": ["lunch", "dinner"], "hot": true },
+    { "id": "r-fish", "name": "Рыба на гриле или запечённая", "portion": "180–220 г", "kcal": [300, 550], "protein": [35, 45], "meals": ["lunch", "dinner"], "hot": true },
+    { "id": "r-pasta", "name": "Паста", "portion": "300–350 г", "kcal": [600, 1000], "protein": [20, 35], "meals": ["lunch", "dinner"], "hot": true },
+    { "id": "r-pizza", "name": "Пицца", "portion": "половина пиццы 30 см (≈ 4 куска)", "kcal": [600, 1000], "protein": [25, 40], "meals": ["lunch", "dinner"], "hot": true },
+    { "id": "r-burger", "name": "Бургер", "portion": "1 бургер без картофеля", "kcal": [600, 950], "protein": [30, 45], "meals": ["lunch", "dinner"], "hot": true },
+    { "id": "r-shawarma", "name": "Шаурма", "portion": "1 стандартная", "kcal": [550, 900], "protein": [25, 40], "meals": ["lunch", "dinner"], "hot": true },
+    { "id": "r-khinkali", "name": "Хинкали", "portion": "5 штук", "kcal": [500, 750], "protein": [25, 35], "meals": ["lunch", "dinner"], "hot": true },
+    { "id": "r-sushi", "name": "Суши и роллы", "portion": "8 кусочков (1 ролл)", "kcal": [300, 550], "protein": [12, 22], "meals": ["lunch", "dinner"], "hot": false },
+    { "id": "r-poke", "name": "Поке", "portion": "1 боул", "kcal": [500, 800], "protein": [25, 40], "meals": ["lunch", "dinner"], "hot": false },
+    { "id": "r-salad", "name": "Салат с курицей или рыбой", "portion": "250–300 г", "kcal": [300, 600], "protein": [20, 35], "meals": ["lunch", "dinner"], "hot": false },
+    { "id": "r-caesar", "name": "Цезарь с курицей", "portion": "250–300 г", "kcal": [450, 700], "protein": [25, 35], "meals": ["lunch", "dinner"], "hot": false },
+    { "id": "r-soup", "name": "Суп", "portion": "300 мл", "kcal": [150, 400], "protein": [8, 20], "meals": ["lunch", "dinner"], "hot": true },
+    { "id": "r-dessert", "name": "Десерт", "portion": "1 порция", "kcal": [300, 550], "protein": [4, 9], "meals": ["snack", "lunch", "dinner"], "hot": false },
+    { "id": "r-latte", "name": "Кофе с молоком (капучино, латте)", "portion": "300–400 мл", "kcal": [100, 220], "protein": [6, 11], "meals": ["breakfast", "snack"], "hot": true },
+    { "id": "r-wine", "name": "Бокал вина", "portion": "150 мл", "kcal": [110, 140], "protein": [0, 0], "meals": ["dinner", "snack"], "hot": false, "alcohol": true },
+    { "id": "r-beer", "name": "Пиво", "portion": "0,5 л", "kcal": [200, 260], "protein": [2, 3], "meals": ["dinner", "snack"], "hot": false, "alcohol": true },
+    { "id": "r-cocktail", "name": "Коктейль", "portion": "1 бокал", "kcal": [150, 300], "protein": [0, 0], "meals": ["dinner", "snack"], "hot": false, "alcohol": true }
+  ],
+  "addons": [
+    { "id": "a-fries", "name": "Картофель фри", "kcal": [300, 450], "protein": [4, 6] },
+    { "id": "a-mash", "name": "Картофельное пюре", "kcal": [180, 280], "protein": [4, 6] },
+    { "id": "a-rice", "name": "Рис", "kcal": [180, 260], "protein": [4, 6] },
+    { "id": "a-grill-veg", "name": "Овощи гриль", "kcal": [80, 180], "protein": [2, 4] },
+    { "id": "a-green-salad", "name": "Зелёный салат", "kcal": [50, 150], "protein": [1, 3] },
+    { "id": "a-sauce", "name": "Соус (сливочный, майонезный, сырный)", "kcal": [80, 180], "protein": [0, 2] },
+    { "id": "a-light-sauce", "name": "Лёгкий соус (томатный, соевый, сальса)", "kcal": [15, 50], "protein": [0, 1] },
+    { "id": "a-bread", "name": "Хлеб, лаваш или лепёшка", "kcal": [150, 300], "protein": [5, 9] }
+  ]
+}

@@ -1,0 +1,199 @@
+import { useMemo, useState } from 'react';
+import { currentMeal, logCombo, markSkipped, quickEstimate } from '../app/actions';
+import { useStore } from '../app/store';
+import { nextTheme, THEME_LABEL } from '../app/theme';
+import { dayBudget, entriesFor, unrecordedMeals } from '../domain/day';
+import { todayISO } from '../domain/dates';
+import { fmtG, portionLabel } from '../domain/nutrition';
+import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
+import type { DiaryEntry, MealType } from '../domain/types';
+import { generateCombos, situationMeal, type Situation } from '../recommend/engine';
+import { todayInsights } from '../recommend/insights';
+import { Bar, shortName } from '../ui/common';
+import { Icon } from '../ui/Icon';
+import { ProductSearchSheet } from '../ui/ProductSearch';
+import { Sheet } from '../ui/Sheet';
+
+export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (tab: 'shop' | 'fridge' | 'plan' | 'progress', sub?: string) => void }) {
+  const { data, update, ctx, product, toast } = useStore();
+  const profile = data.profile!;
+  const [logOpen, setLogOpen] = useState(false);
+  const [edit, setEdit] = useState<DiaryEntry | null>(null);
+  const now = new Date();
+  const today = todayISO(now);
+  const c = ctx();
+  const b = dayBudget(profile, data.diary, today, now.getHours());
+  const insights = useMemo(() => todayInsights(c), [data.diary, data.fridge, data.prefs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const nextMeal = situationMeal('surprise', now.getHours());
+  const nextCombo = useMemo(() => generateCombos(c, { situation: nextMeal, meal: nextMeal, limit: 1 })[0], [data.diary, data.fridge, data.prefs]); // eslint-disable-line react-hooks/exhaustive-deps
+  const unrecorded = unrecordedMeals(profile, data.diary, today, now.getHours());
+  const entries = entriesFor(data.diary, today).filter((e) => e.source !== 'skip');
+  const proteinMid = (profile.proteinMin + profile.proteinMax) / 2;
+  const hero = insights[0];
+  const rest = insights.slice(1);
+
+  const removeEntry = (e: DiaryEntry) => {
+    update((d) => ({ ...d, diary: d.diary.filter((x) => x.id !== e.id) }));
+    toast('Запись удалена', () => update((d) => ({ ...d, diary: [...d.diary, e] })));
+  };
+
+  return (
+    <div className="stack-l">
+      <div className="topbar">
+        <span className="logo">well fed</span>
+        <div className="row" style={{ gap: 0 }}>
+          <button className="icon-btn" aria-label={`Тема: ${THEME_LABEL[data.settings.theme]}. Переключить`} title="Переключить тему"
+            onClick={() => update((d) => ({ ...d, settings: { ...d.settings, theme: nextTheme(d.settings.theme) } }))}>
+            <Icon name={document.documentElement.getAttribute('data-theme') === 'dark' ? 'sun' : 'moon'} />
+          </button>
+          <button className="icon-btn" aria-label="Настройки" onClick={() => go('progress', 'settings')}><Icon name="settings" /></button>
+        </div>
+      </div>
+
+      {hero && (
+        <section className="hero" aria-live="polite">
+          <p style={{ margin: 0, fontSize: 18, fontFamily: 'var(--wf-font-display)' }}>{hero.text}</p>
+          {hero.action && (
+            <button className="btn light small" style={{ marginTop: 14 }} onClick={() => hero.action!.situation ? openEat(hero.action!.situation) : go(hero.action!.tab!)}>{hero.action.label}</button>
+          )}
+        </section>
+      )}
+
+      <section className="card">
+        <div className="row between">
+          <div className="stat"><b>{b.over ? 0 : Math.round(b.kcalLeft)}</b><span>ккал осталось из {profile.calorieTarget}</span></div>
+          <div className="stat" style={{ textAlign: 'right' }}><b>{Math.round(b.proteinLeft)} г</b><span>белка ещё нужно</span></div>
+        </div>
+        <div className="stack" style={{ marginTop: 10, gap: 6 }}>
+          <Bar value={b.eaten.kcal} max={profile.calorieTarget} label="Калорийность за день" />
+          <Bar value={b.eaten.protein} max={proteinMid} label="Белок за день" />
+        </div>
+        {b.over && <p className="small muted" style={{ marginBottom: 0 }}>Сегодня немного больше плана — это нормально. Продолжаем как обычно.</p>}
+        {b.incomplete && !b.over && <p className="small muted" style={{ marginBottom: 0 }}>Не все приёмы пищи записаны, поэтому цифры ориентировочные.</p>}
+      </section>
+
+      {unrecorded.map((m) => (
+        <section key={m} className="card alt">
+          <p style={{ margin: '0 0 10px' }}>{MEAL_LABEL[m]} не записан. Как было?</p>
+          <div className="row wrap">
+            <button className="btn small" onClick={() => update((d) => markSkipped(d, m))}>Пропустил</button>
+            <button className="btn secondary small" onClick={() => { update((d) => quickEstimate(d, m, Math.round(profile.calorieTarget * MEAL_SHARE[m]), `${MEAL_LABEL[m]} (примерно)`)); toast('Записал ориентировочно'); }}>Ел, но не записал</button>
+            <button className="btn ghost small" onClick={() => setLogOpen(true)}>Записать точно</button>
+          </div>
+        </section>
+      ))}
+
+      <nav className="actions" aria-label="Основные действия">
+        <button className="action primary" onClick={() => openEat()}><Icon name="sparkle" />Что мне поесть?</button>
+        <button className="action" onClick={() => go('shop')}><Icon name="shop" />Я в магазине</button>
+        <button className="action" onClick={() => go('fridge')}><Icon name="fridge" />Что есть дома?</button>
+        <button className="action" onClick={() => go('plan')}><Icon name="plan" />Мой рацион</button>
+        <button className="action" onClick={() => go('progress')}><Icon name="progress" />Мой прогресс</button>
+      </nav>
+
+      {nextCombo && (
+        <section>
+          <h2>Следующий приём пищи: {MEAL_LABEL[nextMeal].toLowerCase()}</h2>
+          <div className="card">
+            <ul style={{ margin: '0 0 6px', paddingLeft: 18 }}>
+              {nextCombo.items.map((i) => { const p = product(i.productId)!; return <li key={i.productId}>{shortName(p)} <span className="muted small">— {portionLabel(p, i.grams)}</span>{nextCombo.fromFridge.includes(p.id) && <> <span className="badge home">есть дома</span></>}</li>; })}
+            </ul>
+            <p className="small muted" style={{ margin: 0 }}>{Math.round(nextCombo.kcal)} ккал · {Math.round(nextCombo.protein)} г белка. {nextCombo.reasons[0] ?? ''}</p>
+            <div className="row wrap" style={{ marginTop: 12 }}>
+              <button className="btn small" onClick={() => { update((d) => logCombo(d, nextCombo.items, nextMeal, product)); toast(`${MEAL_LABEL[nextMeal]} записан`); }}>Съел</button>
+              <button className="btn ghost small" onClick={() => openEat(nextMeal)}>Другие варианты</button>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {rest.length > 0 && (
+        <section className="stack">
+          {rest.map((i) => (
+            <div key={i.id} className="card row between">
+              <p className="grow" style={{ margin: 0 }}>{i.text}</p>
+              {i.action && <button className="btn ghost small" onClick={() => i.action!.situation ? openEat(i.action!.situation) : go(i.action!.tab!)}>{i.action.label}</button>}
+            </div>
+          ))}
+        </section>
+      )}
+
+      <section>
+        <div className="row between"><h2>Сегодня съедено</h2><button className="btn small" onClick={() => setLogOpen(true)}><Icon name="plus" />Отметить</button></div>
+        {!entries.length ? <p className="empty card">Пока ничего не записано. Отметить съеденное можно в два касания.</p> : (
+          <div className="card" style={{ padding: '4px 16px' }}>
+            {(['breakfast', 'lunch', 'snack', 'dinner'] as MealType[]).flatMap((m) => entries.filter((e) => e.meal === m)).map((e) => (
+              <div key={e.id} className="list-row">
+                <div className="grow">
+                  <div style={{ fontWeight: 600, fontSize: 15 }}>{e.name.split(',')[0]}</div>
+                  <div className="small muted">{MEAL_LABEL[e.meal]} · {e.grams ? `${Math.round(e.grams)} г · ` : ''}{Math.round(e.nutrients.kcal)} ккал · {fmtG(e.nutrients.protein)} белка{e.approximate ? ' · примерно' : ''}</div>
+                </div>
+                <button className="icon-btn" aria-label="Изменить" onClick={() => setEdit(e)}><Icon name="edit" /></button>
+                <button className="icon-btn" aria-label="Удалить" onClick={() => removeEntry(e)}><Icon name="trash" /></button>
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {logOpen && (
+        <ProductSearchSheet title="Отметить съеденное" onClose={() => setLogOpen(false)} extra={
+          <div className="stack">
+            <button className="btn ghost block" onClick={() => { setLogOpen(false); go('shop', 'restaurant'); }}><Icon name="restaurant" />Поел в ресторане</button>
+            <div className="small muted">Не помнишь точно? Отметь примерно:</div>
+            <div className="row wrap">
+              {[['Лёгкий', 0.7], ['Обычный', 1], ['Плотный', 1.4]].map(([l, k]) => (
+                <button key={l as string} className="chip" onClick={() => {
+                  const m = currentMeal();
+                  update((d) => quickEstimate(d, m, Math.round(profile.calorieTarget * MEAL_SHARE[m] * (k as number)), `${l} ${MEAL_LABEL[m].toLowerCase()} (примерно)`));
+                  toast('Записал ориентировочно'); setLogOpen(false);
+                }}>{l as string}</button>
+              ))}
+            </div>
+          </div>
+        } />
+      )}
+      {edit && <EditEntrySheet entry={edit} onClose={() => setEdit(null)} />}
+    </div>
+  );
+}
+
+function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose: () => void }) {
+  const { update } = useStore();
+  const [grams, setGrams] = useState(String(entry.grams ?? ''));
+  const [kcal, setKcal] = useState(String(Math.round(entry.nutrients.kcal)));
+  const [meal, setMeal] = useState<MealType>(entry.meal);
+  const save = () => {
+    update((d) => ({
+      ...d,
+      diary: d.diary.map((e) => {
+        if (e.id !== entry.id) return e;
+        if (entry.grams && Number(grams) > 0) {
+          const f = Number(grams) / entry.grams;
+          const sc = (x: number | null) => (x == null ? null : x * f);
+          return { ...e, meal, grams: Number(grams), nutrients: { kcal: e.nutrients.kcal * f, protein: e.nutrients.protein * f, fat: sc(e.nutrients.fat), carbs: sc(e.nutrients.carbs), fiber: sc(e.nutrients.fiber) } };
+        }
+        return { ...e, meal, nutrients: { ...e.nutrients, kcal: Number(kcal) || 0 } };
+      }),
+    }));
+    onClose();
+  };
+  return (
+    <Sheet title="Изменить запись" onClose={onClose}>
+      <div className="stack">
+        <p style={{ margin: 0 }}>{entry.name}</p>
+        {entry.grams ? (
+          <label className="field">Вес, г<input className="input" inputMode="numeric" value={grams} onChange={(e) => setGrams(e.target.value.replace(/\D/g, ''))} /></label>
+        ) : (
+          <label className="field">Калорийность, ккал<input className="input" inputMode="numeric" value={kcal} onChange={(e) => setKcal(e.target.value.replace(/\D/g, ''))} /></label>
+        )}
+        <label className="field">Приём пищи
+          <select className="input" value={meal} onChange={(e) => setMeal(e.target.value as MealType)}>
+            {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
+          </select>
+        </label>
+        <button className="btn block" onClick={save}>Сохранить</button>
+      </div>
+    </Sheet>
+  );
+}

@@ -1,0 +1,54 @@
+import { emptyPrefs } from './prefs';
+import type { AppData, Equipment } from './types';
+
+export const SCHEMA_VERSION = 2;
+
+export const defaultEquipment = (): Equipment => ({ fridge: true, airfryer: true, microwave: false, stove: false, oven: false, freezer: false });
+
+export function emptyData(): AppData {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    settings: { theme: 'system', onboarded: false },
+    profile: null,
+    diary: [],
+    fridge: [],
+    weights: [],
+    whoop: [],
+    prefs: emptyPrefs(),
+    userProducts: [],
+    plan: null,
+    savedDays: [],
+    shoppingChecked: [],
+    shoppingExtra: [],
+    purchases: [],
+    recLog: [],
+  };
+}
+
+/**
+ * Миграции структуры данных. Каждая функция переводит данные с версии N на N+1.
+ * Старые данные никогда не удаляются: недостающие поля заполняются значениями по умолчанию.
+ */
+const MIGRATIONS: Record<number, (d: any) => any> = {
+  1: (d) => ({ ...d, purchases: d.purchases ?? [], recLog: d.recLog ?? [], schemaVersion: 2 }),
+};
+
+export function migrate(raw: any): AppData {
+  let d = { ...raw };
+  let v = Number(d.schemaVersion ?? 1);
+  while (v < SCHEMA_VERSION) {
+    const m = MIGRATIONS[v];
+    if (!m) break;
+    d = m(d);
+    v = d.schemaVersion;
+  }
+  const base = emptyData();
+  return {
+    ...base,
+    ...d,
+    settings: { ...base.settings, ...(d.settings ?? {}) },
+    prefs: { ...base.prefs, ...(d.prefs ?? {}) },
+    profile: d.profile ? { ...d.profile, equipment: { ...defaultEquipment(), ...(d.profile.equipment ?? {}) } } : null,
+    schemaVersion: SCHEMA_VERSION,
+  };
+}

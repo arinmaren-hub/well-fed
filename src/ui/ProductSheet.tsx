@@ -1,0 +1,97 @@
+import { useState } from 'react';
+import { buy, buyAndEat, currentMeal, logEaten } from '../app/actions';
+import { useStore } from '../app/store';
+import { productAllergens } from '../domain/allergens';
+import { nutrientsFor } from '../domain/nutrition';
+import { dislike, toggleFavorite } from '../domain/prefs';
+import { MEAL_LABEL } from '../domain/targets';
+import type { MealType, Product } from '../domain/types';
+import { storeName } from '../data/catalog';
+import { FiberLine, Macros, ReliabilityBadge } from './common';
+import { Icon } from './Icon';
+import { Sheet } from './Sheet';
+
+export function HeatingInfo({ p }: { p: Product }) {
+  if (p.heating === 'none') return <p className="small muted">Можно есть сразу, без разогрева.</p>;
+  return (
+    <div className="tip small">
+      <b>Разогрев.</b> {p.heatingInstructions ?? 'Блюдо обычно едят тёплым. Производитель на сайте не указал способ разогрева, поэтому точные время и температуру смотри на упаковке.'}
+      {' '}В аэрогриле разогревай в подходящей жаропрочной посуде: пластиковую упаковку туда не ставь, если на ней это прямо не разрешено.
+    </div>
+  );
+}
+
+export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose: () => void; onAddToCart?: (grams: number) => void }) {
+  const { data, update, toast } = useStore();
+  const [portion, setPortion] = useState<'full' | 'half' | 'custom'>('full');
+  const [custom, setCustom] = useState(String(p.packageWeight));
+  const [meal, setMeal] = useState<MealType>(currentMeal());
+  const grams = portion === 'full' ? p.packageWeight : portion === 'half' ? Math.round(p.packageWeight / 2) : Math.max(1, Number(custom) || 0);
+  const n = nutrientsFor(p, grams);
+  const fav = data.prefs.favorites.includes(p.id);
+  const al = productAllergens(p);
+
+  return (
+    <Sheet title={p.name.split(',')[0]} onClose={onClose}>
+      <div className="stack">
+        <div className="row wrap">
+          <ReliabilityBadge r={p.reliability} />
+          <span className="badge">{p.category}</span>
+          <span className="badge">{storeName(p.store)}</span>
+        </div>
+        <p className="small" style={{ margin: 0 }}>{p.name}</p>
+        <div className="segmented" role="group" aria-label="Порция">
+          <button aria-pressed={portion === 'full'} onClick={() => setPortion('full')}>Упаковка {p.packageWeight} г</button>
+          <button aria-pressed={portion === 'half'} onClick={() => setPortion('half')}>Половина</button>
+          <button aria-pressed={portion === 'custom'} onClick={() => setPortion('custom')}>Свой вес</button>
+        </div>
+        {portion === 'custom' && (
+          <label className="field">Сколько граммов
+            <input className="input" inputMode="numeric" value={custom} onChange={(e) => setCustom(e.target.value.replace(/\D/g, ''))} />
+          </label>
+        )}
+        <Macros n={n} />
+        <FiberLine fiber={n.fiber} />
+        <p className="tiny muted" style={{ margin: 0 }}>
+          На 100 г: {p.per100.kcal ?? '—'} ккал · Б {p.per100.protein ?? '—'} · Ж {p.per100.fat ?? 'нет данных'} · У {p.per100.carbs ?? 'нет данных'}
+          {p.price != null && <> · Цена на дату проверки: {p.price} ₽</>}
+        </p>
+        <HeatingInfo p={p} />
+        <details>
+          <summary>Аллергены и источник данных</summary>
+          <p className="small">
+            {al.declared.size ? <>Заявлены на карточке: {[...al.declared].join(', ')}.</> : 'Аллергены на карточке не указаны.'}
+            {al.inferred.size > 0 && <> Судя по названию, вероятно содержит: {[...al.inferred].join(', ')}.</>}
+            {' '}Полный состав в каталоге не хранится — при аллергии проверь упаковку.
+          </p>
+          <p className="small muted">
+            Источник: {p.source}. Проверено: {p.checkedAt}.{' '}
+            {p.url && <a href={p.url} target="_blank" rel="noopener noreferrer">Карточка товара</a>}
+            {p.reliability === 'verified' && ' Наличие в интернет-каталоге не гарантирует наличие в конкретном магазине.'}
+          </p>
+        </details>
+        <label className="field">Приём пищи
+          <select className="input" value={meal} onChange={(e) => setMeal(e.target.value as MealType)}>
+            {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
+          </select>
+        </label>
+        <div className="grid2">
+          {onAddToCart && <button className="btn" onClick={() => { onAddToCart(grams); onClose(); }}><Icon name="cart" />В корзину</button>}
+          <button className={onAddToCart ? 'btn secondary' : 'btn'} onClick={() => {
+            update((d) => logEaten(d, p, grams, meal));
+            toast(`Записано: ${Math.round(n.kcal)} ккал`);
+            onClose();
+          }}><Icon name="check" />Съел {portion === 'half' ? 'половину' : ''}</button>
+          <button className="btn ghost" onClick={() => { update((d) => buy(d, p, 1)); toast('Добавлено в холодильник'); onClose(); }}>Купил на потом</button>
+          {portion !== 'full' && (
+            <button className="btn ghost" onClick={() => { update((d) => buyAndEat(d, p, 1, grams, meal)); toast('Съеденное записано, остаток — в холодильнике'); onClose(); }}>Купил, съел часть</button>
+          )}
+        </div>
+        <div className="row wrap">
+          <button className="btn ghost small" onClick={() => update((d) => ({ ...d, prefs: toggleFavorite(d.prefs, p.id) }))}><Icon name="heart" />{fav ? 'В избранном' : 'В избранное'}</button>
+          <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, prefs: dislike(d.prefs, p.id) })); toast('Больше не буду это предлагать. Вернуть можно в настройках.'); onClose(); }}>Не люблю</button>
+        </div>
+      </div>
+    </Sheet>
+  );
+}

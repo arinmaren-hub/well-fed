@@ -1,0 +1,403 @@
+// Локальный алгоритм рекомендаций Well Fed.
+// Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
+// белок → сытость → предпочтения → разнообразие → продукты дома → удобство покупки.
+// Комбинации оцениваются по диапазонам, а не по точному совпадению.
+
+import { allergyVerdict } from '../domain/allergens';
+import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
+import { daysBetween } from '../domain/dates';
+import { nutrientsFor, round, sumNutrients } from '../domain/nutrition';
+import type { ComboItem, DiaryEntry, FridgeItem, MealType, Preferences, Product, Profile, Role } from '../domain/types';
+
+export interface Ctx {
+  products: Product[];
+  profile: Profile;
+  prefs: Preferences;
+  diary: DiaryEntry[];
+  fridge: FridgeItem[];
+  today: string;
+  hour: number;
+}
+
+export type Situation =
+  | 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'sweet' | 'hungry' | 'hot' | 'tasty' | 'quick' | 'fridge' | 'surprise';
+
+export const SITUATIONS: { id: Situation | 'restaurant'; label: string }[] = [
+  { id: 'breakfast', label: 'Хочу позавтракать' },
+  { id: 'lunch', label: 'Хочу пообедать' },
+  { id: 'dinner', label: 'Хочу поужинать' },
+  { id: 'snack', label: 'Хочу перекусить' },
+  { id: 'sweet', label: 'Хочу сладкого' },
+  { id: 'hungry', label: 'Очень голоден' },
+  { id: 'hot', label: 'Хочу горячую еду' },
+  { id: 'tasty', label: 'Хочу чего-нибудь вкусного' },
+  { id: 'quick', label: 'Нужно быстро что-нибудь купить' },
+  { id: 'restaurant', label: 'Хочу поесть в ресторане' },
+  { id: 'fridge', label: 'Использовать продукты из холодильника' },
+  { id: 'surprise', label: 'Не знаю, удиви меня' },
+];
+
+export type Tier = 'light' | 'balanced' | 'hearty';
+export const TIER_LABEL: Record<Tier, string> = { light: 'Лёгкий', balanced: 'Сбалансированный', hearty: 'Сытный' };
+const TIER_FACTOR: Record<Tier, number> = { light: 0.75, balanced: 1, hearty: 1.3 };
+
+export interface Combo {
+  key: string;
+  items: ComboItem[];
+  kcal: number;
+  protein: number;
+  fat: number | null;
+  carbs: number | null;
+  fiber: number | null;
+  fiberPartial: boolean;
+  score: number;
+  reasons: string[];
+  warnings: string[];
+  fromFridge: string[];
+  toBuy: string[];
+  approximate: boolean;
+}
+
+export interface Variant extends Combo {
+  tier: Tier;
+}
+
+// ---------- фильтры безопасности и быта ----------
+
+function textHits(p: Product, words: string[]): boolean {
+  const name = p.name.toLowerCase();
+  return words.some((w) => w.trim().length > 2 && name.includes(w.trim().toLowerCase().slice(0, Math.max(4, w.trim().length - 2))));
+}
+
+const DIET_RULES: Record<string, RegExp> = {
+  'без свинины': /свин|бекон|пастрами|карбонад|копчен|сосиск|пепперони|прошутто/i,
+  'вегетарианское': /куриц|кур|индейк|говяд|свин|мяс|утк|рыб|тун|лосос|треск|кревет|кальмар|печень|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|пельмен|плов|болоньезе|прошутто|чихиртма|фо |карбонара|чили кон карне/i,
+  'без алкоголя': /вино|пиво|коктейл/i,
+};
+
+export interface SafetyResult {
+  ok: boolean;
+  warning?: string;
+}
+
+export function safety(p: Product, profile: Profile, prefs: Preferences): SafetyResult {
+  if (p.needsCooking) return { ok: false };
+  if (prefs.disliked.includes(p.id)) return { ok: false };
+  if (profile.dislikes.length && textHits(p, profile.dislikes)) return { ok: false };
+  for (const d of profile.diet) {
+    const re = DIET_RULES[d];
+    if (re && re.test(p.name)) return { ok: false };
+  }
+  const v = allergyVerdict(p, profile.allergies);
+  if (v.verdict === 'contains' || v.verdict === 'likely') return { ok: false };
+  if (v.verdict === 'safe-unknown')
+    return { ok: true, warning: 'Полный состав не подтверждён: перед покупкой проверь аллергены на упаковке.' };
+  return { ok: true };
+}
+
+/** Можно ли подать блюдо с имеющимся оборудованием. Горячее без способа разогрева допустимо только как «можно есть холодным» — такое не рекомендуем. */
+export function householdOk(p: Product, profile: Profile): boolean {
+  if (p.heating === 'required') return profile.equipment.airfryer || profile.equipment.microwave || profile.equipment.oven || profile.equipment.stove;
+  return true;
+}
+
+export function canHeat(profile: Profile) {
+  const e = profile.equipment;
+  return e.airfryer || e.microwave || e.oven || e.stove;
+}
+
+// ---------- порции ----------
+
+function portionOptions(p: Product): number[] {
+  const w = p.packageWeight;
+  const opts = [w];
+  if (p.portionable && w >= 250) opts.push(w / 2);
+  if ((p.role === 'side' || p.role === 'veg') && p.portionable && w >= 300) opts.push(w / 2);
+  return [...new Set(opts.map((g) => Math.round(g)))];
+}
+
+// ---------- шаблоны комбинаций ----------
+
+type Template = Role[];
+const TEMPLATES: Record<MealType, Template[]> = {
+  breakfast: [['breakfast'], ['breakfast', 'dairy'], ['breakfast', 'fruit'], ['dairy', 'fruit'], ['dairy', 'bread'], ['sandwich'], ['sandwich', 'dairy']],
+  lunch: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['salad', 'bread'], ['soup', 'sandwich'], ['soup', 'salad'], ['sandwich', 'dairy'], ['salad', 'main']],
+  dinner: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['soup', 'main'], ['salad', 'main'], ['salad', 'bread']],
+  snack: [['dairy'], ['fruit'], ['dairy', 'fruit'], ['snack'], ['dessert'], ['snack', 'fruit']],
+};
+
+export function situationMeal(s: Situation, hour: number): MealType {
+  if (s === 'breakfast' || s === 'lunch' || s === 'dinner' || s === 'snack') return s;
+  if (s === 'sweet') return 'snack';
+  if (hour < 11) return 'breakfast';
+  if (hour < 16) return 'lunch';
+  if (hour < 18 && s !== 'hungry') return 'snack';
+  return 'dinner';
+}
+
+function templatesFor(s: Situation, meal: MealType): Template[] {
+  if (s === 'sweet') return [['dessert'], ['dessert', 'dairy'], ['breakfast'], ['dairy', 'fruit'], ['fruit']];
+  if (s === 'hungry' && meal !== 'snack') return [...TEMPLATES[meal], ['meal', 'dairy'], ['main', 'side', 'veg']];
+  return TEMPLATES[meal];
+}
+
+// ---------- оценка ----------
+
+export interface ScoreInput {
+  ctx: Ctx;
+  meal: MealType;
+  situation: Situation;
+  kcalTarget: number;
+  proteinTarget: number;
+  recent: Map<string, number>;
+  fridgeIds: Map<string, FridgeItem>;
+}
+
+function fridgeExpiringSoon(f: FridgeItem, today: string) {
+  return f.expiresAt != null && daysBetween(today, f.expiresAt) <= 2;
+}
+
+export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null {
+  const { ctx, kcalTarget, proteinTarget, recent, fridgeIds, situation } = input;
+  const products = items.map((i) => ctx.products.find((p) => p.id === i.productId)!);
+  if (products.some((p) => !p)) return null;
+  const totals = sumNutrients(items.map((i, k) => nutrientsFor(products[k], i.grams)));
+  const reasons: string[] = [];
+  const warnings: string[] = [];
+  let score = 0;
+
+  // 4. Калорийность — диапазон ±15 % без штрафа
+  const d = Math.abs(totals.kcal - kcalTarget) / kcalTarget;
+  score += d <= 0.15 ? 30 : Math.max(-30, 30 - (d - 0.15) * 120);
+
+  // 5. Белок
+  const pr = totals.protein / Math.max(1, proteinTarget);
+  score += Math.min(pr, 1.15) * 25;
+  if (pr >= 0.9 && input.meal !== 'snack') reasons.push(`${Math.round(totals.protein)} г белка — хорошая часть дневной нормы`);
+
+  // 6. Сытость: белок, известная клетчатка, объём на калорию
+  const grams = items.reduce((s, i) => s + i.grams, 0);
+  const satiety = (totals.protein * 4 + (totals.fiber ?? 0) * 8 + grams * 0.3) / Math.max(1, totals.kcal);
+  score += Math.min(satiety, 0.8) * 12;
+  const hasVeg = products.some((p) => p.role === 'veg' || p.category === 'Овощи' || p.category === 'Салаты');
+  if (hasVeg && input.meal !== 'snack') { score += 3; reasons.push('Есть овощи — блюдо будет сытнее'); }
+
+  // 7. Предпочтения
+  let pref = 0;
+  for (const p of products) {
+    pref += Math.max(-3, Math.min(4, ctx.prefs.scores[p.id] ?? 0));
+    if (ctx.prefs.favorites.includes(p.id)) pref += 3;
+  }
+  score += pref * 2.5;
+  if (pref >= 4) reasons.push('Ты часто это выбираешь');
+
+  // 8. Разнообразие
+  for (const p of products) {
+    const age = recent.get(p.id);
+    if (age == null) continue;
+    if (age === 0) score -= 18;
+    else if (age <= 2) score -= 9;
+    else if (age <= 4) score -= 4;
+  }
+
+  // 9. Продукты дома
+  const fromFridge: string[] = [];
+  const toBuy: string[] = [];
+  for (const p of products) {
+    const f = fridgeIds.get(p.id);
+    if (f) {
+      fromFridge.push(p.id);
+      score += fridgeExpiringSoon(f, ctx.today) ? 16 : 9;
+    } else toBuy.push(p.id);
+  }
+  if (fromFridge.length) reasons.push(fromFridge.length === products.length ? 'Всё уже есть дома' : 'Часть продуктов уже есть дома');
+
+  // Горячая/холодная еда
+  const hot = products.some((p) => p.serve === 'hot');
+  if (situation === 'hot' && !hot) return null;
+  if (situation === 'quick' && products.some((p) => p.heating !== 'none')) return null;
+  if (hot && !canHeat(ctx.profile)) {
+    score -= 25;
+    warnings.push('Блюдо обычно едят тёплым, а оборудования для разогрева в настройках нет.');
+  }
+  score += ctx.prefs.hotPreference * (hot ? 3 : -3);
+
+  // 10. Удобство: меньше позиций — проще купить
+  score -= (products.length - 1) * 2;
+
+  // Неопределённость данных
+  const approximate = products.some((p) => p.reliability !== 'verified');
+  if (approximate) score -= 2;
+  for (const p of products) {
+    const s = safety(p, ctx.profile, ctx.prefs);
+    if (s.warning && !warnings.includes(s.warning)) { warnings.push(s.warning); score -= 3; }
+  }
+
+  // Ситуации
+  if (situation === 'tasty') score += products.some((p) => ['Горячие блюда', 'Десерты', 'Сырники', 'Морепродукты'].includes(p.category)) ? 8 : 0;
+  if (situation === 'sweet') score += products.some((p) => p.role === 'dessert' || p.category === 'Сырники') ? 10 : 0;
+  if (situation === 'hungry') score += Math.min(10, grams / 60);
+
+  if (Math.abs(totals.kcal - kcalTarget) / kcalTarget <= 0.15) reasons.unshift(`Около ${Math.round(totals.kcal)} ккал — укладывается в план на этот приём`);
+  if (hot) reasons.push('Горячее блюдо');
+
+  return {
+    key: items.map((i) => `${i.productId}:${i.grams}`).sort().join('|'),
+    items,
+    kcal: totals.kcal,
+    protein: totals.protein,
+    fat: totals.fat,
+    carbs: totals.carbs,
+    fiber: totals.fiber,
+    fiberPartial: totals.fiberPartial,
+    score,
+    reasons: [...new Set(reasons)].slice(0, 3),
+    warnings,
+    fromFridge,
+    toBuy,
+    approximate,
+  };
+}
+
+// ---------- генерация ----------
+
+export interface GenerateOptions {
+  situation: Situation;
+  meal?: MealType;
+  kcalTarget?: number;
+  proteinTarget?: number;
+  excludeKeys?: Set<string>;
+  excludeProducts?: Set<string>;
+  fridgeOnly?: boolean;
+  mustInclude?: string[];
+  limit?: number;
+  /** Сдвиг для «показать другой» */
+  seed?: number;
+}
+
+function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fridgeIds: Map<string, FridgeItem>): Product[] {
+  return ctx.products.filter((p) => {
+    if (p.role !== role) return false;
+    if (opts.excludeProducts?.has(p.id)) return false;
+    if (opts.fridgeOnly && !fridgeIds.has(p.id)) return false;
+    if (p.per100.kcal == null) return false;
+    if (!p.meals.includes(meal) && !(role === 'dairy' || role === 'fruit' || role === 'veg' || role === 'bread' || role === 'dessert')) return false;
+    if (!householdOk(p, ctx.profile)) return false;
+    return safety(p, ctx.profile, ctx.prefs).ok;
+  });
+}
+
+export function fridgeMap(fridge: FridgeItem[], today: string): Map<string, FridgeItem> {
+  const m = new Map<string, FridgeItem>();
+  for (const f of fridge) {
+    if (f.remainingGrams <= 0) continue;
+    if (f.expiresAt && f.expiresAt < today) continue; // просроченное не рекомендуем
+    const prev = m.get(f.productId);
+    if (!prev || (f.expiresAt ?? '9999') < (prev.expiresAt ?? '9999')) m.set(f.productId, f);
+  }
+  return m;
+}
+
+export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
+  const meal = opts.meal ?? situationMeal(opts.situation, ctx.hour);
+  const budget = dayBudget(ctx.profile, ctx.diary, ctx.today, ctx.hour);
+  const mb = mealBudget(ctx.profile, budget, meal);
+  const kcalTarget = opts.kcalTarget ?? mb.kcal;
+  const proteinTarget = opts.proteinTarget ?? mb.protein;
+  const fridgeIds = fridgeMap(ctx.fridge, ctx.today);
+  const recent = recentProductIds(ctx.diary, ctx.today, 5);
+  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds };
+
+  const out: Combo[] = [];
+  const seen = new Set<string>();
+  for (const tpl of templatesFor(opts.situation, meal)) {
+    const pools = tpl.map((r) => poolFor(ctx, r, meal, opts, fridgeIds));
+    if (pools.some((p) => p.length === 0)) continue;
+    // Ограничиваем перебор: в каждом пуле берём до 14 лучших по базовому признаку
+    const trimmed = pools.map((pool) =>
+      [...pool]
+        .sort((a, b) => baseRank(b, input) - baseRank(a, input))
+        .slice(0, 14),
+    );
+    const walk = (i: number, acc: ComboItem[], used: Set<string>) => {
+      if (i === trimmed.length) {
+        if (opts.mustInclude?.length && !opts.mustInclude.every((id) => acc.some((a) => a.productId === id))) return;
+        const c = scoreCombo(acc, input);
+        if (!c || seen.has(c.key) || opts.excludeKeys?.has(c.key)) return;
+        seen.add(c.key);
+        out.push(c);
+        return;
+      }
+      for (const p of trimmed[i]) {
+        if (used.has(p.id)) continue;
+        for (const g of portionOptions(p)) {
+          used.add(p.id);
+          walk(i + 1, [...acc, { productId: p.id, grams: g }], used);
+          used.delete(p.id);
+        }
+      }
+    };
+    walk(0, [], new Set());
+  }
+  // Детерминированное «перемешивание» для кнопки «Показать другой»
+  if (opts.seed) for (const c of out) c.score += pseudo(c.key, opts.seed) * 6;
+  out.sort((a, b) => b.score - a.score);
+  return out.slice(0, opts.limit ?? 200);
+}
+
+function baseRank(p: Product, input: ScoreInput): number {
+  let r = (p.per100.protein ?? 0) / Math.max(30, p.per100.kcal ?? 100) * 100;
+  r += (input.ctx.prefs.scores[p.id] ?? 0) * 3;
+  if (input.fridgeIds.has(p.id)) r += 30;
+  if (input.recent.get(p.id) != null) r -= 10;
+  r += pseudo(p.id, input.ctx.today.length + Number(input.ctx.today.slice(-2))) * 8; // ежедневная ротация
+  return r;
+}
+
+function pseudo(s: string, seed: number): number {
+  let h = 2166136261 ^ seed;
+  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  return ((h >>> 0) % 1000) / 1000;
+}
+
+/**
+ * Три варианта: лёгкий, сбалансированный, сытный. Варианты различаются основным продуктом.
+ * Сытный не показываем, если он заметно выходит за разумный дневной бюджет.
+ */
+export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: Variant[]; note: string | null } {
+  const meal = opts.meal ?? situationMeal(opts.situation, ctx.hour);
+  const budget = dayBudget(ctx.profile, ctx.diary, ctx.today, ctx.hour);
+  const mb = mealBudget(ctx.profile, budget, meal);
+  const variants: Variant[] = [];
+  const usedProducts = new Set<string>();
+  let note: string | null = null;
+  const tiers: Tier[] = ['light', 'balanced', 'hearty'];
+  for (const tier of tiers) {
+    const target = mb.kcal * TIER_FACTOR[tier] * (opts.situation === 'hungry' ? 1.15 : 1);
+    if (tier === 'hearty') {
+      const reserve = budget.remainingSlots.filter((m) => m !== meal).length * 300;
+      if (target > Math.max(budget.kcalLeft - reserve, mb.kcal) * 1.25 && opts.situation !== 'hungry') {
+        note = 'Сытный вариант сейчас не предлагаю: на остаток дня его будет многовато. Сбалансированный тоже хорошо насытит.';
+        continue;
+      }
+    }
+    const combos = generateCombos(ctx, { ...opts, meal, kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier], limit: 60 });
+    const pick = combos.find((c) => !c.items.some((i) => usedProducts.has(i.productId)) && !variants.some((v) => Math.abs(v.kcal - c.kcal) < 60));
+    if (!pick) continue;
+    pick.items.forEach((i) => usedProducts.add(i.productId));
+    variants.push({ ...pick, tier });
+  }
+  // Сортируем по калорийности, чтобы названия уровней соответствовали содержанию
+  variants.sort((a, b) => a.kcal - b.kcal);
+  const names: Tier[] = variants.length === 3 ? ['light', 'balanced', 'hearty'] : variants.length === 2 ? ['light', 'balanced'] : ['balanced'];
+  variants.forEach((v, i) => (v.tier = names[i]));
+  if (!variants.length) note = 'Не получилось подобрать подходящую комбинацию с учётом ограничений. Попробуй другую ситуацию или добавь свои продукты в каталог.';
+  return { variants, note };
+}
+
+export function comboTitle(c: Combo, products: Product[]): string {
+  return c.items.map((i) => products.find((p) => p.id === i.productId)?.name.split(',')[0] ?? '').join(' + ');
+}
+
+export const describeDelta = (kcal: number, protein: number) =>
+  `${kcal >= 0 ? '+' : '−'}${Math.abs(Math.round(kcal))} ккал, ${protein >= 0 ? '+' : '−'}${Math.abs(round(protein))} г белка`;

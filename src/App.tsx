@@ -1,0 +1,78 @@
+import { useState } from 'react';
+import { useRoute, type Tab } from './app/router';
+import { useStore } from './app/store';
+import { useTheme } from './app/theme';
+import type { Situation } from './recommend/engine';
+import { Fridge } from './screens/Fridge';
+import { Onboarding } from './screens/Onboarding';
+import { Plan } from './screens/Plan';
+import { Progress } from './screens/Progress';
+import { Settings } from './screens/Settings';
+import { Shop } from './screens/Shop';
+import { Today } from './screens/Today';
+import { WhatToEat } from './screens/WhatToEat';
+import { Icon } from './ui/Icon';
+import { UpdatePrompt } from './ui/UpdatePrompt';
+
+const TABS: { id: Tab; label: string; icon: string }[] = [
+  { id: 'today', label: 'Сегодня', icon: 'today' },
+  { id: 'shop', label: 'Магазин', icon: 'shop' },
+  { id: 'fridge', label: 'Холодильник', icon: 'fridge' },
+  { id: 'plan', label: 'Рацион', icon: 'plan' },
+  { id: 'progress', label: 'Прогресс', icon: 'progress' },
+];
+
+export function App() {
+  const { data, toasts, dismiss, saveError } = useStore();
+  useTheme(data.settings.theme);
+  const [route, go] = useRoute();
+  const [situation, setSituation] = useState<Situation | undefined>();
+
+  if (!data.settings.onboarded || !data.profile) return <><Onboarding /><Toasts /></>;
+
+  const openEat = (s?: Situation) => { setSituation(s); go({ tab: 'today', sub: 'eat' }); };
+
+  let screen;
+  if (route.tab === 'today' && route.sub === 'eat')
+    screen = <WhatToEat key={situation ?? 'none'} initial={situation} onBack={() => history.back()} onRestaurant={() => go({ tab: 'shop', sub: 'restaurant' })} />;
+  else if (route.tab === 'today') screen = <Today openEat={openEat} go={(tab, sub) => go({ tab, sub })} />;
+  else if (route.tab === 'shop') screen = <Shop sub={route.sub} go={(sub) => go({ tab: 'shop', sub })} />;
+  else if (route.tab === 'fridge') screen = <Fridge goShop={() => go({ tab: 'shop' })} />;
+  else if (route.tab === 'plan') screen = <Plan />;
+  else if (route.sub === 'settings') screen = <Settings onBack={() => history.back()} />;
+  else screen = <Progress openSettings={() => go({ tab: 'progress', sub: 'settings' })} />;
+
+  return (
+    <>
+      <main className="app">{screen}
+        {saveError && <p className="note" role="alert">Не удалось сохранить данные на устройстве. Проверь свободное место и не используй приватный режим браузера.</p>}
+      </main>
+      <nav className="nav" aria-label="Разделы">
+        <ul>
+          {TABS.map((t) => (
+            <li key={t.id}>
+              <button aria-current={route.tab === t.id ? 'page' : undefined} onClick={() => go({ tab: t.id })}>
+                <Icon name={t.icon} />{t.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <Toasts />
+      <UpdatePrompt />
+    </>
+  );
+
+  function Toasts() {
+    return (
+      <div className="toasts" aria-live="polite">
+        {toasts.map((t) => (
+          <div key={t.id} className="toast">
+            <span className="grow">{t.text}</span>
+            {t.undo && <button onClick={() => { t.undo!(); dismiss(t.id); }}>Отменить</button>}
+          </div>
+        ))}
+      </div>
+    );
+  }
+}

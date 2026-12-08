@@ -1,0 +1,44 @@
+import { migrate, SCHEMA_VERSION } from './data';
+import type { AppData } from './types';
+
+export interface BackupFile {
+  app: 'well-fed';
+  exportedAt: string;
+  schemaVersion: number;
+  data: AppData;
+}
+
+export function makeBackup(data: AppData): BackupFile {
+  return { app: 'well-fed', exportedAt: new Date().toISOString(), schemaVersion: SCHEMA_VERSION, data };
+}
+
+const isArr = Array.isArray;
+const isObj = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
+const isNum = (x: unknown) => typeof x === 'number' && Number.isFinite(x);
+const isDate = (x: unknown) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x);
+
+/** Проверка импортируемого файла. Возвращает данные или список понятных ошибок. */
+export function parseBackup(text: string): { ok: true; data: AppData } | { ok: false; errors: string[] } {
+  let json: unknown;
+  try { json = JSON.parse(text); } catch { return { ok: false, errors: ['Файл не похож на JSON. Выбери файл резервной копии Well Fed.'] }; }
+  if (!isObj(json) || json.app !== 'well-fed' || !isObj(json.data)) return { ok: false, errors: ['Это не резервная копия Well Fed.'] };
+  const d = json.data as Record<string, unknown>;
+  const errors: string[] = [];
+  if (Number(json.schemaVersion) > SCHEMA_VERSION) errors.push('Копия создана более новой версией приложения. Обнови приложение и попробуй снова.');
+  for (const k of ['diary', 'fridge', 'weights']) if (d[k] != null && !isArr(d[k])) errors.push(`Раздел «${k}» повреждён.`);
+  if (isArr(d.diary)) d.diary.forEach((e: any, i: number) => {
+    if (!isDate(e?.date) || !isObj(e?.nutrients) || !isNum(e.nutrients.kcal)) errors.push(`Запись дневника №${i + 1} повреждена.`);
+  });
+  if (isArr(d.weights)) d.weights.forEach((e: any, i: number) => {
+    if (!isDate(e?.date) || !isNum(e?.kg) || e.kg < 30 || e.kg > 400) errors.push(`Взвешивание №${i + 1} повреждено.`);
+  });
+  if (isArr(d.fridge)) d.fridge.forEach((e: any, i: number) => {
+    if (typeof e?.productId !== 'string' || !isNum(e?.remainingGrams)) errors.push(`Продукт холодильника №${i + 1} повреждён.`);
+  });
+  if (d.profile != null) {
+    const p = d.profile as any;
+    if (!isNum(p.calorieTarget) || !isNum(p.goalWeight)) errors.push('Профиль повреждён.');
+  }
+  if (errors.length) return { ok: false, errors: errors.slice(0, 8) };
+  return { ok: true, data: migrate(d) };
+}

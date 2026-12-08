@@ -1,0 +1,254 @@
+import { useMemo, useState } from 'react';
+import { buy, buyAndEat, currentMeal } from '../app/actions';
+import { useStore } from '../app/store';
+import { CATEGORIES } from '../data/catalog';
+import { uid } from '../domain/dates';
+import { nutrientsFor, portionLabel } from '../domain/nutrition';
+import { searchProducts } from '../domain/search';
+import { MEAL_LABEL } from '../domain/targets';
+import type { MealType, Product } from '../domain/types';
+import { analyzeCart, SCENARIO_LABEL, type CartScenario } from '../recommend/cart';
+import { canHeat, generateCombos } from '../recommend/engine';
+import { FiberLine, Macros, shortName } from '../ui/common';
+import { Icon } from '../ui/Icon';
+import { ProductRow, SearchBox } from '../ui/ProductSearch';
+import { ProductSheet } from '../ui/ProductSheet';
+import { Sheet } from '../ui/Sheet';
+import { AddProductSheet } from './AddProduct';
+import { RestaurantSheet } from './Restaurant';
+
+export interface Line { key: string; productId: string; packs: number; grams: number }
+
+type Filter = 'all' | 'fav' | 'recent' | 'frequent' | 'pairs' | 'now' | 'togo' | 'heat' | 'hotmeal';
+const FILTERS: { id: Filter; label: string }[] = [
+  { id: 'all', label: 'Все' },
+  { id: 'fav', label: 'Избранное' },
+  { id: 'recent', label: 'Недавно купленные' },
+  { id: 'frequent', label: 'Часто выбираю' },
+  { id: 'pairs', label: 'Популярные сочетания' },
+  { id: 'now', label: 'Можно съесть сразу' },
+  { id: 'togo', label: 'Можно взять с собой' },
+  { id: 'heat', label: 'Разогреть в аэрогриле' },
+  { id: 'hotmeal', label: 'Горячий обед или ужин' },
+];
+
+export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) {
+  const { products, data, toast, ctx, product } = useStore();
+  const [q, setQ] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [category, setCategory] = useState('');
+  const [scenario, setScenario] = useState<CartScenario>('meal');
+  const [meal, setMeal] = useState<MealType>(currentMeal());
+  const [days, setDays] = useState(3);
+  const [lines, setLines] = useState<Line[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [open, setOpen] = useState<Product | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+
+  const addLine = (p: Product, grams = p.packageWeight) => {
+    setLines((ls) => {
+      const ex = ls.find((l) => l.productId === p.id);
+      if (ex) return ls.map((l) => (l.key === ex.key ? { ...l, packs: l.packs + 1, grams: l.grams + grams } : l));
+      return [...ls, { key: uid(), productId: p.id, packs: 1, grams }];
+    });
+    toast(`${shortName(p)} — в корзине`);
+  };
+
+  const list = useMemo(() => {
+    let base = q ? searchProducts(products, q) : products;
+    if (category) base = base.filter((p) => p.category === category);
+    switch (filter) {
+      case 'fav': base = base.filter((p) => data.prefs.favorites.includes(p.id)); break;
+      case 'recent': {
+        const ids = [...new Set([...data.purchases].reverse().map((x) => x.productId))];
+        base = ids.map((id) => base.find((p) => p.id === id)).filter(Boolean) as Product[]; break;
+      }
+      case 'frequent': {
+        const cnt = new Map<string, number>();
+        for (const e of data.diary) if (e.productId) cnt.set(e.productId, (cnt.get(e.productId) ?? 0) + 1);
+        for (const [id, s] of Object.entries(data.prefs.scores)) cnt.set(id, (cnt.get(id) ?? 0) + s);
+        base = base.filter((p) => (cnt.get(p.id) ?? 0) > 0).sort((a, b) => (cnt.get(b.id) ?? 0) - (cnt.get(a.id) ?? 0)); break;
+      }
+      case 'now': base = base.filter((p) => p.heating === 'none'); break;
+      case 'togo': base = base.filter((p) => p.heating === 'none' && ['sandwich', 'salad', 'dairy', 'snack', 'fruit', 'breakfast', 'meal'].includes(p.role)); break;
+      case 'heat': base = base.filter((p) => p.heating !== 'none'); break;
+      case 'hotmeal': base = base.filter((p) => p.serve === 'hot' && ['meal', 'main', 'soup'].includes(p.role)); break;
+    }
+    return base;
+  }, [q, filter, category, products, data.prefs, data.purchases, data.diary]);
+
+  const pairs = useMemo(() => {
+    if (filter !== 'pairs') return [];
+    // Сочетания из истории пользователя (что ел вместе), затем — подобранные алгоритмом
+    const byMeal = new Map<string, string[]>();
+    for (const e of data.diary) if (e.productId) { const k = `${e.date}|${e.meal}`; byMeal.set(k, [...(byMeal.get(k) ?? []), e.productId]); }
+    const cnt = new Map<string, number>();
+    for (const ids of byMeal.values()) if (ids.length >= 2) { const k = [...new Set(ids)].sort().join('+'); cnt.set(k, (cnt.get(k) ?? 0) + 1); }
+    const fromHistory = [...cnt.entries()].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => ({ ids: k.split('+'), mine: true }));
+    const generated = generateCombos(ctx(), { situation: meal, meal, limit: 40 }).filter((c) => c.items.length >= 2).slice(0, 6).map((c) => ({ ids: c.items.map((i) => i.productId), mine: false }));
+    return [...fromHistory, ...generated];
+  }, [filter, data.diary, meal]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const cartKcal = lines.reduce((s, l) => s + nutrientsFor(product(l.productId)!, l.grams).kcal, 0);
+
+  return (
+    <div className="stack-l">
+      <div className="topbar"><span className="logo">Я в магазине</span>
+        <button className="icon-btn" aria-label="Добавить свой продукт" onClick={() => setAddOpen(true)}><Icon name="plus" /></button>
+      </div>
+      <div className="chips">
+        {(Object.keys(SCENARIO_LABEL) as CartScenario[]).map((s) => <button key={s} className="chip" aria-pressed={scenario === s} onClick={() => setScenario(s)}>{SCENARIO_LABEL[s]}</button>)}
+      </div>
+      {scenario === 'meal' && (
+        <div className="segmented" role="group" aria-label="Приём пищи">
+          {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <button key={m} aria-pressed={meal === m} onClick={() => setMeal(m)}>{MEAL_LABEL[m]}</button>)}
+        </div>
+      )}
+      {scenario === 'days' && (
+        <div className="segmented" role="group" aria-label="Сколько дней">
+          {[2, 3, 4, 5, 7].map((n) => <button key={n} aria-pressed={days === n} onClick={() => setDays(n)}>{n} дн.</button>)}
+        </div>
+      )}
+      <SearchBox value={q} onChange={setQ} placeholder="Сырники, лосось, лазанья…" />
+      <div className="chips">{FILTERS.map((f) => <button key={f.id} className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}</div>
+      <select className="input" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Категория">
+        <option value="">Все категории</option>
+        {CATEGORIES.filter((c) => products.some((p) => p.category === c)).map((c) => <option key={c} value={c}>{c}</option>)}
+      </select>
+      <button className="card tap row" style={{ border: 0, textAlign: 'left', color: 'inherit' }} onClick={() => go('restaurant')}>
+        <Icon name="restaurant" /><span className="grow"><b>Я в кафе или ресторане</b><br /><span className="small muted">Оценка блюда без перечисления ингредиентов</span></span><Icon name="chevron" />
+      </button>
+      {filter === 'heat' && !canHeat(data.profile!) && <p className="note">В настройках не отмечено оборудование для разогрева. Эти блюда обычно едят тёплыми.</p>}
+
+      {filter === 'pairs' ? (
+        <div className="stack">
+          {pairs.map((pr, k) => {
+            const ps = pr.ids.map((id) => product(id)).filter(Boolean) as Product[];
+            const kcal = ps.reduce((s, p) => s + nutrientsFor(p, p.packageWeight).kcal, 0);
+            return (
+              <div key={k} className="card">
+                <div className="small muted">{pr.mine ? 'Ты часто берёшь вместе' : 'Хорошо сочетаются'}</div>
+                <b>{ps.map(shortName).join(' + ')}</b>
+                <div className="small muted">{Math.round(kcal)} ккал за полные упаковки</div>
+                <button className="btn small" style={{ marginTop: 10 }} onClick={() => ps.forEach((p) => addLine(p))}>В корзину</button>
+              </div>
+            );
+          })}
+          {!pairs.length && <p className="empty">Пока нет сочетаний.</p>}
+        </div>
+      ) : (
+        <div>
+          {list.map((p) => (
+            <ProductRow key={p.id} p={p} onOpen={() => setOpen(p)} right={
+              <button className="icon-btn" style={{ background: 'var(--wf-accent)', color: 'var(--wf-on-accent)' }} aria-label={`Добавить ${shortName(p)} в корзину`} onClick={() => addLine(p)}><Icon name="plus" /></button>
+            } />
+          ))}
+          {!list.length && (
+            <div className="empty">
+              {filter === 'fav' ? 'В избранном пока пусто. Нажми «В избранное» в карточке продукта.' : filter === 'recent' ? 'Покупок пока не было.' : filter === 'frequent' ? 'Пока мало истории — список появится со временем.' : 'Ничего не нашлось.'}
+              <div style={{ marginTop: 12 }}><button className="btn ghost small" onClick={() => setAddOpen(true)}>Добавить свой продукт</button></div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {lines.length > 0 && (
+        <div style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
+          <button className="btn block" style={{ boxShadow: 'var(--wf-shadow)' }} onClick={() => setCartOpen(true)}>
+            <Icon name="cart" />Корзина: {lines.reduce((s, l) => s + l.packs, 0)} шт. · {Math.round(cartKcal)} ккал — разобрать
+          </button>
+        </div>
+      )}
+
+      {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g) => addLine(open, g)} />}
+      {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} meal={meal} days={days} onClose={() => setCartOpen(false)} />}
+      {addOpen && <AddProductSheet onClose={() => setAddOpen(false)} onSaved={(p) => addLine(p)} />}
+      {sub === 'restaurant' && <RestaurantSheet onClose={() => go(undefined)} />}
+    </div>
+  );
+}
+
+function CartSheet({ lines, setLines, scenario, meal, days, onClose }: {
+  lines: Line[]; setLines: (f: (l: Line[]) => Line[]) => void; scenario: CartScenario; meal: MealType; days: number; onClose: () => void;
+}) {
+  const { update, toast, ctx, product } = useStore();
+  const analysisLines = lines.map((l) => ({ key: l.key, productId: l.productId, grams: scenario === 'meal' || scenario === 'single' ? l.grams : l.packs * product(l.productId)!.packageWeight }));
+  const a = analyzeCart(ctx(), analysisLines, scenario, meal, days);
+  const setLine = (key: string, f: (l: Line) => Line | null) => setLines((ls) => ls.map((l) => (l.key === key ? f(l) : l)).filter(Boolean) as Line[]);
+  const finish = (msg: string) => { setLines(() => []); onClose(); toast(msg); };
+
+  return (
+    <Sheet title="Корзина" onClose={onClose}>
+      <div className="stack">
+        {lines.map((l) => {
+          const p = product(l.productId)!;
+          const n = nutrientsFor(p, l.grams);
+          const half = l.grams === Math.round((l.packs * p.packageWeight) / 2);
+          return (
+            <div key={l.key} className="product">
+              <div className="grow">
+                <div className="name">{shortName(p)}</div>
+                <div className="meta">{scenario === 'meal' ? `Съесть: ${portionLabel(p, l.grams)} · ` : ''}{Math.round(n.kcal)} ккал · {Math.round(n.protein)} г белка</div>
+                <div className="row wrap" style={{ marginTop: 8 }}>
+                  <div className="qty" aria-label="Количество упаковок">
+                    <button aria-label="Меньше" onClick={() => setLine(l.key, (x) => (x.packs <= 1 ? null : { ...x, packs: x.packs - 1, grams: Math.min(x.grams, (x.packs - 1) * p.packageWeight) }))}>−</button>
+                    <span>{l.packs} уп.</span>
+                    <button aria-label="Больше" onClick={() => setLine(l.key, (x) => ({ ...x, packs: x.packs + 1 }))}>+</button>
+                  </div>
+                  {scenario === 'meal' && (
+                    <div className="segmented" style={{ padding: 3 }}>
+                      <button aria-pressed={!half} onClick={() => setLine(l.key, (x) => ({ ...x, grams: p.packageWeight * Math.max(1, Math.round(x.grams / p.packageWeight) || 1) }))}>Целиком</button>
+                      <button aria-pressed={half} onClick={() => setLine(l.key, (x) => ({ ...x, grams: Math.round((x.packs * p.packageWeight) / 2) }))}>Половина</button>
+                    </div>
+                  )}
+                </div>
+              </div>
+              <button className="icon-btn" aria-label="Убрать" onClick={() => setLine(l.key, () => null)}><Icon name="trash" /></button>
+            </div>
+          );
+        })}
+        {!lines.length && <p className="empty">Корзина пуста.</p>}
+        {lines.length > 0 && (
+          <>
+            <Macros n={a.totals} partial={{ fat: a.totals.fatPartial, carbs: a.totals.carbsPartial }} />
+            <FiberLine fiber={a.totals.fiber} partial={a.totals.fiberPartial} />
+            <p style={{ margin: 0 }}>{a.summary}</p>
+            {a.warnings.map((w) => <p key={w} className="note" style={{ margin: 0 }}>{w}</p>)}
+            {a.suggestions.length > 0 && <h3 style={{ marginTop: 6 }}>Что можно сделать</h3>}
+            {a.suggestions.map((s) => (
+              <div key={s.id} className="card">
+                <b>{s.title}</b>
+                <p className="small muted" style={{ margin: '4px 0 10px' }}>{s.reason}</p>
+                <button className="btn small secondary" onClick={() => {
+                  if (s.add) for (const it of s.add) { const p = product(it.productId)!; setLines((ls) => [...ls, { key: uid(), productId: p.id, packs: 1, grams: it.grams }]); }
+                  if (s.replace) setLines((ls) => ls.map((l) => (l.key === s.replace!.from ? { key: uid(), productId: s.replace!.to.productId, packs: l.packs, grams: s.replace!.to.grams } : l)));
+                  if (s.setGrams) setLines((ls) => ls.map((l) => (l.key === s.setGrams!.key ? { ...l, grams: s.setGrams!.grams } : l)));
+                }}>{s.kind === 'replace' ? 'Заменить' : s.kind === 'portion' ? 'Взять половину' : 'Добавить'}</button>
+              </div>
+            ))}
+            <hr className="divider" />
+            <div className="grid2">
+              <button className="btn" onClick={() => {
+                update((d) => lines.reduce((acc, l) => buyAndEat(acc, product(l.productId)!, l.packs, Math.min(l.grams, l.packs * product(l.productId)!.packageWeight), meal), d));
+                finish('Съеденное записано. Остальное — в холодильнике');
+              }}>Съел сейчас</button>
+              <button className="btn secondary" onClick={() => {
+                update((d) => lines.reduce((acc, l) => buy(acc, product(l.productId)!, l.packs), d));
+                finish('Покупки в холодильнике. В дневник ничего не записано');
+              }}>Купил</button>
+              <button className="btn ghost" onClick={() => {
+                update((d) => lines.reduce((acc, l) => buyAndEat(acc, product(l.productId)!, l.packs, Math.round(product(l.productId)!.packageWeight / 2), meal), d));
+                finish('Записана половина, вторая — в холодильнике');
+              }}>Съел половину</button>
+              <button className="btn ghost" onClick={() => {
+                update((d) => lines.reduce((acc, l) => buy(acc, product(l.productId)!, l.packs), d));
+                finish('Оставлено на потом — всё в холодильнике');
+              }}>Оставил на потом</button>
+            </div>
+            <p className="tiny muted" style={{ margin: 0 }}>Покупка не означает, что продукт съеден: «Купил» и «Оставил на потом» только кладут продукты в холодильник. Доесть открытую упаковку можно в разделе «Холодильник».</p>
+          </>
+        )}
+      </div>
+    </Sheet>
+  );
+}

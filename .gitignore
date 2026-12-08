@@ -1,0 +1,11 @@
+node_modules
+dist
+dev-dist
+*.local
+.env
+.env.*
+.DS_Store
+coverage
+# Личные резервные копии никогда не коммитим
+well-fed-backup*.json
+smoke-screens

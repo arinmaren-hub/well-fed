@@ -1,0 +1,253 @@
+// Анализ корзины «Я в магазине».
+import { dayBudget, mealBudget } from '../domain/day';
+import { nutrientsFor, sumNutrients } from '../domain/nutrition';
+import { MEAL_LABEL } from '../domain/targets';
+import type { ComboItem, MealType, Product } from '../domain/types';
+import { canHeat, fridgeMap, householdOk, safety, type Ctx } from './engine';
+
+export type CartScenario = 'meal' | 'day' | 'days' | 'single';
+export const SCENARIO_LABEL: Record<CartScenario, string> = {
+  meal: 'На один приём пищи',
+  day: 'Еда на весь день',
+  days: 'Продукты на несколько дней',
+  single: 'Просто конкретный продукт',
+};
+
+export interface CartLine extends ComboItem {
+  key: string;
+}
+
+export interface Suggestion {
+  id: string;
+  kind: 'add' | 'replace' | 'portion' | 'side' | 'dessert' | 'info';
+  title: string;
+  reason: string;
+  add?: ComboItem[];
+  replace?: { from: string; to: ComboItem };
+  setGrams?: { key: string; grams: number };
+}
+
+export interface CartAnalysis {
+  totals: ReturnType<typeof sumNutrients>;
+  budgetKcal: number;
+  budgetProtein: number;
+  summary: string;
+  suggestions: Suggestion[];
+  warnings: string[];
+  dayAfter: { kcalLeft: number; proteinLeft: number };
+}
+
+const byId = (ctx: Ctx, id: string) => ctx.products.find((p) => p.id === id)!;
+const short = (p: Product) => p.name.split(',')[0].replace(/«|»/g, '');
+const kcalOf = (p: Product, g: number) => nutrientsFor(p, g).kcal;
+const protOf = (p: Product, g: number) => nutrientsFor(p, g).protein;
+
+function candidates(ctx: Ctx, roles: string[], meal: MealType, exclude: Set<string>): Product[] {
+  return ctx.products.filter(
+    (p) => roles.includes(p.role) && !exclude.has(p.id) && p.per100.kcal != null && householdOk(p, ctx.profile) && safety(p, ctx.profile, ctx.prefs).ok &&
+      (p.meals.includes(meal) || ['dairy', 'veg', 'fruit', 'side'].includes(p.role)),
+  );
+}
+
+function prefBoost(ctx: Ctx, p: Product) {
+  return (ctx.prefs.scores[p.id] ?? 0) + (ctx.prefs.favorites.includes(p.id) ? 3 : 0) + (fridgeMap(ctx.fridge, ctx.today).has(p.id) ? 4 : 0);
+}
+
+export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario, meal: MealType, days = 3): CartAnalysis {
+  const products = lines.map((l) => byId(ctx, l.productId));
+  const totals = sumNutrients(lines.map((l, i) => nutrientsFor(products[i], l.grams)));
+  const budget = dayBudget(ctx.profile, ctx.diary, ctx.today, ctx.hour);
+  const mb = mealBudget(ctx.profile, budget, meal);
+  const suggestions: Suggestion[] = [];
+  const warnings: string[] = [];
+  const inCart = new Set(lines.map((l) => l.productId));
+
+  for (const p of products) {
+    const s = safety(p, ctx.profile, ctx.prefs);
+    if (!s.ok) warnings.push(`${short(p)}: не подходит под твои ограничения (аллергены, исключения или нелюбимые продукты).`);
+    else if (s.warning && ctx.profile.allergies.length) warnings.push(`${short(p)}: ${s.warning}`);
+    if (p.serve === 'hot' && !canHeat(ctx.profile)) warnings.push(`${short(p)} обычно едят тёплым — в настройках нет оборудования для разогрева.`);
+  }
+
+  const dayAfter = { kcalLeft: budget.kcalLeft - totals.kcal, proteinLeft: Math.max(0, budget.proteinLeft - totals.protein) };
+
+  if (scenario === 'single') {
+    const left = Math.round(dayAfter.kcalLeft);
+    return {
+      totals, budgetKcal: mb.kcal, budgetProtein: mb.protein, warnings, suggestions: [], dayAfter,
+      summary: lines.length
+        ? `Если съесть сегодня, на день останется около ${Math.max(0, left)} ккал${left < 0 ? ' — это немного больше плана, ничего страшного' : ''}. Покупка сама по себе ничего не записывает в дневник.`
+        : 'Выбери продукт, чтобы увидеть его пищевую ценность.',
+    };
+  }
+
+  if (scenario === 'day' || scenario === 'days') {
+    const n = scenario === 'day' ? 1 : days;
+    const target = scenario === 'day' ? Math.max(0, budget.kcalLeft) : ctx.profile.calorieTarget * n;
+    const protTarget = scenario === 'day' ? budget.proteinLeft : ((ctx.profile.proteinMin + ctx.profile.proteinMax) / 2) * n;
+    const kcalPct = target ? totals.kcal / target : 0;
+    const protPct = protTarget ? totals.protein / protTarget : 1;
+    let summary = scenario === 'day'
+      ? `Корзина покрывает около ${Math.round(kcalPct * 100)}% оставшейся на сегодня калорийности и ${Math.round(protPct * 100)}% белка.`
+      : `На ${n} дн. это примерно ${Math.round(totals.kcal / n)} ккал и ${Math.round(totals.protein / n)} г белка в день.`;
+    if (kcalPct < 0.75) {
+      const meals = scenario === 'day' ? budget.remainingSlots.map((m) => MEAL_LABEL[m].toLowerCase()).join(', ') : 'все приёмы пищи';
+      summary += ` Пока не хватает на ${meals || 'остаток дня'}.`;
+      const need = target - totals.kcal;
+      const mainPool = candidates(ctx, ['meal', 'main', 'salad'], 'lunch', inCart)
+        .map((p) => ({ p, g: p.packageWeight }))
+        .filter(({ p, g }) => kcalOf(p, g) <= need * 0.7 + 150)
+        .sort((a, b) => protOf(b.p, b.g) / kcalOf(b.p, b.g) + prefBoost(ctx, b.p) * 0.02 - (protOf(a.p, a.g) / kcalOf(a.p, a.g) + prefBoost(ctx, a.p) * 0.02))
+        .slice(0, 3);
+      for (const { p, g } of mainPool)
+        suggestions.push({ id: `add-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `+${Math.round(kcalOf(p, g))} ккал и ${Math.round(protOf(p, g))} г белка — закроет ещё один приём пищи.`, add: [{ productId: p.id, grams: g }] });
+    } else if (kcalPct > 1.2) {
+      summary += scenario === 'day' ? ' Это больше, чем нужно на сегодня: часть можно оставить на завтра, отметив «Оставил на потом».' : ' Запас с избытком — часть можно не брать.';
+    }
+    if (protPct < 0.8) {
+      const pool = candidates(ctx, ['dairy', 'main'], 'snack', inCart)
+        .sort((a, b) => protOf(b, b.packageWeight) / kcalOf(b, b.packageWeight) - protOf(a, a.packageWeight) / kcalOf(a, a.packageWeight))
+        .slice(0, 2);
+      for (const p of pool)
+        suggestions.push({ id: `prot-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `+${Math.round(protOf(p, p.packageWeight))} г белка всего за ${Math.round(kcalOf(p, p.packageWeight))} ккал.`, add: [{ productId: p.id, grams: p.packageWeight }] });
+    }
+    if (scenario === 'days')
+      warnings.push('У готовой еды обычно короткий срок годности. Проверь даты на упаковках и укажи их в холодильнике — тогда Well Fed подскажет, что съесть первым.');
+    return { totals, budgetKcal: target, budgetProtein: protTarget, summary, suggestions, warnings, dayAfter };
+  }
+
+  // ----- Один приём пищи -----
+  const roles = new Set(products.map((p) => p.role));
+  const hasMainOnly = roles.has('main') && !roles.has('side') && !roles.has('meal');
+  const hasVeg = products.some((p) => p.role === 'veg' || p.category === 'Овощи');
+  const hasDessert = roles.has('dessert');
+  const ratio = totals.kcal / mb.kcal;
+
+  let summary = `Сейчас ${Math.round(totals.kcal)} ккал и ${Math.round(totals.protein)} г белка. Ориентир на ${MEAL_LABEL[meal].toLowerCase()}: около ${mb.kcal} ккал и ${mb.protein} г белка.`;
+  if (!lines.length) summary = 'Добавь блюда в корзину — и я подскажу, чем их дополнить.';
+
+  // Гарнир к основному блюду (котлеты → картофель, гречка, овощи)
+  if (hasMainOnly) {
+    const room = Math.max(150, mb.kcal - totals.kcal);
+    const sides = candidates(ctx, ['side'], meal, inCart);
+    const vegs = candidates(ctx, ['veg'], meal, inCart);
+    const combos: { items: ComboItem[]; kcal: number; prot: number; score: number; label: string }[] = [];
+    for (const s of sides) {
+      for (const g of s.packageWeight >= 300 ? [s.packageWeight, s.packageWeight / 2] : [s.packageWeight]) {
+        const base = { productId: s.id, grams: Math.round(g) };
+        const k = kcalOf(s, g);
+        combos.push({ items: [base], kcal: k, prot: protOf(s, g), score: -Math.abs(k - room) + prefBoost(ctx, s) * 20, label: short(s) });
+        for (const v of vegs.slice(0, 6)) {
+          const vg = v.packageWeight >= 300 ? v.packageWeight / 2 : v.packageWeight;
+          const kk = k + kcalOf(v, vg);
+          combos.push({ items: [base, { productId: v.id, grams: Math.round(vg) }], kcal: kk, prot: protOf(s, g) + protOf(v, vg), score: -Math.abs(kk - room) + 40 + prefBoost(ctx, s) * 20 + prefBoost(ctx, v) * 20, label: `${short(s)} и ${short(v).toLowerCase()}` });
+        }
+      }
+    }
+    const seenSide = new Set<string>();
+    combos.sort((a, b) => b.score - a.score);
+    for (const c of combos) {
+      if (seenSide.has(c.items[0].productId)) continue;
+      seenSide.add(c.items[0].productId);
+      suggestions.push({ id: `side-${c.items.map((i) => i.productId).join('-')}`, kind: 'side', title: c.label, reason: `Гарнир к основному блюду: +${Math.round(c.kcal)} ккал. Вместе получится полноценный ${MEAL_LABEL[meal].toLowerCase()}.`, add: c.items });
+      if (seenSide.size >= 3) break;
+    }
+  }
+
+  // Белок
+  if (lines.length && totals.protein < mb.protein * 0.75 && meal !== 'snack') {
+    const gap = mb.protein - totals.protein;
+    const pool = candidates(ctx, ['dairy', 'main'], meal, inCart)
+      .filter((p) => kcalOf(p, p.packageWeight) < Math.max(250, (mb.kcal - totals.kcal) + 120))
+      .sort((a, b) => {
+        const fa = protOf(a, a.packageWeight) / kcalOf(a, a.packageWeight) + prefBoost(ctx, a) * 0.03;
+        const fb = protOf(b, b.packageWeight) / kcalOf(b, b.packageWeight) + prefBoost(ctx, b) * 0.03;
+        return fb - fa;
+      })
+      .slice(0, 2);
+    for (const p of pool) {
+      const pg = protOf(p, p.packageWeight);
+      suggestions.push({ id: `prot-${p.id}`, kind: 'add', title: `Дополнить: ${short(p)}`, reason: `Добавит ${Math.round(pg)} г белка (не хватает около ${Math.round(gap)} г) и сделает приём пищи сытнее. +${Math.round(kcalOf(p, p.packageWeight))} ккал.`, add: [{ productId: p.id, grams: p.packageWeight }] });
+    }
+  }
+
+  // Овощи
+  if (lines.length && !hasVeg && (meal === 'lunch' || meal === 'dinner') && !hasDessert) {
+    const veg = candidates(ctx, ['veg'], meal, inCart).sort((a, b) => kcalOf(a, a.packageWeight) - kcalOf(b, b.packageWeight) + (prefBoost(ctx, b) - prefBoost(ctx, a)) * 30)[0];
+    if (veg) {
+      const g = veg.packageWeight >= 300 ? Math.round(veg.packageWeight / 2) : veg.packageWeight;
+      suggestions.push({ id: `veg-${veg.id}`, kind: 'add', title: `Добавить овощи: ${short(veg)}`, reason: `Объём и клетчатка почти без лишних калорий: +${Math.round(kcalOf(veg, g))} ккал.`, add: [{ productId: veg.id, grams: g }] });
+    }
+  }
+
+  // Мало для приёма пищи
+  if (lines.length && ratio < 0.6 && meal !== 'snack' && !hasMainOnly) {
+    const room = mb.kcal - totals.kcal;
+    const pool = candidates(ctx, ['soup', 'salad', 'dairy', 'side', 'fruit'], meal, inCart)
+      .filter((p) => Math.abs(kcalOf(p, p.packageWeight) - room) < room * 0.6)
+      .sort((a, b) => protOf(b, b.packageWeight) - protOf(a, a.packageWeight))
+      .slice(0, 1);
+    for (const p of pool)
+      suggestions.push({ id: `fill-${p.id}`, kind: 'add', title: `Более сытная комбинация: + ${short(p)}`, reason: `Сейчас лёгковато для полноценного приёма пищи. ${short(p)} добавит ${Math.round(kcalOf(p, p.packageWeight))} ккал и ${Math.round(protOf(p, p.packageWeight))} г белка.`, add: [{ productId: p.id, grams: p.packageWeight }] });
+  }
+
+  // Порция: блюдо крупное — предлагаем половину, не отказ
+  if (lines.length && ratio > 1.3) {
+    const big = lines
+      .map((l, i) => ({ l, p: products[i], k: kcalOf(products[i], l.grams) }))
+      .filter((x) => x.p.portionable && x.l.grams >= x.p.packageWeight * 0.9)
+      .sort((a, b) => b.k - a.k)[0];
+    if (big) {
+      suggestions.push({
+        id: `half-${big.l.key}`, kind: 'portion', title: `Половина: ${short(big.p)}`,
+        reason: `Съесть половину сейчас (${Math.round(big.k / 2)} ккал), а вторую убрать в холодильник на завтра. Так останется место на ${budget.remainingSlots.filter((m) => m !== meal).map((m) => MEAL_LABEL[m].toLowerCase()).join(' и ') || 'остаток дня'}.`,
+        setGrams: { key: big.l.key, grams: Math.round(big.l.grams / 2) },
+      });
+    }
+    const rest = Math.round(budget.kcalLeft - totals.kcal);
+    summary += rest > 0
+      ? ` Это сытный вариант: на остаток дня будет около ${rest} ккал — хватит на лёгкий приём пищи.`
+      : ' Это больше обычного приёма пищи. Можно взять целиком — дальше просто выберем что-то полегче, без голодания.';
+  } else if (lines.length && ratio >= 0.75 && ratio <= 1.3) {
+    summary += ' Хорошо вписывается.';
+  }
+
+  // Замена на более белковый аналог той же роли
+  for (const [i, p] of products.entries()) {
+    if (!['sandwich', 'meal', 'salad', 'breakfast'].includes(p.role)) continue;
+    const l = lines[i];
+    const k = kcalOf(p, l.grams);
+    const pr = protOf(p, l.grams);
+    const alt = candidates(ctx, [p.role], meal, inCart)
+      .map((a) => ({ a, k: kcalOf(a, a.packageWeight), pr: protOf(a, a.packageWeight) }))
+      .filter((x) => x.pr >= pr + 6 && x.k <= k + 60)
+      .sort((x, y) => y.pr - y.k * 0.05 - (x.pr - x.k * 0.05))[0];
+    if (alt) {
+      suggestions.push({
+        id: `repl-${p.id}-${alt.a.id}`, kind: 'replace', title: `Заменить на ${short(alt.a)}`,
+        reason: `Похожее блюдо, но +${Math.round(alt.pr - pr)} г белка${alt.k < k ? ` и на ${Math.round(k - alt.k)} ккал меньше` : ''}.`,
+        replace: { from: l.key, to: { productId: alt.a.id, grams: alt.a.packageWeight } },
+      });
+      break;
+    }
+  }
+
+  // Десерт: без осуждения
+  if (hasDessert) {
+    const reserve = budget.remainingSlots.filter((m) => m !== meal && m !== 'snack').length * 450;
+    const left = budget.kcalLeft - totals.kcal;
+    summary += left >= reserve
+      ? ' Десерт спокойно вписывается в сегодняшний день.'
+      : ' Десерт можно оставить: ужин тогда подберём чуть легче, но полноценный.';
+  } else if (lines.length && meal !== 'breakfast') {
+    const reserve = budget.remainingSlots.filter((m) => m !== meal && m !== 'snack').length * 450;
+    const room = budget.kcalLeft - totals.kcal - reserve;
+    const dessert = candidates(ctx, ['dessert'], 'snack', inCart)
+      .filter((d) => kcalOf(d, d.packageWeight) <= room)
+      .sort((a, b) => prefBoost(ctx, b) - prefBoost(ctx, a) || kcalOf(a, a.packageWeight) - kcalOf(b, b.packageWeight))[0];
+    if (dessert)
+      suggestions.push({ id: `dess-${dessert.id}`, kind: 'dessert', title: `Небольшой десерт: ${short(dessert)}`, reason: `Сегодня вполне найдётся место: +${Math.round(kcalOf(dessert, dessert.packageWeight))} ккал.`, add: [{ productId: dessert.id, grams: dessert.packageWeight }] });
+  }
+
+  return { totals, budgetKcal: mb.kcal, budgetProtein: mb.protein, summary, suggestions: suggestions.slice(0, 6), warnings, dayAfter };
+}

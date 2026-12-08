@@ -1,0 +1,126 @@
+// Сквозная проверка в настоящем браузере (Google Chrome через playwright-core).
+// 1) npm run build с BASE_PATH=/well-fed/  2) раздать dist как /well-fed/ на порту 4173  3) node scripts/smoke-test.mjs
+import { chromium } from 'playwright-core';
+import { mkdirSync } from 'node:fs';
+
+const URL = process.env.URL ?? 'http://localhost:4173/well-fed/';
+const OUT = process.env.OUT ?? 'smoke-screens';
+mkdirSync(OUT, { recursive: true });
+const errors = [];
+const log = (...a) => console.log('•', ...a);
+
+const browser = await chromium.launch({ channel: 'chrome' });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark', locale: 'ru-RU', hasTouch: true, isMobile: true });
+const page = await ctx.newPage();
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+const shot = async (n) => { await page.waitForTimeout(450); await page.screenshot({ path: `${OUT}/${n}.png`, fullPage: false }); };
+
+await page.goto(URL, { waitUntil: 'commit' });
+const earlyBg = await page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+log('Фон до загрузки приложения (тёмная система):', earlyBg);
+if (earlyBg !== 'rgb(23, 34, 29)') errors.push('Белая вспышка: фон до загрузки ' + earlyBg);
+
+await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByLabel('Возраст').fill('35');
+await page.getByLabel('Рост, см').fill('178');
+await page.getByLabel('Текущий вес, кг').fill('100');
+await page.getByLabel('Целевой вес, кг').fill('80');
+await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByRole('button', { name: 'Подставить' }).click();
+await page.getByLabel('Калорийность, ккал/сутки').fill('2000');
+await shot('01-onboarding-targets-dark');
+await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByRole('button', { name: 'Готово' }).click();
+await page.getByText('Что мне поесть?').first().waitFor();
+await shot('02-today-dark');
+log('Онбординг пройден');
+
+await page.getByRole('button', { name: 'Что мне поесть?' }).click();
+await page.getByRole('button', { name: 'Хочу пообедать' }).click();
+await page.locator('.variant').first().waitFor();
+const variants = await page.locator('.variant').count();
+log('Вариантов на обед:', variants);
+await shot('03-what-to-eat-dark');
+await page.getByRole('button', { name: 'Показать другой' }).first().click();
+await page.getByRole('button', { name: 'Выбрать этот вариант' }).first().click();
+await page.getByRole('button', { name: 'Съел', exact: true }).first().click();
+log('Вариант выбран и записан');
+
+await page.getByRole('button', { name: 'Магазин', exact: true }).click();
+await page.getByRole('searchbox').fill('сэндвич лосос');
+await page.getByRole('button', { name: /Добавить .* в корзину/ }).first().click();
+await page.getByRole('button', { name: /Корзина:/ }).click();
+await page.getByText('Что можно сделать').waitFor();
+await shot('04-cart-analysis-dark');
+const sugg = await page.locator('.sheet .card b').allTextContents();
+log('Подсказки к сэндвичу:', sugg.join(' | '));
+await page.locator('.sheet .card button').first().click();
+await page.getByRole('button', { name: 'Купил', exact: true }).click();
+log('Корзина отмечена как купленная');
+
+await page.getByRole('button', { name: 'Холодильник' }).click();
+await page.locator('.product').first().waitFor();
+const fridgeCount = await page.locator('.product').count();
+log('Позиций в холодильнике:', fridgeCount);
+await page.getByRole('button', { name: 'Съел', exact: true }).first().click();
+await page.getByRole('button', { name: /Съел половину|Съел всё/ }).first().click();
+await shot('05-fridge-dark');
+
+await page.getByRole('button', { name: 'Рацион' }).click();
+await page.getByRole('button', { name: '3 дня' }).click();
+await page.getByRole('button', { name: /Составить/ }).click();
+await page.locator('.card b', { hasText: 'Ужин' }).first().waitFor();
+await shot('06-plan-dark');
+await page.getByRole('button', { name: 'Заменить приём' }).first().click();
+await page.getByRole('tab', { name: /Покупки/ }).click();
+await shot('07-shopping-dark');
+
+await page.getByRole('button', { name: 'Прогресс' }).click();
+await page.getByLabel('Вес сегодня, кг').fill('99,4');
+await page.getByRole('button', { name: 'Записать' }).click();
+await shot('08-progress-dark');
+
+// Светлая тема через настройки
+await page.getByRole('button', { name: 'Настройки' }).click();
+await page.getByRole('button', { name: 'Светлая' }).click();
+await shot('09-settings-light');
+await page.waitForTimeout(400);
+const bgLight = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+log('Фон в светлой теме:', bgLight);
+await page.getByRole('button', { name: 'Сегодня' }).click();
+await shot('10-today-light');
+await page.getByRole('button', { name: 'Что мне поесть?' }).click();
+await page.getByRole('button', { name: 'Хочу сладкого' }).click();
+await page.locator('.variant').first().waitFor();
+await shot('11-sweet-light');
+
+// Сохранение после перезагрузки
+await page.goto(URL);
+await page.getByText('Сегодня съедено').waitFor();
+const entries = await page.locator('.list-row').count();
+log('Записей в дневнике после перезагрузки:', entries);
+if (!entries) errors.push('Данные не сохранились после перезагрузки');
+const theme = await page.evaluate(() => document.documentElement.dataset.theme);
+log('Тема после перезагрузки:', theme);
+if (theme !== 'light') errors.push('Тема не сохранилась');
+
+// Работа без интернета (после регистрации service worker)
+await page.evaluate(async () => { await navigator.serviceWorker.ready; });
+await page.waitForTimeout(1500);
+await ctx.setOffline(true);
+await page.reload();
+await page.getByText('Что мне поесть?').first().waitFor({ timeout: 8000 });
+log('Без интернета: приложение открылось');
+await page.getByRole('button', { name: 'Магазин', exact: true }).click();
+await page.getByRole('searchbox').fill('лазанья');
+const offlineResults = await page.locator('.product').count();
+log('Поиск без интернета, результатов:', offlineResults);
+await shot('12-offline-shop-light');
+await ctx.setOffline(false);
+
+await browser.close();
+const filtered = errors.filter((e) => !/Failed to load resource.*(favicon)/.test(e));
+if (filtered.length) { console.error('ОШИБКИ:\n' + filtered.join('\n')); process.exit(1); }
+console.log('Смоук-тест пройден');

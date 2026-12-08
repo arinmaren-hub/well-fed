@@ -1,0 +1,48 @@
+import { daysBetween, nowTime, uid } from './dates';
+import { nutrientsFor } from './nutrition';
+import type { DiaryEntry, FridgeItem, MealType, Product } from './types';
+
+/** Купил: продукты попадают в холодильник, но не в дневник. */
+export function addToFridge(fridge: FridgeItem[], p: Product, packs: number, date: string, expiresAt: string | null = null, grams?: number): FridgeItem[] {
+  const items: FridgeItem[] = [];
+  for (let i = 0; i < packs; i++)
+    items.push({ id: uid(), productId: p.id, name: p.name, packageWeight: p.packageWeight, remainingGrams: grams ?? p.packageWeight, purchasedAt: date, expiresAt, opened: grams != null && grams < p.packageWeight });
+  return [...fridge, ...items];
+}
+
+/** Съел часть или всё: остаток уменьшается, в дневник добавляется запись. */
+export function consumeFromFridge(fridge: FridgeItem[], itemId: string, grams: number, p: Product, date: string, meal: MealType): { fridge: FridgeItem[]; entry: DiaryEntry } {
+  const item = fridge.find((f) => f.id === itemId);
+  if (!item) throw new Error('Продукт не найден в холодильнике');
+  const eaten = Math.min(grams, item.remainingGrams);
+  const left = Math.max(0, item.remainingGrams - eaten);
+  const next = left <= 1 ? fridge.filter((f) => f.id !== itemId) : fridge.map((f) => (f.id === itemId ? { ...f, remainingGrams: left, opened: true } : f));
+  return { fridge: next, entry: diaryEntryFor(p, eaten, date, meal, 'fridge') };
+}
+
+export function diaryEntryFor(p: Product, grams: number, date: string, meal: MealType, source: DiaryEntry['source'] = 'catalog'): DiaryEntry {
+  return {
+    id: uid(), date, time: nowTime(), meal, productId: p.id, name: p.name, grams,
+    nutrients: nutrientsFor(p, grams),
+    approximate: p.reliability !== 'verified',
+    source,
+  };
+}
+
+export type ExpiryState = 'expired' | 'soon' | 'ok' | 'unknown';
+export function expiryState(f: FridgeItem, today: string): ExpiryState {
+  if (!f.expiresAt) return 'unknown';
+  const d = daysBetween(today, f.expiresAt);
+  if (d < 0) return 'expired';
+  if (d <= 2) return 'soon';
+  return 'ok';
+}
+
+/** Порядок: сначала скоро истекающие и открытые, потом остальные. Просроченные — в конце. */
+export function sortFridge(items: FridgeItem[], today: string): FridgeItem[] {
+  const rank = (f: FridgeItem) => {
+    const s = expiryState(f, today);
+    return s === 'soon' ? 0 : f.opened ? 1 : s === 'ok' ? 2 : s === 'unknown' ? 3 : 4;
+  };
+  return [...items].sort((a, b) => rank(a) - rank(b) || (a.expiresAt ?? '9').localeCompare(b.expiresAt ?? '9'));
+}
