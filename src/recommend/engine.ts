@@ -500,7 +500,10 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
     const fresh = (c: Combo) => !c.items.some((i) => usedProducts.has(i.productId)) && !variants.some((v) => Math.abs(v.kcal - c.kcal) < 60);
     const baseFree = (c: Combo) => !c.items.some((i) => { const p = productIndex(ctx.products).get(i.productId); return p && basesOf(p).some((b) => usedBases.has(b)); });
     // Сначала ищем вариант на другой основе (не три творожных подряд), иначе — просто с другими продуктами
-    const pick = combos.find((c) => fresh(c) && baseFree(c)) ?? combos.find(fresh);
+    // Если среди лучших 60 нет варианта на другой основе, смотрим глубже, и только потом соглашаемся на повтор основы
+    const pick = combos.find((c) => fresh(c) && baseFree(c))
+      ?? generateCombos(ctx, { ...opts, meal, kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier] * fastingProteinFactor(ctx.profile), limit: 250 }).find((c) => fresh(c) && baseFree(c))
+      ?? combos.find(fresh);
     if (!pick) continue;
     pick.items.forEach((i) => { usedProducts.add(i.productId); const p = productIndex(ctx.products).get(i.productId); if (p) basesOf(p).forEach((b) => usedBases.add(b)); });
     variants.push({ ...pick, tier });
