@@ -95,6 +95,16 @@ describe('P1: реалистичные порции независимо от у
     for (const c of generateCombos(testCtx(testData(), 16), { situation: 'sweet', meal: 'snack', limit: 200 }))
       for (const i of c.items) expect(flavorOf(find(i.productId))).not.toBe('savory');
   });
+  it('кефир 900 г — стакан около 250 г, а не вся бутылка', () => {
+    expect(servingOptions(prod({ name: 'Кефир термостатный 3,2%, 900 г', role: 'dairy', packageWeight: 900 }))).toEqual([250]);
+  });
+  it('глазунья и скрэмбл распознаются как блюда с яйцом (пост, аллергия)', () => {
+    const d = testData();
+    for (const name of ['Глазунья', 'Скрэмбл из 3 яиц']) {
+      const p = prod({ name, role: 'breakfast', allergens: [], allergensKnown: false });
+      expect(safety(p, testProfile({ diet: ['пост, рыба можно'] }), d.prefs).ok).toBe(false);
+    }
+  });
   it('порция заведения фиксирована меню', () => {
     expect(servingOptions(prod({ name: 'Салат Сельдь под шубой', role: 'salad', packageWeight: 350, venue: true } as Partial<Product>))).toEqual([350]);
   });

@@ -86,6 +86,7 @@ function servingRange(p: Product): [number, number] | null {
     case 'soup': return [300, 350];
     case 'main': return [250, 400];
     case 'bread': return [40, 60];
+    case 'dairy': return [250, 300]; // кефир или питьевой йогурт 900 г — стакан, а не бутылка
     default: return null;
   }
 }
