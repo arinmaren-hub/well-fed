@@ -5,7 +5,7 @@ import { useStore } from '../app/store';
 import { AmountInput } from '../ui/AmountInput';
 import { nextTheme, THEME_LABEL } from '../app/theme';
 import { dayBudget, entriesFor } from '../domain/day';
-import { addDays, nowTime, todayISO, uid } from '../domain/dates';
+import { addDays, dayHour, nowTime, todayISO, uid } from '../domain/dates';
 import { backupDue, downloadBackup } from '../domain/backup';
 import { fmtG, nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
@@ -50,7 +50,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
   const plannedMeals = (planToday?.meals ?? []).filter((m) => !m.away && m.items.length).map((m) => m.meal);
   const planned = planToday?.meals.find((m) => m.meal === nextMeal && !m.away && m.items.length);
   const card = useMemo(() => homeCard({
-    ctx: c, home: data.home, nowMin: now.getHours() * 60 + now.getMinutes(), nowISO: now.toISOString(),
+    ctx: c, home: data.home, nowMin: dayHour(now.getHours()) * 60 + now.getMinutes(), nowISO: now.toISOString(),
     hasFridgeCombo: !!fridgeIdea, hasRepeat: !!repeatMeal && repeatEntries.length > 0, hasCombo: !!nextCombo, hasHungryCombo: !!hungryCombo, plannedMeals,
   }), [hungryCombo, data.diary, data.fridge, data.home, data.prefs, data.plan, now.getHours(), today]); // eslint-disable-line react-hooks/exhaustive-deps
   const [why, setWhy] = useState(false);
@@ -62,7 +62,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
     setHome((h) => ({ ...h, dismissed: {} }));
     // Если сейчас подсказке не время (недавно была еда, вечер после ужина, ночь), честно говорим об этом
     const next = homeCard({
-      ctx: c, home: { ...(data.home ?? { dismissed: {} }), dismissed: {} }, nowMin: now.getHours() * 60 + now.getMinutes(), nowISO: now.toISOString(),
+      ctx: c, home: { ...(data.home ?? { dismissed: {} }), dismissed: {} }, nowMin: dayHour(now.getHours()) * 60 + now.getMinutes(), nowISO: now.toISOString(),
       hasFridgeCombo: !!fridgeIdea, hasRepeat: !!repeatMeal && repeatEntries.length > 0, hasCombo: !!nextCombo, hasHungryCombo: !!hungryCombo,
     });
     if (!next) toast('Подсказки вернула. Прямо сейчас их нет: после еды я пару часов ничего не предлагаю, а после ужина и ночью молчу. Идею в любой момент даст «Что мне поесть?»');

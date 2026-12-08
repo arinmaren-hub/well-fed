@@ -8,7 +8,7 @@ import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent 
 
 import { allergyVerdict, productAllergens } from '../domain/allergens';
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
-import { daysBetween } from '../domain/dates';
+import { daysBetween, isLateNight } from '../domain/dates';
 import { prefScore } from '../domain/prefs';
 import { displayName, nutrientsFor, plausibleNutrition, round, sumNutrients } from '../domain/nutrition';
 import type { ComboItem, DiaryEntry, FridgeItem, MealType, Preferences, Product, Profile, Role } from '../domain/types';
@@ -227,6 +227,7 @@ const TEMPLATES: Record<MealType, Template[]> = {
 export function situationMeal(s: Situation, hour: number): MealType {
   if (s === 'breakfast' || s === 'lunch' || s === 'dinner' || s === 'snack') return s;
   if (s === 'sweet') return 'snack';
+  if (isLateNight(hour)) return 'snack';
   if (hour < 11) return 'breakfast';
   if (hour < 16) return 'lunch';
   if (hour < 18 && s !== 'hungry') return 'snack';

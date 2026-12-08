@@ -1,4 +1,4 @@
-import { addDays, daysBetween } from './dates';
+import { addDays, dayHour, daysBetween } from './dates';
 import { sumNutrients } from './nutrition';
 import { MEAL_SHARE, mealSlots } from './targets';
 import type { DiaryEntry, MealType, Profile } from './types';
@@ -20,7 +20,7 @@ const SLOT_END_HOUR: Record<MealType, number> = { breakfast: 12, lunch: 16, snac
 /** Приёмы пищи, время которых прошло, а записи нет. Не считаем, что человек ничего не ел, — спрашиваем. */
 export function unrecordedMeals(profile: Profile, diary: DiaryEntry[], date: string, hour: number): MealType[] {
   const logged = loggedMeals(diary, date);
-  return mealSlots(profile.mealsPerDay, false).filter((m) => !logged.has(m) && hour >= SLOT_END_HOUR[m]);
+  return mealSlots(profile.mealsPerDay, false).filter((m) => !logged.has(m) && dayHour(hour) >= SLOT_END_HOUR[m]);
 }
 
 export interface DayBudget {
@@ -39,7 +39,7 @@ export function dayBudget(profile: Profile, diary: DiaryEntry[], date: string, h
   const logged = loggedMeals(diary, date);
   const slots = mealSlots(profile.mealsPerDay, profile.snacks);
   const unrecorded = unrecordedMeals(profile, diary, date, hour);
-  const remainingSlots = slots.filter((m) => !logged.has(m) && !(hour >= SLOT_END_HOUR[m] && m !== 'snack'));
+  const remainingSlots = slots.filter((m) => !logged.has(m) && !(dayHour(hour) >= SLOT_END_HOUR[m] && m !== 'snack'));
   const proteinMid = (profile.proteinMin + profile.proteinMax) / 2;
   return {
     target: profile.calorieTarget,

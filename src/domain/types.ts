@@ -121,6 +121,8 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 export interface Settings {
   theme: ThemeMode;
   onboarded: boolean;
+  /** Час начала суток приложения (по умолчанию 5:00): еда до этого часа — во вчерашний день */
+  dayStartHour?: number;
   /** Когда последний раз сохраняли резервную копию (YYYY-MM-DD) */
   lastBackupAt?: string;
   /** Когда нажали «Позже» на напоминании о копии */

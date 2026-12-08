@@ -1,3 +1,4 @@
+import { dayMinutes, isLateNight } from '../domain/dates';
 // Главный экран: одна адаптивная карточка или нейтральное состояние (сводная спецификация §3).
 // Решение детерминированное: зависит от записей, холодильника, часа и локальной истории «Скрыть»/ответов,
 // но не от минутного таймера. После еды и в конце дня пищевых подсказок нет.
@@ -14,7 +15,7 @@ export const COOLDOWN_H = 6;
 /** Сколько после последней записи считаем, что человек только что поел. */
 export const JUST_ATE_MIN = 150;
 
-const toMin = (t?: string) => { const m = /^(\d{1,2}):(\d{2})/.exec(t ?? ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+const toMin = dayMinutes;
 
 export interface HomeInput {
   ctx: Ctx;
@@ -33,7 +34,7 @@ export interface HomeInput {
 }
 
 /** Не ел до вечера и хочет есть: полноценный приём пищи, а не перекус. Ночью — сытный перекус. */
-export const hungryMeal = (h: number): MealType => (h >= 23 || h < 5 ? 'snack' : h < 11 ? 'breakfast' : h < 17 ? 'lunch' : 'dinner');
+export const hungryMeal = (h: number): MealType => (h >= 23 || h < 5 || isLateNight(h) ? 'snack' : h < 11 ? 'breakfast' : h < 17 ? 'lunch' : 'dinner');
 
 export function homeCard(i: HomeInput): HomeCard | null {
   const { ctx, home, nowMin, nowISO } = i;
@@ -47,7 +48,7 @@ export function homeCard(i: HomeInput): HomeCard | null {
   };
   const pick = (c: HomeCard) => (cool(c.key) ? null : c);
   const slot = situationMeal('surprise', h) as MealType;
-  const night = h >= 23 || h < 5;
+  const night = h >= 23 || h < 5 || isLateNight(h);
 
   // 1. Человек сам сказал, что ещё не ел: предлагаем нормальную еду, даже если уже сверх плана
   if (home?.notEatenOn === today && !entries.length) {

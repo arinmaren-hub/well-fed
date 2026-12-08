@@ -1,4 +1,5 @@
 import { RETIRED_PRODUCT_IDS } from '../data/retired';
+import { addDays, DEFAULT_DAY_START } from './dates';
 import { emptyPrefs } from './prefs';
 import type { AppData, Equipment } from './types';
 
@@ -9,7 +10,7 @@ export const defaultEquipment = (): Equipment => ({ fridge: true, airfryer: true
 export function emptyData(): AppData {
   return {
     schemaVersion: SCHEMA_VERSION,
-    settings: { theme: 'system', onboarded: false },
+    settings: { theme: 'system', onboarded: false, dayStartHour: DEFAULT_DAY_START },
     profile: null,
     diary: [],
     fridge: [],
@@ -34,8 +35,27 @@ const MIGRATIONS: Record<number, (d: any) => any> = {
   1: (d) => ({ ...d, purchases: d.purchases ?? [], recLog: d.recLog ?? [], schemaVersion: 2 }),
 };
 
+const hourOf = (t: unknown) => { const m = /^(\d{1,2}):/.exec(typeof t === 'string' ? t : ''); return m ? Number(m[1]) : null; };
+
+/**
+ * Переносит записи дневника при смене начала суток: запись в 2:00 при начале в 0:00 стоит в своём
+ * календарном дне, а при начале в 5:00 относится к предыдущему дню (и наоборот).
+ */
+export function rebaseDayStart<T extends { date: string; time?: string }>(diary: T[], from: number, to: number): T[] {
+  if (from === to) return diary;
+  const lo = Math.min(from, to), hi = Math.max(from, to), shift = to > from ? -1 : 1;
+  return diary.map((e) => {
+    const h = hourOf(e?.time);
+    return h != null && h >= lo && h < hi && typeof e.date === 'string' ? { ...e, date: addDays(e.date, shift) } : e;
+  });
+}
+
 export function migrate(raw: any): AppData {
   let d = { ...raw };
+  // Данные до появления настройки жили по календарным суткам (начало в 0:00): ночные записи переносим во вчерашний день
+  if (d.settings?.dayStartHour === undefined) {
+    d = { ...d, settings: { ...(d.settings ?? {}), dayStartHour: DEFAULT_DAY_START }, ...(Array.isArray(d.diary) ? { diary: rebaseDayStart(d.diary, 0, DEFAULT_DAY_START) } : {}) };
+  }
   let v = Number(d.schemaVersion ?? 1);
   while (v < SCHEMA_VERSION) {
     const m = MIGRATIONS[v];
