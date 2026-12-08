@@ -1,5 +1,7 @@
 # Слияние TSV (id, name, manufacturer, category, role, meals, serve, heating, packageWeight, kcal, protein, fat, carbs, price, allergens, cuisine) в azbuka.json.
 # Запуск: python3 scripts/merge-catalog-tsv.py "/tmp/catN/*.tsv" <catalogVersion>
+import re as _re
+RETIRED=set(_re.findall(r"'(av-\d+)'",open('src/data/retired.ts').read()))
 import json,glob,sys
 path='src/data/stores/azbuka.json'
 d=json.load(open(path))
@@ -18,6 +20,8 @@ for f in sorted(glob.glob(sys.argv[1])):
     k,P,F,C=num(kcal),num(pr),num(fat),num(carb)
     calc=P*4+F*9+C*4
     if abs(calc-k)>max(15,0.15*k): print('skip mismatch',pid,name,k,calc); continue
+    if P+F+C>100.5: print('skip impossible (Б+Ж+У>100 г)',pid,name,P+F+C); continue
+    if pid in RETIRED: print('skip retired',pid); continue
     al=[a for a in al.split(',') if a]
     p={"id":pid,"store":"azbuka","name":name,"manufacturer":man or None,"category":cat,"role":role,
        "meals":meals.split(','),"cuisine":(cu or None),"serve":serve,

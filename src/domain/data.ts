@@ -1,3 +1,4 @@
+import { RETIRED_PRODUCT_IDS } from '../data/retired';
 import { emptyPrefs } from './prefs';
 import type { AppData, Equipment } from './types';
 
@@ -53,6 +54,9 @@ export function migrate(raw: any): AppData {
     userProducts: Array.isArray(d.userProducts) ? d.userProducts.map((p: any) => (p && p.category === 'Вредности' ? { ...p, category: 'Чипсы и снеки' } : p)) : base.userProducts,
     // Убранное из списка покупок: только строки (повреждённое значение не ломает загрузку)
     ...(d.shoppingRemoved !== undefined ? { shoppingRemoved: Array.isArray(d.shoppingRemoved) ? d.shoppingRemoved.filter((x: unknown) => typeof x === 'string') : [] } : {}),
+    // Товары, убранные из каталога из-за неверных данных источника, не должны ломать корзину и план
+    ...(Array.isArray(d.cart) ? { cart: d.cart.filter((l: any) => l && !RETIRED_PRODUCT_IDS.has(l.productId)) } : {}),
+    ...(d.plan && Array.isArray(d.plan.days) ? { plan: { ...d.plan, days: d.plan.days.map((day: any) => ({ ...day, meals: Array.isArray(day?.meals) ? day.meals.map((m: any) => ({ ...m, items: Array.isArray(m?.items) ? m.items.filter((i: any) => i && !RETIRED_PRODUCT_IDS.has(i.productId)) : [] })) : [] })) } } : {}),
     schemaVersion: SCHEMA_VERSION,
   };
 }

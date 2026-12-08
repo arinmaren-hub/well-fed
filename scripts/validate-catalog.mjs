@@ -25,6 +25,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.json'))) {
     if (p.url != null && !/^https:\/\//.test(p.url)) err(f, id, 'ссылка должна начинаться с https://');
     const n = p.per100 ?? {};
     if (!(typeof n.kcal === 'number' && n.kcal >= 0 && n.kcal <= 900)) err(f, id, 'калорийность на 100 г вне диапазона');
+    if (p.store === 'azbuka' || f.includes('azbuka')) { const s = (n.protein ?? 0) + (n.fat ?? 0) + (n.carbs ?? 0); if (s > 100.5) err(f, id, `Б+Ж+У = ${s.toFixed(1)} г на 100 г — физически невозможно, проверь карточку`); }
     for (const k of ['protein', 'fat', 'carbs', 'fiber']) if (n[k] != null && !(typeof n[k] === 'number' && n[k] >= 0 && n[k] <= 100)) err(f, id, `${k} вне диапазона`);
     if (n.protein != null && n.fat != null && n.carbs != null) {
       const est = n.protein * 4 + n.fat * 9 + n.carbs * 4;

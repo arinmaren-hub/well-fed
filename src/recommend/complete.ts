@@ -92,6 +92,8 @@ export interface CompleteOptions {
   exclude?: Set<string>;
   seed?: number;
   excludeKeys?: Set<string>;
+  /** Сильный голод: «почти хватает» не считается достаточным */
+  hungry?: boolean;
 }
 export interface CompleteResult {
   /** Лучшие сочетания (первое — лучшее); пусто, если добавлять нечего */
@@ -104,7 +106,7 @@ export interface CompleteResult {
 }
 
 /** Достаточно ли выбранного как приёма пищи: калорий хватает и это полноценный приём (для обеда — есть основное). */
-export function selectionSufficient(ctx: Ctx, items: ComboItem[], meal: MealType): boolean {
+export function selectionSufficient(ctx: Ctx, items: ComboItem[], meal: MealType, hungry = false): boolean {
   const idx = productIndex(ctx.products);
   const ps = items.map((i) => idx.get(i.productId)!).filter(Boolean);
   if (!ps.length) return false;
@@ -112,9 +114,13 @@ export function selectionSufficient(ctx: Ctx, items: ComboItem[], meal: MealType
   const mb = mealBudget(ctx.profile, dayBudget(ctx.profile, ctx.diary, ctx.today, ctx.hour), meal);
   if (!isFullMeal(ps, meal)) return false;
   if (kcal >= mb.kcal * 0.8) return true;
-  // Одно самостоятельное блюдо (белок с гарниром) — уже полноценный приём, даже если калорий меньше ориентира
+  // При сильном голоде «почти хватает» не считается: нужен полный ориентир
+  if (hungry) return false;
+  // Одно самостоятельное блюдо (белок с гарниром) — уже полноценный приём, даже если калорий меньше ориентира,
+  // но только если белка в нём хотя бы 60% от ориентира на приём: иначе за неделю набегает недобор белка
+  const protein = sumNutrients(items.map((i) => nutrientsFor(idx.get(i.productId)!, i.grams))).protein;
   const comps = ps.map(compositionOf);
-  return comps.some((c) => c.standalone && c.protein && c.starch) && kcal >= mb.kcal * 0.55;
+  return comps.some((c) => c.standalone && c.protein && c.starch) && kcal >= mb.kcal * 0.55 && protein >= mb.protein * 0.6;
 }
 
 /**
@@ -137,7 +143,10 @@ export function completeMeal(ctx: Ctx, locked: ComboItem[], opts: CompleteOption
   if (!safe.length) return none(dropped.length ? 'Выбранное не подходит под твои ограничения, поэтому сочетание не составляю.' : null);
   if (opts.intent === 'logging') return none(null, true);
   if (opts.intent === 'beverage' || ps.every((p) => isDrink(p))) return none('Это напиток: еду к нему сама не добавляю.', true);
-  if (selectionSufficient(ctx, safe, meal)) return none('Этого достаточно для приёма пищи, добавлять ничего не нужно.', true);
+  // Человек сам выбрал напиток и выпечку или десерт (кофе с круассаном): это законченный выбор, ничего не добавляем
+  const pastryLike = (p: Product) => ['Выпечка', 'Десерты'].includes(p.category) || ['dessert', 'treat'].includes(p.role);
+  if (ps.some((p) => isDrink(p)) && ps.some((p) => !isDrink(p)) && ps.every((p) => isDrink(p) || pastryLike(p))) return none('Напиток с выпечкой: так и оставим, добавлять ничего не нужно.', true);
+  if (selectionSufficient(ctx, safe, meal, opts.hungry)) return none('Этого достаточно для приёма пищи, добавлять ничего не нужно.', true);
   const mains = ps.filter((p) => courseOf(p) === 'main');
   if (mains.length > 1) return none('Здесь несколько основных блюд: это на разные приёмы пищи. Удобнее разложить их в корзине через «Собрать трапезу».');
 
