@@ -105,7 +105,14 @@ export interface SafetyResult {
   warning?: string;
 }
 
+const safetyCache = new WeakMap<Profile, WeakMap<Preferences, WeakMap<Product, SafetyResult>>>();
 export function safety(p: Product, profile: Profile, prefs: Preferences): SafetyResult {
+  let a = safetyCache.get(profile); if (!a) { a = new WeakMap(); safetyCache.set(profile, a); }
+  let b = a.get(prefs); if (!b) { b = new WeakMap(); a.set(prefs, b); }
+  let r = b.get(p); if (!r) { r = safetyRaw(p, profile, prefs); b.set(p, r); }
+  return r;
+}
+function safetyRaw(p: Product, profile: Profile, prefs: Preferences): SafetyResult {
   if (p.needsCooking) return { ok: false };
   if (prefs.disliked.includes(p.id)) return { ok: false };
   if (profile.dislikes.length && textHits(p, profile.dislikes)) return { ok: false };
@@ -170,8 +177,19 @@ export function shownPenalty(prefs: Preferences, id: string, today: string): num
   return 0;
 }
 
+const basesCache = new WeakMap<Product, string[]>();
 export function basesOf(p: Product): string[] {
-  return BASES.filter(([, re]) => re.test(p.name)).map(([b]) => b);
+  let b = basesCache.get(p);
+  if (!b) { b = BASES.filter(([, re]) => re.test(p.name)).map(([x]) => x); basesCache.set(p, b); }
+  return b;
+}
+
+/** Быстрый поиск продукта по id (кеш на массив продуктов). */
+const indexCache = new WeakMap<Product[], Map<string, Product>>();
+export function productIndex(products: Product[]): Map<string, Product> {
+  let m = indexCache.get(products);
+  if (!m) { m = new Map(products.map((p) => [p.id, p])); indexCache.set(products, m); }
+  return m;
 }
 export function compatible(products: Product[]): boolean {
   const seen = new Set<string>();
@@ -227,7 +245,8 @@ function fridgeExpiringSoon(f: FridgeItem, today: string) {
 
 export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null {
   const { ctx, kcalTarget, proteinTarget, recent, fridgeIds, situation } = input;
-  const products = items.map((i) => ctx.products.find((p) => p.id === i.productId)!);
+  const idx = productIndex(ctx.products);
+  const products = items.map((i) => idx.get(i.productId)!);
   if (products.some((p) => !p)) return null;
   if (!compatible(products)) return null;
   // Завтрак с овощами — только солёный (фриттата, омлет, сосиски) и только лёгкие овощи, без винегретов
@@ -465,11 +484,11 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
     }
     const combos = generateCombos(ctx, { ...opts, meal, kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier] * fastingProteinFactor(ctx.profile), limit: 60 });
     const fresh = (c: Combo) => !c.items.some((i) => usedProducts.has(i.productId)) && !variants.some((v) => Math.abs(v.kcal - c.kcal) < 60);
-    const baseFree = (c: Combo) => !c.items.some((i) => { const p = ctx.products.find((x) => x.id === i.productId); return p && basesOf(p).some((b) => usedBases.has(b)); });
+    const baseFree = (c: Combo) => !c.items.some((i) => { const p = productIndex(ctx.products).get(i.productId); return p && basesOf(p).some((b) => usedBases.has(b)); });
     // Сначала ищем вариант на другой основе (не три творожных подряд), иначе — просто с другими продуктами
     const pick = combos.find((c) => fresh(c) && baseFree(c)) ?? combos.find(fresh);
     if (!pick) continue;
-    pick.items.forEach((i) => { usedProducts.add(i.productId); const p = ctx.products.find((x) => x.id === i.productId); if (p) basesOf(p).forEach((b) => usedBases.add(b)); });
+    pick.items.forEach((i) => { usedProducts.add(i.productId); const p = productIndex(ctx.products).get(i.productId); if (p) basesOf(p).forEach((b) => usedBases.add(b)); });
     variants.push({ ...pick, tier });
   }
   // Сортируем по калорийности, чтобы названия уровней соответствовали содержанию
@@ -510,7 +529,7 @@ export function complementIdeas(ctx: Ctx, max = 3): Complement[] {
   // Сначала то, что скоро испортится
   const anchors = [...fridgeIds.values()]
     .sort((a, b) => (a.expiresAt ?? '9999').localeCompare(b.expiresAt ?? '9999'))
-    .map((f) => ctx.products.find((p) => p.id === f.productId))
+    .map((f) => productIndex(ctx.products).get(f.productId))
     .filter((p): p is Product => !!p && !!COMPLEMENTS[p.role]);
   for (const anchor of anchors) {
     if (out.length >= max || usedAnchors.has(anchor.id)) continue;

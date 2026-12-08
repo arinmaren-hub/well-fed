@@ -121,7 +121,9 @@ export interface Settings {
 
 export interface Nutrients {
   kcal: number;
+  /** Если белок продукта неизвестен, здесь 0 и proteinUnknown = true (в суммах показываем «не менее»). */
   protein: number;
+  proteinUnknown?: boolean;
   fat: number | null;
   carbs: number | null;
   fiber: number | null;

@@ -1,3 +1,4 @@
+import { productIndex } from './engine';
 // Генератор рациона: приём пищи, день, завтра, 3 дня, неделя.
 import { addDays } from '../domain/dates';
 import { displayName, nutrientsFor, sumNutrients } from '../domain/nutrition';
@@ -15,7 +16,7 @@ export interface PlanOptions {
 }
 
 function mealsTotals(ctx: Ctx, meals: PlannedMeal[]) {
-  return sumNutrients(meals.flatMap((m) => m.items.map((i) => nutrientsFor(ctx.products.find((p) => p.id === i.productId)!, i.grams))));
+  return sumNutrients(meals.flatMap((m) => m.items.map((i) => nutrientsFor(productIndex(ctx.products).get(i.productId)!, i.grams))));
 }
 
 /** Строит один приём пищи с учётом уже использованных в плане продуктов. */
@@ -120,13 +121,13 @@ export function replaceMeal(ctx: Ctx, plan: Plan, dayIndex: number, mealIndex: n
 
 /** Заменить один продукт аналогом той же роли с похожей калорийностью. */
 export function alternativesFor(ctx: Ctx, item: ComboItem, exclude: Set<string>, limit = 5): ComboItem[] {
-  const p = ctx.products.find((x) => x.id === item.productId);
+  const p = productIndex(ctx.products).get(item.productId);
   if (!p) return [];
   const k = nutrientsFor(p, item.grams).kcal;
   return generateCombos(ctx, { situation: p.meals[0] ?? 'lunch', meal: p.meals[0] ?? 'lunch', limit: 400 })
     .flatMap((c) => c.items)
     .filter((i, idx, arr) => arr.findIndex((x) => x.productId === i.productId) === idx)
-    .map((i) => ({ i, prod: ctx.products.find((x) => x.id === i.productId)! }))
+    .map((i) => ({ i, prod: productIndex(ctx.products).get(i.productId)! }))
     .filter(({ i, prod }) => prod.role === p.role && i.productId !== p.id && !exclude.has(i.productId))
     .sort((a, b) => Math.abs(nutrientsFor(a.prod, a.i.grams).kcal - k) - Math.abs(nutrientsFor(b.prod, b.i.grams).kcal - k))
     .slice(0, limit)

@@ -83,7 +83,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
         </div>
         <div className="stack" style={{ marginTop: 10, gap: 6 }}>
           <div className="bar-row"><span className="tiny muted">Калории</span><Bar value={b.eaten.kcal} max={profile.calorieTarget} label="Калорийность за день" /><span className="tiny muted">{Math.round(b.eaten.kcal)} / {profile.calorieTarget}</span></div>
-          <div className="bar-row"><span className="tiny muted">Белок</span><Bar value={b.eaten.protein} max={proteinMid} label="Белок за день" /><span className="tiny muted">{Math.round(b.eaten.protein)} / {Math.round(proteinMid)} г</span></div>
+          <div className="bar-row"><span className="tiny muted">Белок</span><Bar value={b.eaten.protein} max={proteinMid} label="Белок за день" /><span className="tiny muted">{b.eaten.proteinPartial ? 'не менее ' : ''}{Math.round(b.eaten.protein)} / {Math.round(proteinMid)} г</span></div>
         </div>
         {b.over && <p className="small muted" style={{ marginBottom: 0 }}>Сегодня на {Math.round(b.eaten.kcal - profile.calorieTarget)} ккал больше плана{b.eaten.kcal > profile.calorieTarget * 1.3 ? ` (это примерно +${Math.round((b.eaten.kcal / profile.calorieTarget - 1) * 100)} %)` : ''}. Один такой день на результат почти не влияет — завтра просто едим как обычно, урезать ничего не нужно.</p>}
         {b.incomplete && !b.over && <p className="small muted" style={{ marginBottom: 0 }}>Не все приёмы пищи записаны, поэтому цифры ориентировочные.</p>}
@@ -140,7 +140,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
             </ul>
             <p className="small muted" style={{ margin: 0 }}>{Math.round(nextCombo.kcal)} ккал · {Math.round(nextCombo.protein)} г белка. {nextCombo.reasons[0] ?? ''}</p>
             <div className="row wrap" style={{ marginTop: 12 }}>
-              <button className="btn small" onClick={() => { update((d) => logCombo(d, nextCombo.items, nextMeal, product)); toast(`${MEAL_LABEL[nextMeal]} записан`); }}>Съел</button>
+              <button className="btn small" onClick={() => { update((d) => (d.diary.some((e) => e.date === todayISO() && e.meal === nextMeal) ? d : logCombo(d, nextCombo.items, nextMeal, product))); toast(`${MEAL_LABEL[nextMeal]} записан`); }}>Съел</button>
               <button className="btn ghost small" onClick={() => openEat(nextMeal)}>Другие варианты</button>
             </div>
           </div>
@@ -166,7 +166,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
               <div key={e.id} className="list-row">
                 <div className="grow">
                   <div style={{ fontWeight: 600, fontSize: 15 }}>{entryName(e)}</div>
-                  <div className="small muted">{MEAL_LABEL[e.meal]} · {e.grams ? `${Math.round(e.grams)} г · ` : ''}{Math.round(e.nutrients.kcal)} ккал · {fmtG(e.nutrients.protein)} белка{e.approximate ? ' · примерно' : ''}</div>
+                  <div className="small muted">{MEAL_LABEL[e.meal]} · {e.grams ? `${Math.round(e.grams)} г · ` : ''}{Math.round(e.nutrients.kcal)} ккал · {e.nutrients.proteinUnknown ? 'белок неизвестен' : `${fmtG(e.nutrients.protein)} белка`}{e.approximate ? ' · примерно' : ''}</div>
                 </div>
                 <button className="icon-btn" aria-label="Изменить" onClick={() => setEdit(e)}><Icon name="edit" /></button>
                 <button className="icon-btn" aria-label="Удалить" onClick={() => removeEntry(e)}><Icon name="trash" /></button>
@@ -211,7 +211,7 @@ function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose: () => 
         if (entry.grams && Number(grams) > 0) {
           const f = Number(grams) / entry.grams;
           const sc = (x: number | null) => (x == null ? null : x * f);
-          return { ...e, meal, grams: Number(grams), nutrients: { kcal: e.nutrients.kcal * f, protein: e.nutrients.protein * f, fat: sc(e.nutrients.fat), carbs: sc(e.nutrients.carbs), fiber: sc(e.nutrients.fiber) } };
+          return { ...e, meal, grams: Number(grams), nutrients: { ...e.nutrients, kcal: e.nutrients.kcal * f, protein: e.nutrients.protein * f, fat: sc(e.nutrients.fat), carbs: sc(e.nutrients.carbs), fiber: sc(e.nutrients.fiber) } };
         }
         return { ...e, meal, nutrients: { ...e.nutrients, kcal: Number(kcal) || 0 } };
       }),

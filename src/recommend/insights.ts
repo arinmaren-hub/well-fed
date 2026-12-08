@@ -1,3 +1,4 @@
+import { productIndex } from './engine';
 // Персональные сообщения на главном экране. Генерируются только из реальных данных пользователя.
 import { dayBudget, daysWithoutRecords } from '../domain/day';
 import { expiryState } from '../domain/fridge';
@@ -31,7 +32,7 @@ export function todayInsights(ctx: Ctx): Insight[] {
   if (fm.size >= 2 && b.remainingSlots.length) {
     const combos = generateCombos(ctx, { situation: meal, meal, fridgeOnly: true, limit: 1 });
     if (combos[0] && combos[0].items.length >= 2) {
-      const names = combos[0].items.map((i) => short(ctx.products.find((p) => p.id === i.productId)?.name ?? '').toLowerCase());
+      const names = combos[0].items.map((i) => short(productIndex(ctx.products).get(i.productId)?.name ?? '').toLowerCase());
       out.push({ id: 'fridge', text: `В холодильнике есть ${names.join(' и ')}. Из них получится хороший ${MEAL_LABEL[meal].toLowerCase()}. Ничего докупать не нужно.`, action: { label: 'Посмотреть', situation: 'fridge' } });
     }
   }

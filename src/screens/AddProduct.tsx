@@ -46,9 +46,16 @@ export function AddProductSheet({ onClose, onSaved, existing }: { onClose: () =>
     const k = num(kcal);
     if (!name.trim()) return setError('Укажи название.');
     if (!w || w <= 0) return setError('Укажи вес упаковки или порции в граммах.');
-    if (k == null || k < 0) return setError('Укажи калорийность.');
+    if (k == null || !Number.isFinite(k) || k < 0) return setError('Укажи калорийность числом.');
+    if (!Number.isFinite(w) || w > 5000) return setError('Вес должен быть числом не больше 5000 г.');
     const f = per === 'pack' ? 100 / w : 1;
     const scale = (v: number | null) => (v == null ? null : Math.round(v * f * 10) / 10);
+    // Проверяем правдоподобие на 100 г: опечатка (лишний ноль) иначе испортит дневник и рекомендации
+    const macros = [num(prot), num(fat), num(carbs), num(fiber)];
+    if (macros.some((x) => x != null && (!Number.isFinite(x) || x < 0))) return setError('Белки, жиры, углеводы и клетчатка — неотрицательные числа или пусто.');
+    const m100 = macros.map(scale);
+    if ((scale(k) ?? 0) > 900) return setError('Больше 900 ккал на 100 г не бывает — проверь число и переключатель «На 100 г / На упаковку».');
+    if (m100.some((x) => (x ?? 0) > 100) || (m100[0] ?? 0) + (m100[1] ?? 0) + (m100[2] ?? 0) > 100) return setError('Белков, жиров и углеводов вместе не может быть больше 100 г на 100 г — проверь числа и переключатель «На 100 г / На упаковку».');
     const r = ROLES.find((x) => x.id === role)!;
     const p: Product = {
       id: existing?.id ?? `user-${uid()}`, store: 'user', name: name.trim(), manufacturer: null, category, role, meals: r.meals, cuisine: null,

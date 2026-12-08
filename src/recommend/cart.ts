@@ -1,3 +1,4 @@
+import { productIndex } from './engine';
 // Анализ корзины «Я в магазине».
 import { dayBudget, mealBudget } from '../domain/day';
 import { displayName, nutrientsFor, sumNutrients } from '../domain/nutrition';
@@ -37,7 +38,7 @@ export interface CartAnalysis {
   dayAfter: { kcalLeft: number; proteinLeft: number };
 }
 
-const byId = (ctx: Ctx, id: string) => ctx.products.find((p) => p.id === id)!;
+const byId = (ctx: Ctx, id: string) => productIndex(ctx.products).get(id)!;
 const short = (p: Product) => displayName(p);
 const kcalOf = (p: Product, g: number) => nutrientsFor(p, g).kcal;
 const protOf = (p: Product, g: number) => nutrientsFor(p, g).protein;

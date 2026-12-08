@@ -101,7 +101,9 @@ export function Plan() {
                       })}
                       <div className="row wrap" style={{ marginTop: 10 }}>
                         <button className="btn ghost small" onClick={() => { setSeed((s) => s + 7); setPlan(replaceMeal(ctx(), plan, di, mi, seed + 7)); toast('Заменил и перестроил остаток дня'); }}>Заменить приём</button>
-                        {day.date === today && <button className="btn small" onClick={() => { update((d) => logCombo(d, m.items, m.meal, product)); toast(`${MEAL_LABEL[m.meal]} записан`); }}>Съел</button>}
+                        {day.date === today && (data.diary.some((e) => e.date === today && e.meal === m.meal)
+                          ? <span className="small muted">Записано</span>
+                          : <button className="btn small" onClick={() => { update((d) => (d.diary.some((e) => e.date === today && e.meal === m.meal) ? d : logCombo(d, m.items, m.meal, product))); toast(`${MEAL_LABEL[m.meal]} записан`); }}>Съел</button>)}
                         <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, plan: d.plan && { ...d.plan, days: d.plan.days.map((x, xi) => xi !== di ? x : { ...x, meals: x.meals.map((y, yi) => yi !== mi ? y : { ...y, locked: !y.locked }) }) } })); }}>{m.locked ? 'Закреплён' : 'Закрепить'}</button>
                       </div>
                     </div>

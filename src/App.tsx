@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { todayISO } from './domain/dates';
 import { useRoute, type Tab } from './app/router';
 import { useStore } from './app/store';
 import { useTheme } from './app/theme';
@@ -23,11 +24,26 @@ const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'progress', label: 'Прогресс', icon: 'progress' },
 ];
 
+/** Перерисовка при смене часа/дня и при возвращении в приложение: «Сегодня» не должен показывать вчерашний день после полуночи. */
+function useClockTick() {
+  const stamp = () => `${todayISO()} ${new Date().getHours()}`;
+  const [, setStamp] = useState(stamp);
+  useEffect(() => {
+    const check = () => setStamp((s) => (s === stamp() ? s : stamp()));
+    const t = setInterval(check, 60_000);
+    const vis = () => { if (document.visibilityState === 'visible') check(); };
+    document.addEventListener('visibilitychange', vis);
+    window.addEventListener('focus', check);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', vis); window.removeEventListener('focus', check); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 export function App() {
   const { data, toasts, dismiss, saveError } = useStore();
   useTheme(data.settings.theme);
   const [route, go] = useRoute();
   const [situation, setSituation] = useState<Situation | undefined>();
+  useClockTick();
 
   if (!data.settings.onboarded || !data.profile) return <><Onboarding /><Toasts /></>;
 

@@ -9,13 +9,15 @@ export const round = (n: number, d = 0) => {
 export function nutrientsFor(p: Product, grams: number): Nutrients {
   const f = grams / 100;
   const v = (x: number | null) => (x == null ? null : x * f);
-  return {
+  const n: Nutrients = {
     kcal: (p.per100.kcal ?? 0) * f,
     protein: (p.per100.protein ?? 0) * f,
     fat: v(p.per100.fat),
     carbs: v(p.per100.carbs),
     fiber: v(p.per100.fiber),
   };
+  if (p.per100.protein == null) n.proteinUnknown = true;
+  return n;
 }
 
 export function packageNutrients(p: Product): Nutrients {
@@ -23,13 +25,14 @@ export function packageNutrients(p: Product): Nutrients {
 }
 
 /** Сумма. Если хотя бы у одного слагаемого значение неизвестно, сумма помечается как неполная (null для клетчатки). */
-export function sumNutrients(list: Nutrients[]): Nutrients & { fatPartial: boolean; carbsPartial: boolean; fiberPartial: boolean } {
+export function sumNutrients(list: Nutrients[]): Nutrients & { proteinPartial: boolean; fatPartial: boolean; carbsPartial: boolean; fiberPartial: boolean } {
   let kcal = 0, protein = 0, fat = 0, carbs = 0, fiber = 0;
-  let fatPartial = false, carbsPartial = false, fiberPartial = false;
+  let fatPartial = false, carbsPartial = false, fiberPartial = false, proteinPartial = false;
   let fatAny = false, carbsAny = false, fiberAny = false;
   for (const n of list) {
     kcal += n.kcal;
     protein += n.protein;
+    if (n.proteinUnknown) proteinPartial = true;
     if (n.fat == null) fatPartial = true; else { fat += n.fat; fatAny = true; }
     if (n.carbs == null) carbsPartial = true; else { carbs += n.carbs; carbsAny = true; }
     if (n.fiber == null) fiberPartial = true; else { fiber += n.fiber; fiberAny = true; }
@@ -39,7 +42,7 @@ export function sumNutrients(list: Nutrients[]): Nutrients & { fatPartial: boole
     fat: fatAny ? fat : null,
     carbs: carbsAny ? carbs : null,
     fiber: fiberAny ? fiber : null,
-    fatPartial, carbsPartial, fiberPartial,
+    proteinPartial, fatPartial, carbsPartial, fiberPartial,
   };
 }
 

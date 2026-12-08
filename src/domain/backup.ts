@@ -31,7 +31,7 @@ export function parseBackup(text: string): { ok: true; data: AppData } | { ok: f
   if (Number(json.schemaVersion) > SCHEMA_VERSION) errors.push('Копия создана более новой версией приложения. Обнови приложение и попробуй снова.');
   for (const k of ['diary', 'fridge', 'weights']) if (d[k] != null && !isArr(d[k])) errors.push(`Раздел «${k}» повреждён.`);
   if (isArr(d.diary)) d.diary.forEach((e: any, i: number) => {
-    if (!isDate(e?.date) || !isObj(e?.nutrients) || !isNum(e.nutrients.kcal)) errors.push(`Запись дневника №${i + 1} повреждена.`);
+    if (!isDate(e?.date) || !isObj(e?.nutrients) || !isNum(e.nutrients.kcal) || !isNum(e.nutrients.protein)) errors.push(`Запись дневника №${i + 1} повреждена.`);
   });
   if (isArr(d.weights)) d.weights.forEach((e: any, i: number) => {
     if (!isDate(e?.date) || !isNum(e?.kg) || e.kg < 30 || e.kg > 400) errors.push(`Взвешивание №${i + 1} повреждено.`);

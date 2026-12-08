@@ -1,7 +1,7 @@
 import { addDays, daysBetween } from './dates';
 import { sumNutrients } from './nutrition';
 import { MEAL_SHARE, mealSlots } from './targets';
-import type { DiaryEntry, MealType, Nutrients, Profile } from './types';
+import type { DiaryEntry, MealType, Profile } from './types';
 
 export function entriesFor(diary: DiaryEntry[], date: string) {
   return diary.filter((e) => e.date === date);
@@ -25,7 +25,7 @@ export function unrecordedMeals(profile: Profile, diary: DiaryEntry[], date: str
 
 export interface DayBudget {
   target: number;
-  eaten: Nutrients;
+  eaten: ReturnType<typeof dayTotals>;
   kcalLeft: number;
   proteinLeft: number;
   remainingSlots: MealType[];

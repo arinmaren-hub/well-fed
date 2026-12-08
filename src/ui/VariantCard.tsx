@@ -24,7 +24,8 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
   const items = combo.items.map((i) => ({ i, p: product(i.productId)! })).filter((x) => x.p);
   const ids = combo.items.map((i) => i.productId);
   const allFav = ids.every((id) => data.prefs.favorites.includes(id));
-  const logIt = () => { update((d) => logCombo(d, combo.items, meal, product)); toast(`${MEAL_LABEL[meal]} записан`); };
+  const [logged, setLogged] = useState(false); // защита от двойного нажатия: один вариант записывается один раз
+  const logIt = () => { if (logged) return; setLogged(true); update((d) => logCombo(d, combo.items, meal, product)); toast(`${MEAL_LABEL[meal]} записан`); };
   const toShopping = () => { update((d) => ({ ...d, shoppingExtra: [...d.shoppingExtra, ...combo.items.filter((i) => !combo.fromFridge.includes(i.productId))] })); toast('Добавлено в список покупок'); };
   const toggleFav = () => { update((d) => ({ ...d, prefs: ids.reduce((pr, id) => (allFav || !pr.favorites.includes(id) ? toggleFavorite(pr, id) : pr), d.prefs) })); toast(allFav ? 'Убрано из избранного' : 'В избранном — буду предлагать чаще'); };
   const hot = items.filter((x) => x.p.heating !== 'none');
@@ -70,7 +71,7 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
           <button className="btn block" onClick={() => { setChosen(true); update((d) => ({ ...d, prefs: chosen(d.prefs, ids) })); }}>Выбрать этот вариант</button>
         ) : (
           <div className="grid2">
-            <button className="btn" onClick={logIt}><Icon name="check" />Съел</button>
+            <button className="btn" onClick={logIt} disabled={logged}><Icon name="check" />{logged ? 'Записано' : 'Съел'}</button>
             <button className="btn secondary" onClick={toShopping}>В список покупок</button>
           </div>
         )}

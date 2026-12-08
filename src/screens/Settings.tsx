@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../app/store';
 import { THEME_LABEL } from '../app/theme';
 import { CATALOG_VERSION, STORES } from '../data/catalog';
@@ -8,7 +8,7 @@ import { todayISO } from '../domain/dates';
 import { emptyPrefs, undislike } from '../domain/prefs';
 import { defaultMilestones } from '../domain/targets';
 import type { AppData, Product, Profile, ThemeMode } from '../domain/types';
-import { clearAll } from '../db/storage';
+import { clearAll, listSnapshots, loadSnapshot, snapshotBeforeImport } from '../db/storage';
 import { shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
 import { Sheet } from '../ui/Sheet';
@@ -34,7 +34,22 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const set = (x: Partial<Profile>) => update((d) => ({ ...d, profile: { ...d.profile!, ...x } }));
   const fileRef = useRef<HTMLInputElement>(null);
   const [importErrors, setImportErrors] = useState<string[]>([]);
-  const [pendingImport, setPendingImport] = useState<AppData | null>(null);
+  const [pendingImport, setPendingImport] = useState<{ d: AppData; from: string } | null>(null);
+  const [snaps, setSnaps] = useState<string[]>([]);
+  useEffect(() => { listSnapshots().then(setSnaps).catch(() => setSnaps([])); }, [data.settings.onboarded]);
+  const snapLabel = (k: string) => k === 'before-import' ? 'До последнего восстановления из файла' : new Date(k.slice(5) + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  const openSnap = async (k: string) => {
+    const d = await loadSnapshot(k).catch(() => null);
+    if (d) setPendingImport({ d, from: snapLabel(k) }); else toast('Не получилось открыть автокопию');
+  };
+  const applyImport = async () => {
+    if (!pendingImport) return;
+    await snapshotBeforeImport(data); // текущие данные можно будет вернуть
+    replaceAll(pendingImport.d);
+    setPendingImport(null);
+    toast('Данные восстановлены');
+    listSnapshots().then(setSnaps).catch(() => undefined);
+  };
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editProduct, setEditProduct] = useState<Product | null>(null);
   const [install, setInstall] = useState(false);
@@ -51,7 +66,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
     const r = parseBackup(await f.text());
     if (!r.ok) { setImportErrors(r.errors); return; }
     setImportErrors([]);
-    setPendingImport(r.data); // сначала спрашиваем: текущие данные будут заменены
+    setPendingImport({ d: r.data, from: f.name }); // сначала спрашиваем: текущие данные будут заменены
   };
 
   const scored = Object.entries(data.prefs.scores).filter(([, s]) => s !== 0).sort((a, b) => b[1] - a[1]);
@@ -125,13 +140,21 @@ export function Settings({ onBack }: { onBack: () => void }) {
           <button className="btn secondary" onClick={exportBackup}><Icon name="download" />Сохранить</button>
           <button className="btn ghost" onClick={() => fileRef.current?.click()}><Icon name="upload" />Восстановить</button>
         </div>
+        {snaps.length > 0 && (
+          <details><summary className="small">Автокопии на этом телефоне ({snaps.length})</summary>
+            <p className="tiny muted" style={{ margin: '6px 0' }}>Приложение само сохраняет копию раз в день (последние 3 дня). Они не заменяют копию в файле: при удалении приложения пропадут вместе с ним.</p>
+            {snaps.map((k) => (
+              <div key={k} className="list-row"><span className="grow small">{snapLabel(k)}</span><button className="btn ghost small" onClick={() => void openSnap(k)}>Вернуть</button></div>
+            ))}
+          </details>
+        )}
         <input autoComplete="off" ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importBackup(f); e.target.value = ''; }} />
         {importErrors.length > 0 && <div className="note" role="alert">{importErrors.map((x) => <div key={x}>{x}</div>)}</div>}
         {pendingImport && (
           <div className="note" role="alert">
-            <div>Заменить текущие данные на копию? В копии {pendingImport.diary.length} записей дневника. То, что есть сейчас, пропадёт.</div>
+            <div>Заменить текущие данные на копию «{pendingImport.from}»? В копии {pendingImport.d.diary.length} записей дневника. Текущие данные сохранятся как автокопия «До последнего восстановления из файла».</div>
             <div className="grid2" style={{ marginTop: 8 }}>
-              <button className="btn" onClick={() => { replaceAll(pendingImport); setPendingImport(null); toast('Данные восстановлены из резервной копии'); }}>Заменить</button>
+              <button className="btn" onClick={() => void applyImport()}>Заменить</button>
               <button className="btn ghost" onClick={() => setPendingImport(null)}>Отмена</button>
             </div>
           </div>
@@ -178,7 +201,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
       {install && <InstallSheet onClose={() => setInstall(false)} />}
       {confirmDelete && (
         <Sheet title="Удалить все данные?" onClose={() => setConfirmDelete(false)}>
-          <p>Будут удалены профиль, дневник, холодильник, история веса, предпочтения и свои продукты. Отменить это нельзя. Если хочешь сохранить историю — сначала сделай резервную копию.</p>
+          <p>Будут удалены профиль, дневник, холодильник, история веса, предпочтения, свои продукты и автокопии на телефоне. Отменить это нельзя. Если хочешь сохранить историю — сначала сделай резервную копию.</p>
           <div className="grid2">
             <button className="btn ghost" onClick={() => setConfirmDelete(false)}>Отмена</button>
             <button className="btn" onClick={async () => { await clearAll(); replaceAll(emptyData()); setConfirmDelete(false); }}>Удалить</button>
