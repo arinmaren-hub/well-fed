@@ -1,5 +1,5 @@
 import { comboHabits, comboKey } from './habits';
-import { learnedPortions, mealCompatible, servingOptions } from './courses';
+import { flavorOf, learnedPortions, mealCompatible, servingOptions } from './courses';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
 // Локальный алгоритм рекомендаций Well Fed.
 // Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
@@ -420,6 +420,8 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
     // Сладкое по названию — только по явной просьбе; а на «Хочу сладкого» завтрак тоже должен быть сладким
     if (!sweetsAllowed(intent) && role !== 'drink' && role !== 'breakfast' && role !== 'dairy' && SWEET_NAME.test(p.name)) return false;
     if (intent === 'dessert' && (role === 'breakfast' || role === 'dairy') && !SWEET_BREAKFAST.test(p.name) && !SWEET_NAME.test(p.name)) return false;
+    // Аудит 02: на «Хочу сладкого» — только сладкое по вкусу блюда (блинчики с икрой и творожным сыром — не десерт)
+    if (intent === 'dessert' && role !== 'drink' && flavorOf(p) !== 'sweet') return false;
     return safety(p, ctx.profile, ctx.prefs).ok;
   });
 }

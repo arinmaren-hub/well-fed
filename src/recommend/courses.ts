@@ -90,6 +90,15 @@ function servingRange(p: Product): [number, number] | null {
   }
 }
 
+/** «Очень голоден»: основное и суп — всей упаковкой до 700 г, гарнир и салат — увеличенная порция до 300 г. */
+function hungryServing(p: Product): number[] {
+  const w = p.packageWeight;
+  const c = courseOf(p);
+  if ((c === 'main' || c === 'soup') && w <= 700) return [w];
+  if (c === 'side' || c === 'salad') return [Math.min(w, 300)];
+  return [];
+}
+
 const roundTo = (g: number, step = 10) => Math.max(step, Math.round(g / step) * step);
 
 /** Варианты порции продукта для подбора: от вида продукта и выученной порции, а не от веса пачки. */
@@ -104,7 +113,7 @@ export function servingOptions(p: Product, learned?: number, hungry = false): nu
   // Выученная порция заменяет типовые варианты (а не добавляет балл продукту: иначе подбор «залипает» на съеденном раньше)
   if (learned && learned > 0 && learned <= w && learned <= learnedMax) {
     out.push(Math.round(learned));
-    if (hungry && (courseOf(p) === 'main' || courseOf(p) === 'soup') && w <= 700 && w > learned) out.push(w);
+    if (hungry) out.push(...hungryServing(p).filter((g) => g > learned));
     return out;
   }
   if (t != null) {
@@ -118,8 +127,8 @@ export function servingOptions(p: Product, learned?: number, hungry = false): nu
     // Большая упаковка: половина, если она в пределах порции, и обычная порция такого блюда
     if (w / 2 <= range[1]) out.push(roundTo(w / 2));
     out.push(range[0]);
-    // «Очень голоден»: сытость важнее, основное блюдо можно целиком (не калорийный потолок)
-    if (hungry && (courseOf(p) === 'main' || courseOf(p) === 'soup') && w <= 700) out.push(w);
+    // «Очень голоден»: сытость важнее, блюдо можно целиком (не калорийный потолок)
+    if (hungry) out.push(...hungryServing(p));
   }
   return [...new Set(out.filter((g) => g > 0 && g <= w))];
 }

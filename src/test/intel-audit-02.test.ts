@@ -88,6 +88,13 @@ describe('P1: реалистичные порции независимо от у
     expect(servingOptions(big)).toEqual([350, 250]);
     expect(servingOptions(big, undefined, true)).toContain(700);
   });
+  it('«очень голоден»: гарнир и салат — до 300 г, а не вся пачка 500 г', () => {
+    expect(servingOptions(prod({ name: 'Винегрет, 500 г', role: 'salad', packageWeight: 500 }), undefined, true)).toEqual([250, 150, 300]);
+  });
+  it('на «Хочу сладкого» не попадают солёные блинчики с икрой', () => {
+    for (const c of generateCombos(testCtx(testData(), 16), { situation: 'sweet', meal: 'snack', limit: 200 }))
+      for (const i of c.items) expect(flavorOf(find(i.productId))).not.toBe('savory');
+  });
   it('порция заведения фиксирована меню', () => {
     expect(servingOptions(prod({ name: 'Салат Сельдь под шубой', role: 'salad', packageWeight: 350, venue: true } as Partial<Product>))).toEqual([350]);
   });
