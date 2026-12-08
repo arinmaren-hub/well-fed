@@ -29,7 +29,7 @@ export function ShoppingList() {
           <label key={l.productId} className="card check" style={{ alignItems: 'flex-start' }}>
             <input autoComplete="off" type="checkbox" checked={checked} onChange={() => update((d) => ({ ...d, shoppingChecked: checked ? d.shoppingChecked.filter((x) => x !== l.productId) : [...d.shoppingChecked, l.productId] }))} />
             <span className="grow" style={{ opacity: checked ? 0.6 : 1 }}>
-              <span style={{ textDecoration: checked ? 'line-through' : undefined }}>{l.name.split(',')[0]}</span><br />
+              <span style={{ textDecoration: checked ? 'line-through' : undefined }}>{l.name}</span><br />
               <span className="small muted">{l.packs} уп.{l.haveGrams > 0 ? ` · дома есть ${Math.round(l.haveGrams)} г` : ''}{l.price ? ` · ≈ ${l.price * l.packs} ₽` : ''}</span>
             </span>
           </label>

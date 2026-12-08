@@ -6,7 +6,7 @@
 import { allergyVerdict, productAllergens } from '../domain/allergens';
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
 import { daysBetween } from '../domain/dates';
-import { nutrientsFor, round, sumNutrients } from '../domain/nutrition';
+import { displayName, nutrientsFor, round, sumNutrients } from '../domain/nutrition';
 import type { ComboItem, DiaryEntry, FridgeItem, MealType, Preferences, Product, Profile, Role } from '../domain/types';
 
 export interface Ctx {
@@ -157,6 +157,19 @@ const BASES: [string, RegExp][] = [
   ['картофель', /картоф|пюре/i],
   ['сладкое', /десерт|тирамису|панна|батончик|мусс/i],
 ];
+const SWEET_BREAKFAST = /творог|творож|сырник|запеканк|каша|оладь|блинчики (с яблок|с солён|на топл)|йогурт|кефир|гранол|мюсли/i;
+
+/** Штраф за то, что продукт уже недавно предлагали (даже если его не выбрали). */
+export function shownPenalty(prefs: Preferences, id: string, today: string): number {
+  const r = prefs.shown?.[id];
+  if (!r) return 0;
+  const age = daysBetween(r.d, today);
+  if (age <= 0) return Math.min(18, 6 * r.n);
+  if (age === 1) return Math.min(8, 3 * r.n);
+  if (age === 2) return 3;
+  return 0;
+}
+
 export function basesOf(p: Product): string[] {
   return BASES.filter(([, re]) => re.test(p.name)).map(([b]) => b);
 }
@@ -175,7 +188,7 @@ export function compatible(products: Product[]): boolean {
 
 type Template = Role[];
 const TEMPLATES: Record<MealType, Template[]> = {
-  breakfast: [['breakfast'], ['breakfast', 'dairy'], ['breakfast', 'fruit'], ['dairy', 'fruit'], ['sandwich'], ['sandwich', 'dairy']],
+  breakfast: [['breakfast'], ['breakfast', 'fruit'], ['breakfast', 'veg'], ['dairy', 'fruit'], ['main', 'veg'], ['sandwich'], ['sandwich', 'dairy']],
   lunch: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['soup', 'sandwich'], ['soup', 'salad'], ['soup', 'veg'], ['sandwich', 'dairy'], ['salad', 'main']],
   dinner: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['soup', 'main'], ['soup', 'veg'], ['salad', 'main']],
   snack: [['dairy'], ['fruit'], ['dairy', 'fruit'], ['snack'], ['dessert'], ['snack', 'fruit']],
@@ -217,6 +230,11 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   const products = items.map((i) => ctx.products.find((p) => p.id === i.productId)!);
   if (products.some((p) => !p)) return null;
   if (!compatible(products)) return null;
+  // Завтрак с овощами — только солёный (фриттата, омлет, сосиски) и только лёгкие овощи, без винегретов
+  if (input.meal === 'breakfast' && products.some((p) => p.role === 'veg')) {
+    if (products.some((p) => p.role === 'veg' && !/помидор|черри|огур|овощ/i.test(p.name))) return null;
+    if (products.some((p) => p.role !== 'veg' && SWEET_BREAKFAST.test(p.name))) return null;
+  }
   const totals = sumNutrients(items.map((i, k) => nutrientsFor(products[k], i.grams)));
   const reasons: string[] = [];
   const warnings: string[] = [];
@@ -255,6 +273,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     else if (age <= 2) score -= 9;
     else if (age <= 4) score -= 4;
   }
+  for (const p of products) score -= shownPenalty(ctx.prefs, p.id, ctx.today);
 
   // 9. Продукты дома
   const fromFridge: string[] = [];
@@ -377,7 +396,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
     const trimmed = pools.map((pool) =>
       [...pool]
         .sort((a, b) => baseRank(b, input) - baseRank(a, input))
-        .slice(0, 14),
+        .filter((p, k) => k < 14 || opts.mustInclude?.includes(p.id)), // обязательный продукт не отсекаем
     );
     const walk = (i: number, acc: ComboItem[], used: Set<string>) => {
       if (i === trimmed.length) {
@@ -406,11 +425,13 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
 }
 
 function baseRank(p: Product, input: ScoreInput): number {
-  let r = (p.per100.protein ?? 0) / Math.max(30, p.per100.kcal ?? 100) * 100;
+  // Белковая плотность важна, но не должна раз за разом выводить наверх одно и то же (творог, фриттата)
+  let r = Math.min(12, (p.per100.protein ?? 0) / Math.max(30, p.per100.kcal ?? 100) * 100);
+  r -= shownPenalty(input.ctx.prefs, p.id, input.ctx.today);
   r += (input.ctx.prefs.scores[p.id] ?? 0) * 3;
   if (input.fridgeIds.has(p.id)) r += 30;
   if (input.recent.get(p.id) != null) r -= 10;
-  r += pseudo(p.id, input.ctx.today.length + Number(input.ctx.today.slice(-2))) * 8; // ежедневная ротация
+  r += pseudo(p.id, input.ctx.today.length + Number(input.ctx.today.slice(-2))) * 14; // ежедневная ротация
   return r;
 }
 
@@ -430,6 +451,7 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
   const mb = mealBudget(ctx.profile, budget, meal);
   const variants: Variant[] = [];
   const usedProducts = new Set<string>();
+  const usedBases = new Set<string>();
   let note: string | null = null;
   const tiers: Tier[] = ['light', 'balanced', 'hearty'];
   for (const tier of tiers) {
@@ -442,9 +464,12 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
       }
     }
     const combos = generateCombos(ctx, { ...opts, meal, kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier] * fastingProteinFactor(ctx.profile), limit: 60 });
-    const pick = combos.find((c) => !c.items.some((i) => usedProducts.has(i.productId)) && !variants.some((v) => Math.abs(v.kcal - c.kcal) < 60));
+    const fresh = (c: Combo) => !c.items.some((i) => usedProducts.has(i.productId)) && !variants.some((v) => Math.abs(v.kcal - c.kcal) < 60);
+    const baseFree = (c: Combo) => !c.items.some((i) => { const p = ctx.products.find((x) => x.id === i.productId); return p && basesOf(p).some((b) => usedBases.has(b)); });
+    // Сначала ищем вариант на другой основе (не три творожных подряд), иначе — просто с другими продуктами
+    const pick = combos.find((c) => fresh(c) && baseFree(c)) ?? combos.find(fresh);
     if (!pick) continue;
-    pick.items.forEach((i) => usedProducts.add(i.productId));
+    pick.items.forEach((i) => { usedProducts.add(i.productId); const p = ctx.products.find((x) => x.id === i.productId); if (p) basesOf(p).forEach((b) => usedBases.add(b)); });
     variants.push({ ...pick, tier });
   }
   // Сортируем по калорийности, чтобы названия уровней соответствовали содержанию
@@ -456,7 +481,7 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
 }
 
 export function comboTitle(c: Combo, products: Product[]): string {
-  return c.items.map((i) => products.find((p) => p.id === i.productId)?.name.split(',')[0] ?? '').join(' + ');
+  return c.items.map((i) => (() => { const p = products.find((x) => x.id === i.productId); return p ? displayName(p) : ''; })()).join(' + ');
 }
 
 export const describeDelta = (kcal: number, protein: number) =>

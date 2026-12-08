@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026-12-08.4",
+  "catalogVersion": "2026-12-08.5",
   "store": {
     "id": "azbuka",
     "name": "Азбука вкуса",
@@ -1681,7 +1681,8 @@
       "portionable": false,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Экспонента"
     },
     {
       "id": "av-278079",
@@ -1714,7 +1715,8 @@
       "portionable": false,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Лактика"
     },
     {
       "id": "av-388492",
@@ -1747,7 +1749,8 @@
       "portionable": false,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Активиа"
     },
     {
       "id": "av-1005961",
@@ -1779,7 +1782,8 @@
       "portionable": false,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "АйсКро"
     },
     {
       "id": "av-562503",
@@ -1811,7 +1815,8 @@
       "portionable": false,
       "source": "Карточка товара на av.ru. Значения на карточке противоречат друг другу (калорийность не сходится с БЖУ), поэтому данные помечены как приблизительные.",
       "checkedAt": "2026-12-08",
-      "reliability": "approximate"
+      "reliability": "approximate",
+      "brand": "Craft Eco Food"
     },
     {
       "id": "av-557369",
@@ -1881,7 +1886,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Sanlakol"
     },
     {
       "id": "av-240518",
@@ -1914,7 +1920,8 @@
       "portionable": false,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Савушкин продукт"
     },
     {
       "id": "av-544620",
@@ -1947,7 +1954,8 @@
       "portionable": false,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Вкуснотеево"
     },
     {
       "id": "av-358738",
@@ -2360,7 +2368,8 @@
       "portionable": false,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "CHIKALAB"
     },
     {
       "id": "av-255327",
@@ -2463,7 +2472,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Просто Азбука"
     },
     {
       "id": "av-486995",
@@ -2495,7 +2505,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Азбука вкуса"
     },
     {
       "id": "av-403665",
@@ -2527,7 +2538,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Просто Азбука"
     },
     {
       "id": "av-231590",
@@ -2568,7 +2580,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Просто Азбука"
     },
     {
       "id": "av-539938",
@@ -2602,7 +2615,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Буфетофф"
     },
     {
       "id": "av-242089",
@@ -2637,7 +2651,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Просто Азбука"
     },
     {
       "id": "av-354806",
@@ -2744,7 +2759,8 @@
       "portionable": false,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Азбука вкуса"
     },
     {
       "id": "av-559984",
@@ -2779,7 +2795,8 @@
       "portionable": false,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Азбука вкуса"
     },
     {
       "id": "av-380933",
@@ -3020,7 +3037,8 @@
       "portionable": false,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "0 калорий"
     },
     {
       "id": "av-358322",
@@ -3297,7 +3315,8 @@
       "portionable": false,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Коломенское"
     },
     {
       "id": "av-547654",
@@ -3399,7 +3418,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Pringles"
     },
     {
       "id": "av-010934",
@@ -3431,7 +3451,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Pringles"
     },
     {
       "id": "av-392002",
@@ -3463,7 +3484,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Lay's"
     },
     {
       "id": "av-1014084",
@@ -3495,7 +3517,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Lay's"
     },
     {
       "id": "av-1014081",
@@ -3527,7 +3550,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Lay's"
     },
     {
       "id": "av-1014085",
@@ -3559,7 +3583,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Lay's Stix"
     },
     {
       "id": "av-551938",
@@ -3591,7 +3616,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Real Handcooked"
     },
     {
       "id": "av-351134",
@@ -3623,7 +3649,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Real Handcooked"
     },
     {
       "id": "av-549017",
@@ -3655,7 +3682,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "М2"
     },
     {
       "id": "av-225511",
@@ -3687,7 +3715,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Delicados"
     },
     {
       "id": "av-1004906",
@@ -3719,7 +3748,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Eat Real"
     },
     {
       "id": "av-360383",
@@ -3751,7 +3781,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Просто Азбука"
     },
     {
       "id": "av-021110",
@@ -3783,7 +3814,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Ter Mer"
     },
     {
       "id": "av-329506",
@@ -4266,7 +4298,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Азбука вкуса"
     },
     {
       "id": "av-276611",
@@ -4398,7 +4431,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Greque"
     },
     {
       "id": "av-391949",
@@ -4431,7 +4465,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Лактика"
     },
     {
       "id": "av-355532",
@@ -4464,7 +4499,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Наша Ферма"
     },
     {
       "id": "av-345645",
@@ -4497,7 +4533,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Grekos"
     },
     {
       "id": "av-1002150",
@@ -4530,7 +4567,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "NEO"
     },
     {
       "id": "av-381254",
@@ -4563,7 +4601,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Наша Ферма"
     },
     {
       "id": "av-420432",
@@ -4596,7 +4635,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "EPICA"
     },
     {
       "id": "av-420431",
@@ -4629,7 +4669,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "EPICA"
     },
     {
       "id": "av-366556",
@@ -4662,7 +4703,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "EPICA"
     },
     {
       "id": "av-454059",
@@ -4695,7 +4737,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "EPICA"
     },
     {
       "id": "av-534467",
@@ -4728,7 +4771,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Teos"
     },
     {
       "id": "av-1016352",
@@ -4761,7 +4805,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Teos"
     },
     {
       "id": "av-537118",
@@ -4794,7 +4839,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "EPICA"
     },
     {
       "id": "av-534465",
@@ -4827,7 +4873,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Teos"
     },
     {
       "id": "av-304562",
@@ -5417,7 +5464,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "EPICA"
     },
     {
       "id": "av-282934",
@@ -5663,7 +5711,8 @@
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
       "reliability": "verified",
-      "piece": 150
+      "piece": 150,
+      "brand": "Просто Азбука"
     },
     {
       "id": "av-317787",
@@ -5698,7 +5747,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Valio"
     },
     {
       "id": "av-1013507",
@@ -5733,7 +5783,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Простоквашино"
     },
     {
       "id": "av-317853",
@@ -5768,7 +5819,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Valio"
     },
     {
       "id": "av-283493",
@@ -5802,7 +5854,8 @@
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
       "reliability": "verified",
-      "piece": 80
+      "piece": 80,
+      "brand": "Просто Азбука"
     },
     {
       "id": "av-282609",
@@ -5905,7 +5958,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Просто Азбука"
     },
     {
       "id": "av-338041",
@@ -5940,7 +5994,8 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "verified",
+      "brand": "Братья Чебурашкины"
     },
     {
       "id": "av-231320",
@@ -5970,6 +6025,1350 @@
       ],
       "allergensKnown": false,
       "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "brand": "Простоквашино"
+    },
+    {
+      "id": "av-463095",
+      "store": "azbuka",
+      "name": "Филе куриное, запечённое в маринаде «Барбекю», «Уже Готово», 140 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Птица",
+      "role": "main",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 140,
+      "per100": {
+        "kcal": 200,
+        "protein": 30.1,
+        "fat": 6.8,
+        "carbs": 4.6,
+        "fiber": null
+      },
+      "price": 221,
+      "url": "https://av.ru/i/463095/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-565388",
+      "store": "azbuka",
+      "name": "Салат с куриной грудкой и медово-горчичной заправкой, «Уже готово», 175 г",
+      "manufacturer": "ООО Фудмаркет центр",
+      "category": "Салаты",
+      "role": "salad",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "european",
+      "serve": "cold",
+      "packageWeight": 175,
+      "per100": {
+        "kcal": 155.6,
+        "protein": 9,
+        "fat": 5.7,
+        "carbs": 17.1,
+        "fiber": null
+      },
+      "price": 470,
+      "url": "https://av.ru/i/565388/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-262721",
+      "store": "azbuka",
+      "name": "Печень куриная в сливочном соусе и сырной корочке, «Уже Готово», 300 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Горячие блюда",
+      "role": "main",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 300,
+      "per100": {
+        "kcal": 258.2,
+        "protein": 12,
+        "fat": 18.2,
+        "carbs": 11.6,
+        "fiber": null
+      },
+      "price": 298,
+      "url": "https://av.ru/i/262721/",
+      "allergens": [
+        "глютен",
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-465337",
+      "store": "azbuka",
+      "name": "Паста с куриным филе в соусе «Альфредо», TASTE OF, «Уже готово», 250 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "european",
+      "serve": "hot",
+      "packageWeight": 250,
+      "per100": {
+        "kcal": 221,
+        "protein": 8.6,
+        "fat": 14.6,
+        "carbs": 13.8,
+        "fiber": null
+      },
+      "price": 523,
+      "url": "https://av.ru/i/465337/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-353828",
+      "store": "azbuka",
+      "name": "Салат овощной с кунжутным маслом, «Считаем калории», 180 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Салаты",
+      "role": "veg",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "cold",
+      "packageWeight": 180,
+      "per100": {
+        "kcal": 64.4,
+        "protein": 1.1,
+        "fat": 4.8,
+        "carbs": 4.2,
+        "fiber": null
+      },
+      "price": 245,
+      "url": "https://av.ru/i/353828/",
+      "allergens": [
+        "кунжут"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-438023",
+      "store": "azbuka",
+      "name": "Салат из чечевицы с рукколой и семечками, «Считаем калории», 200 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Салаты",
+      "role": "salad",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "european",
+      "serve": "cold",
+      "packageWeight": 200,
+      "per100": {
+        "kcal": 160.6,
+        "protein": 5.5,
+        "fat": 7.8,
+        "carbs": 17.1,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/438023/",
+      "allergens": [
+        "глютен"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-251855",
+      "store": "azbuka",
+      "name": "Унадзю (угорь в соусе унадзю на рисе), TASTE OF, «Уже Готово», 300 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "asian",
+      "serve": "hot",
+      "packageWeight": 300,
+      "per100": {
+        "kcal": 179.2,
+        "protein": 6,
+        "fat": 4,
+        "carbs": 29.8,
+        "fiber": null
+      },
+      "price": 733,
+      "url": "https://av.ru/i/251855/",
+      "allergens": [
+        "глютен",
+        "кунжут",
+        "соя",
+        "рыба"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-255244",
+      "store": "azbuka",
+      "name": "Котлеты морковные жареные, «Уже Готово», 190 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Гарниры",
+      "role": "side",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 190,
+      "per100": {
+        "kcal": 201.5,
+        "protein": 3.3,
+        "fat": 10.3,
+        "carbs": 23.9,
+        "fiber": null
+      },
+      "price": 155,
+      "url": "https://av.ru/i/255244/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-566067",
+      "store": "azbuka",
+      "name": "Котлеты из мяса птицы жареные, «Уже готово», 140 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Птица",
+      "role": "main",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 140,
+      "per100": {
+        "kcal": 252.6,
+        "protein": 20.1,
+        "fat": 18.2,
+        "carbs": 2.1,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/566067/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-483955",
+      "store": "azbuka",
+      "name": "Котлета из мяса птицы жареная с пастой пенне, «Уже готово», 200 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Готовые комплексные блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "european",
+      "serve": "hot",
+      "packageWeight": 200,
+      "per100": {
+        "kcal": 186.9,
+        "protein": 10.1,
+        "fat": 8.9,
+        "carbs": 16.6,
+        "fiber": null
+      },
+      "price": 349,
+      "url": "https://av.ru/i/483955/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-441174",
+      "store": "azbuka",
+      "name": "Котлеты картофельные с луком запечённые, «Уже Готово», 2 шт., 170 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Гарниры",
+      "role": "side",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 170,
+      "per100": {
+        "kcal": 124,
+        "protein": 2.8,
+        "fat": 2.4,
+        "carbs": 22.8,
+        "fiber": null
+      },
+      "price": 238,
+      "url": "https://av.ru/i/441174/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-240412",
+      "store": "azbuka",
+      "name": "Борщ, «Уже Готово», 500 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 500,
+      "per100": {
+        "kcal": 41,
+        "protein": 3.4,
+        "fat": 1.8,
+        "carbs": 2.8,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/240412/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-557562",
+      "store": "azbuka",
+      "name": "Суп с куриными фрикадельками и пастой «Алфавит», «Уже готово», 270 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 270,
+      "per100": {
+        "kcal": 60,
+        "protein": 3.3,
+        "fat": 3.2,
+        "carbs": 4.5,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/557562/",
+      "allergens": [
+        "глютен",
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-579137",
+      "store": "azbuka",
+      "name": "Суп харира, «Уже готово», 270 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "other",
+      "serve": "hot",
+      "packageWeight": 270,
+      "per100": {
+        "kcal": 83.5,
+        "protein": 5.3,
+        "fat": 2.7,
+        "carbs": 9.5,
+        "fiber": null
+      },
+      "price": 349,
+      "url": "https://av.ru/i/579137/",
+      "allergens": [
+        "глютен",
+        "сельдерей"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-256531",
+      "store": "azbuka",
+      "name": "Рассольник Ленинградский, «Уже Готово», 500 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 500,
+      "per100": {
+        "kcal": 74.5,
+        "protein": 6.7,
+        "fat": 3.3,
+        "carbs": 4.5,
+        "fiber": null
+      },
+      "price": 238,
+      "url": "https://av.ru/i/256531/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-577519",
+      "store": "azbuka",
+      "name": "Суп Том Пха Кай, TASTE OF, «Уже готово», 270 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "asian",
+      "serve": "hot",
+      "packageWeight": 270,
+      "per100": {
+        "kcal": 122.6,
+        "protein": 3.7,
+        "fat": 9.4,
+        "carbs": 5.8,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/577519/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-454324",
+      "store": "azbuka",
+      "name": "Суп кукси классический, «Азбука вкуса», 250 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "asian",
+      "serve": "cold",
+      "packageWeight": 250,
+      "per100": {
+        "kcal": 68.8,
+        "protein": 5.4,
+        "fat": 3.2,
+        "carbs": 4.6,
+        "fiber": null
+      },
+      "price": 205,
+      "url": "https://av.ru/i/454324/",
+      "allergens": [
+        "глютен",
+        "кунжут",
+        "яйцо"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-254594",
+      "store": "azbuka",
+      "name": "Наггетсы из индейки, «Азбука вкуса», 250 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Птица",
+      "role": "main",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "european",
+      "serve": "hot",
+      "packageWeight": 250,
+      "per100": {
+        "kcal": 345.3,
+        "protein": 19.6,
+        "fat": 20.5,
+        "carbs": 20.6,
+        "fiber": null
+      },
+      "price": 470,
+      "url": "https://av.ru/i/254594/",
+      "allergens": [
+        "глютен",
+        "яйцо"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-585738",
+      "store": "azbuka",
+      "name": "Блинчики на топлёном молоке, «Уже Готово», 320 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Завтраки",
+      "role": "breakfast",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 320,
+      "per100": {
+        "kcal": 254.1,
+        "protein": 7.4,
+        "fat": 13.3,
+        "carbs": 26.2,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/585738/",
+      "allergens": [
+        "глютен",
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-563450",
+      "store": "azbuka",
+      "name": "Блинчики с красной икрой и творожным сыром, «Уже готово», 90 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Закуски",
+      "role": "breakfast",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "russian",
+      "serve": "cold",
+      "packageWeight": 90,
+      "per100": {
+        "kcal": 245.5,
+        "protein": 12.9,
+        "fat": 13.9,
+        "carbs": 17.2,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/563450/",
+      "allergens": [
+        "глютен",
+        "молоко",
+        "рыба"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-589273",
+      "store": "azbuka",
+      "name": "Блинчики с цыплёнком, черносливом и фисташковым соусом, «Уже готово», 150 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 150,
+      "per100": {
+        "kcal": 284.6,
+        "protein": 8.4,
+        "fat": 18.9,
+        "carbs": 20.2,
+        "fiber": null
+      },
+      "price": 376,
+      "url": "https://av.ru/i/589273/",
+      "allergens": [
+        "глютен",
+        "горчица",
+        "молоко",
+        "яйцо"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-255360",
+      "store": "azbuka",
+      "name": "Блинчики с яблоками, «Уже готово», 160 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Завтраки",
+      "role": "breakfast",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 160,
+      "per100": {
+        "kcal": 222.4,
+        "protein": 4.7,
+        "fat": 11.6,
+        "carbs": 24.9,
+        "fiber": null
+      },
+      "price": 251,
+      "url": "https://av.ru/i/255360/",
+      "allergens": [
+        "глютен",
+        "молоко",
+        "яйцо"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-579575",
+      "store": "azbuka",
+      "name": "Оладьи с клубничным топпингом, «Уже Готово», 170 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Завтраки",
+      "role": "breakfast",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 170,
+      "per100": {
+        "kcal": 207.9,
+        "protein": 4.3,
+        "fat": 9.1,
+        "carbs": 27.2,
+        "fiber": null
+      },
+      "price": 260,
+      "url": "https://av.ru/i/579575/",
+      "allergens": [
+        "глютен"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-589507",
+      "store": "azbuka",
+      "name": "Блинчики с цыплёнком и грибами, «Уже готово», 255 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 255,
+      "per100": {
+        "kcal": 206.4,
+        "protein": 10,
+        "fat": 12.4,
+        "carbs": 13.7,
+        "fiber": null
+      },
+      "price": 439,
+      "url": "https://av.ru/i/589507/",
+      "allergens": [
+        "глютен",
+        "молоко",
+        "яйцо"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-276209",
+      "store": "azbuka",
+      "name": "Блинчики с цыплёнком и грибами, «Уже Готово», 170 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 170,
+      "per100": {
+        "kcal": 243.6,
+        "protein": 9.8,
+        "fat": 14.4,
+        "carbs": 18.7,
+        "fiber": null
+      },
+      "price": 103,
+      "url": "https://av.ru/i/276209/",
+      "allergens": [
+        "глютен"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-586182",
+      "store": "azbuka",
+      "name": "Паста «Витторио» с оливками, Taste of, «Уже готово», 260 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Горячие блюда",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "mediterranean",
+      "serve": "hot",
+      "packageWeight": 260,
+      "per100": {
+        "kcal": 149.7,
+        "protein": 3.8,
+        "fat": 6.1,
+        "carbs": 19.9,
+        "fiber": null
+      },
+      "price": 502,
+      "url": "https://av.ru/i/586182/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-1003196",
+      "store": "azbuka",
+      "name": "Сыр твёрдый Эдам 45%, нарезка, «Золото Европы», 125 г",
+      "manufacturer": "ООО Невские сыры",
+      "category": "Сыры",
+      "role": "snack",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "european",
+      "serve": "cold",
+      "packageWeight": 125,
+      "per100": {
+        "kcal": 320,
+        "protein": 26,
+        "fat": 24,
+        "carbs": 0,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/1003196/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "brand": "Золото Европы"
+    },
+    {
+      "id": "av-545515",
+      "store": "azbuka",
+      "name": "Сыр твёрдый Perla di Latte Delicata 50%, нарезка, «Kabosh», 125 г",
+      "manufacturer": "ООО Великолукский молочный комбинат",
+      "category": "Сыры",
+      "role": "snack",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "european",
+      "serve": "cold",
+      "packageWeight": 125,
+      "per100": {
+        "kcal": 380,
+        "protein": 26,
+        "fat": 31,
+        "carbs": 0,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/545515/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "brand": "Kabosh"
+    },
+    {
+      "id": "av-545446",
+      "store": "azbuka",
+      "name": "Блинчики с солёной карамелью и рикоттой, «Уже Готово», 170 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Десерты",
+      "role": "dessert",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 170,
+      "per100": {
+        "kcal": 291.1,
+        "protein": 5.4,
+        "fat": 17.9,
+        "carbs": 27.1,
+        "fiber": null
+      },
+      "price": null,
+      "url": "https://av.ru/i/545446/",
+      "allergens": [
+        "глютен",
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "recommended",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-316231",
+      "store": "azbuka",
+      "name": "Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г",
+      "manufacturer": "ООО Пир-ПАК",
+      "category": "Сыры",
+      "role": "snack",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "european",
+      "serve": "cold",
+      "packageWeight": 150,
+      "per100": {
+        "kcal": 366,
+        "protein": 33,
+        "fat": 26,
+        "carbs": 0,
+        "fiber": null
+      },
+      "price": 218,
+      "url": "https://av.ru/i/316231/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "brand": "Schonfeld"
+    },
+    {
+      "id": "av-1003474",
+      "store": "azbuka",
+      "name": "Сыр полутвёрдый Тильзитер 50%, нарезка, «Просто Азбука», 150 г",
+      "manufacturer": "ООО Продлайн",
+      "category": "Сыры",
+      "role": "snack",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "european",
+      "serve": "cold",
+      "packageWeight": 150,
+      "per100": {
+        "kcal": 360,
+        "protein": 24,
+        "fat": 29,
+        "carbs": 0,
+        "fiber": null
+      },
+      "price": 299,
+      "url": "https://av.ru/i/1003474/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "brand": "Просто Азбука"
+    },
+    {
+      "id": "av-239673",
+      "store": "azbuka",
+      "name": "Сыр полутвёрдый 45%, нарезка, «Сваля», 200 г",
+      "manufacturer": "ООО ЧизАрт",
+      "category": "Сыры",
+      "role": "snack",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "european",
+      "serve": "cold",
+      "packageWeight": 200,
+      "per100": {
+        "kcal": 377,
+        "protein": 23.7,
+        "fat": 30.5,
+        "carbs": 0,
+        "fiber": null
+      },
+      "price": 199,
+      "url": "https://av.ru/i/239673/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "brand": "Сваля"
+    },
+    {
+      "id": "av-272096",
+      "store": "azbuka",
+      "name": "Сыр полутвёрдый Гауда 45%, нарезка, «Брест-Литовск», 150 г",
+      "manufacturer": "ОАО Савушкин продукт",
+      "category": "Сыры",
+      "role": "snack",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "european",
+      "serve": "cold",
+      "packageWeight": 150,
+      "per100": {
+        "kcal": 338.9,
+        "protein": 26.1,
+        "fat": 26.1,
+        "carbs": 0,
+        "fiber": null
+      },
+      "price": 184,
+      "url": "https://av.ru/i/272096/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "brand": "Брест-Литовск"
+    },
+    {
+      "id": "av-335728",
+      "store": "azbuka",
+      "name": "Сыр полутвёрдый Сливочный 50%, нарезка, «Тысяча Озер», 150 г",
+      "manufacturer": null,
+      "category": "Сыры",
+      "role": "snack",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "european",
+      "serve": "cold",
+      "packageWeight": 150,
+      "per100": {
+        "kcal": 351,
+        "protein": 23.5,
+        "fat": 28.5,
+        "carbs": 0,
+        "fiber": null
+      },
+      "price": 154,
+      "url": "https://av.ru/i/335728/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "brand": "Тысяча Озер"
+    },
+    {
+      "id": "av-550364",
+      "store": "azbuka",
+      "name": "Сыр полутвёрдый Сливочный 45%, нарезка, «Arla Natura», 300 г",
+      "manufacturer": "Калачеевский сырзавод",
+      "category": "Сыры",
+      "role": "snack",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "european",
+      "serve": "cold",
+      "packageWeight": 300,
+      "per100": {
+        "kcal": 340,
+        "protein": 25,
+        "fat": 26,
+        "carbs": 0,
+        "fiber": null
+      },
+      "price": 559,
+      "url": "https://av.ru/i/550364/",
+      "allergens": [
+        "молоко"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "brand": "Arla Natura"
+    },
+    {
+      "id": "av-383527",
+      "store": "azbuka",
+      "name": "Помидоры черри медовые в шейкере, 200 г",
+      "manufacturer": null,
+      "category": "Овощи",
+      "role": "veg",
+      "meals": [
+        "lunch",
+        "dinner",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 200,
+      "per100": {
+        "kcal": 15,
+        "protein": 0.8,
+        "fat": 0.1,
+        "carbs": 2.8,
+        "fiber": null
+      },
+      "price": 298,
+      "url": "https://av.ru/i/383527/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-542165",
+      "store": "azbuka",
+      "name": "Суши с копчёным лососем, TASTE OF, «Уже готово», 5 шт., 183 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Закуски",
+      "role": "meal",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "asian",
+      "serve": "cold",
+      "packageWeight": 183,
+      "per100": {
+        "kcal": 187.4,
+        "protein": 11.8,
+        "fat": 6.2,
+        "carbs": 21.1,
+        "fiber": null
+      },
+      "price": 794,
+      "url": "https://av.ru/i/542165/",
+      "allergens": [
+        "горчица",
+        "рыба"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-445349",
+      "store": "azbuka",
+      "name": "Бульон говяжий, «Уже Готово», 500 г",
+      "manufacturer": "ООО Городской супермаркет",
+      "category": "Супы",
+      "role": "soup",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "hot",
+      "packageWeight": 500,
+      "per100": {
+        "kcal": 38.2,
+        "protein": 3.3,
+        "fat": 2.2,
+        "carbs": 1.3,
+        "fiber": null
+      },
+      "price": 178,
+      "url": "https://av.ru/i/445349/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "recommended",
       "heatingInstructions": null,
       "airfryer": "unknown",
       "portionable": true,

@@ -1,3 +1,4 @@
+import { displayName } from '../domain/nutrition';
 import { useMemo, useState } from 'react';
 import { currentMeal, logCombo, markSkipped, quickEstimate } from '../app/actions';
 import { useStore } from '../app/store';
@@ -24,6 +25,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
   const now = new Date();
   const today = todayISO(now);
   const c = ctx();
+  const entryName = (e: { productId: string | null; name: string }) => { const p = e.productId ? product(e.productId) : undefined; return p ? displayName(p) : e.name.split(',')[0]; };
   const b = dayBudget(profile, data.diary, today, now.getHours());
   const insights = useMemo(() => todayInsights(c), [data.diary, data.fridge, data.prefs]); // eslint-disable-line react-hooks/exhaustive-deps
   const nextMeal = situationMeal('surprise', now.getHours());
@@ -101,7 +103,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
       {repeatMeal && repeatEntries.length > 0 && (
         <section className="card">
           <p style={{ margin: '0 0 4px' }}><b>{MEAL_LABEL[repeatMeal]} как вчера?</b></p>
-          <p className="small muted" style={{ margin: '0 0 10px' }}>{repeatEntries.map((e) => e.name.split(',')[0]).join(', ')} · {Math.round(repeatKcal)} ккал</p>
+          <p className="small muted" style={{ margin: '0 0 10px' }}>{repeatEntries.map((e) => entryName(e)).join(', ')} · {Math.round(repeatKcal)} ккал</p>
           <button className="btn small" onClick={() => {
             update((d) => ({ ...d, diary: [...d.diary, ...repeatEntries.map((e) => ({ ...e, id: uid(), date: today, time: nowTime(), source: e.source === 'fridge' ? 'catalog' as const : e.source }))] }));
             toast(`${MEAL_LABEL[repeatMeal]} записан как вчера`);
@@ -163,7 +165,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
             {(['breakfast', 'lunch', 'snack', 'dinner'] as MealType[]).flatMap((m) => entries.filter((e) => e.meal === m)).map((e) => (
               <div key={e.id} className="list-row">
                 <div className="grow">
-                  <div style={{ fontWeight: 600, fontSize: 15 }}>{e.name.split(',')[0]}</div>
+                  <div style={{ fontWeight: 600, fontSize: 15 }}>{entryName(e)}</div>
                   <div className="small muted">{MEAL_LABEL[e.meal]} · {e.grams ? `${Math.round(e.grams)} г · ` : ''}{Math.round(e.nutrients.kcal)} ккал · {fmtG(e.nutrients.protein)} белка{e.approximate ? ' · примерно' : ''}</div>
                 </div>
                 <button className="icon-btn" aria-label="Изменить" onClick={() => setEdit(e)}><Icon name="edit" /></button>

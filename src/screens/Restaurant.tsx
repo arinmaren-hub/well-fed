@@ -64,9 +64,14 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
           <>
             <div className="card">
               <b>{dish.name}</b>
-              <div className="small muted">Типичная порция: {dish.portion}</div>
+              <div className="small muted">Обычная порция: {dish.portion}{size.k !== 1 && <> · {size.k < 1 ? 'небольшая — примерно на 20% меньше' : 'большая — примерно на 25% больше'}</>}</div>
               <div className="segmented" style={{ marginTop: 10 }}>
                 {SIZES.map((s) => <button key={s.id} aria-pressed={size.id === s.id} onClick={() => setSize(s)}>{s.label}</button>)}
+              </div>
+              {/* Итог сразу под переключателем, чтобы было видно, что порция меняет цифры */}
+              <div className="row between" style={{ marginTop: 10 }} aria-live="polite">
+                <span className="small">{size.label} порция{addons.length ? ' с гарниром' : ''}</span>
+                <b>≈ {Math.round(range.kmin / 10) * 10}–{Math.round(range.kmax / 10) * 10} ккал</b>
               </div>
             </div>
             <div className="small muted">Гарнир и соус</div>

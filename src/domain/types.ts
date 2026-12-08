@@ -32,6 +32,8 @@ export interface Product {
   id: string;
   store: string;
   name: string;
+  /** Бренд для магазинных товаров (не кулинарии): по нему проще найти на полке */
+  brand?: string | null;
   manufacturer: string | null;
   category: string;
   role: Role;
@@ -170,6 +172,8 @@ export interface Preferences {
   favorites: string[];
   disliked: string[]; // id продуктов, исключённых полностью
   hotPreference: number; // −1…+1
+  /** Что недавно показывали в подборе: id → {дата, сколько раз}. Нужно для разнообразия. */
+  shown?: Record<string, { d: string; n: number }>;
 }
 
 export interface ComboItem {

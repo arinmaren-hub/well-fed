@@ -1,6 +1,6 @@
 // Анализ корзины «Я в магазине».
 import { dayBudget, mealBudget } from '../domain/day';
-import { nutrientsFor, sumNutrients } from '../domain/nutrition';
+import { displayName, nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
 import type { ComboItem, MealType, Product } from '../domain/types';
 import { canHeat, fridgeMap, householdOk, safety, type Ctx } from './engine';
@@ -38,7 +38,7 @@ export interface CartAnalysis {
 }
 
 const byId = (ctx: Ctx, id: string) => ctx.products.find((p) => p.id === id)!;
-const short = (p: Product) => p.name.split(',')[0].replace(/«|»/g, '');
+const short = (p: Product) => displayName(p);
 const kcalOf = (p: Product, g: number) => nutrientsFor(p, g).kcal;
 const protOf = (p: Product, g: number) => nutrientsFor(p, g).protein;
 

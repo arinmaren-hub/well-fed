@@ -71,3 +71,20 @@ export function piecesLabel(n: number, unit: string): string {
   const v = Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
   return unit === 'горсть' ? `${v} ${n === 1 ? 'горсть' : n > 1 && n < 5 ? 'горсти' : 'горстей'}` : `${v} шт.`;
 }
+
+/** Короткое название для списков: без веса и страны, но с брендом, если это не кулинария. */
+export function displayName(p: { name: string; brand?: string | null }): string {
+  // Делим только по «запятая + пробел», чтобы не резать «8,2%»; отбрасываем бренд, вес, страну
+  const segs = p.name.split(/,\s+/);
+  const keep: string[] = [segs[0]];
+  for (const s of segs.slice(1)) {
+    const t = s.trim();
+    if (/^[\d≈~]/.test(t) || /^«[^«»]*»$/.test(t) || /^[A-Za-z0-9'&.\s-]+(«.*»)?$/.test(t) || /уже готово|считаем калории|taste of|порция|россия|бельгия|великобритания|беларусь|италия|турция|сербия|греция|франция|швейцария|бзмж/i.test(t)) break;
+    if (p.brand && t.replace(/[«»"]/g, '').includes(p.brand.replace(/[«»"]/g, ''))) break;
+    keep.push(t);
+  }
+  const base = keep.join(', ').replace(/\s*(TASTE OF\s*)?«?(Уже Готово|Считаем калории)»?.*$/i, '').replace(/\s+\d+([.,]\d+)?\s*(г|кг|мл|л)\b.*$/i, '').replace(/[«»"]/g, '').trim();
+  if (!p.brand) return base;
+  const b = p.brand.replace(/[«»"]/g, '');
+  return base.toLowerCase().includes(b.toLowerCase()) ? base : `${base}, ${b}`;
+}

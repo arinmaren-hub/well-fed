@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { buy, buyAndEat, currentMeal, logEaten } from '../app/actions';
 import { useStore } from '../app/store';
 import { productAllergens } from '../domain/allergens';
-import { nutrientsFor, pieceOf } from '../domain/nutrition';
+import { displayName, nutrientsFor, pieceOf } from '../domain/nutrition';
 import { AmountInput } from './AmountInput';
 import { dislike, toggleFavorite } from '../domain/prefs';
 import { MEAL_LABEL } from '../domain/targets';
@@ -34,7 +34,7 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
   const al = productAllergens(p);
 
   return (
-    <Sheet title={p.name.split(',')[0]} onClose={onClose}>
+    <Sheet title={displayName(p)} onClose={onClose}>
       <div className="stack">
         <div className="row wrap">
           <ReliabilityBadge r={p.reliability} />

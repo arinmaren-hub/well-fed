@@ -1,4 +1,5 @@
 import type { Preferences } from './types';
+import { addDays } from './dates';
 
 export const emptyPrefs = (): Preferences => ({ scores: {}, favorites: [], disliked: [], hotPreference: 0 });
 
@@ -29,4 +30,15 @@ export function undislike(p: Preferences, id: string): Preferences {
 export function hotLearning(p: Preferences, hot: boolean): Preferences {
   const v = Math.max(-1, Math.min(1, p.hotPreference + (hot ? 0.05 : -0.05)));
   return { ...p, hotPreference: Math.round(v * 100) / 100 };
+}
+
+/** Запоминаем, что показывали в подборе сегодня, чтобы в следующий раз предложить другое. Храним 3 дня. */
+export function markShown(p: Preferences, ids: string[], today: string): Preferences {
+  const shown: NonNullable<Preferences['shown']> = {};
+  for (const [id, r] of Object.entries(p.shown ?? {})) if (r.d >= addDays(today, -3)) shown[id] = r;
+  for (const id of new Set(ids)) {
+    const r = shown[id];
+    shown[id] = r && r.d === today ? { d: today, n: r.n + 1 } : { d: today, n: 1 };
+  }
+  return { ...p, shown };
 }

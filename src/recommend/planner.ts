@@ -1,6 +1,6 @@
 // Генератор рациона: приём пищи, день, завтра, 3 дня, неделя.
 import { addDays } from '../domain/dates';
-import { nutrientsFor, sumNutrients } from '../domain/nutrition';
+import { displayName, nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { MEAL_SHARE, mealSlots } from '../domain/targets';
 import type { ComboItem, FridgeItem, MealType, Plan, PlanDay, PlannedMeal, Product } from '../domain/types';
 import { generateCombos, type Ctx } from './engine';
@@ -170,7 +170,7 @@ export function shoppingList(products: Product[], plan: Plan, fridge: FridgeItem
     if (!p) continue;
     const have = fridge.filter((f) => f.productId === id && !(f.expiresAt && f.expiresAt < today)).reduce((s, f) => s + f.remainingGrams, 0);
     const missing = Math.max(0, g - have);
-    out.push({ productId: id, name: p.name, neededGrams: g, haveGrams: have, packs: Math.ceil(missing / p.packageWeight - 1e-6), price: p.price });
+    out.push({ productId: id, name: displayName(p), neededGrams: g, haveGrams: have, packs: Math.ceil(missing / p.packageWeight - 1e-6), price: p.price });
   }
   return out.sort((a, b) => b.packs - a.packs || a.name.localeCompare(b.name));
 }

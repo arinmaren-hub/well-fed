@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useStore } from '../app/store';
-import { rejected } from '../domain/prefs';
+import { markShown, rejected } from '../domain/prefs';
 import { MEAL_LABEL } from '../domain/targets';
 import type { ComboItem } from '../domain/types';
 import { generateVariants, scoreCombo, situationMeal, SITUATIONS, type Situation, type Variant } from '../recommend/engine';
@@ -23,6 +23,14 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
     return generateVariants(c, { situation, fridgeOnly: situation === 'fridge', seed, excludeKeys: shownKeys });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [situation, seed, data.prefs.disliked.length]);
+
+  // Запоминаем показанное — в следующий раз подбор предложит что-то другое
+  useEffect(() => {
+    if (!result?.variants.length) return;
+    const ids = result.variants.flatMap((v) => v.items.map((i) => i.productId));
+    update((d) => ({ ...d, prefs: markShown(d.prefs, ids, ctx().today) }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result]);
 
   const meal = situation ? situationMeal(situation, new Date().getHours()) : 'lunch';
 

@@ -1,5 +1,5 @@
 import type { Nutrients, Product, Reliability } from '../domain/types';
-import { fmtG } from '../domain/nutrition';
+import { displayName, fmtG } from '../domain/nutrition';
 import { categoryIcon, Icon } from './Icon';
 
 export const RELIABILITY_LABEL: Record<Reliability, string> = {
@@ -37,7 +37,7 @@ export function FiberLine({ fiber, partial }: { fiber: number | null; partial?: 
   );
 }
 
-export const shortName = (p: Product) => p.name.split(',')[0].replace(/[«»"]/g, '');
+export const shortName = (p: Product) => displayName(p);
 
 export function Bar({ value, max, label }: { value: number; max: number; label: string }) {
   const pct = Math.max(0, Math.min(100, (value / Math.max(1, max)) * 100));

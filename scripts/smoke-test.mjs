@@ -150,6 +150,19 @@ log('Запрос на пополнение каталога предзапол�
 if (wish !== 'тефтели') errors.push('Запрос каталога не предзаполнен');
 await shot('13-catalog-request-light');
 await ctx.setOffline(false);
+await page.keyboard.press('Escape');
+await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
+
+// Кафе: размер порции должен менять цифры прямо в карточке блюда
+await page.getByRole('button', { name: /Я в кафе/ }).click();
+await page.getByRole('button', { name: 'Пиво' }).click();
+const cardKcal = () => page.locator('.sheet .card').first().locator('b').last().textContent();
+const mid = await cardKcal();
+await page.getByRole('button', { name: 'Большая', exact: true }).click();
+const big = await cardKcal();
+log('Порция в кафе: обычная', mid, '→ большая', big);
+if (mid === big) errors.push('размер порции в кафе не меняет калорийность');
+await page.keyboard.press('Escape');
 
 await browser.close();
 const filtered = errors.filter((e) => !/Failed to load resource.*(favicon)/.test(e));
