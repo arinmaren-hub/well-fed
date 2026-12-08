@@ -73,7 +73,7 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
       <section className="card">
         <label className="field">Вес сегодня, кг
           <div className="row">
-            <input className="input" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} placeholder={sum.current ? String(sum.current) : 'например, 98,4'} />
+            <input autoComplete="off" className="input" inputMode="decimal" value={kg} onChange={(e) => setKg(e.target.value)} placeholder={sum.current ? String(sum.current) : 'например, 98,4'} />
             <button className="btn" onClick={addWeight}>Записать</button>
           </div>
         </label>
@@ -125,7 +125,7 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
         <h3>Расход энергии по WHOOP</h3>
         <p className="small muted" style={{ marginTop: 0 }}>Показания трекеров приблизительны. Целевая калорийность автоматически не меняется — это ориентир для тебя.</p>
         <div className="row">
-          <input className="input" inputMode="numeric" value={whoop} onChange={(e) => setWhoop(e.target.value.replace(/\D/g, ''))} placeholder="ккал за вчера" />
+          <input autoComplete="off" className="input" inputMode="numeric" value={whoop} onChange={(e) => setWhoop(e.target.value.replace(/\D/g, ''))} placeholder="ккал за вчера" />
           <button className="btn secondary" onClick={() => {
             const v = Number(whoop);
             if (!(v > 800 && v < 8000)) return toast('Проверь значение');

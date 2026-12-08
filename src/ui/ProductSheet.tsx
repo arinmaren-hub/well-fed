@@ -47,7 +47,7 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
         </div>
         {portion === 'custom' && (
           <label className="field">Сколько граммов
-            <input className="input" inputMode="numeric" value={custom} onChange={(e) => setCustom(e.target.value.replace(/\D/g, ''))} />
+            <input autoComplete="off" className="input" inputMode="numeric" value={custom} onChange={(e) => setCustom(e.target.value.replace(/\D/g, ''))} />
           </label>
         )}
         <Macros n={n} />
@@ -88,7 +88,7 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
           )}
         </div>
         <div className="row wrap">
-          <button className="btn ghost small" onClick={() => update((d) => ({ ...d, prefs: toggleFavorite(d.prefs, p.id) }))}><Icon name="heart" />{fav ? 'В избранном' : 'В избранное'}</button>
+          <button className="btn ghost small" onClick={() => update((d) => ({ ...d, prefs: toggleFavorite(d.prefs, p.id) }))}><Icon name="heart" filled={fav} />{fav ? 'В избранном' : 'В избранное'}</button>
           <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, prefs: dislike(d.prefs, p.id) })); toast('Больше не буду это предлагать. Вернуть можно в настройках.'); onClose(); }}>Не люблю</button>
         </div>
       </div>

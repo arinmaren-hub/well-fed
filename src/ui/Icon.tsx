@@ -34,9 +34,9 @@ const P: Record<string, string> = {
   upload: 'M12 20V9M7 14l5-5 5 5M5 4h14',
 };
 
-export function Icon({ name, className }: { name: keyof typeof P | string; className?: string }) {
+export function Icon({ name, className, filled }: { name: keyof typeof P | string; className?: string; filled?: boolean }) {
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+    <svg viewBox="0 0 24 24" fill={filled ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth={1.7} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
       <path d={P[name] ?? P.info} />
     </svg>
   );

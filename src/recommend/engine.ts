@@ -273,6 +273,8 @@ export interface GenerateOptions {
   limit?: number;
   /** Сдвиг для «показать другой» */
   seed?: number;
+  /** Свои шаблоны вместо стандартных */
+  templates?: Role[][];
 }
 
 function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fridgeIds: Map<string, FridgeItem>): Product[] {
@@ -310,7 +312,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
 
   const out: Combo[] = [];
   const seen = new Set<string>();
-  for (const tpl of templatesFor(opts.situation, meal)) {
+  for (const tpl of opts.templates ?? templatesFor(opts.situation, meal)) {
     const pools = tpl.map((r) => poolFor(ctx, r, meal, opts, fridgeIds));
     if (pools.some((p) => p.length === 0)) continue;
     // Ограничиваем перебор: в каждом пуле берём до 14 лучших по базовому признаку
@@ -339,7 +341,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
     };
     walk(0, [], new Set());
   }
-  // Детерминированное «перемешивание» для кнопки «Показать другой»
+  // Детерминированное «перемешивание» для кнопки «Другой вариант»
   if (opts.seed) for (const c of out) c.score += pseudo(c.key, opts.seed) * 6;
   out.sort((a, b) => b.score - a.score);
   return out.slice(0, opts.limit ?? 200);
@@ -401,3 +403,48 @@ export function comboTitle(c: Combo, products: Product[]): string {
 
 export const describeDelta = (kcal: number, protein: number) =>
   `${kcal >= 0 ? '+' : '−'}${Math.abs(Math.round(kcal))} ккал, ${protein >= 0 ? '+' : '−'}${Math.abs(round(protein))} г белка`;
+
+// ---------- «Достаточно докупить»: к тому, что есть дома, — понятное дополнение ----------
+
+/** Что естественно докупить к продукту, чтобы получился полноценный приём пищи. */
+const COMPLEMENTS: Partial<Record<Role, Role[][]>> = {
+  main: [['veg'], ['side'], ['side', 'veg']],
+  meal: [['veg']],
+  side: [['main'], ['main', 'veg']],
+  soup: [['bread'], ['sandwich']],
+  salad: [['main'], ['bread']],
+  sandwich: [['soup'], ['veg']],
+  breakfast: [['fruit']],
+};
+
+export interface Complement { anchor: Product; meal: MealType; combo: Combo }
+
+export function complementIdeas(ctx: Ctx, max = 3): Complement[] {
+  const fridgeIds = fridgeMap(ctx.fridge, ctx.today);
+  const daytime: MealType = ctx.hour >= 11 && ctx.hour < 16 ? 'lunch' : 'dinner';
+  const out: Complement[] = [];
+  const usedAnchors = new Set<string>();
+  // Сначала то, что скоро испортится
+  const anchors = [...fridgeIds.values()]
+    .sort((a, b) => (a.expiresAt ?? '9999').localeCompare(b.expiresAt ?? '9999'))
+    .map((f) => ctx.products.find((p) => p.id === f.productId))
+    .filter((p): p is Product => !!p && !!COMPLEMENTS[p.role]);
+  for (const anchor of anchors) {
+    if (out.length >= max || usedAnchors.has(anchor.id)) continue;
+    const meal: MealType = anchor.role === 'breakfast' ? 'breakfast' : anchor.meals.includes(daytime) ? daytime : (anchor.meals.find((m) => m !== 'snack') ?? daytime);
+    // Шаблоны по порядку: сначала самое простое дополнение (огурцы к котлетам, хлеб к супу)
+    let best: Combo | undefined;
+    const already = new Set(out.flatMap((o) => o.combo.toBuy));
+    for (const t of COMPLEMENTS[anchor.role]!) {
+      const combos = generateCombos(ctx, { situation: meal, meal, templates: [[anchor.role, ...t]], mustInclude: [anchor.id], limit: 10 })
+        .filter((c) => c.toBuy.length > 0 && !c.toBuy.includes(anchor.id));
+      // Не повторяем одну и ту же докупку в соседних карточках
+      best = combos.find((c) => c.toBuy.every((id) => !already.has(id))) ?? combos[0];
+      if (best) break;
+    }
+    if (!best) continue;
+    usedAnchors.add(anchor.id);
+    out.push({ anchor, meal, combo: best });
+  }
+  return out;
+}

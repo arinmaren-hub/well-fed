@@ -22,7 +22,7 @@ const n = (s: string) => (s === '' ? 0 : Number(s.replace(',', '.')));
 function NumField({ label, value, onChange, step, hint }: { label: string; value: number; onChange: (v: number) => void; step?: string; hint?: string }) {
   return (
     <label className="field">{label}
-      <input className="input" inputMode={step ? 'decimal' : 'numeric'} value={value ? String(value).replace('.', ',') : ''} onChange={(e) => onChange(n(e.target.value.replace(/[^\d.,]/g, '')))} />
+      <input autoComplete="off" className="input" inputMode={step ? 'decimal' : 'numeric'} value={value ? String(value).replace('.', ',') : ''} onChange={(e) => onChange(n(e.target.value.replace(/[^\d.,]/g, '')))} />
       {hint && <span className="tiny muted">{hint}</span>}
     </label>
   );
@@ -96,10 +96,10 @@ export function HabitFields({ p, set }: { p: Profile; set: (p: Partial<Profile>)
         <span>Основных приёмов пищи в день</span>
         <div className="qty"><button aria-label="Меньше" onClick={() => set({ mealsPerDay: Math.max(2, p.mealsPerDay - 1) })}>−</button><span>{p.mealsPerDay}</span><button aria-label="Больше" onClick={() => set({ mealsPerDay: Math.min(5, p.mealsPerDay + 1) })}>+</button></div>
       </div>
-      <label className="check"><input type="checkbox" checked={p.snacks} onChange={(e) => set({ snacks: e.target.checked })} />Люблю перекусы</label>
+      <label className="check"><input autoComplete="off" type="checkbox" checked={p.snacks} onChange={(e) => set({ snacks: e.target.checked })} />Люблю перекусы</label>
       <div className="small muted">Что есть на кухне</div>
       {(Object.keys(EQUIPMENT_LABEL) as (keyof Equipment)[]).map((k) => (
-        <label key={k} className="check"><input type="checkbox" checked={p.equipment[k]} onChange={(e) => set({ equipment: { ...p.equipment, [k]: e.target.checked } })} />{EQUIPMENT_LABEL[k]}</label>
+        <label key={k} className="check"><input autoComplete="off" type="checkbox" checked={p.equipment[k]} onChange={(e) => set({ equipment: { ...p.equipment, [k]: e.target.checked } })} />{EQUIPMENT_LABEL[k]}</label>
       ))}
     </div>
   );
@@ -114,7 +114,7 @@ export function RestrictionFields({ p, set }: { p: Profile; set: (p: Partial<Pro
       <div className="small muted">Особенности питания</div>
       <div className="chips wrap">{DIETS.map((a) => <button key={a} className="chip" aria-pressed={p.diet.includes(a)} onClick={() => set({ diet: toggle(p.diet, a) })}>{a}</button>)}</div>
       <label className="field">Не люблю (через запятую)
-        <input className="input" defaultValue={p.dislikes.join(', ')} placeholder="например: творог, грибы, свёкла" onBlur={(e) => set({ dislikes: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />
+        <input autoComplete="off" className="input" defaultValue={p.dislikes.join(', ')} placeholder="например: творог, грибы, свёкла" onBlur={(e) => set({ dislikes: e.target.value.split(',').map((x) => x.trim()).filter(Boolean) })} />
       </label>
       {p.allergies.length > 0 && <p className="tiny muted" style={{ margin: 0 }}>Продукты с заявленными или вероятными аллергенами исключаются. Полный состав в каталоге не хранится, поэтому остальные продукты помечаются «проверь упаковку».</p>}
     </div>

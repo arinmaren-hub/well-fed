@@ -67,22 +67,22 @@ export function AddProductSheet({ onClose, onSaved, existing }: { onClose: () =>
     <Sheet title={existing ? 'Изменить продукт' : 'Свой продукт'} onClose={onClose}>
       <div className="stack">
         <p className="small muted" style={{ margin: 0 }}>Обязательно: название, вес и калорийность. Остальное — по желанию: незаполненные значения будут считаться неизвестными, а не нулевыми.</p>
-        <label className="field">Название<input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Например, Сырники с изюмом" /></label>
-        <label className="field">Вес упаковки или порции, г<input className="input" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} /></label>
+        <label className="field">Название<input autoComplete="off" className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="Например, Сырники с изюмом" /></label>
+        <label className="field">Вес упаковки или порции, г<input autoComplete="off" className="input" inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} /></label>
         <div className="segmented" role="group" aria-label="Значения указаны">
           <button aria-pressed={per === '100'} onClick={() => setPer('100')}>На 100 г</button>
           <button aria-pressed={per === 'pack'} onClick={() => setPer('pack')}>На упаковку</button>
         </div>
         <div className="grid2">
-          <label className="field">Ккал<input className="input" inputMode="decimal" value={kcal} onChange={(e) => setKcal(e.target.value)} /></label>
-          <label className="field">Белки, г<input className="input" inputMode="decimal" value={prot} onChange={(e) => setProt(e.target.value)} placeholder="не знаю" /></label>
-          <label className="field">Жиры, г<input className="input" inputMode="decimal" value={fat} onChange={(e) => setFat(e.target.value)} placeholder="не знаю" /></label>
-          <label className="field">Углеводы, г<input className="input" inputMode="decimal" value={carbs} onChange={(e) => setCarbs(e.target.value)} placeholder="не знаю" /></label>
-          <label className="field">Клетчатка, г<input className="input" inputMode="decimal" value={fiber} onChange={(e) => setFiber(e.target.value)} placeholder="не знаю" /></label>
+          <label className="field">Ккал<input autoComplete="off" className="input" inputMode="decimal" value={kcal} onChange={(e) => setKcal(e.target.value)} /></label>
+          <label className="field">Белки, г<input autoComplete="off" className="input" inputMode="decimal" value={prot} onChange={(e) => setProt(e.target.value)} placeholder="не знаю" /></label>
+          <label className="field">Жиры, г<input autoComplete="off" className="input" inputMode="decimal" value={fat} onChange={(e) => setFat(e.target.value)} placeholder="не знаю" /></label>
+          <label className="field">Углеводы, г<input autoComplete="off" className="input" inputMode="decimal" value={carbs} onChange={(e) => setCarbs(e.target.value)} placeholder="не знаю" /></label>
+          <label className="field">Клетчатка, г<input autoComplete="off" className="input" inputMode="decimal" value={fiber} onChange={(e) => setFiber(e.target.value)} placeholder="не знаю" /></label>
         </div>
         <label className="field">Что это<select className="input" value={role} onChange={(e) => setRole(e.target.value as Role)}>{ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select></label>
         <label className="field">Категория<select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select></label>
-        <label className="check"><input type="checkbox" checked={hot} onChange={(e) => setHot(e.target.checked)} />Обычно ем тёплым (нужен разогрев)</label>
+        <label className="check"><input autoComplete="off" type="checkbox" checked={hot} onChange={(e) => setHot(e.target.checked)} />Обычно ем тёплым (нужен разогрев)</label>
         <div className="small muted">Аллергены с упаковки</div>
         <div className="chips wrap">{ALLERGENS.map((a) => <button key={a} className="chip" aria-pressed={allergens.includes(a)} onClick={() => setAllergens((x) => (x.includes(a) ? x.filter((y) => y !== a) : [...x, a]))}>{a}</button>)}</div>
         <p className="tiny muted" style={{ margin: 0 }}>Распознавание этикетки по фото и сканирование штрихкодов пока не реализованы: бесплатное локальное распознавание русского текста работает ненадёжно, поэтому оставлен ручной ввод.</p>

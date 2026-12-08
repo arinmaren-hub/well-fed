@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { buy, logCombo } from '../app/actions';
+import { logCombo } from '../app/actions';
 import { useStore } from '../app/store';
 import { addDays, humanDate, todayISO, uid } from '../domain/dates';
 import { nutrientsFor, portionLabel, sumNutrients } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
 import type { Plan as PlanT } from '../domain/types';
-import { alternativesFor, generatePlan, planDayTotals, replaceMeal, shoppingList, swapAndRebalance } from '../recommend/planner';
+import { alternativesFor, generatePlan, planDayTotals, replaceMeal, swapAndRebalance } from '../recommend/planner';
+import { ShoppingList, useShoppingList } from '../ui/ShoppingList';
 import { generateVariants, situationMeal } from '../recommend/engine';
 import { shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
@@ -44,7 +45,7 @@ export function Plan() {
   };
 
   const setPlan = (p: PlanT) => update((d) => ({ ...d, plan: p }));
-  const list = plan ? shoppingList([...data.userProducts, ...ctx().products], { ...plan, days: [...plan.days, { date: '', meals: [{ meal: 'snack', items: data.shoppingExtra }] }] }, data.fridge, today) : shoppingList(ctx().products, { createdAt: '', days: [{ date: '', meals: [{ meal: 'snack', items: data.shoppingExtra }] }] }, data.fridge, today);
+  const list = useShoppingList();
 
   return (
     <div className="stack-l">
@@ -113,37 +114,7 @@ export function Plan() {
         </>
       )}
 
-      {tab === 'list' && (
-        <section className="stack">
-          {!list.length && <p className="empty">Список пуст. Составь рацион или добавь варианты из рекомендаций.</p>}
-          {list.map((l) => {
-            const checked = data.shoppingChecked.includes(l.productId);
-            return (
-              <label key={l.productId} className="card check" style={{ alignItems: 'flex-start' }}>
-                <input type="checkbox" checked={checked || l.packs === 0} disabled={l.packs === 0} onChange={() => update((d) => ({ ...d, shoppingChecked: checked ? d.shoppingChecked.filter((x) => x !== l.productId) : [...d.shoppingChecked, l.productId] }))} />
-                <span className="grow">
-                  <span style={{ textDecoration: checked ? 'line-through' : undefined }}>{l.name.split(',')[0]}</span><br />
-                  <span className="small muted">{l.packs > 0 ? `${l.packs} уп.` : 'Уже есть дома'}{l.haveGrams > 0 && l.packs > 0 ? ` · дома есть ${Math.round(l.haveGrams)} г` : ''}{l.price && l.packs ? ` · ≈ ${l.price * l.packs} ₽` : ''}</span>
-                </span>
-              </label>
-            );
-          })}
-          {list.some((l) => l.packs > 0) && (
-            <div className="grid2">
-              <button className="btn" onClick={() => {
-                update((d) => {
-                  let nd = d;
-                  for (const l of list) if (l.packs > 0 && (d.shoppingChecked.includes(l.productId))) nd = buy(nd, product(l.productId)!, l.packs);
-                  return { ...nd, shoppingChecked: [], shoppingExtra: nd.shoppingExtra.filter((x) => !d.shoppingChecked.includes(x.productId)) };
-                });
-                toast('Отмеченные покупки — в холодильнике');
-              }}>Купил отмеченное</button>
-              <button className="btn ghost" onClick={() => update((d) => ({ ...d, shoppingExtra: [], shoppingChecked: [] }))}>Очистить доп. позиции</button>
-            </div>
-          )}
-          {list.some((l) => l.price == null && l.packs > 0) && <p className="tiny muted">Цены указаны только там, где они известны по карточке товара на дату проверки.</p>}
-        </section>
-      )}
+      {tab === 'list' && <ShoppingList />}
 
       {tab === 'saved' && (
         <section className="stack">

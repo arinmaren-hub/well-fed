@@ -17,6 +17,7 @@ import { Sheet } from '../ui/Sheet';
 import { AddProductSheet } from './AddProduct';
 import { CatalogRequestSheet } from '../ui/CatalogRequestSheet';
 import { RestaurantSheet } from './Restaurant';
+import { ShoppingList, useShoppingList } from '../ui/ShoppingList';
 
 export interface Line { key: string; productId: string; packs: number; grams: number }
 
@@ -46,6 +47,9 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const [open, setOpen] = useState<Product | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
+  const [catOpen, setCatOpen] = useState(false);
+  const shopping = useShoppingList().filter((l) => l.packs > 0);
+  const shoppingLeft = shopping.filter((l) => !data.shoppingChecked.includes(l.productId)).length;
 
   const addLine = (p: Product, grams = p.packageWeight) => {
     setLines((ls) => {
@@ -96,30 +100,20 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   return (
     <div className="stack-l">
       <div className="topbar"><span className="logo">Я в магазине</span>
-        <button className="icon-btn" aria-label="Добавить свой продукт" onClick={() => setAddOpen(true)}><Icon name="plus" /></button>
-      </div>
-      <div className="chips">
-        {(Object.keys(SCENARIO_LABEL) as CartScenario[]).map((s) => <button key={s} className="chip" aria-pressed={scenario === s} onClick={() => setScenario(s)}>{SCENARIO_LABEL[s]}</button>)}
-      </div>
-      {scenario === 'meal' && (
-        <div className="segmented" role="group" aria-label="Приём пищи">
-          {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <button key={m} aria-pressed={meal === m} onClick={() => setMeal(m)}>{MEAL_LABEL[m]}</button>)}
+        <div className="row" style={{ gap: 6 }}>
+          <button className="btn ghost small" onClick={() => go('restaurant')}><Icon name="restaurant" />Я в кафе</button>
+          <button className="icon-btn" aria-label="Добавить свой продукт" onClick={() => setAddOpen(true)}><Icon name="plus" /></button>
         </div>
-      )}
-      {scenario === 'days' && (
-        <div className="segmented" role="group" aria-label="Сколько дней">
-          {[2, 3, 4, 5, 7].map((n) => <button key={n} aria-pressed={days === n} onClick={() => setDays(n)}>{n} дн.</button>)}
-        </div>
-      )}
-      <SearchBox value={q} onChange={setQ} placeholder="Сырники, лосось, лазанья…" />
-      <div className="chips">{FILTERS.map((f) => <button key={f.id} className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}</div>
-      <select className="input" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="Категория">
-        <option value="">Все категории</option>
-        {CATEGORIES.filter((c) => products.some((p) => p.category === c)).map((c) => <option key={c} value={c}>{c}</option>)}
-      </select>
-      <button className="card tap row" style={{ border: 0, textAlign: 'left', color: 'inherit' }} onClick={() => go('restaurant')}>
-        <Icon name="restaurant" /><span className="grow"><b>Я в кафе или ресторане</b><br /><span className="small muted">Оценка блюда без перечисления ингредиентов</span></span><Icon name="chevron" />
+      </div>
+      <button className="card tap row" style={{ border: 0, textAlign: 'left', color: 'inherit', width: '100%' }} onClick={() => go('list')}>
+        <Icon name="cart" /><span className="grow"><b>Мой список покупок</b><br /><span className="small muted">{shopping.length ? (shoppingLeft ? `Осталось взять: ${shoppingLeft} из ${shopping.length}` : 'Всё отмечено') : 'Пока пуст'}</span></span><Icon name="chevron" />
       </button>
+      <SearchBox value={q} onChange={setQ} placeholder="Сырники, лосось, лазанья…" />
+      <div className="chips">
+        {FILTERS.map((f) => <button key={f.id} className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
+        <button className="chip" aria-pressed={!!category} onClick={() => setCatOpen(true)}>{category || 'Категория'} ▾</button>
+      </div>
+      {lines.length === 0 && <p className="small muted" style={{ margin: 0 }}>Нажми «+» у продуктов, которые берёшь. Потом открой корзину — я скажу, что получилось и что поправить.</p>}
       {filter === 'heat' && !canHeat(data.profile!) && <p className="note">В настройках не отмечено оборудование для разогрева. Эти блюда обычно едят тёплыми.</p>}
 
       {filter === 'pairs' ? (
@@ -168,16 +162,27 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       )}
 
       {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g) => addLine(open, g)} />}
-      {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} meal={meal} days={days} onClose={() => setCartOpen(false)} />}
+      {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} setScenario={setScenario} meal={meal} setMeal={setMeal} days={days} setDays={setDays} onClose={() => setCartOpen(false)} />}
+      {catOpen && (
+        <Sheet title="Категория" onClose={() => setCatOpen(false)}>
+          <div className="stack">
+            {['', ...CATEGORIES.filter((c) => products.some((p) => p.category === c))].map((c) => (
+              <button key={c || 'all'} className="btn ghost block" aria-pressed={category === c} onClick={() => { setCategory(c); setCatOpen(false); }}>{c || 'Все категории'}</button>
+            ))}
+          </div>
+        </Sheet>
+      )}
       {requestOpen && <CatalogRequestSheet initial={q} onClose={() => setRequestOpen(false)} />}
       {addOpen && <AddProductSheet onClose={() => setAddOpen(false)} onSaved={(p) => addLine(p)} />}
       {sub === 'restaurant' && <RestaurantSheet onClose={() => go(undefined)} />}
+      {sub === 'list' && <Sheet title="Список покупок" onClose={() => go(undefined)}><ShoppingList /></Sheet>}
     </div>
   );
 }
 
-function CartSheet({ lines, setLines, scenario, meal, days, onClose }: {
-  lines: Line[]; setLines: (f: (l: Line[]) => Line[]) => void; scenario: CartScenario; meal: MealType; days: number; onClose: () => void;
+function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days, setDays, onClose }: {
+  lines: Line[]; setLines: (f: (l: Line[]) => Line[]) => void; scenario: CartScenario; setScenario: (s: CartScenario) => void;
+  meal: MealType; setMeal: (m: MealType) => void; days: number; setDays: (n: number) => void; onClose: () => void;
 }) {
   const { update, toast, ctx, product } = useStore();
   const analysisLines = lines.map((l) => ({ key: l.key, productId: l.productId, grams: scenario === 'meal' || scenario === 'single' ? l.grams : l.packs * product(l.productId)!.packageWeight }));
@@ -188,6 +193,20 @@ function CartSheet({ lines, setLines, scenario, meal, days, onClose }: {
   return (
     <Sheet title="Корзина" onClose={onClose}>
       <div className="stack">
+        <div className="small muted">Для чего покупка?</div>
+        <div className="chips">
+          {(Object.keys(SCENARIO_LABEL) as CartScenario[]).map((s) => <button key={s} className="chip" aria-pressed={scenario === s} onClick={() => setScenario(s)}>{SCENARIO_LABEL[s]}</button>)}
+        </div>
+        {scenario === 'meal' && (
+          <div className="segmented" role="group" aria-label="Приём пищи">
+            {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <button key={m} aria-pressed={meal === m} onClick={() => setMeal(m)}>{MEAL_LABEL[m]}</button>)}
+          </div>
+        )}
+        {scenario === 'days' && (
+          <div className="segmented" role="group" aria-label="Сколько дней">
+            {[2, 3, 4, 5, 7].map((n) => <button key={n} aria-pressed={days === n} onClick={() => setDays(n)}>{n} дн.</button>)}
+          </div>
+        )}
         {lines.map((l) => {
           const p = product(l.productId)!;
           const n = nutrientsFor(p, l.grams);
@@ -239,21 +258,13 @@ function CartSheet({ lines, setLines, scenario, meal, days, onClose }: {
               <button className="btn" onClick={() => {
                 update((d) => lines.reduce((acc, l) => buyAndEat(acc, product(l.productId)!, l.packs, Math.min(l.grams, l.packs * product(l.productId)!.packageWeight), meal), d));
                 finish('Съеденное записано. Остальное — в холодильнике');
-              }}>Съел сейчас</button>
+              }}><Icon name="check" />Съел сейчас</button>
               <button className="btn secondary" onClick={() => {
                 update((d) => lines.reduce((acc, l) => buy(acc, product(l.productId)!, l.packs), d));
                 finish('Покупки в холодильнике. В дневник ничего не записано');
-              }}>Купил</button>
-              <button className="btn ghost" onClick={() => {
-                update((d) => lines.reduce((acc, l) => buyAndEat(acc, product(l.productId)!, l.packs, Math.round(product(l.productId)!.packageWeight / 2), meal), d));
-                finish('Записана половина, вторая — в холодильнике');
-              }}>Съел половину</button>
-              <button className="btn ghost" onClick={() => {
-                update((d) => lines.reduce((acc, l) => buy(acc, product(l.productId)!, l.packs), d));
-                finish('Оставлено на потом — всё в холодильнике');
-              }}>Оставил на потом</button>
+              }}>Купил, съем позже</button>
             </div>
-            <p className="tiny muted" style={{ margin: 0 }}>Покупка не означает, что продукт съеден: «Купил» и «Оставил на потом» только кладут продукты в холодильник. Доесть открытую упаковку можно в разделе «Холодильник».</p>
+            <p className="tiny muted" style={{ margin: 0 }}>«Съел сейчас» записывает в дневник столько, сколько выбрано («Целиком» или «Половина»), остальное уходит в холодильник. «Купил, съем позже» только кладёт продукты в холодильник. Доесть открытую упаковку можно в разделе «Холодильник».</p>
           </>
         )}
       </div>

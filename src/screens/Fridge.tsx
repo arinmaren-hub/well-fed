@@ -3,10 +3,10 @@ import { currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
 import { humanDate, todayISO } from '../domain/dates';
 import { consumeFromFridge, expiryState, sortFridge } from '../domain/fridge';
-import { nutrientsFor } from '../domain/nutrition';
+import { nutrientsFor, portionLabel } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
 import type { FridgeItem, MealType } from '../domain/types';
-import { generateCombos, situationMeal } from '../recommend/engine';
+import { complementIdeas, generateCombos, situationMeal } from '../recommend/engine';
 import { shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
 import { ProductSearchSheet } from '../ui/ProductSearch';
@@ -25,10 +25,8 @@ export function Fridge({ goShop }: { goShop: () => void }) {
   const ideas = useMemo(() => {
     const c = ctx();
     const full = generateCombos(c, { situation: meal, meal, fridgeOnly: true, limit: 3 });
-    // Комбинации, где хотя бы половина уже есть дома — подсказка «что докупить»
-    const partial = generateCombos(c, { situation: meal, meal, limit: 300 })
-      .filter((x) => x.fromFridge.length > 0 && x.toBuy.length > 0 && x.fromFridge.length >= x.toBuy.length)
-      .slice(0, 2);
+    // К тому, что есть дома, — понятное дополнение (язык + огурцы = ужин)
+    const partial = complementIdeas(c, 3);
     return { full, partial };
   }, [data.fridge, data.diary]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -91,13 +89,14 @@ export function Fridge({ goShop }: { goShop: () => void }) {
       {ideas.partial.length > 0 && (
         <section className="stack">
           <h2>Достаточно докупить</h2>
-          {ideas.partial.map((c) => {
-            const have = c.fromFridge.map((id) => shortName(product(id)!).toLowerCase()).join(' и ');
-            const buy = c.toBuy.map((id) => shortName(product(id)!).toLowerCase()).join(' и ');
+          <p className="small muted" style={{ margin: 0 }}>К тому, что уже лежит дома, — одна-две покупки, и получится полноценная еда.</p>
+          {ideas.partial.map(({ anchor, meal: m, combo: c }) => {
+            const buyNames = c.toBuy.map((id) => { const p = product(id)!; const it = c.items.find((i) => i.productId === id)!; return `${shortName(p).toLowerCase()} (${portionLabel(p, it.grams)})`; }).join(' и ');
+            const mealText = m === 'breakfast' ? 'завтрак' : 'обед или ужин';
             return (
               <div key={c.key} className="card">
-                <p style={{ margin: 0 }}>У тебя уже есть: {have}. Для полноценного приёма пищи достаточно докупить: {buy}.</p>
-                <p className="small muted" style={{ margin: '6px 0 10px' }}>{Math.round(c.kcal)} ккал · {Math.round(c.protein)} г белка</p>
+                <p style={{ margin: 0 }}>Есть <b>{shortName(anchor).toLowerCase()}</b>. Докупи {buyNames} — и получится полноценный {mealText}.</p>
+                <p className="small muted" style={{ margin: '6px 0 10px' }}>Вместе: {Math.round(c.kcal)} ккал · {Math.round(c.protein)} г белка</p>
                 <button className="btn small secondary" onClick={() => { update((d) => ({ ...d, shoppingExtra: [...d.shoppingExtra, ...c.items.filter((i) => c.toBuy.includes(i.productId))] })); toast('Добавлено в список покупок'); }}>В список покупок</button>
               </div>
             );
@@ -138,7 +137,7 @@ function EatFromFridge({ item, onClose }: { item: FridgeItem; onClose: () => voi
           {item.remainingGrams > half + 5 && <button className="btn secondary" onClick={() => doEat(half)}>Съел половину</button>}
         </div>
         <label className="field">Или укажи, сколько граммов
-          <input className="input" inputMode="numeric" value={grams} onChange={(e) => setGrams(e.target.value.replace(/\D/g, ''))} />
+          <input autoComplete="off" className="input" inputMode="numeric" value={grams} onChange={(e) => setGrams(e.target.value.replace(/\D/g, ''))} />
         </label>
         <label className="field">Приём пищи
           <select className="input" value={m} onChange={(e) => setM(e.target.value as MealType)}>
@@ -158,7 +157,7 @@ function ExpirySheet({ item, onClose }: { item: FridgeItem; onClose: () => void 
     <Sheet title="Срок годности" onClose={onClose}>
       <div className="stack">
         <p className="small muted" style={{ margin: 0 }}>Посмотри дату на упаковке. Если не знаешь — оставь пустым, я ничего не буду выдумывать.</p>
-        <input className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Годен до" />
+        <input autoComplete="off" className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Годен до" />
         <button className="btn block" onClick={() => { update((d) => ({ ...d, fridge: d.fridge.map((f) => (f.id === item.id ? { ...f, expiresAt: date || null } : f)) })); onClose(); }}>Сохранить</button>
       </div>
     </Sheet>

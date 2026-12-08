@@ -116,7 +116,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
           <button className="btn secondary" onClick={exportBackup}><Icon name="download" />Сохранить</button>
           <button className="btn ghost" onClick={() => fileRef.current?.click()}><Icon name="upload" />Восстановить</button>
         </div>
-        <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importBackup(f); e.target.value = ''; }} />
+        <input autoComplete="off" ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void importBackup(f); e.target.value = ''; }} />
         {importErrors.length > 0 && <div className="note" role="alert">{importErrors.map((x) => <div key={x}>{x}</div>)}</div>}
       </section>
 

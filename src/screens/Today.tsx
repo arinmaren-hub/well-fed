@@ -183,9 +183,9 @@ function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose: () => 
       <div className="stack">
         <p style={{ margin: 0 }}>{entry.name}</p>
         {entry.grams ? (
-          <label className="field">Вес, г<input className="input" inputMode="numeric" value={grams} onChange={(e) => setGrams(e.target.value.replace(/\D/g, ''))} /></label>
+          <label className="field">Вес, г<input autoComplete="off" className="input" inputMode="numeric" value={grams} onChange={(e) => setGrams(e.target.value.replace(/\D/g, ''))} /></label>
         ) : (
-          <label className="field">Калорийность, ккал<input className="input" inputMode="numeric" value={kcal} onChange={(e) => setKcal(e.target.value.replace(/\D/g, ''))} /></label>
+          <label className="field">Калорийность, ккал<input autoComplete="off" className="input" inputMode="numeric" value={kcal} onChange={(e) => setKcal(e.target.value.replace(/\D/g, ''))} /></label>
         )}
         <label className="field">Приём пищи
           <select className="input" value={meal} onChange={(e) => setMeal(e.target.value as MealType)}>

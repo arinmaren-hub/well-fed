@@ -6,11 +6,9 @@ import { Sheet } from './Sheet';
 export function CatalogRequestSheet({ initial = '', onClose }: { initial?: string; onClose: () => void }) {
   const { data, product, toast } = useStore();
   const [wishes, setWishes] = useState(initial);
-  const [includeFrequent, setIncludeFrequent] = useState(true);
-  const [includeOwn, setIncludeOwn] = useState(true);
   const frequent = frequentProducts(data, product);
   const own = data.userProducts;
-  const text = buildCatalogRequest({ wishes, frequent, own, includeFrequent, includeOwn });
+  const text = buildCatalogRequest({ wishes, frequent, own, includeFrequent: true, includeOwn: true });
 
   const send = async () => {
     try {
@@ -23,14 +21,11 @@ export function CatalogRequestSheet({ initial = '', onClose }: { initial?: strin
   return (
     <Sheet title="Попросить добавить товары" onClose={onClose}>
       <div className="stack">
-        <p className="small muted" style={{ margin: 0 }}>Соберу сообщение, которое можно отправить через Telegram, WhatsApp или почту. Вес, цели и история питания в него не попадают — только названия продуктов.</p>
+        <p className="small muted" style={{ margin: 0 }}>Напиши, каких блюд не хватает, и нажми «Отправить» — откроется Telegram, WhatsApp или почта. К списку я сам добавлю твои собственные продукты и то, что ты берёшь чаще всего. Вес, цели и дневник в сообщение не попадают.</p>
         <label className="field">Каких блюд не хватает (по одному в строке, можно ссылку с av.ru)
-          <textarea className="input" rows={4} value={wishes} onChange={(e) => setWishes(e.target.value)} placeholder={'Тефтели с пюре\nhttps://av.ru/i/…'} />
+          <textarea className="input" rows={4} name="wf-dishes" autoComplete="off" autoCorrect="on" inputMode="text" enterKeyHint="enter" value={wishes} onChange={(e) => setWishes(e.target.value)} placeholder={'Тефтели с пюре\nhttps://av.ru/i/…'} />
         </label>
-        <label className="check"><input type="checkbox" checked={includeOwn} onChange={(e) => setIncludeOwn(e.target.checked)} />Мои продукты ({own.length})</label>
-        <label className="check"><input type="checkbox" checked={includeFrequent} onChange={(e) => setIncludeFrequent(e.target.checked)} />Что беру чаще всего ({frequent.length})</label>
-        <details><summary>Посмотреть текст</summary><pre className="tip tiny" style={{ whiteSpace: 'pre-wrap', margin: 0 }}>{text}</pre></details>
-        <button className="btn block" onClick={send}>Отправить</button>
+        <button className="btn block" disabled={!wishes.trim() && !frequent.length && !own.length} onClick={send}>Отправить</button>
       </div>
     </Sheet>
   );

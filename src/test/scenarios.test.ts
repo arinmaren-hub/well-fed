@@ -10,7 +10,7 @@ import { dislike } from '../domain/prefs';
 import { suggestTargets } from '../domain/targets';
 import type { AppData, Product } from '../domain/types';
 import { analyzeCart } from '../recommend/cart';
-import { generateCombos, generateVariants } from '../recommend/engine';
+import { complementIdeas, generateCombos, generateVariants } from '../recommend/engine';
 import { todayInsights } from '../recommend/insights';
 import { generatePlan, replaceMeal, shoppingList, swapAndRebalance, alternativesFor } from '../recommend/planner';
 import { find, testCtx, testData, TODAY } from './fixtures';
@@ -340,3 +340,20 @@ describe('Генератор рациона', () => {
   });
 });
 void at;
+
+describe('Холодильник: «достаточно докупить»', () => {
+  it('к основному блюду предлагает овощи или гарнир, а не кисломолочку', () => {
+    const all = testCtx().products;
+    const main = all.find((p) => p.role === 'main' && p.meals.includes('dinner'))!;
+    const meal = all.find((p) => p.role === 'meal' && p.meals.includes('dinner'))!;
+    const d = testData({ fridge: addToFridge(addToFridge([], main, 1, TODAY), meal, 1, TODAY) });
+    const ideas = complementIdeas(testCtx(d, 19));
+    expect(ideas.length).toBeGreaterThan(0);
+    for (const { anchor, combo } of ideas) {
+      const bought = combo.toBuy.map((id) => all.find((p) => p.id === id)!);
+      expect(bought.length).toBeGreaterThan(0);
+      for (const b of bought) expect(['veg', 'side', 'main', 'bread', 'salad', 'soup', 'sandwich', 'fruit']).toContain(b.role);
+      if (anchor.role === 'main' || anchor.role === 'meal') expect(bought.every((b) => b.role !== 'dairy' && b.role !== 'dessert')).toBe(true);
+    }
+  });
+});
