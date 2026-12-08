@@ -7,7 +7,8 @@ import { nutrientsFor, portionLabel, sumNutrients } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
 import type { Plan as PlanT } from '../domain/types';
 import { alternativesFor, generatePlan, planDayTotals, replaceMeal, swapAndRebalance } from '../recommend/planner';
-import { ShoppingList, useShoppingList } from '../ui/ShoppingList';
+import { ShoppingList, useMissingFromPlan, useShoppingList } from '../ui/ShoppingList';
+import { restoreToShopping } from '../domain/shopping';
 import { addMissingToCart, planCartScenario, type CartScenario } from '../recommend/cart';
 import { generateVariants, situationMeal } from '../recommend/engine';
 import { shortName } from '../ui/common';
@@ -62,6 +63,7 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
     toast('Пересобрала остаток дня');
   };
   const list = useShoppingList();
+  const notBuying = useMissingFromPlan();
   const missing = list.filter((l) => l.packs > 0);
   const buyMissing = () => {
     if (!plan) return;
@@ -119,7 +121,8 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
                         const p = product(it.productId)!;
                         return (
                           <div key={ii} className="list-row">
-                            <div className="grow"><div style={{ fontSize: 15 }}>{shortName(p)}</div><div className="small muted">{portionLabel(p, it.grams)}{data.fridge.some((f) => f.productId === p.id) ? ' · есть дома' : ''}</div></div>
+                            <div className="grow"><div style={{ fontSize: 15 }}>{shortName(p)}</div><div className="small muted">{portionLabel(p, it.grams)}{data.fridge.some((f) => f.productId === p.id) && !notBuying.has(p.id) ? ' · есть дома' : ''}</div>
+                              {notBuying.has(p.id) && <div className="small planned-missing">Нет: убрано из покупок · <button className="link-btn" style={{ fontSize: "inherit", color: "inherit", padding: 0 }} onClick={() => update((d) => restoreToShopping(d, p.id))}>Вернуть в покупки</button> или замени</div>}</div>
                             <button className="icon-btn" aria-label={`Заменить ${shortName(p)}`} onClick={() => setSwap({ d: di, m: mi, i: ii })}><Icon name="swap" /></button>
                           </div>
                         );

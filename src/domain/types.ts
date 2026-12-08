@@ -260,6 +260,8 @@ export interface AppData {
   shoppingChecked: string[];
   /** Дополнительные позиции списка покупок (из рекомендаций) */
   shoppingExtra: ComboItem[];
+  /** Продукты, которые человек сам убрал из списка покупок: не возвращаются сами после пересборки рациона */
+  shoppingRemoved?: string[];
   purchases: PurchaseRecord[];
   recLog: RecommendationLog[];
   /** Корзина в магазине — сохраняется, пока не нажали «Куплено» или «Съедено сейчас» */

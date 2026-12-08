@@ -103,7 +103,7 @@ export function App() {
         {toasts.map((t) => (
           <div key={t.id} className="toast">
             <span className="grow">{t.text}</span>
-            {t.undo && <button onClick={() => { t.undo!(); dismiss(t.id); }}>Отменить</button>}
+            {t.undo && <button onClick={() => { t.undo!(); dismiss(t.id); }}>{t.undoLabel ?? 'Отменить'}</button>}
           </div>
         ))}
       </div>

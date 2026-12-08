@@ -8,7 +8,7 @@ import type { AppData, Product } from '../domain/types';
 import { ConflictError, loadData, localRev, onOtherTabSaved, saveData, storedRev } from '../db/storage';
 import type { Ctx } from '../recommend/engine';
 
-interface Toast { id: number; text: string; undo?: () => void }
+interface Toast { id: number; text: string; undo?: () => void; undoLabel?: string }
 
 interface StoreValue {
   data: AppData;
@@ -17,7 +17,8 @@ interface StoreValue {
   products: Product[];
   product: (id: string) => Product | undefined;
   ctx: () => Ctx;
-  toast: (text: string, undo?: () => void) => void;
+  /** undoLabel — подпись кнопки отмены (по умолчанию «Отменить») */
+  toast: (text: string, undo?: () => void, undoLabel?: string) => void;
   /** Действие с записью: «Записала» показывается только после сохранения, «Отменить» отменяет ровно его */
   /** Действие с точной отменой. key — ключ отправки: тот же ключ в течение 15 с повторно не выполняется. */
   commit: (fn: (d: AppData) => AppData, text?: string, key?: string) => void;
@@ -142,8 +143,8 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
     const now = new Date();
     return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: data.fridge, today: todayISO(now), hour: now.getHours(), unavailable: unavailableSet(data, now) };
   }, [products, data]);
-  const toast = useCallback((text: string, undo?: () => void) => {
-    const t = { id: Date.now() + Math.random(), text, undo };
+  const toast = useCallback((text: string, undo?: () => void, undoLabel?: string) => {
+    const t = { id: Date.now() + Math.random(), text, undo, undoLabel };
     // Если только что что-то изменилось — сообщение покажем после успешной записи на устройство
     if (dirty.current) pendingToasts.current.push(t); else showToast(t);
   }, [showToast]);
