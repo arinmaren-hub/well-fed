@@ -101,7 +101,12 @@ export function servingOptions(p: Product, learned?: number, hungry = false): nu
   const range = servingRange(p);
   // Выученная порция — сколько человек обычно ест; но не больше разумного для такого продукта
   const learnedMax = t != null ? t * 2 : range ? range[1] * 1.25 : Infinity;
-  if (learned && learned > 0 && learned <= w && learned <= learnedMax) out.push(Math.round(learned));
+  // Выученная порция заменяет типовые варианты (а не добавляет балл продукту: иначе подбор «залипает» на съеденном раньше)
+  if (learned && learned > 0 && learned <= w && learned <= learnedMax) {
+    out.push(Math.round(learned));
+    if (hungry && (courseOf(p) === 'main' || courseOf(p) === 'soup') && w <= 700 && w > learned) out.push(w);
+    return out;
+  }
   if (t != null) {
     out.push(Math.min(w, t));
     return [...new Set(out)];

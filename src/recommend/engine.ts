@@ -177,7 +177,8 @@ export function shownPenalty(prefs: Preferences, id: string, today: string): num
   if (!r) return 0;
   const age = daysBetween(r.d, today);
   if (age <= 0) return Math.min(18, 6 * r.n);
-  if (age === 1) return Math.min(8, 3 * r.n);
+  // Аудит 02: вчерашний лучший вариант штрафуется сильнее — после сужения пула (аллергии, совместимость) иначе он повторялся день в день
+  if (age === 1) return Math.min(14, 7 * r.n);
   if (age === 2) return 3;
   return 0;
 }
@@ -343,14 +344,6 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     warnings.push('Блюдо обычно едят тёплым, а оборудования для разогрева в настройках нет.');
   }
   score += ctx.prefs.hotPreference * (hot ? 3 : -3);
-
-  // Привычная порция: человек обычно ест столько — предпочитаем её
-  if (input.learned) for (const it of items) {
-    const lg = input.learned.get(it.productId);
-    if (lg == null) continue;
-    if (lg === it.grams) score += 8;
-    else if (it.grams > lg * 1.3) score -= 6; // обычно столько не съедает
-  }
 
   // 10. Удобство: меньше позиций — проще купить
   score -= (products.length - 1) * 2;

@@ -81,12 +81,12 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
       const target = ctx.profile.calorieTarget;
       const protMin = ctx.profile.proteinMin * fastingProteinFactor(ctx.profile);
       let t = mealsTotals(ctx, meals);
-      for (let tries = 0; tries < 2 && (t.kcal < target * 0.9 || t.protein < protMin); tries++) {
+      for (let tries = 0; tries < 3 && (t.kcal < target * 0.9 || t.protein < protMin); tries++) {
         const used = new Set(meals.flatMap((m) => m.items.map((i) => i.productId)));
         const extra = buildMeal(dayCtx, 'snack', Math.max(120, target - t.kcal), Math.max(8, protMin - t.protein), usedCount, used, d * 31 + 17 + tries);
         if (!extra) break;
         const et = mealsTotals(ctx, [extra]);
-        if (t.kcal + et.kcal > target * 1.08) break;
+        if (t.kcal + et.kcal > target * 1.12) break;
         meals.push(extra);
         for (const i of extra.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
         t = mealsTotals(ctx, meals);

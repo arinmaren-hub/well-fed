@@ -92,7 +92,9 @@ describe('Привычные сочетания', () => {
     const d0 = testData();
     const combo = generateCombos(testCtx(d0, 13), { situation: 'lunch', meal: 'lunch', limit: 40 }).find((c) => c.items.length === 2)!;
     const [a, b] = combo.items.map((i) => i.productId);
-    const diary = [6, 8, 10].flatMap((k) => [e('a', addDays(TODAY, -k), 'lunch', a), e('b', addDays(TODAY, -k), 'lunch', b)]);
+    // В дневнике — те же порции, что в сочетании (с Аудита 02 записанный вес становится выученной порцией)
+    const g = (id: string) => combo.items.find((i) => i.productId === id)!.grams;
+    const diary = [6, 8, 10].flatMap((k) => [{ ...e('a', addDays(TODAY, -k), 'lunch', a), grams: g(a) }, { ...e('b', addDays(TODAY, -k), 'lunch', b), grams: g(b) }]);
     const top = generateCombos(testCtx(testData({ diary }), 13), { situation: 'lunch', meal: 'lunch', limit: 40 });
     const hit = top.find((c) => c.items.map((i) => i.productId).sort().join() === [a, b].sort().join());
     expect(hit?.reasons).toContain('Твоё привычное сочетание');

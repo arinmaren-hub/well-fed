@@ -1,0 +1,6972 @@
+[
+ {
+  "persona": "P02-milk-allergy",
+  "seed": 4,
+  "day": 76,
+  "date": "2027-03-22",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 446,
+  "protein": 40,
+  "target": 425,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1700,
+   "fridgeProducts": 9,
+   "allergies": [
+    "молоко"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-555719",
+    "name": "Омлет с индейкой и соусом песто, «МК», 185 г",
+    "role": "breakfast",
+    "grams": 185,
+    "pkg": 185,
+    "kcal": 370,
+    "protein": 36,
+    "source": "buy"
+   },
+   {
+    "id": "av-273501",
+    "name": "Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+    "role": "veg",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 76,
+    "protein": 4,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P02-milk-allergy",
+  "seed": 4,
+  "day": 30,
+  "date": "2027-02-03",
+  "time": "08:29",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 419,
+  "protein": 23,
+  "target": 425,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1700,
+   "fridgeProducts": 12,
+   "allergies": [
+    "молоко"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-582621",
+    "name": "Омлет с хашбрауном и пастрами из говядины, «МК», 240 г",
+    "role": "breakfast",
+    "grams": 240,
+    "pkg": 240,
+    "kcal": 360,
+    "protein": 17,
+    "source": "buy"
+   },
+   {
+    "id": "av-455522",
+    "name": "Овощи бланшированные с креветками от бренд-шефа АВ, 100 г",
+    "role": "veg",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 59,
+    "protein": 7,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P02-milk-allergy",
+  "seed": 1,
+  "day": 61,
+  "date": "2027-03-06",
+  "time": "08:10",
+  "request": "whatToEat:fridge",
+  "meal": "breakfast",
+  "kcal": 221,
+  "protein": 27,
+  "target": 425,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1700,
+   "fridgeProducts": 9,
+   "allergies": [
+    "молоко"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-243807",
+    "name": "Грудка индейки запечённая Fesa di tacchino al forno, Negrini, 100 г",
+    "role": "main",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 86,
+    "protein": 19,
+    "source": "fridge"
+   },
+   {
+    "id": "av-374216",
+    "name": "Салат из капусты с огурцом, «Уже Готово», 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 135,
+    "protein": 8,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г на завтрак"
+ },
+ {
+  "persona": "P02-milk-allergy",
+  "seed": 1,
+  "day": 30,
+  "date": "2027-02-03",
+  "time": "08:17",
+  "request": "whatToEat:hungry",
+  "meal": "breakfast",
+  "kcal": 640,
+  "protein": 28,
+  "target": 425,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1700,
+   "fridgeProducts": 15,
+   "allergies": [
+    "молоко"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "kar-018",
+    "name": "Шакшука",
+    "role": "breakfast",
+    "grams": 350,
+    "pkg": 350,
+    "kcal": 490,
+    "protein": 25,
+    "source": "venue"
+   },
+   {
+    "id": "kar-072",
+    "name": "Печёные овощи",
+    "role": "veg",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 150,
+    "protein": 3,
+    "source": "venue"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P02-milk-allergy",
+  "seed": 1,
+  "day": 123,
+  "date": "2027-05-07",
+  "time": "09:11",
+  "request": "whatToEat:surprise",
+  "meal": "breakfast",
+  "kcal": 478,
+  "protein": 38,
+  "target": 425,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1700,
+   "fridgeProducts": 15,
+   "allergies": [
+    "молоко"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-555719",
+    "name": "Омлет с индейкой и соусом песто, «МК», 185 г",
+    "role": "breakfast",
+    "grams": 185,
+    "pkg": 185,
+    "kcal": 370,
+    "protein": 36,
+    "source": "buy"
+   },
+   {
+    "id": "av-600842",
+    "name": "Салат из свежих овощей с перцем рамиро и горчичным маслом, «Азбука вкуса», 180 г",
+    "role": "veg",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 108,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P02-milk-allergy",
+  "seed": 1,
+  "day": 174,
+  "date": "2027-06-28",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 435,
+  "protein": 52,
+  "target": 480,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1600,
+   "fridgeProducts": 12,
+   "allergies": [
+    "молоко"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-308704",
+    "name": "Филе куриное отварное с романо и помидорами черри, «Считаем калории», 200 г",
+    "role": "main",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 226,
+    "protein": 45,
+    "source": "buy"
+   },
+   {
+    "id": "av-325412",
+    "name": "Перловка с белыми грибами, «Уже Готово», 300 г",
+    "role": "side",
+    "grams": 150,
+    "pkg": 300,
+    "kcal": 166,
+    "protein": 4,
+    "source": "buy"
+   },
+   {
+    "id": "av-279842",
+    "name": "Салат из капусты с огурцом, «Считаем калории», 160 г",
+    "role": "veg",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 43,
+    "protein": 3,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P02-milk-allergy",
+  "seed": 2,
+  "day": 79,
+  "date": "2027-03-24",
+  "time": "20:11",
+  "request": "venue:karavaevy",
+  "meal": "dinner",
+  "kcal": 261,
+  "protein": 45,
+  "target": 332,
+  "context": {
+   "hour": 20,
+   "eatenTodayKcal": 1401,
+   "kcalLeft": 299,
+   "fridgeProducts": 8,
+   "allergies": [
+    "молоко"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "kar-028",
+    "name": "Филе куриное су-вид",
+    "role": "main",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 220,
+    "protein": 44,
+    "source": "venue"
+   },
+   {
+    "id": "kar-071",
+    "name": "Картофельный оладушек",
+    "role": "side",
+    "grams": 25,
+    "pkg": 25,
+    "kcal": 41,
+    "protein": 1,
+    "source": "venue"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P02-milk-allergy",
+  "seed": 4,
+  "day": 173,
+  "date": "2027-06-26",
+  "time": "19:46",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 361,
+  "protein": 40,
+  "target": 312,
+  "context": {
+   "hour": 19,
+   "eatenTodayKcal": 1808,
+   "kcalLeft": -208,
+   "fridgeProducts": 6,
+   "allergies": [
+    "молоко"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-506064",
+    "name": "Котлеты из телятины на пару, «Азбука Life», 160 г",
+    "role": "main",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 177,
+    "protein": 29,
+    "source": "buy"
+   },
+   {
+    "id": "av-466573",
+    "name": "Булгур с лисичками от бренд-шефа АВ, 100 г",
+    "role": "side",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 125,
+    "protein": 4,
+    "source": "fridge"
+   },
+   {
+    "id": "av-455522",
+    "name": "Овощи бланшированные с креветками от бренд-шефа АВ, 100 г",
+    "role": "veg",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 59,
+    "protein": 7,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P02-milk-allergy",
+  "seed": 3,
+  "day": 118,
+  "date": "2027-05-02",
+  "time": "20:02",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 409,
+  "protein": 36,
+  "target": 483,
+  "context": {
+   "hour": 20,
+   "eatenTodayKcal": 1167,
+   "kcalLeft": 483,
+   "fridgeProducts": 9,
+   "allergies": [
+    "молоко"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-506064",
+    "name": "Котлеты из телятины на пару, «Азбука Life», 160 г",
+    "role": "main",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 177,
+    "protein": 29,
+    "source": "fridge"
+   },
+   {
+    "id": "av-466573",
+    "name": "Булгур с лисичками от бренд-шефа АВ, 100 г",
+    "role": "side",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 125,
+    "protein": 4,
+    "source": "fridge"
+   },
+   {
+    "id": "av-600842",
+    "name": "Салат из свежих овощей с перцем рамиро и горчичным маслом, «Азбука вкуса», 180 г",
+    "role": "veg",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 108,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P03-seafood-allergy",
+  "seed": 1,
+  "day": 69,
+  "date": "2027-03-15",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 557,
+  "protein": 32,
+  "target": 513,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 8,
+   "allergies": [
+    "рыба",
+    "ракообразные",
+    "моллюски"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-358738",
+    "name": "Фритатта с курицей, «Уже Готово», 300 г",
+    "role": "breakfast",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 449,
+    "protein": 29,
+    "source": "buy"
+   },
+   {
+    "id": "av-600842",
+    "name": "Салат из свежих овощей с перцем рамиро и горчичным маслом, «Азбука вкуса», 180 г",
+    "role": "veg",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 108,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P03-seafood-allergy",
+  "seed": 2,
+  "day": 127,
+  "date": "2027-05-11",
+  "time": "08:21",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 586,
+  "protein": 26,
+  "target": 513,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 7,
+   "allergies": [
+    "рыба",
+    "ракообразные",
+    "моллюски"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-255380",
+    "name": "Блинчики с мясом, «Уже готово», 2 шт., 160 г",
+    "role": "breakfast",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 452,
+    "protein": 18,
+    "source": "buy"
+   },
+   {
+    "id": "av-374216",
+    "name": "Салат из капусты с огурцом, «Уже Готово», 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 135,
+    "protein": 8,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г"
+ },
+ {
+  "persona": "P03-seafood-allergy",
+  "seed": 2,
+  "day": 154,
+  "date": "2027-06-07",
+  "time": "08:24",
+  "request": "whatToEat:fridge",
+  "meal": "breakfast",
+  "kcal": 446,
+  "protein": 40,
+  "target": 513,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 7,
+   "allergies": [
+    "рыба",
+    "ракообразные",
+    "моллюски"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-555719",
+    "name": "Омлет с индейкой и соусом песто, «МК», 185 г",
+    "role": "breakfast",
+    "grams": 185,
+    "pkg": 185,
+    "kcal": 370,
+    "protein": 36,
+    "source": "fridge"
+   },
+   {
+    "id": "av-273501",
+    "name": "Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+    "role": "veg",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 76,
+    "protein": 4,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P03-seafood-allergy",
+  "seed": 2,
+  "day": 27,
+  "date": "2027-01-31",
+  "time": "08:59",
+  "request": "whatToEat:hungry",
+  "meal": "breakfast",
+  "kcal": 865,
+  "protein": 24,
+  "target": 513,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 5,
+   "allergies": [
+    "рыба",
+    "ракообразные",
+    "моллюски"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-548167",
+    "name": "Выпечка с овощами и грибами постная, «Азбука вкуса», 2 шт., 220 г",
+    "role": "sandwich",
+    "grams": 220,
+    "pkg": 220,
+    "kcal": 613,
+    "protein": 13,
+    "source": "buy"
+   },
+   {
+    "id": "av-545893",
+    "name": "Ряженка 3,2–4,6%, «Эко-ферма Рябинки», 350 г",
+    "role": "dairy",
+    "grams": 350,
+    "pkg": 350,
+    "kcal": 252,
+    "protein": 11,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P03-seafood-allergy",
+  "seed": 3,
+  "day": 108,
+  "date": "2027-04-22",
+  "time": "07:36",
+  "request": "whatToEat:surprise",
+  "meal": "breakfast",
+  "kcal": 542,
+  "protein": 26,
+  "target": 513,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 8,
+   "allergies": [
+    "рыба",
+    "ракообразные",
+    "моллюски"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-561405",
+    "name": "Английский завтрак: яичница, бекон, колбаска из индейки, шпинат, черри и адыгейский сыр, 260 г",
+    "role": "breakfast",
+    "grams": 130,
+    "pkg": 260,
+    "kcal": 391,
+    "protein": 18,
+    "source": "buy"
+   },
+   {
+    "id": "av-273501",
+    "name": "Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 151,
+    "protein": 8,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "овощи 500 г к завтраку"
+ },
+ {
+  "persona": "P03-seafood-allergy",
+  "seed": 1,
+  "day": 83,
+  "date": "2027-03-29",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 621,
+  "protein": 53,
+  "target": 615,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 4,
+   "allergies": [
+    "рыба",
+    "ракообразные",
+    "моллюски"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-412647",
+    "name": "Филе куриное, запеченное в маринаде «Барбекю», «Уже Готово», 140 г",
+    "role": "main",
+    "grams": 140,
+    "pkg": 140,
+    "kcal": 372,
+    "protein": 37,
+    "source": "buy"
+   },
+   {
+    "id": "av-412644",
+    "name": "Полба с овощами, «Уже Готово», 180 г",
+    "role": "side",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 114,
+    "protein": 8,
+    "source": "buy"
+   },
+   {
+    "id": "av-374216",
+    "name": "Салат из капусты с огурцом, «Уже Готово», 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 135,
+    "protein": 8,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г"
+ },
+ {
+  "persona": "P03-seafood-allergy",
+  "seed": 1,
+  "day": 179,
+  "date": "2027-07-02",
+  "time": "19:33",
+  "request": "venue:vkusnoitochka",
+  "meal": "dinner",
+  "kcal": 399,
+  "protein": 36,
+  "target": 506,
+  "context": {
+   "hour": 19,
+   "eatenTodayKcal": 1544,
+   "kcalLeft": 506,
+   "fridgeProducts": 6,
+   "allergies": [
+    "рыба",
+    "ракообразные",
+    "моллюски"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "vit-055",
+    "name": "Салат Цезарь",
+    "role": "salad",
+    "grams": 156,
+    "pkg": 156,
+    "kcal": 189,
+    "protein": 14,
+    "source": "venue"
+   },
+   {
+    "id": "vit-039",
+    "name": "Куриная грудка",
+    "role": "main",
+    "grams": 92,
+    "pkg": 92,
+    "kcal": 210,
+    "protein": 22,
+    "source": "venue"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P03-seafood-allergy",
+  "seed": 3,
+  "day": 141,
+  "date": "2027-05-25",
+  "time": "19:24",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 732,
+  "protein": 42,
+  "target": 636,
+  "context": {
+   "hour": 19,
+   "eatenTodayKcal": 1414,
+   "kcalLeft": 636,
+   "fridgeProducts": 10,
+   "allergies": [
+    "рыба",
+    "ракообразные",
+    "моллюски"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-566067",
+    "name": "Котлеты из мяса птицы жареные, «Уже готово», 140 г",
+    "role": "main",
+    "grams": 140,
+    "pkg": 140,
+    "kcal": 354,
+    "protein": 28,
+    "source": "buy"
+   },
+   {
+    "id": "av-470634",
+    "name": "Цукини, запечённые с пармезаном, от бренд-шефа АВ, 270 г",
+    "role": "side",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 215,
+    "protein": 11,
+    "source": "buy"
+   },
+   {
+    "id": "av-255272",
+    "name": "Салат из морских водорослей, «Уже готово», 200 г",
+    "role": "veg",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 163,
+    "protein": 3,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P03-seafood-allergy",
+  "seed": 2,
+  "day": 127,
+  "date": "2027-05-11",
+  "time": "19:56",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 302,
+  "protein": 49,
+  "target": 400,
+  "context": {
+   "hour": 19,
+   "eatenTodayKcal": 2085,
+   "kcalLeft": -35,
+   "fridgeProducts": 6,
+   "allergies": [
+    "рыба",
+    "ракообразные",
+    "моллюски"
+   ],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-308704",
+    "name": "Филе куриное отварное с романо и помидорами черри, «Считаем калории», 200 г",
+    "role": "main",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 226,
+    "protein": 45,
+    "source": "fridge"
+   },
+   {
+    "id": "av-273501",
+    "name": "Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+    "role": "veg",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 76,
+    "protein": 4,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P04-vegetarian",
+  "seed": 2,
+  "day": 27,
+  "date": "2027-02-01",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 448,
+  "protein": 49,
+  "target": 475,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 9,
+   "allergies": [],
+   "diet": [
+    "вегетарианское"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 363,
+    "protein": 48,
+    "source": "buy"
+   },
+   {
+    "id": "gen-apple",
+    "name": "Яблоко, 1 шт. (около 180 г)",
+    "role": "fruit",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 85,
+    "protein": 1,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P04-vegetarian",
+  "seed": 2,
+  "day": 4,
+  "date": "2027-01-08",
+  "time": "09:05",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 527,
+  "protein": 50,
+  "target": 475,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 6,
+   "allergies": [],
+   "diet": [
+    "вегетарианское"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-544619",
+    "name": "Творог 9%, «Вкуснотеево», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 471,
+    "protein": 48,
+    "source": "buy"
+   },
+   {
+    "id": "av-230700",
+    "name": "Голубика, «Просто Азбука», 300 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 300,
+    "kcal": 56,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P04-vegetarian",
+  "seed": 2,
+  "day": 79,
+  "date": "2027-03-24",
+  "time": "08:12",
+  "request": "whatToEat:fridge",
+  "meal": "breakfast",
+  "kcal": 301,
+  "protein": 11,
+  "target": 475,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": [
+    "вегетарианское"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-455621",
+    "name": "Биойогурт питьевой «Черника, злаки, семена льна» 2,1%, «Активиа», 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 190,
+    "protein": 8,
+    "source": "fridge"
+   },
+   {
+    "id": "av-230700",
+    "name": "Голубика, «Просто Азбука», 300 г",
+    "role": "fruit",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 111,
+    "protein": 3,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P04-vegetarian",
+  "seed": 3,
+  "day": 36,
+  "date": "2027-02-09",
+  "time": "09:52",
+  "request": "whatToEat:hungry",
+  "meal": "breakfast",
+  "kcal": 644,
+  "protein": 27,
+  "target": 475,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 18,
+   "allergies": [],
+   "diet": [
+    "вегетарианское"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-255362",
+    "name": "Блинчики с сёмгой, «Уже Готово», 3 шт., 140 г",
+    "role": "breakfast",
+    "grams": 140,
+    "pkg": 140,
+    "kcal": 306,
+    "protein": 17,
+    "source": "buy"
+   },
+   {
+    "id": "av-540698",
+    "name": "Овощи запеченные «Уже готово», 400 г",
+    "role": "veg",
+    "grams": 400,
+    "pkg": 400,
+    "kcal": 338,
+    "protein": 11,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "овощи 400 г на завтрак"
+ },
+ {
+  "persona": "P04-vegetarian",
+  "seed": 2,
+  "day": 126,
+  "date": "2027-05-10",
+  "time": "09:51",
+  "request": "whatToEat:surprise",
+  "meal": "breakfast",
+  "kcal": 440,
+  "protein": 25,
+  "target": 475,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": [
+    "вегетарианское"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-255362",
+    "name": "Блинчики с сёмгой, «Уже Готово», 3 шт., 140 г",
+    "role": "breakfast",
+    "grams": 140,
+    "pkg": 140,
+    "kcal": 306,
+    "protein": 17,
+    "source": "buy"
+   },
+   {
+    "id": "av-374216",
+    "name": "Салат из капусты с огурцом, «Уже Готово», 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 135,
+    "protein": 8,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г"
+ },
+ {
+  "persona": "P04-vegetarian",
+  "seed": 1,
+  "day": 83,
+  "date": "2027-03-29",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 465,
+  "protein": 54,
+  "target": 570,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 9,
+   "allergies": [],
+   "diet": [
+    "вегетарианское"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-287914",
+    "name": "Горбуша балык холодного копчения, «Экстра Фиш», 500 г",
+    "role": "main",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 435,
+    "protein": 53,
+    "source": "buy"
+   },
+   {
+    "id": "av-306971",
+    "name": "Помидоры черри красные, 200 г",
+    "role": "veg",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 30,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "балык 250 г как ужин (одни закуски)"
+ },
+ {
+  "persona": "P04-vegetarian",
+  "seed": 3,
+  "day": 62,
+  "date": "2027-03-07",
+  "time": "21:00",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 805,
+  "protein": 45,
+  "target": 754,
+  "context": {
+   "hour": 21,
+   "eatenTodayKcal": 1147,
+   "kcalLeft": 754,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": [
+    "вегетарианское"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-577671",
+    "name": "Корюшка запечённая в соусе песто от бренд-шефа АВ, 100 г",
+    "role": "main",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 168,
+    "protein": 18,
+    "source": "fridge"
+   },
+   {
+    "id": "av-308345",
+    "name": "Пюре картофельное с сыром, «Уже Готово», 300 г",
+    "role": "side",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 517,
+    "protein": 24,
+    "source": "buy"
+   },
+   {
+    "id": "av-370787",
+    "name": "Капуста тушёная с черносливом, «Уже Готово», 300 г",
+    "role": "veg",
+    "grams": 150,
+    "pkg": 300,
+    "kcal": 120,
+    "protein": 3,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P04-vegetarian",
+  "seed": 4,
+  "day": 94,
+  "date": "2027-04-08",
+  "time": "20:36",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 946,
+  "protein": 109,
+  "target": 912,
+  "context": {
+   "hour": 20,
+   "eatenTodayKcal": 481,
+   "kcalLeft": 1420,
+   "fridgeProducts": 11,
+   "allergies": [],
+   "diet": [
+    "вегетарианское"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-287914",
+    "name": "Горбуша балык холодного копчения, «Экстра Фиш», 500 г",
+    "role": "main",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 870,
+    "protein": 105,
+    "source": "fridge"
+   },
+   {
+    "id": "av-548014",
+    "name": "Винегрет с маслятами и мочёной клюквой, «Уже Готово», 240 г",
+    "role": "veg",
+    "grams": 240,
+    "pkg": 240,
+    "kcal": 76,
+    "protein": 4,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "балык 500 г"
+ },
+ {
+  "persona": "P04-vegetarian",
+  "seed": 3,
+  "day": 60,
+  "date": "2027-03-05",
+  "time": "19:32",
+  "request": "whatToEat:hungry",
+  "meal": "dinner",
+  "kcal": 1193,
+  "protein": 69,
+  "target": 756,
+  "context": {
+   "hour": 19,
+   "eatenTodayKcal": 1144,
+   "kcalLeft": 756,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": [
+    "вегетарианское"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-565966",
+    "name": "Перепёлка табака фермерская, запечённая, от бренд-шефа АВ, 390 г",
+    "role": "main",
+    "grams": 390,
+    "pkg": 390,
+    "kcal": 826,
+    "protein": 55,
+    "source": "buy"
+   },
+   {
+    "id": "av-308345",
+    "name": "Пюре картофельное с сыром, «Уже Готово», 300 г",
+    "role": "side",
+    "grams": 150,
+    "pkg": 300,
+    "kcal": 258,
+    "protein": 12,
+    "source": "buy"
+   },
+   {
+    "id": "av-600842",
+    "name": "Салат из свежих овощей с перцем рамиро и горчичным маслом, «Азбука вкуса», 180 г",
+    "role": "veg",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 108,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P05-fasting-fish",
+  "seed": 1,
+  "day": 111,
+  "date": "2027-04-26",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 459,
+  "protein": 17,
+  "target": 413,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1650,
+   "fridgeProducts": 10,
+   "allergies": [],
+   "diet": [
+    "пост, рыба можно"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-444196",
+    "name": "Ленивая овсянка с семенами чиа, «Считаем калории», 250 г",
+    "role": "breakfast",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 308,
+    "protein": 9,
+    "source": "buy"
+   },
+   {
+    "id": "av-273501",
+    "name": "Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 151,
+    "protein": 8,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "сладкая каша + овощи 500 г"
+ },
+ {
+  "persona": "P05-fasting-fish",
+  "seed": 3,
+  "day": 90,
+  "date": "2027-04-04",
+  "time": "08:55",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 443,
+  "protein": 14,
+  "target": 438,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1750,
+   "fridgeProducts": 25,
+   "allergies": [],
+   "diet": [
+    "пост, рыба можно"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-557167",
+    "name": "Каша овсяная с черникой и лавандой «Уже Готово», 250 г",
+    "role": "breakfast",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 322,
+    "protein": 11,
+    "source": "buy"
+   },
+   {
+    "id": "av-230418",
+    "name": "Банан, «Просто Азбука», 150 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 122,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P05-fasting-fish",
+  "seed": 4,
+  "day": 167,
+  "date": "2027-06-20",
+  "time": "07:19",
+  "request": "whatToEat:fridge",
+  "meal": "breakfast",
+  "kcal": 367,
+  "protein": 16,
+  "target": 413,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1650,
+   "fridgeProducts": 12,
+   "allergies": [],
+   "diet": [
+    "пост, рыба можно"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-444196",
+    "name": "Ленивая овсянка с семенами чиа, «Считаем калории», 250 г",
+    "role": "breakfast",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 308,
+    "protein": 9,
+    "source": "fridge"
+   },
+   {
+    "id": "av-455522",
+    "name": "Овощи бланшированные с креветками от бренд-шефа АВ, 100 г",
+    "role": "veg",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 59,
+    "protein": 7,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "сладкая овсянка + овощи с креветками"
+ },
+ {
+  "persona": "P05-fasting-fish",
+  "seed": 1,
+  "day": 114,
+  "date": "2027-04-28",
+  "time": "07:59",
+  "request": "whatToEat:hungry",
+  "meal": "breakfast",
+  "kcal": 670,
+  "protein": 16,
+  "target": 413,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1650,
+   "fridgeProducts": 12,
+   "allergies": [],
+   "diet": [
+    "пост, рыба можно"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-276615",
+    "name": "Каша овсяная с яблоком и корицей, «Уже Готово», 300 г",
+    "role": "breakfast",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 538,
+    "protein": 14,
+    "source": "buy"
+   },
+   {
+    "id": "av-282609",
+    "name": "Мандарины, 500 г",
+    "role": "fruit",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 133,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P05-fasting-fish",
+  "seed": 1,
+  "day": 75,
+  "date": "2027-03-20",
+  "time": "08:08",
+  "request": "whatToEat:surprise",
+  "meal": "breakfast",
+  "kcal": 443,
+  "protein": 14,
+  "target": 438,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1750,
+   "fridgeProducts": 11,
+   "allergies": [],
+   "diet": [
+    "пост, рыба можно"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-557167",
+    "name": "Каша овсяная с черникой и лавандой «Уже Готово», 250 г",
+    "role": "breakfast",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 322,
+    "protein": 11,
+    "source": "buy"
+   },
+   {
+    "id": "av-230418",
+    "name": "Банан, «Просто Азбука», 150 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 122,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P05-fasting-fish",
+  "seed": 1,
+  "day": 118,
+  "date": "2027-05-03",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 469,
+  "protein": 50,
+  "target": 495,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1650,
+   "fridgeProducts": 8,
+   "allergies": [],
+   "diet": [
+    "пост, рыба можно"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-565451",
+    "name": "Суп калья с треской, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 439,
+    "protein": 49,
+    "source": "buy"
+   },
+   {
+    "id": "av-306971",
+    "name": "Помидоры черри красные, 200 г",
+    "role": "veg",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 30,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P05-fasting-fish",
+  "seed": 3,
+  "day": 88,
+  "date": "2027-04-02",
+  "time": "20:07",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 957,
+  "protein": 61,
+  "target": 840,
+  "context": {
+   "hour": 20,
+   "eatenTodayKcal": 433,
+   "kcalLeft": 1318,
+   "fridgeProducts": 20,
+   "allergies": [],
+   "diet": [
+    "пост, рыба можно"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-330330",
+    "name": "Язык заливной, «Уже Готово», 300 г",
+    "role": "main",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 233,
+    "protein": 23,
+    "source": "fridge"
+   },
+   {
+    "id": "av-238051",
+    "name": "Перловка с белыми грибами, «Уже Готово», 250 г",
+    "role": "side",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 586,
+    "protein": 33,
+    "source": "buy"
+   },
+   {
+    "id": "av-392487",
+    "name": "Салат-боул «Детокс» с авокадо, брокколи и мятой, «Уже Готово», 185 г",
+    "role": "veg",
+    "grams": 185,
+    "pkg": 185,
+    "kcal": 139,
+    "protein": 5,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P05-fasting-fish",
+  "seed": 2,
+  "day": 134,
+  "date": "2027-05-18",
+  "time": "19:17",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 659,
+  "protein": 59,
+  "target": 731,
+  "context": {
+   "hour": 19,
+   "eatenTodayKcal": 969,
+   "kcalLeft": 731,
+   "fridgeProducts": 12,
+   "allergies": [],
+   "diet": [
+    "пост, рыба можно"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 520,
+    "protein": 54,
+    "source": "fridge"
+   },
+   {
+    "id": "av-392487",
+    "name": "Салат-боул «Детокс» с авокадо, брокколи и мятой, «Уже Готово», 185 г",
+    "role": "veg",
+    "grams": 185,
+    "pkg": 185,
+    "kcal": 139,
+    "protein": 5,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P05-fasting-fish",
+  "seed": 2,
+  "day": 109,
+  "date": "2027-04-23",
+  "time": "19:06",
+  "request": "whatToEat:hungry",
+  "meal": "dinner",
+  "kcal": 807,
+  "protein": 59,
+  "target": 472,
+  "context": {
+   "hour": 19,
+   "eatenTodayKcal": 1071,
+   "kcalLeft": 629,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": [
+    "пост, рыба можно"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-556926",
+    "name": "Салат с морским гребешком, креветками и водорослями вакаме, «Открывая рецепты России», «Азбука вкуса», 165 г",
+    "role": "salad",
+    "grams": 165,
+    "pkg": 165,
+    "kcal": 193,
+    "protein": 19,
+    "source": "fridge"
+   },
+   {
+    "id": "av-561569",
+    "name": "Лакедра (желтохвост), запечённая в соусе терияки, от бренд-шефа АВ, 500 г",
+    "role": "main",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 614,
+    "protein": 39,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P06-no-heating",
+  "seed": 4,
+  "day": 111,
+  "date": "2027-04-26",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 343,
+  "protein": 37,
+  "target": 363,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1450,
+   "fridgeProducts": 23,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-317853",
+    "name": "Творог мягкий 0,1%, «Valio», 340 г",
+    "role": "dairy",
+    "grams": 340,
+    "pkg": 340,
+    "kcal": 221,
+    "protein": 35,
+    "source": "buy"
+   },
+   {
+    "id": "av-230418",
+    "name": "Банан, «Просто Азбука», 150 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 122,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P06-no-heating",
+  "seed": 4,
+  "day": 134,
+  "date": "2027-05-18",
+  "time": "08:51",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 381,
+  "protein": 38,
+  "target": 363,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1450,
+   "fridgeProducts": 25,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-1012710",
+    "name": "Творог безлактозный Comfort 5%, Parmalat, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 286,
+    "protein": 36,
+    "source": "fridge"
+   },
+   {
+    "id": "gen-mandarin",
+    "name": "Мандарины (около 3 шт.)",
+    "role": "fruit",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 95,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P06-no-heating",
+  "seed": 3,
+  "day": 40,
+  "date": "2027-02-13",
+  "time": "08:46",
+  "request": "whatToEat:fridge",
+  "meal": "breakfast",
+  "kcal": 413,
+  "protein": 31,
+  "target": 363,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1450,
+   "fridgeProducts": 26,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-508359",
+    "name": "Продукт творожный зернёный 5%, «Простоквашино», 320 г",
+    "role": "dairy",
+    "grams": 320,
+    "pkg": 320,
+    "kcal": 291,
+    "protein": 29,
+    "source": "fridge"
+   },
+   {
+    "id": "av-230418",
+    "name": "Банан, «Просто Азбука», 150 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 122,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P06-no-heating",
+  "seed": 2,
+  "day": 94,
+  "date": "2027-04-08",
+  "time": "09:59",
+  "request": "whatToEat:hungry",
+  "meal": "breakfast",
+  "kcal": 636,
+  "protein": 25,
+  "target": 363,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1450,
+   "fridgeProducts": 20,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-255362",
+    "name": "Блинчики с сёмгой, «Уже Готово», 3 шт., 140 г",
+    "role": "breakfast",
+    "grams": 140,
+    "pkg": 140,
+    "kcal": 306,
+    "protein": 17,
+    "source": "buy"
+   },
+   {
+    "id": "av-283493",
+    "name": "Мандарины отборные в сетке, «Просто Азбука», 2 кг",
+    "role": "fruit",
+    "grams": 1000,
+    "pkg": 2000,
+    "kcal": 330,
+    "protein": 8,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "мандарины 1 кг"
+ },
+ {
+  "persona": "P06-no-heating",
+  "seed": 2,
+  "day": 150,
+  "date": "2027-06-03",
+  "time": "08:18",
+  "request": "whatToEat:surprise",
+  "meal": "breakfast",
+  "kcal": 404,
+  "protein": 37,
+  "target": 363,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1450,
+   "fridgeProducts": 22,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-1012710",
+    "name": "Творог безлактозный Comfort 5%, Parmalat, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 286,
+    "protein": 36,
+    "source": "buy"
+   },
+   {
+    "id": "av-093541",
+    "name": "Груши «Конференс», 500 г",
+    "role": "fruit",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 118,
+    "protein": 1,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P06-no-heating",
+  "seed": 1,
+  "day": 34,
+  "date": "2027-02-08",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 393,
+  "protein": 35,
+  "target": 435,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1450,
+   "fridgeProducts": 19,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-305111",
+    "name": "Эсколар с овощами, «Считаем калории», 180 г",
+    "role": "meal",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 236,
+    "protein": 30,
+    "source": "buy"
+   },
+   {
+    "id": "av-249344",
+    "name": "Фасоль стручковая на пару, «Считаем калории», «Уже Готово», 200 г",
+    "role": "veg",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 157,
+    "protein": 5,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P06-no-heating",
+  "seed": 3,
+  "day": 121,
+  "date": "2027-05-05",
+  "time": "20:04",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 594,
+  "protein": 54,
+  "target": 696,
+  "context": {
+   "hour": 20,
+   "eatenTodayKcal": 386,
+   "kcalLeft": 1064,
+   "fridgeProducts": 19,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-308704",
+    "name": "Филе куриное отварное с романо и помидорами черри, «Считаем калории», 200 г",
+    "role": "main",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 226,
+    "protein": 45,
+    "source": "fridge"
+   },
+   {
+    "id": "av-469464",
+    "name": "Фунчоза с овощами по-корейски, «Азбука вкуса», 200 г",
+    "role": "side",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 233,
+    "protein": 1,
+    "source": "buy"
+   },
+   {
+    "id": "av-374216",
+    "name": "Салат из капусты с огурцом, «Уже Готово», 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 135,
+    "protein": 8,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г"
+ },
+ {
+  "persona": "P06-no-heating",
+  "seed": 1,
+  "day": 168,
+  "date": "2027-06-21",
+  "time": "21:10",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 386,
+  "protein": 54,
+  "target": 398,
+  "context": {
+   "hour": 21,
+   "eatenTodayKcal": 919,
+   "kcalLeft": 531,
+   "fridgeProducts": 26,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-308704",
+    "name": "Филе куриное отварное с романо и помидорами черри, «Считаем калории», 200 г",
+    "role": "main",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 226,
+    "protein": 45,
+    "source": "fridge"
+   },
+   {
+    "id": "av-222506",
+    "name": "Салат из капусты с кукурузой, «Уже готово», 150 г",
+    "role": "veg",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 160,
+    "protein": 9,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P06-no-heating",
+  "seed": 4,
+  "day": 32,
+  "date": "2027-02-05",
+  "time": "20:32",
+  "request": "whatToEat:hungry",
+  "meal": "dinner",
+  "kcal": 995,
+  "protein": 41,
+  "target": 628,
+  "context": {
+   "hour": 20,
+   "eatenTodayKcal": 612,
+   "kcalLeft": 838,
+   "fridgeProducts": 11,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-588344",
+    "name": "Голубцы постные с полбой, овощами и кремом из тыквы от бренд-шефа АВ, 520 г",
+    "role": "meal",
+    "grams": 260,
+    "pkg": 520,
+    "kcal": 281,
+    "protein": 9,
+    "source": "fridge"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 350,
+    "pkg": 350,
+    "kcal": 714,
+    "protein": 33,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P07-night-shift",
+  "seed": 4,
+  "day": 111,
+  "date": "2027-04-26",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 582,
+  "protein": 51,
+  "target": 550,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2200,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-544619",
+    "name": "Творог 9%, «Вкуснотеево», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 471,
+    "protein": 48,
+    "source": "buy"
+   },
+   {
+    "id": "av-230700",
+    "name": "Голубика, «Просто Азбука», 300 г",
+    "role": "fruit",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 111,
+    "protein": 3,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P07-night-shift",
+  "seed": 3,
+  "day": 109,
+  "date": "2027-04-23",
+  "time": "15:37",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 583,
+  "protein": 37,
+  "target": 550,
+  "context": {
+   "hour": 15,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2200,
+   "fridgeProducts": 10,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-358738",
+    "name": "Фритатта с курицей, «Уже Готово», 300 г",
+    "role": "breakfast",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 449,
+    "protein": 29,
+    "source": "buy"
+   },
+   {
+    "id": "av-374216",
+    "name": "Салат из капусты с огурцом, «Уже Готово», 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 135,
+    "protein": 8,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г на завтрак"
+ },
+ {
+  "persona": "P07-night-shift",
+  "seed": 2,
+  "day": 120,
+  "date": "2027-05-05",
+  "time": "01:44",
+  "request": "whatToEat:fridge",
+  "meal": "breakfast",
+  "kcal": 296,
+  "protein": 17,
+  "target": 550,
+  "context": {
+   "hour": 1,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2200,
+   "fridgeProducts": 11,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-534465",
+    "name": "Йогурт питьевой Active «Манго» 1,8%, Teos, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 185,
+    "protein": 14,
+    "source": "fridge"
+   },
+   {
+    "id": "av-230700",
+    "name": "Голубика, «Просто Азбука», 300 г",
+    "role": "fruit",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 111,
+    "protein": 3,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P07-night-shift",
+  "seed": 1,
+  "day": 2,
+  "date": "2027-01-07",
+  "time": "01:19",
+  "request": "whatToEat:hungry",
+  "meal": "breakfast",
+  "kcal": 756,
+  "protein": 19,
+  "target": 550,
+  "context": {
+   "hour": 1,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2200,
+   "fridgeProducts": 4,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-255385",
+    "name": "Блинчики с варёной сгущёнкой, «Уже Готово», 140 г",
+    "role": "breakfast",
+    "grams": 140,
+    "pkg": 140,
+    "kcal": 418,
+    "protein": 11,
+    "source": "buy"
+   },
+   {
+    "id": "av-256011",
+    "name": "Перец, фаршированный овощами, в томатном соусе от бренд-шефа АВ, 300 г",
+    "role": "veg",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 338,
+    "protein": 8,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "блинчики со сгущёнкой + перец"
+ },
+ {
+  "persona": "P07-night-shift",
+  "seed": 2,
+  "day": 65,
+  "date": "2027-03-11",
+  "time": "02:49",
+  "request": "whatToEat:surprise",
+  "meal": "breakfast",
+  "kcal": 474,
+  "protein": 51,
+  "target": 550,
+  "context": {
+   "hour": 2,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2200,
+   "fridgeProducts": 9,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 363,
+    "protein": 48,
+    "source": "buy"
+   },
+   {
+    "id": "av-230700",
+    "name": "Голубика, «Просто Азбука», 300 г",
+    "role": "fruit",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 111,
+    "protein": 3,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P07-night-shift",
+  "seed": 2,
+  "day": 104,
+  "date": "2027-04-19",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 509,
+  "protein": 34,
+  "target": 660,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2200,
+   "fridgeProducts": 9,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-585271",
+    "name": "Плов с рисом из цветной капусты и курицей, «Азбука Life», 250 г",
+    "role": "meal",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 358,
+    "protein": 26,
+    "source": "buy"
+   },
+   {
+    "id": "av-273501",
+    "name": "Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 151,
+    "protein": 8,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "овощи 500 г"
+ },
+ {
+  "persona": "P07-night-shift",
+  "seed": 2,
+  "day": 75,
+  "date": "2027-03-21",
+  "time": "01:30",
+  "request": "venue:vkusnoitochka",
+  "meal": "dinner",
+  "kcal": 526,
+  "protein": 31,
+  "target": 660,
+  "context": {
+   "hour": 1,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2200,
+   "fridgeProducts": 12,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "vit-042",
+    "name": "Куриные крылышки, 7 шт.",
+    "role": "main",
+    "grams": 175,
+    "pkg": 175,
+    "kcal": 490,
+    "protein": 30,
+    "source": "venue"
+   },
+   {
+    "id": "vit-054",
+    "name": "Овощной салат",
+    "role": "veg",
+    "grams": 94,
+    "pkg": 94,
+    "kcal": 36,
+    "protein": 1,
+    "source": "venue"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P07-night-shift",
+  "seed": 4,
+  "day": 98,
+  "date": "2027-04-13",
+  "time": "02:09",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 695,
+  "protein": 79,
+  "target": 660,
+  "context": {
+   "hour": 2,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2200,
+   "fridgeProducts": 10,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 135,
+    "pkg": 270,
+    "kcal": 260,
+    "protein": 27,
+    "source": "fridge"
+   },
+   {
+    "id": "av-287914",
+    "name": "Горбуша балык холодного копчения, «Экстра Фиш», 500 г",
+    "role": "main",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 435,
+    "protein": 53,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "уха + балык 250 г"
+ },
+ {
+  "persona": "P07-night-shift",
+  "seed": 4,
+  "day": 125,
+  "date": "2027-05-09",
+  "time": "20:46",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 728,
+  "protein": 80,
+  "target": 1056,
+  "context": {
+   "hour": 20,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2200,
+   "fridgeProducts": 12,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 520,
+    "protein": 54,
+    "source": "fridge"
+   },
+   {
+    "id": "av-423993",
+    "name": "Котлеты из телятины паровые, «Считаем калории», «Уже Готово», 150 г",
+    "role": "main",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 208,
+    "protein": 26,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P08-gym-protein",
+  "seed": 3,
+  "day": 90,
+  "date": "2027-04-05",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 628,
+  "protein": 52,
+  "target": 800,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 3200,
+   "fridgeProducts": 18,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 363,
+    "protein": 48,
+    "source": "buy"
+   },
+   {
+    "id": "av-282609",
+    "name": "Мандарины, 500 г",
+    "role": "fruit",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 265,
+    "protein": 4,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "мандарины 500 г"
+ },
+ {
+  "persona": "P08-gym-protein",
+  "seed": 4,
+  "day": 177,
+  "date": "2027-06-30",
+  "time": "06:49",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 759,
+  "protein": 36,
+  "target": 727,
+  "context": {
+   "hour": 6,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 3200,
+   "fridgeProducts": 23,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-1005586",
+    "name": "Продукт кисломолочный ХАЙ-ПРО черника-малина обезжиренный высокобелковый, «Экспонента», 160 г",
+    "role": "dairy",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 99,
+    "protein": 20,
+    "source": "buy"
+   },
+   {
+    "id": "av-283493",
+    "name": "Мандарины отборные в сетке, «Просто Азбука», 2 кг",
+    "role": "fruit",
+    "grams": 2000,
+    "pkg": 2000,
+    "kcal": 660,
+    "protein": 16,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "мандарины 2 кг"
+ },
+ {
+  "persona": "P08-gym-protein",
+  "seed": 2,
+  "day": 147,
+  "date": "2027-05-31",
+  "time": "07:40",
+  "request": "whatToEat:fridge",
+  "meal": "breakfast",
+  "kcal": 408,
+  "protein": 39,
+  "target": 727,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 3200,
+   "fridgeProducts": 18,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-1012710",
+    "name": "Творог безлактозный Comfort 5%, Parmalat, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 286,
+    "protein": 36,
+    "source": "fridge"
+   },
+   {
+    "id": "av-230418",
+    "name": "Банан, «Просто Азбука», 150 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 122,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P08-gym-protein",
+  "seed": 1,
+  "day": 159,
+  "date": "2027-06-12",
+  "time": "07:18",
+  "request": "whatToEat:hungry",
+  "meal": "breakfast",
+  "kcal": 1058,
+  "protein": 25,
+  "target": 727,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 3200,
+   "fridgeProducts": 17,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-582621",
+    "name": "Омлет с хашбрауном и пастрами из говядины, «МК», 240 г",
+    "role": "breakfast",
+    "grams": 240,
+    "pkg": 240,
+    "kcal": 360,
+    "protein": 17,
+    "source": "buy"
+   },
+   {
+    "id": "av-252418",
+    "name": "Баклажаны с помидорами и чесноком жареные, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 350,
+    "pkg": 350,
+    "kcal": 698,
+    "protein": 8,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P08-gym-protein",
+  "seed": 4,
+  "day": 52,
+  "date": "2027-02-25",
+  "time": "06:57",
+  "request": "whatToEat:surprise",
+  "meal": "breakfast",
+  "kcal": 829,
+  "protein": 30,
+  "target": 727,
+  "context": {
+   "hour": 6,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 3200,
+   "fridgeProducts": 19,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-420432",
+    "name": "Йогурт питьевой натуральный без сахара 2,9%, EPICA, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 169,
+    "protein": 14,
+    "source": "fridge"
+   },
+   {
+    "id": "av-283493",
+    "name": "Мандарины отборные в сетке, «Просто Азбука», 2 кг",
+    "role": "fruit",
+    "grams": 2000,
+    "pkg": 2000,
+    "kcal": 660,
+    "protein": 16,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "мандарины 2 кг"
+ },
+ {
+  "persona": "P08-gym-protein",
+  "seed": 3,
+  "day": 6,
+  "date": "2027-01-11",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 749,
+  "protein": 39,
+  "target": 960,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 3200,
+   "fridgeProducts": 7,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-335749",
+    "name": "Лапша якуми с курицей и креветками, «Уже Готово», 300 г",
+    "role": "meal",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 576,
+    "protein": 34,
+    "source": "buy"
+   },
+   {
+    "id": "av-414193",
+    "name": "Салат из свёклы с укропом, «Азбука вкуса», 250 г",
+    "role": "veg",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 173,
+    "protein": 5,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P08-gym-protein",
+  "seed": 1,
+  "day": 4,
+  "date": "2027-01-08",
+  "time": "18:43",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 1052,
+  "protein": 55,
+  "target": 1153,
+  "context": {
+   "hour": 18,
+   "eatenTodayKcal": 2047,
+   "kcalLeft": 1153,
+   "fridgeProducts": 5,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-414188",
+    "name": "Котлеты из телятины паровые, «Считаем калории», «Уже Готово», 2 шт в наборе, 150 г",
+    "role": "main",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 209,
+    "protein": 27,
+    "source": "buy"
+   },
+   {
+    "id": "av-304573",
+    "name": "Фарфалле с сырным соусом, «Уже Готово», 300 г",
+    "role": "side",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 683,
+    "protein": 19,
+    "source": "buy"
+   },
+   {
+    "id": "av-222506",
+    "name": "Салат из капусты с кукурузой, «Уже готово», 150 г",
+    "role": "veg",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 160,
+    "protein": 9,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P08-gym-protein",
+  "seed": 1,
+  "day": 63,
+  "date": "2027-03-08",
+  "time": "18:23",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 930,
+  "protein": 41,
+  "target": 883,
+  "context": {
+   "hour": 18,
+   "eatenTodayKcal": 1728,
+   "kcalLeft": 1472,
+   "fridgeProducts": 19,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-243807",
+    "name": "Грудка индейки запечённая Fesa di tacchino al forno, Negrini, 100 г",
+    "role": "main",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 86,
+    "protein": 19,
+    "source": "fridge"
+   },
+   {
+    "id": "av-561094",
+    "name": "Лапша стеклянная с овощами в соусе, Taste of, «Уже Готово», 300 г",
+    "role": "side",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 487,
+    "protein": 5,
+    "source": "fridge"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 357,
+    "protein": 16,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P08-gym-protein",
+  "seed": 3,
+  "day": 176,
+  "date": "2027-06-29",
+  "time": "22:25",
+  "request": "whatToEat:hungry",
+  "meal": "dinner",
+  "kcal": 770,
+  "protein": 57,
+  "target": 567,
+  "context": {
+   "hour": 22,
+   "eatenTodayKcal": 3054,
+   "kcalLeft": 146,
+   "fridgeProducts": 18,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-576246",
+    "name": "Лапша Пад Тай, TASTE OF, «Уже готово», 300 г",
+    "role": "meal",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 530,
+    "protein": 25,
+    "source": "buy"
+   },
+   {
+    "id": "av-434872",
+    "name": "Творог 5%, «Молочная Культура», 200 г",
+    "role": "dairy",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 240,
+    "protein": 32,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "творог к пад таю"
+ },
+ {
+  "persona": "P09-sweet-tooth",
+  "seed": 1,
+  "day": 174,
+  "date": "2027-06-28",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 343,
+  "protein": 37,
+  "target": 338,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1350,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-317853",
+    "name": "Творог мягкий 0,1%, «Valio», 340 г",
+    "role": "dairy",
+    "grams": 340,
+    "pkg": 340,
+    "kcal": 221,
+    "protein": 35,
+    "source": "buy"
+   },
+   {
+    "id": "av-230418",
+    "name": "Банан, «Просто Азбука», 150 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 122,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P09-sweet-tooth",
+  "seed": 1,
+  "day": 13,
+  "date": "2027-01-17",
+  "time": "08:21",
+  "request": "venue:karavaevy",
+  "meal": "breakfast",
+  "kcal": 252,
+  "protein": 9,
+  "target": 350,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1400,
+   "fridgeProducts": 7,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "kar-052",
+    "name": "Каша овсяная на органическом молоке",
+    "role": "breakfast",
+    "grams": 280,
+    "pkg": 280,
+    "kcal": 252,
+    "protein": 9,
+    "source": "venue"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P09-sweet-tooth",
+  "seed": 2,
+  "day": 136,
+  "date": "2027-05-20",
+  "time": "08:48",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 339,
+  "protein": 30,
+  "target": 338,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1350,
+   "fridgeProducts": 17,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-508359",
+    "name": "Продукт творожный зернёный 5%, «Простоквашино», 320 г",
+    "role": "dairy",
+    "grams": 320,
+    "pkg": 320,
+    "kcal": 291,
+    "protein": 29,
+    "source": "fridge"
+   },
+   {
+    "id": "gen-mandarin",
+    "name": "Мандарины (около 3 шт.)",
+    "role": "fruit",
+    "grams": 125,
+    "pkg": 250,
+    "kcal": 48,
+    "protein": 1,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P09-sweet-tooth",
+  "seed": 1,
+  "day": 149,
+  "date": "2027-06-02",
+  "time": "09:48",
+  "request": "whatToEat:fridge",
+  "meal": "breakfast",
+  "kcal": 343,
+  "protein": 32,
+  "target": 338,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1350,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-427980",
+    "name": "Йогурт питьевой «Малина-базилик» 2,5%, EPICA, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 221,
+    "protein": 30,
+    "source": "fridge"
+   },
+   {
+    "id": "av-230418",
+    "name": "Банан, «Просто Азбука», 150 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 122,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P09-sweet-tooth",
+  "seed": 3,
+  "day": 119,
+  "date": "2027-05-03",
+  "time": "09:07",
+  "request": "whatToEat:hungry",
+  "meal": "breakfast",
+  "kcal": 503,
+  "protein": 33,
+  "target": 338,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1350,
+   "fridgeProducts": 12,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-427980",
+    "name": "Йогурт питьевой «Малина-базилик» 2,5%, EPICA, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 221,
+    "protein": 30,
+    "source": "buy"
+   },
+   {
+    "id": "av-1013818",
+    "name": "Яблоки Гала, 4 шт., 600 г",
+    "role": "fruit",
+    "grams": 600,
+    "pkg": 600,
+    "kcal": 282,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "яблоки 600 г"
+ },
+ {
+  "persona": "P09-sweet-tooth",
+  "seed": 4,
+  "day": 141,
+  "date": "2027-05-25",
+  "time": "08:53",
+  "request": "whatToEat:surprise",
+  "meal": "breakfast",
+  "kcal": 391,
+  "protein": 20,
+  "target": 350,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1400,
+   "fridgeProducts": 17,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-1002150",
+    "name": "Йогурт греческий 2%, NEO, 230 г",
+    "role": "dairy",
+    "grams": 230,
+    "pkg": 230,
+    "kcal": 156,
+    "protein": 18,
+    "source": "fridge"
+   },
+   {
+    "id": "av-093541",
+    "name": "Груши «Конференс», 500 г",
+    "role": "fruit",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 235,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "груши 500 г"
+ },
+ {
+  "persona": "P09-sweet-tooth",
+  "seed": 2,
+  "day": 20,
+  "date": "2027-01-25",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 467,
+  "protein": 37,
+  "target": 420,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1400,
+   "fridgeProducts": 9,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-469450",
+    "name": "Говядина тушеная с черносливом «Уже Готово», 180 г",
+    "role": "main",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 316,
+    "protein": 29,
+    "source": "buy"
+   },
+   {
+    "id": "av-273501",
+    "name": "Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 151,
+    "protein": 8,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "овощи 500 г"
+ },
+ {
+  "persona": "P09-sweet-tooth",
+  "seed": 4,
+  "day": 96,
+  "date": "2027-04-10",
+  "time": "19:17",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 404,
+  "protein": 39,
+  "target": 420,
+  "context": {
+   "hour": 19,
+   "eatenTodayKcal": 840,
+   "kcalLeft": 560,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-378747",
+    "name": "Суп Фо с говядиной, «Уже Готово», 480 г",
+    "role": "soup",
+    "grams": 480,
+    "pkg": 480,
+    "kcal": 245,
+    "protein": 30,
+    "source": "fridge"
+   },
+   {
+    "id": "av-222506",
+    "name": "Салат из капусты с кукурузой, «Уже готово», 150 г",
+    "role": "veg",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 160,
+    "protein": 9,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P09-sweet-tooth",
+  "seed": 4,
+  "day": 131,
+  "date": "2027-05-15",
+  "time": "20:00",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 343,
+  "protein": 47,
+  "target": 543,
+  "context": {
+   "hour": 20,
+   "eatenTodayKcal": 675,
+   "kcalLeft": 725,
+   "fridgeProducts": 10,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-308704",
+    "name": "Филе куриное отварное с романо и помидорами черри, «Считаем калории», 200 г",
+    "role": "main",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 226,
+    "protein": 45,
+    "source": "fridge"
+   },
+   {
+    "id": "av-319949",
+    "name": "Салат из свежей капусты, «Азбука вкуса», 250 г",
+    "role": "veg",
+    "grams": 125,
+    "pkg": 250,
+    "kcal": 117,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P10-sporadic-traveler",
+  "seed": 2,
+  "day": 34,
+  "date": "2027-02-08",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 504,
+  "protein": 49,
+  "target": 538,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2150,
+   "fridgeProducts": 1,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 363,
+    "protein": 48,
+    "source": "buy"
+   },
+   {
+    "id": "av-1013818",
+    "name": "Яблоки Гала, 4 шт., 600 г",
+    "role": "fruit",
+    "grams": 300,
+    "pkg": 600,
+    "kcal": 141,
+    "protein": 1,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P10-sporadic-traveler",
+  "seed": 3,
+  "day": 61,
+  "date": "2027-03-06",
+  "time": "10:37",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 505,
+  "protein": 36,
+  "target": 538,
+  "context": {
+   "hour": 10,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2150,
+   "fridgeProducts": 5,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-434872",
+    "name": "Творог 5%, «Молочная Культура», 200 г",
+    "role": "dairy",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 240,
+    "protein": 32,
+    "source": "buy"
+   },
+   {
+    "id": "av-282609",
+    "name": "Мандарины, 500 г",
+    "role": "fruit",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 265,
+    "protein": 4,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "мандарины 500 г"
+ },
+ {
+  "persona": "P10-sporadic-traveler",
+  "seed": 1,
+  "day": 130,
+  "date": "2027-05-14",
+  "time": "10:24",
+  "request": "whatToEat:fridge",
+  "meal": "breakfast",
+  "kcal": 478,
+  "protein": 50,
+  "target": 538,
+  "context": {
+   "hour": 10,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2150,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 363,
+    "protein": 48,
+    "source": "fridge"
+   },
+   {
+    "id": "gen-banana",
+    "name": "Банан, 1 шт. (около 120 г)",
+    "role": "fruit",
+    "grams": 120,
+    "pkg": 120,
+    "kcal": 115,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P10-sporadic-traveler",
+  "seed": 4,
+  "day": 167,
+  "date": "2027-06-20",
+  "time": "10:56",
+  "request": "whatToEat:hungry",
+  "meal": "breakfast",
+  "kcal": 878,
+  "protein": 45,
+  "target": 538,
+  "context": {
+   "hour": 10,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2150,
+   "fridgeProducts": 8,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-544620",
+    "name": "Творог 5%, «Вкуснотеево», 180 г",
+    "role": "dairy",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 218,
+    "protein": 29,
+    "source": "buy"
+   },
+   {
+    "id": "av-283493",
+    "name": "Мандарины отборные в сетке, «Просто Азбука», 2 кг",
+    "role": "fruit",
+    "grams": 2000,
+    "pkg": 2000,
+    "kcal": 660,
+    "protein": 16,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "мандарины 2 кг"
+ },
+ {
+  "persona": "P10-sporadic-traveler",
+  "seed": 4,
+  "day": 11,
+  "date": "2027-01-15",
+  "time": "09:03",
+  "request": "whatToEat:surprise",
+  "meal": "breakfast",
+  "kcal": 616,
+  "protein": 44,
+  "target": 538,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2150,
+   "fridgeProducts": 10,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-1012710",
+    "name": "Творог безлактозный Comfort 5%, Parmalat, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 286,
+    "protein": 36,
+    "source": "buy"
+   },
+   {
+    "id": "av-283493",
+    "name": "Мандарины отборные в сетке, «Просто Азбука», 2 кг",
+    "role": "fruit",
+    "grams": 1000,
+    "pkg": 2000,
+    "kcal": 330,
+    "protein": 8,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "мандарины 1 кг"
+ },
+ {
+  "persona": "P10-sporadic-traveler",
+  "seed": 2,
+  "day": 69,
+  "date": "2027-03-15",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 655,
+  "protein": 62,
+  "target": 645,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2150,
+   "fridgeProducts": 6,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 520,
+    "protein": 54,
+    "source": "buy"
+   },
+   {
+    "id": "av-374216",
+    "name": "Салат из капусты с огурцом, «Уже Готово», 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 135,
+    "protein": 8,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г"
+ },
+ {
+  "persona": "P10-sporadic-traveler",
+  "seed": 2,
+  "day": 61,
+  "date": "2027-03-06",
+  "time": "21:49",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 1130,
+  "protein": 132,
+  "target": 1032,
+  "context": {
+   "hour": 21,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2150,
+   "fridgeProducts": 8,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 135,
+    "pkg": 270,
+    "kcal": 260,
+    "protein": 27,
+    "source": "fridge"
+   },
+   {
+    "id": "av-287914",
+    "name": "Горбуша балык холодного копчения, «Экстра Фиш», 500 г",
+    "role": "main",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 870,
+    "protein": 105,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "балык 500 г"
+ },
+ {
+  "persona": "P10-sporadic-traveler",
+  "seed": 3,
+  "day": 115,
+  "date": "2027-04-29",
+  "time": "22:06",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 534,
+  "protein": 46,
+  "target": 632,
+  "context": {
+   "hour": 22,
+   "eatenTodayKcal": 1307,
+   "kcalLeft": 843,
+   "fridgeProducts": 6,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-506064",
+    "name": "Котлеты из телятины на пару, «Азбука Life», 160 г",
+    "role": "main",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 177,
+    "protein": 29,
+    "source": "fridge"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 357,
+    "protein": 16,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P10-sporadic-traveler",
+  "seed": 2,
+  "day": 174,
+  "date": "2027-06-27",
+  "time": "16:07",
+  "request": "whatToEat:hungry",
+  "meal": "dinner",
+  "kcal": 1380,
+  "protein": 89,
+  "target": 1032,
+  "context": {
+   "hour": 16,
+   "eatenTodayKcal": 495,
+   "kcalLeft": 1656,
+   "fridgeProducts": 2,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-574063",
+    "name": "Мясо по-французски от бренд-шефа АВ, 300 г",
+    "role": "main",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 635,
+    "protein": 47,
+    "source": "buy"
+   },
+   {
+    "id": "av-238051",
+    "name": "Перловка с белыми грибами, «Уже Готово», 250 г",
+    "role": "side",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 586,
+    "protein": 33,
+    "source": "buy"
+   },
+   {
+    "id": "av-222506",
+    "name": "Салат из капусты с кукурузой, «Уже готово», 150 г",
+    "role": "veg",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 160,
+    "protein": 9,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P11-multi-allergy",
+  "seed": 2,
+  "day": 76,
+  "date": "2027-03-22",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 474,
+  "protein": 51,
+  "target": 463,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1850,
+   "fridgeProducts": 16,
+   "allergies": [
+    "орехи",
+    "кунжут",
+    "яйцо"
+   ],
+   "diet": [
+    "без свинины"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 363,
+    "protein": 48,
+    "source": "buy"
+   },
+   {
+    "id": "av-230700",
+    "name": "Голубика, «Просто Азбука», 300 г",
+    "role": "fruit",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 111,
+    "protein": 3,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P11-multi-allergy",
+  "seed": 2,
+  "day": 78,
+  "date": "2027-03-23",
+  "time": "07:49",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 424,
+  "protein": 30,
+  "target": 450,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1800,
+   "fridgeProducts": 23,
+   "allergies": [
+    "орехи",
+    "кунжут",
+    "яйцо"
+   ],
+   "diet": [
+    "без свинины"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-243807",
+    "name": "Грудка индейки запечённая Fesa di tacchino al forno, Negrini, 100 г",
+    "role": "main",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 86,
+    "protein": 19,
+    "source": "fridge"
+   },
+   {
+    "id": "av-540698",
+    "name": "Овощи запеченные «Уже готово», 400 г",
+    "role": "veg",
+    "grams": 400,
+    "pkg": 400,
+    "kcal": 338,
+    "protein": 11,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "овощи 400 г на завтрак"
+ },
+ {
+  "persona": "P11-multi-allergy",
+  "seed": 1,
+  "day": 158,
+  "date": "2027-06-11",
+  "time": "07:56",
+  "request": "whatToEat:fridge",
+  "meal": "breakfast",
+  "kcal": 293,
+  "protein": 27,
+  "target": 438,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1750,
+   "fridgeProducts": 10,
+   "allergies": [
+    "орехи",
+    "кунжут",
+    "яйцо"
+   ],
+   "diet": [
+    "без свинины"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 150,
+    "pkg": 300,
+    "kcal": 182,
+    "protein": 24,
+    "source": "fridge"
+   },
+   {
+    "id": "av-230700",
+    "name": "Голубика, «Просто Азбука», 300 г",
+    "role": "fruit",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 111,
+    "protein": 3,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P11-multi-allergy",
+  "seed": 1,
+  "day": 70,
+  "date": "2027-03-15",
+  "time": "08:38",
+  "request": "whatToEat:hungry",
+  "meal": "breakfast",
+  "kcal": 621,
+  "protein": 26,
+  "target": 450,
+  "context": {
+   "hour": 8,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1800,
+   "fridgeProducts": 16,
+   "allergies": [
+    "орехи",
+    "кунжут",
+    "яйцо"
+   ],
+   "diet": [
+    "без свинины"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-243807",
+    "name": "Грудка индейки запечённая Fesa di tacchino al forno, Negrini, 100 г",
+    "role": "main",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 86,
+    "protein": 19,
+    "source": "fridge"
+   },
+   {
+    "id": "av-270963",
+    "name": "Рагу овощное с кедровыми орешками от бренд-шефа АВ, 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 535,
+    "protein": 7,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "рагу 500 г на завтрак"
+ },
+ {
+  "persona": "P11-multi-allergy",
+  "seed": 1,
+  "day": 114,
+  "date": "2027-04-28",
+  "time": "07:28",
+  "request": "whatToEat:surprise",
+  "meal": "breakfast",
+  "kcal": 486,
+  "protein": 34,
+  "target": 450,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1800,
+   "fridgeProducts": 18,
+   "allergies": [
+    "орехи",
+    "кунжут",
+    "яйцо"
+   ],
+   "diet": [
+    "без свинины"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-427980",
+    "name": "Йогурт питьевой «Малина-базилик» 2,5%, EPICA, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 221,
+    "protein": 30,
+    "source": "fridge"
+   },
+   {
+    "id": "av-282609",
+    "name": "Мандарины, 500 г",
+    "role": "fruit",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 265,
+    "protein": 4,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "мандарины 500 г"
+ },
+ {
+  "persona": "P11-multi-allergy",
+  "seed": 4,
+  "day": 76,
+  "date": "2027-03-22",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 505,
+  "protein": 44,
+  "target": 540,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1800,
+   "fridgeProducts": 12,
+   "allergies": [
+    "орехи",
+    "кунжут",
+    "яйцо"
+   ],
+   "diet": [
+    "без свинины"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-243807",
+    "name": "Грудка индейки запечённая Fesa di tacchino al forno, Negrini, 100 г",
+    "role": "main",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 86,
+    "protein": 19,
+    "source": "buy"
+   },
+   {
+    "id": "av-279295",
+    "name": "Чечевица с овощами, «Уже Готово», 400 г",
+    "role": "side",
+    "grams": 400,
+    "pkg": 400,
+    "kcal": 376,
+    "protein": 22,
+    "source": "buy"
+   },
+   {
+    "id": "av-279842",
+    "name": "Салат из капусты с огурцом, «Считаем калории», 160 г",
+    "role": "veg",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 43,
+    "protein": 3,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P11-multi-allergy",
+  "seed": 4,
+  "day": 20,
+  "date": "2027-01-24",
+  "time": "20:09",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 679,
+  "protein": 26,
+  "target": 659,
+  "context": {
+   "hour": 20,
+   "eatenTodayKcal": 971,
+   "kcalLeft": 879,
+   "fridgeProducts": 10,
+   "allergies": [
+    "орехи",
+    "кунжут",
+    "яйцо"
+   ],
+   "diet": [
+    "без свинины"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-470978",
+    "name": "Поке с лососем и соусом спайси, «Азбука вкуса», 320 г",
+    "role": "meal",
+    "grams": 320,
+    "pkg": 320,
+    "kcal": 545,
+    "protein": 18,
+    "source": "buy"
+   },
+   {
+    "id": "av-374216",
+    "name": "Салат из капусты с огурцом, «Уже Готово», 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 135,
+    "protein": 8,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г"
+ },
+ {
+  "persona": "P11-multi-allergy",
+  "seed": 2,
+  "day": 4,
+  "date": "2027-01-08",
+  "time": "19:01",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 537,
+  "protein": 32,
+  "target": 888,
+  "context": {
+   "hour": 19,
+   "eatenTodayKcal": 435,
+   "kcalLeft": 1415,
+   "fridgeProducts": 6,
+   "allergies": [
+    "орехи",
+    "кунжут",
+    "яйцо"
+   ],
+   "diet": [
+    "без свинины"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-250319",
+    "name": "Филе трески на пару с брокколи, «Считаем калории», 280 г",
+    "role": "meal",
+    "grams": 280,
+    "pkg": 280,
+    "kcal": 188,
+    "protein": 28,
+    "source": "fridge"
+   },
+   {
+    "id": "av-252418",
+    "name": "Баклажаны с помидорами и чесноком жареные, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 349,
+    "protein": 4,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P11-multi-allergy",
+  "seed": 3,
+  "day": 127,
+  "date": "2027-05-11",
+  "time": "16:22",
+  "request": "whatToEat:hungry",
+  "meal": "dinner",
+  "kcal": 1261,
+  "protein": 62,
+  "target": 864,
+  "context": {
+   "hour": 16,
+   "eatenTodayKcal": 620,
+   "kcalLeft": 1180,
+   "fridgeProducts": 10,
+   "allergies": [
+    "орехи",
+    "кунжут",
+    "яйцо"
+   ],
+   "diet": [
+    "без свинины"
+   ]
+  },
+  "items": [
+   {
+    "id": "av-549504",
+    "name": "Лосось атлантический (сёмга) стейк «Бабочка» на гриле, «Уже Готово», 200 г",
+    "role": "main",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 697,
+    "protein": 47,
+    "source": "buy"
+   },
+   {
+    "id": "av-470634",
+    "name": "Цукини, запечённые с пармезаном, от бренд-шефа АВ, 270 г",
+    "role": "side",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 215,
+    "protein": 11,
+    "source": "fridge"
+   },
+   {
+    "id": "av-252418",
+    "name": "Баклажаны с помидорами и чесноком жареные, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 349,
+    "protein": 4,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P12-older-small-appetite",
+  "seed": 4,
+  "day": 158,
+  "date": "2027-06-11",
+  "time": "09:25",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 420,
+  "protein": 39,
+  "target": 438,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1750,
+   "fridgeProducts": 14,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-555719",
+    "name": "Омлет с индейкой и соусом песто, «МК», 185 г",
+    "role": "breakfast",
+    "grams": 185,
+    "pkg": 185,
+    "kcal": 370,
+    "protein": 36,
+    "source": "buy"
+   },
+   {
+    "id": "gen-cherry",
+    "name": "Томаты черри",
+    "role": "veg",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 50,
+    "protein": 3,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P12-older-small-appetite",
+  "seed": 2,
+  "day": 158,
+  "date": "2027-06-11",
+  "time": "09:41",
+  "request": "whatToEat:fridge",
+  "meal": "breakfast",
+  "kcal": 260,
+  "protein": 17,
+  "target": 438,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1750,
+   "fridgeProducts": 14,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-534467",
+    "name": "Йогурт питьевой Active 2%, Teos, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 138,
+    "protein": 15,
+    "source": "fridge"
+   },
+   {
+    "id": "av-230418",
+    "name": "Банан, «Просто Азбука», 150 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 122,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P12-older-small-appetite",
+  "seed": 2,
+  "day": 36,
+  "date": "2027-02-09",
+  "time": "09:35",
+  "request": "whatToEat:hungry",
+  "meal": "breakfast",
+  "kcal": 644,
+  "protein": 24,
+  "target": 438,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1750,
+   "fridgeProducts": 20,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-255362",
+    "name": "Блинчики с сёмгой, «Уже Готово», 3 шт., 140 г",
+    "role": "breakfast",
+    "grams": 140,
+    "pkg": 140,
+    "kcal": 306,
+    "protein": 17,
+    "source": "buy"
+   },
+   {
+    "id": "av-256011",
+    "name": "Перец, фаршированный овощами, в томатном соусе от бренд-шефа АВ, 300 г",
+    "role": "veg",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 338,
+    "protein": 8,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P12-older-small-appetite",
+  "seed": 4,
+  "day": 163,
+  "date": "2027-06-16",
+  "time": "09:21",
+  "request": "whatToEat:surprise",
+  "meal": "breakfast",
+  "kcal": 494,
+  "protein": 31,
+  "target": 438,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1750,
+   "fridgeProducts": 17,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-358738",
+    "name": "Фритатта с курицей, «Уже Готово», 300 г",
+    "role": "breakfast",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 449,
+    "protein": 29,
+    "source": "buy"
+   },
+   {
+    "id": "av-281054",
+    "name": "Помидоры черри оранжевые медовые, 200 г",
+    "role": "veg",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 45,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P12-older-small-appetite",
+  "seed": 4,
+  "day": 76,
+  "date": "2027-03-22",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 690,
+  "protein": 68,
+  "target": 525,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1750,
+   "fridgeProducts": 20,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-287914",
+    "name": "Горбуша балык холодного копчения, «Экстра Фиш», 500 г",
+    "role": "main",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 435,
+    "protein": 53,
+    "source": "buy"
+   },
+   {
+    "id": "av-279295",
+    "name": "Чечевица с овощами, «Уже Готово», 400 г",
+    "role": "side",
+    "grams": 200,
+    "pkg": 400,
+    "kcal": 188,
+    "protein": 11,
+    "source": "buy"
+   },
+   {
+    "id": "av-374216",
+    "name": "Салат из капусты с огурцом, «Уже Готово», 500 г",
+    "role": "veg",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 67,
+    "protein": 4,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "балык 250 г"
+ },
+ {
+  "persona": "P12-older-small-appetite",
+  "seed": 1,
+  "day": 171,
+  "date": "2027-06-24",
+  "time": "17:57",
+  "request": "whatToEat:hungry",
+  "meal": "dinner",
+  "kcal": 917,
+  "protein": 73,
+  "target": 767,
+  "context": {
+   "hour": 17,
+   "eatenTodayKcal": 727,
+   "kcalLeft": 1023,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-287914",
+    "name": "Горбуша балык холодного копчения, «Экстра Фиш», 500 г",
+    "role": "main",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 435,
+    "protein": 53,
+    "source": "buy"
+   },
+   {
+    "id": "av-466573",
+    "name": "Булгур с лисичками от бренд-шефа АВ, 100 г",
+    "role": "side",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 125,
+    "protein": 4,
+    "source": "fridge"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 357,
+    "protein": 16,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "балык 250 г"
+ },
+ {
+  "persona": "P12-older-small-appetite",
+  "seed": 1,
+  "day": 139,
+  "date": "2027-05-24",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "lunch",
+  "kcal": 697,
+  "protein": 69,
+  "target": 613,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1750,
+   "fridgeProducts": 10,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-308704",
+    "name": "Филе куриное отварное с романо и помидорами черри, «Считаем калории», 200 г",
+    "role": "main",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 226,
+    "protein": 45,
+    "source": "buy"
+   },
+   {
+    "id": "av-412644",
+    "name": "Полба с овощами, «Уже Готово», 180 г",
+    "role": "side",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 114,
+    "protein": 8,
+    "source": "buy"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 357,
+    "protein": 16,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P12-older-small-appetite",
+  "seed": 2,
+  "day": 24,
+  "date": "2027-01-28",
+  "time": "13:28",
+  "request": "whatToEat:fridge",
+  "meal": "lunch",
+  "kcal": 760,
+  "protein": 19,
+  "target": 675,
+  "context": {
+   "hour": 13,
+   "eatenTodayKcal": 303,
+   "kcalLeft": 1447,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-469698",
+    "name": "Лингвини с соусом Карбонара, TASTE OF, «Уже готово», 270 г",
+    "role": "meal",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 760,
+    "protein": 19,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P12-older-small-appetite",
+  "seed": 2,
+  "day": 173,
+  "date": "2027-06-26",
+  "time": "13:28",
+  "request": "whatToEat:hungry",
+  "meal": "lunch",
+  "kcal": 1123,
+  "protein": 80,
+  "target": 817,
+  "context": {
+   "hour": 13,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1750,
+   "fridgeProducts": 14,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 520,
+    "protein": 54,
+    "source": "fridge"
+   },
+   {
+    "id": "av-560686",
+    "name": "Салат оливье с раковыми шейками и икрой щуки от бренд-шефа АВ, 500 г",
+    "role": "salad",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 603,
+    "protein": 27,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "оливье 500 г"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 4,
+  "day": 83,
+  "date": "2027-03-29",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 481,
+  "protein": 49,
+  "target": 500,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2000,
+   "fridgeProducts": 12,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 363,
+    "protein": 48,
+    "source": "buy"
+   },
+   {
+    "id": "av-093541",
+    "name": "Груши «Конференс», 500 г",
+    "role": "fruit",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 118,
+    "protein": 1,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 2,
+  "day": 86,
+  "date": "2027-03-31",
+  "time": "11:11",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 474,
+  "protein": 51,
+  "target": 500,
+  "context": {
+   "hour": 11,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2000,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 363,
+    "protein": 48,
+    "source": "fridge"
+   },
+   {
+    "id": "av-230700",
+    "name": "Голубика, «Просто Азбука», 300 г",
+    "role": "fruit",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 111,
+    "protein": 3,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 160,
+  "date": "2027-06-14",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 513,
+  "protein": 44,
+  "target": 570,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 17,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-506064",
+    "name": "Котлеты из телятины на пару, «Азбука Life», 160 г",
+    "role": "main",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 177,
+    "protein": 29,
+    "source": "buy"
+   },
+   {
+    "id": "av-410910",
+    "name": "Картофель с шампиньонами жареный, «Азбука вкуса», 200 г",
+    "role": "side",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 277,
+    "protein": 9,
+    "source": "buy"
+   },
+   {
+    "id": "av-455522",
+    "name": "Овощи бланшированные с креветками от бренд-шефа АВ, 100 г",
+    "role": "veg",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 59,
+    "protein": 7,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 2,
+  "day": 95,
+  "date": "2027-04-09",
+  "time": "21:38",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 925,
+  "protein": 71,
+  "target": 960,
+  "context": {
+   "hour": 21,
+   "eatenTodayKcal": 640,
+   "kcalLeft": 1360,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-308704",
+    "name": "Филе куриное отварное с романо и помидорами черри, «Считаем калории», 200 г",
+    "role": "main",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 226,
+    "protein": 45,
+    "source": "buy"
+   },
+   {
+    "id": "av-304573",
+    "name": "Фарфалле с сырным соусом, «Уже Готово», 300 г",
+    "role": "side",
+    "grams": 150,
+    "pkg": 300,
+    "kcal": 342,
+    "protein": 10,
+    "source": "buy"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 357,
+    "protein": 16,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 135,
+  "date": "2027-05-19",
+  "time": "21:37",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 763,
+  "protein": 56,
+  "target": 936,
+  "context": {
+   "hour": 21,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1950,
+   "fridgeProducts": 21,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-304562",
+    "name": "Котлеты из говядины паровые, «Уже Готово», 280 г",
+    "role": "main",
+    "grams": 280,
+    "pkg": 280,
+    "kcal": 562,
+    "protein": 47,
+    "source": "fridge"
+   },
+   {
+    "id": "av-466573",
+    "name": "Булгур с лисичками от бренд-шефа АВ, 100 г",
+    "role": "side",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 125,
+    "protein": 4,
+    "source": "fridge"
+   },
+   {
+    "id": "av-273501",
+    "name": "Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+    "role": "veg",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 76,
+    "protein": 4,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 4,
+  "day": 159,
+  "date": "2027-06-12",
+  "time": "18:19",
+  "request": "whatToEat:hungry",
+  "meal": "dinner",
+  "kcal": 1462,
+  "protein": 89,
+  "target": 840,
+  "context": {
+   "hour": 18,
+   "eatenTodayKcal": 729,
+   "kcalLeft": 1121,
+   "fridgeProducts": 20,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-561569",
+    "name": "Лакедра (желтохвост), запечённая в соусе терияки, от бренд-шефа АВ, 500 г",
+    "role": "main",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 1228,
+    "protein": 79,
+    "source": "buy"
+   },
+   {
+    "id": "av-412644",
+    "name": "Полба с овощами, «Уже Готово», 180 г",
+    "role": "side",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 114,
+    "protein": 8,
+    "source": "buy"
+   },
+   {
+    "id": "av-370787",
+    "name": "Капуста тушёная с черносливом, «Уже Готово», 300 г",
+    "role": "veg",
+    "grams": 150,
+    "pkg": 300,
+    "kcal": 120,
+    "protein": 3,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 50,
+  "date": "2027-02-23",
+  "time": "21:10",
+  "request": "whatToEat:surprise",
+  "meal": "dinner",
+  "kcal": 837,
+  "protein": 65,
+  "target": 984,
+  "context": {
+   "hour": 21,
+   "eatenTodayKcal": 982,
+   "kcalLeft": 1069,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-304562",
+    "name": "Котлеты из говядины паровые, «Уже Готово», 280 г",
+    "role": "main",
+    "grams": 280,
+    "pkg": 280,
+    "kcal": 562,
+    "protein": 47,
+    "source": "fridge"
+   },
+   {
+    "id": "av-470634",
+    "name": "Цукини, запечённые с пармезаном, от бренд-шефа АВ, 270 г",
+    "role": "side",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 215,
+    "protein": 11,
+    "source": "buy"
+   },
+   {
+    "id": "av-455522",
+    "name": "Овощи бланшированные с креветками от бренд-шефа АВ, 100 г",
+    "role": "veg",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 59,
+    "protein": 7,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 34,
+  "date": "2027-02-08",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "lunch",
+  "kcal": 802,
+  "protein": 46,
+  "target": 718,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-506064",
+    "name": "Котлеты из телятины на пару, «Азбука Life», 160 г",
+    "role": "main",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 177,
+    "protein": 29,
+    "source": "buy"
+   },
+   {
+    "id": "av-247467",
+    "name": "Картофель по-деревенски, «Уже Готово», 250 г",
+    "role": "side",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 475,
+    "protein": 8,
+    "source": "buy"
+   },
+   {
+    "id": "av-273501",
+    "name": "Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+    "role": "veg",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 151,
+    "protein": 8,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "овощи 500 г"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 4,
+  "day": 43,
+  "date": "2027-02-16",
+  "time": "15:20",
+  "request": "venue:karavaevy",
+  "meal": "lunch",
+  "kcal": 620,
+  "protein": 66,
+  "target": 933,
+  "context": {
+   "hour": 15,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2000,
+   "fridgeProducts": 16,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "kar-078",
+    "name": "Салат Морской бриз",
+    "role": "salad",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 400,
+    "protein": 22,
+    "source": "venue"
+   },
+   {
+    "id": "kar-028",
+    "name": "Филе куриное су-вид",
+    "role": "main",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 220,
+    "protein": 44,
+    "source": "venue"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 2,
+  "day": 47,
+  "date": "2027-02-20",
+  "time": "14:06",
+  "request": "whatToEat:fridge",
+  "meal": "lunch",
+  "kcal": 654,
+  "protein": 23,
+  "target": 957,
+  "context": {
+   "hour": 14,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 8,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-255677",
+    "name": "Лапша удон с креветками в имбирном соусе, «Уже Готово», 250 г",
+    "role": "meal",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 624,
+    "protein": 22,
+    "source": "fridge"
+   },
+   {
+    "id": "av-383527",
+    "name": "Помидоры черри медовые в шейкере, 200 г",
+    "role": "veg",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 30,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 173,
+  "date": "2027-06-26",
+  "time": "15:38",
+  "request": "whatToEat:hungry",
+  "meal": "lunch",
+  "kcal": 1078,
+  "protein": 111,
+  "target": 686,
+  "context": {
+   "hour": 15,
+   "eatenTodayKcal": 429,
+   "kcalLeft": 1471,
+   "fridgeProducts": 17,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-287914",
+    "name": "Горбуша балык холодного копчения, «Экстра Фиш», 500 г",
+    "role": "main",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 870,
+    "protein": 105,
+    "source": "buy"
+   },
+   {
+    "id": "av-573534",
+    "name": "Батат запечённый, «Азбука Life», 180 г",
+    "role": "side",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 178,
+    "protein": 4,
+    "source": "fridge"
+   },
+   {
+    "id": "av-306971",
+    "name": "Помидоры черри красные, 200 г",
+    "role": "veg",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 30,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "балык 500 г"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 41,
+  "date": "2027-02-14",
+  "time": "16:04",
+  "request": "whatToEat:lunch",
+  "meal": "lunch",
+  "kcal": 1027,
+  "protein": 93,
+  "target": 957,
+  "context": {
+   "hour": 16,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-380931",
+    "name": "Салат из кальмаров с красной икрой, «Уже Готово», 500 г",
+    "role": "salad",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 851,
+    "protein": 64,
+    "source": "buy"
+   },
+   {
+    "id": "av-506064",
+    "name": "Котлеты из телятины на пару, «Азбука Life», 160 г",
+    "role": "main",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 177,
+    "protein": 29,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г + котлеты"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 89,
+  "date": "2027-04-03",
+  "time": "15:18",
+  "request": "whatToEat:surprise",
+  "meal": "lunch",
+  "kcal": 971,
+  "protein": 83,
+  "target": 933,
+  "context": {
+   "hour": 15,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2000,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-380922",
+    "name": "Салат с курицей и шампиньонами, «Уже Готово», 500 г",
+    "role": "salad",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 803,
+    "protein": 65,
+    "source": "buy"
+   },
+   {
+    "id": "av-577671",
+    "name": "Корюшка запечённая в соусе песто от бренд-шефа АВ, 100 г",
+    "role": "main",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 168,
+    "protein": 18,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 82,
+  "date": "2027-03-27",
+  "time": "16:17",
+  "request": "whatToEat:fridge",
+  "meal": "snack",
+  "kcal": 185,
+  "protein": 14,
+  "target": 320,
+  "context": {
+   "hour": 16,
+   "eatenTodayKcal": 408,
+   "kcalLeft": 1593,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-534465",
+    "name": "Йогурт питьевой Active «Манго» 1,8%, Teos, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 185,
+    "protein": 14,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 163,
+  "date": "2027-06-16",
+  "time": "17:20",
+  "request": "whatToEat:snack",
+  "meal": "snack",
+  "kcal": 326,
+  "protein": 15,
+  "target": 312,
+  "context": {
+   "hour": 17,
+   "eatenTodayKcal": 429,
+   "kcalLeft": 1521,
+   "fridgeProducts": 14,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-534465",
+    "name": "Йогурт питьевой Active «Манго» 1,8%, Teos, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 185,
+    "protein": 14,
+    "source": "fridge"
+   },
+   {
+    "id": "av-1013818",
+    "name": "Яблоки Гала, 4 шт., 600 г",
+    "role": "fruit",
+    "grams": 300,
+    "pkg": 600,
+    "kcal": 141,
+    "protein": 1,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 4,
+  "day": 30,
+  "date": "2027-02-03",
+  "time": "16:09",
+  "request": "whatToEat:surprise",
+  "meal": "snack",
+  "kcal": 317,
+  "protein": 19,
+  "target": 328,
+  "context": {
+   "hour": 16,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-537736",
+    "name": "Батончик протеиновый LAYERS 30% protein Соленая карамель и арахис (без сахара), CHIKALAB, 60 г",
+    "role": "snack",
+    "grams": 60,
+    "pkg": 60,
+    "kcal": 200,
+    "protein": 18,
+    "source": "fridge"
+   },
+   {
+    "id": "av-093541",
+    "name": "Груши «Конференс», 500 г",
+    "role": "fruit",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 118,
+    "protein": 1,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 160,
+  "date": "2027-06-14",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 485,
+  "protein": 50,
+  "target": 475,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 17,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 363,
+    "protein": 48,
+    "source": "buy"
+   },
+   {
+    "id": "av-230418",
+    "name": "Банан, «Просто Азбука», 150 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 122,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 4,
+  "day": 169,
+  "date": "2027-06-22",
+  "time": "09:55",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 474,
+  "protein": 51,
+  "target": 463,
+  "context": {
+   "hour": 9,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1850,
+   "fridgeProducts": 16,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 363,
+    "protein": 48,
+    "source": "fridge"
+   },
+   {
+    "id": "av-230700",
+    "name": "Голубика, «Просто Азбука», 300 г",
+    "role": "fruit",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 111,
+    "protein": 3,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 4,
+  "day": 167,
+  "date": "2027-06-21",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 525,
+  "protein": 41,
+  "target": 555,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1850,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-414188",
+    "name": "Котлеты из телятины паровые, «Считаем калории», «Уже Готово», 2 шт в наборе, 150 г",
+    "role": "main",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 209,
+    "protein": 27,
+    "source": "buy"
+   },
+   {
+    "id": "av-412644",
+    "name": "Полба с овощами, «Уже Готово», 180 г",
+    "role": "side",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 114,
+    "protein": 8,
+    "source": "buy"
+   },
+   {
+    "id": "av-419443",
+    "name": "Салат с опятами и квашеной капустой, «Уже Готово», 180 г",
+    "role": "veg",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 201,
+    "protein": 6,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 2,
+  "day": 94,
+  "date": "2027-04-08",
+  "time": "20:41",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 1047,
+  "protein": 91,
+  "target": 960,
+  "context": {
+   "hour": 20,
+   "eatenTodayKcal": 709,
+   "kcalLeft": 1291,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-380922",
+    "name": "Салат с курицей и шампиньонами, «Уже Готово», 500 г",
+    "role": "salad",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 803,
+    "protein": 65,
+    "source": "buy"
+   },
+   {
+    "id": "av-546843",
+    "name": "Лосось (хвостовая часть) горячего копчения, «Азбука вкуса» (весовой, цена за 100 г)",
+    "role": "main",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 244,
+    "protein": 26,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 156,
+  "date": "2027-06-09",
+  "time": "22:17",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 760,
+  "protein": 60,
+  "target": 936,
+  "context": {
+   "hour": 22,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1950,
+   "fridgeProducts": 23,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 520,
+    "protein": 54,
+    "source": "fridge"
+   },
+   {
+    "id": "av-370787",
+    "name": "Капуста тушёная с черносливом, «Уже Готово», 300 г",
+    "role": "veg",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 240,
+    "protein": 6,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 61,
+  "date": "2027-03-06",
+  "time": "23:08",
+  "request": "whatToEat:hungry",
+  "meal": "dinner",
+  "kcal": 662,
+  "protein": 50,
+  "target": 390,
+  "context": {
+   "hour": 23,
+   "eatenTodayKcal": 1691,
+   "kcalLeft": 309,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-326083",
+    "name": "Китайские пельмени с уткой, «Уже Готово», 220 г",
+    "role": "meal",
+    "grams": 220,
+    "pkg": 220,
+    "kcal": 506,
+    "protein": 31,
+    "source": "fridge"
+   },
+   {
+    "id": "av-1002150",
+    "name": "Йогурт греческий 2%, NEO, 230 г",
+    "role": "dairy",
+    "grams": 230,
+    "pkg": 230,
+    "kcal": 156,
+    "protein": 18,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "греческий йогурт к пельменям"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 2,
+  "day": 177,
+  "date": "2027-06-30",
+  "time": "21:32",
+  "request": "whatToEat:surprise",
+  "meal": "dinner",
+  "kcal": 716,
+  "protein": 50,
+  "target": 672,
+  "context": {
+   "hour": 21,
+   "eatenTodayKcal": 1005,
+   "kcalLeft": 896,
+   "fridgeProducts": 19,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-546843",
+    "name": "Лосось (хвостовая часть) горячего копчения, «Азбука вкуса» (весовой, цена за 100 г)",
+    "role": "main",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 244,
+    "protein": 26,
+    "source": "fridge"
+   },
+   {
+    "id": "av-412644",
+    "name": "Полба с овощами, «Уже Готово», 180 г",
+    "role": "side",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 114,
+    "protein": 8,
+    "source": "buy"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 357,
+    "protein": 16,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 104,
+  "date": "2027-04-19",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "lunch",
+  "kcal": 838,
+  "protein": 66,
+  "target": 700,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2000,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-506064",
+    "name": "Котлеты из телятины на пару, «Азбука Life», 160 г",
+    "role": "main",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 177,
+    "protein": 29,
+    "source": "buy"
+   },
+   {
+    "id": "av-238051",
+    "name": "Перловка с белыми грибами, «Уже Готово», 250 г",
+    "role": "side",
+    "grams": 250,
+    "pkg": 250,
+    "kcal": 586,
+    "protein": 33,
+    "source": "buy"
+   },
+   {
+    "id": "av-273501",
+    "name": "Овощи на пару натуральные от бренд-шефа АВ, 500 г",
+    "role": "veg",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 76,
+    "protein": 4,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 45,
+  "date": "2027-02-18",
+  "time": "14:31",
+  "request": "venue:vkusnoitochka",
+  "meal": "lunch",
+  "kcal": 679,
+  "protein": 44,
+  "target": 957,
+  "context": {
+   "hour": 14,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 16,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "vit-055",
+    "name": "Салат Цезарь",
+    "role": "salad",
+    "grams": 156,
+    "pkg": 156,
+    "kcal": 189,
+    "protein": 14,
+    "source": "venue"
+   },
+   {
+    "id": "vit-042",
+    "name": "Куриные крылышки, 7 шт.",
+    "role": "main",
+    "grams": 175,
+    "pkg": 175,
+    "kcal": 490,
+    "protein": 30,
+    "source": "venue"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 138,
+  "date": "2027-05-22",
+  "time": "15:54",
+  "request": "whatToEat:fridge",
+  "meal": "lunch",
+  "kcal": 1048,
+  "protein": 109,
+  "target": 887,
+  "context": {
+   "hour": 15,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 20,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-287914",
+    "name": "Горбуша балык холодного копчения, «Экстра Фиш», 500 г",
+    "role": "main",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 870,
+    "protein": 105,
+    "source": "fridge"
+   },
+   {
+    "id": "av-573534",
+    "name": "Батат запечённый, «Азбука Life», 180 г",
+    "role": "side",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 178,
+    "protein": 4,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "балык 500 г"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 4,
+  "day": 118,
+  "date": "2027-05-02",
+  "time": "15:07",
+  "request": "whatToEat:hungry",
+  "meal": "lunch",
+  "kcal": 1475,
+  "protein": 96,
+  "target": 910,
+  "context": {
+   "hour": 15,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1950,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-561569",
+    "name": "Лакедра (желтохвост), запечённая в соусе терияки, от бренд-шефа АВ, 500 г",
+    "role": "main",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 1228,
+    "protein": 79,
+    "source": "buy"
+   },
+   {
+    "id": "av-279295",
+    "name": "Чечевица с овощами, «Уже Готово», 400 г",
+    "role": "side",
+    "grams": 200,
+    "pkg": 400,
+    "kcal": 188,
+    "protein": 11,
+    "source": "buy"
+   },
+   {
+    "id": "av-455522",
+    "name": "Овощи бланшированные с креветками от бренд-шефа АВ, 100 г",
+    "role": "veg",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 59,
+    "protein": 7,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 26,
+  "date": "2027-01-30",
+  "time": "14:39",
+  "request": "whatToEat:lunch",
+  "meal": "lunch",
+  "kcal": 971,
+  "protein": 83,
+  "target": 957,
+  "context": {
+   "hour": 14,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 14,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-380922",
+    "name": "Салат с курицей и шампиньонами, «Уже Готово», 500 г",
+    "role": "salad",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 803,
+    "protein": 65,
+    "source": "buy"
+   },
+   {
+    "id": "av-577671",
+    "name": "Корюшка запечённая в соусе песто от бренд-шефа АВ, 100 г",
+    "role": "main",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 168,
+    "protein": 18,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "салат 500 г"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 47,
+  "date": "2027-02-20",
+  "time": "15:27",
+  "request": "whatToEat:surprise",
+  "meal": "lunch",
+  "kcal": 792,
+  "protein": 69,
+  "target": 677,
+  "context": {
+   "hour": 15,
+   "eatenTodayKcal": 600,
+   "kcalLeft": 1450,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-287914",
+    "name": "Горбуша балык холодного копчения, «Экстра Фиш», 500 г",
+    "role": "main",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 435,
+    "protein": 53,
+    "source": "buy"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 357,
+    "protein": 16,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "балык 250 г на обед"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 2,
+  "day": 135,
+  "date": "2027-05-19",
+  "time": "16:12",
+  "request": "whatToEat:fridge",
+  "meal": "snack",
+  "kcal": 212,
+  "protein": 20,
+  "target": 304,
+  "context": {
+   "hour": 16,
+   "eatenTodayKcal": 479,
+   "kcalLeft": 1421,
+   "fridgeProducts": 18,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-1002150",
+    "name": "Йогурт греческий 2%, NEO, 230 г",
+    "role": "dairy",
+    "grams": 230,
+    "pkg": 230,
+    "kcal": 156,
+    "protein": 18,
+    "source": "fridge"
+   },
+   {
+    "id": "av-230700",
+    "name": "Голубика, «Просто Азбука», 300 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 300,
+    "kcal": 56,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 118,
+  "date": "2027-05-02",
+  "time": "17:54",
+  "request": "whatToEat:snack",
+  "meal": "snack",
+  "kcal": 371,
+  "protein": 37,
+  "target": 312,
+  "context": {
+   "hour": 17,
+   "eatenTodayKcal": 474,
+   "kcalLeft": 1476,
+   "fridgeProducts": 17,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-1012710",
+    "name": "Творог безлактозный Comfort 5%, Parmalat, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 286,
+    "protein": 36,
+    "source": "buy"
+   },
+   {
+    "id": "gen-apple",
+    "name": "Яблоко, 1 шт. (около 180 г)",
+    "role": "fruit",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 85,
+    "protein": 1,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 121,
+  "date": "2027-05-05",
+  "time": "16:26",
+  "request": "whatToEat:surprise",
+  "meal": "snack",
+  "kcal": 360,
+  "protein": 33,
+  "target": 320,
+  "context": {
+   "hour": 16,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2000,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-1013285",
+    "name": "Творог рассыпчатый 5%, «Бари Луйс», 200 г",
+    "role": "dairy",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 242,
+    "protein": 32,
+    "source": "buy"
+   },
+   {
+    "id": "av-093541",
+    "name": "Груши «Конференс», 500 г",
+    "role": "fruit",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 118,
+    "protein": 1,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 76,
+  "date": "2027-03-22",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 429,
+  "protein": 43,
+  "target": 500,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2000,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-555719",
+    "name": "Омлет с индейкой и соусом песто, «МК», 185 г",
+    "role": "breakfast",
+    "grams": 185,
+    "pkg": 185,
+    "kcal": 370,
+    "protein": 36,
+    "source": "buy"
+   },
+   {
+    "id": "av-455522",
+    "name": "Овощи бланшированные с креветками от бренд-шефа АВ, 100 г",
+    "role": "veg",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 59,
+    "protein": 7,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 2,
+  "day": 60,
+  "date": "2027-03-05",
+  "time": "10:56",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 598,
+  "protein": 50,
+  "target": 500,
+  "context": {
+   "hour": 10,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2000,
+   "fridgeProducts": 11,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-537185",
+    "name": "Творог «Деревенский» 5%, «Фермерская Лавка Дяди Лёни», 300 г",
+    "role": "dairy",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 363,
+    "protein": 48,
+    "source": "buy"
+   },
+   {
+    "id": "av-093541",
+    "name": "Груши «Конференс», 500 г",
+    "role": "fruit",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 235,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 1,
+  "note": "груши 500 г"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 34,
+  "date": "2027-02-08",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "dinner",
+  "kcal": 648,
+  "protein": 76,
+  "target": 615,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 13,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-565451",
+    "name": "Суп калья с треской, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 439,
+    "protein": 49,
+    "source": "buy"
+   },
+   {
+    "id": "av-414188",
+    "name": "Котлеты из телятины паровые, «Считаем калории», «Уже Готово», 2 шт в наборе, 150 г",
+    "role": "main",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 209,
+    "protein": 27,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 146,
+  "date": "2027-05-30",
+  "time": "23:29",
+  "request": "whatToEat:dinner",
+  "meal": "dinner",
+  "kcal": 791,
+  "protein": 85,
+  "target": 936,
+  "context": {
+   "hour": 23,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1950,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 520,
+    "protein": 54,
+    "source": "fridge"
+   },
+   {
+    "id": "av-255249",
+    "name": "Тефтели из говядины и телятины в бульоне, «Считаем калории», 230 г",
+    "role": "main",
+    "grams": 230,
+    "pkg": 230,
+    "kcal": 271,
+    "protein": 32,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 131,
+  "date": "2027-05-15",
+  "time": "23:16",
+  "request": "whatToEat:fridge",
+  "meal": "dinner",
+  "kcal": 688,
+  "protein": 71,
+  "target": 678,
+  "context": {
+   "hour": 23,
+   "eatenTodayKcal": 1046,
+   "kcalLeft": 904,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 520,
+    "protein": 54,
+    "source": "fridge"
+   },
+   {
+    "id": "av-577671",
+    "name": "Корюшка запечённая в соусе песто от бренд-шефа АВ, 100 г",
+    "role": "main",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 168,
+    "protein": 18,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 150,
+  "date": "2027-06-03",
+  "time": "21:21",
+  "request": "whatToEat:hungry",
+  "meal": "dinner",
+  "kcal": 1234,
+  "protein": 87,
+  "target": 936,
+  "context": {
+   "hour": 21,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1950,
+   "fridgeProducts": 22,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 520,
+    "protein": 54,
+    "source": "fridge"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 350,
+    "pkg": 350,
+    "kcal": 714,
+    "protein": 33,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 156,
+  "date": "2027-06-09",
+  "time": "22:21",
+  "request": "whatToEat:surprise",
+  "meal": "dinner",
+  "kcal": 837,
+  "protein": 51,
+  "target": 912,
+  "context": {
+   "hour": 22,
+   "eatenTodayKcal": 212,
+   "kcalLeft": 1688,
+   "fridgeProducts": 21,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-506064",
+    "name": "Котлеты из телятины на пару, «Азбука Life», 160 г",
+    "role": "main",
+    "grams": 160,
+    "pkg": 160,
+    "kcal": 177,
+    "protein": 29,
+    "source": "fridge"
+   },
+   {
+    "id": "av-410910",
+    "name": "Картофель с шампиньонами жареный, «Азбука вкуса», 200 г",
+    "role": "side",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 277,
+    "protein": 9,
+    "source": "fridge"
+   },
+   {
+    "id": "av-354806",
+    "name": "Салат по-гречески, «Уже готово», 300 г",
+    "role": "veg",
+    "grams": 300,
+    "pkg": 300,
+    "kcal": 383,
+    "protein": 13,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 4,
+  "day": 104,
+  "date": "2027-04-19",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "lunch",
+  "kcal": 754,
+  "protein": 55,
+  "target": 683,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1950,
+   "fridgeProducts": 11,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-414188",
+    "name": "Котлеты из телятины паровые, «Считаем калории», «Уже Готово», 2 шт в наборе, 150 г",
+    "role": "main",
+    "grams": 150,
+    "pkg": 150,
+    "kcal": 209,
+    "protein": 27,
+    "source": "buy"
+   },
+   {
+    "id": "av-279295",
+    "name": "Чечевица с овощами, «Уже Готово», 400 г",
+    "role": "side",
+    "grams": 200,
+    "pkg": 400,
+    "kcal": 188,
+    "protein": 11,
+    "source": "buy"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 357,
+    "protein": 16,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 161,
+  "date": "2027-06-14",
+  "time": "16:10",
+  "request": "venue:vkusnoitochka",
+  "meal": "lunch",
+  "kcal": 709,
+  "protein": 46,
+  "target": 887,
+  "context": {
+   "hour": 16,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 17,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "vit-055",
+    "name": "Салат Цезарь",
+    "role": "salad",
+    "grams": 156,
+    "pkg": 156,
+    "kcal": 189,
+    "protein": 14,
+    "source": "venue"
+   },
+   {
+    "id": "vit-052",
+    "name": "Стрипсы, 7 шт.",
+    "role": "main",
+    "grams": 231,
+    "pkg": 231,
+    "kcal": 520,
+    "protein": 32,
+    "source": "venue"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 131,
+  "date": "2027-05-15",
+  "time": "15:14",
+  "request": "whatToEat:fridge",
+  "meal": "lunch",
+  "kcal": 617,
+  "protein": 43,
+  "target": 710,
+  "context": {
+   "hour": 15,
+   "eatenTodayKcal": 429,
+   "kcalLeft": 1521,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 135,
+    "pkg": 270,
+    "kcal": 260,
+    "protein": 27,
+    "source": "fridge"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 357,
+    "protein": 16,
+    "source": "fridge"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 4,
+  "day": 44,
+  "date": "2027-02-17",
+  "time": "14:32",
+  "request": "whatToEat:hungry",
+  "meal": "lunch",
+  "kcal": 877,
+  "protein": 70,
+  "target": 682,
+  "context": {
+   "hour": 14,
+   "eatenTodayKcal": 539,
+   "kcalLeft": 1461,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 520,
+    "protein": 54,
+    "source": "fridge"
+   },
+   {
+    "id": "av-255327",
+    "name": "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г",
+    "role": "veg",
+    "grams": 175,
+    "pkg": 350,
+    "kcal": 357,
+    "protein": 16,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 3,
+  "day": 33,
+  "date": "2027-02-06",
+  "time": "14:29",
+  "request": "whatToEat:lunch",
+  "meal": "lunch",
+  "kcal": 929,
+  "protein": 112,
+  "target": 957,
+  "context": {
+   "hour": 14,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 18,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-287914",
+    "name": "Горбуша балык холодного копчения, «Экстра Фиш», 500 г",
+    "role": "main",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 870,
+    "protein": 105,
+    "source": "fridge"
+   },
+   {
+    "id": "av-455522",
+    "name": "Овощи бланшированные с креветками от бренд-шефа АВ, 100 г",
+    "role": "veg",
+    "grams": 100,
+    "pkg": 100,
+    "kcal": 59,
+    "protein": 7,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "балык 500 г"
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 170,
+  "date": "2027-06-23",
+  "time": "14:08",
+  "request": "whatToEat:surprise",
+  "meal": "lunch",
+  "kcal": 921,
+  "protein": 86,
+  "target": 887,
+  "context": {
+   "hour": 14,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 16,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-550314",
+    "name": "Волжская уха, «Уже Готово», 270 г",
+    "role": "soup",
+    "grams": 270,
+    "pkg": 270,
+    "kcal": 520,
+    "protein": 54,
+    "source": "fridge"
+   },
+   {
+    "id": "av-380922",
+    "name": "Салат с курицей и шампиньонами, «Уже Готово», 500 г",
+    "role": "salad",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 401,
+    "protein": 33,
+    "source": "buy"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 156,
+  "date": "2027-06-09",
+  "time": "16:13",
+  "request": "whatToEat:fridge",
+  "meal": "snack",
+  "kcal": 212,
+  "protein": 20,
+  "target": 304,
+  "context": {
+   "hour": 16,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1900,
+   "fridgeProducts": 21,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-1002150",
+    "name": "Йогурт греческий 2%, NEO, 230 г",
+    "role": "dairy",
+    "grams": 230,
+    "pkg": 230,
+    "kcal": 156,
+    "protein": 18,
+    "source": "fridge"
+   },
+   {
+    "id": "av-230700",
+    "name": "Голубика, «Просто Азбука», 300 г",
+    "role": "fruit",
+    "grams": 150,
+    "pkg": 300,
+    "kcal": 56,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 35,
+  "date": "2027-02-08",
+  "time": "17:55",
+  "request": "whatToEat:snack",
+  "meal": "snack",
+  "kcal": 284,
+  "protein": 19,
+  "target": 252,
+  "context": {
+   "hour": 17,
+   "eatenTodayKcal": 1041,
+   "kcalLeft": 1009,
+   "fridgeProducts": 12,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-537736",
+    "name": "Батончик протеиновый LAYERS 30% protein Соленая карамель и арахис (без сахара), CHIKALAB, 60 г",
+    "role": "snack",
+    "grams": 60,
+    "pkg": 60,
+    "kcal": 200,
+    "protein": 18,
+    "source": "fridge"
+   },
+   {
+    "id": "gen-apple",
+    "name": "Яблоко, 1 шт. (около 180 г)",
+    "role": "fruit",
+    "grams": 180,
+    "pkg": 180,
+    "kcal": 85,
+    "protein": 1,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 4,
+  "day": 30,
+  "date": "2027-02-03",
+  "time": "16:09",
+  "request": "whatToEat:surprise",
+  "meal": "snack",
+  "kcal": 358,
+  "protein": 33,
+  "target": 328,
+  "context": {
+   "hour": 16,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2050,
+   "fridgeProducts": 15,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-434872",
+    "name": "Творог 5%, «Молочная Культура», 200 г",
+    "role": "dairy",
+    "grams": 200,
+    "pkg": 200,
+    "kcal": 240,
+    "protein": 32,
+    "source": "buy"
+   },
+   {
+    "id": "av-093541",
+    "name": "Груши «Конференс», 500 г",
+    "role": "fruit",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 118,
+    "protein": 1,
+    "source": "fridge"
+   }
+  ],
+  "rating": 3,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 4,
+  "day": 104,
+  "date": "2027-04-19",
+  "time": "07:00",
+  "request": "plan",
+  "meal": "breakfast",
+  "kcal": 503,
+  "protein": 38,
+  "target": 488,
+  "context": {
+   "hour": 7,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 1950,
+   "fridgeProducts": 11,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-555719",
+    "name": "Омлет с индейкой и соусом песто, «МК», 185 г",
+    "role": "breakfast",
+    "grams": 185,
+    "pkg": 185,
+    "kcal": 370,
+    "protein": 36,
+    "source": "buy"
+   },
+   {
+    "id": "av-282609",
+    "name": "Мандарины, 500 г",
+    "role": "fruit",
+    "grams": 250,
+    "pkg": 500,
+    "kcal": 133,
+    "protein": 2,
+    "source": "buy"
+   }
+  ],
+  "rating": 2,
+  "note": ""
+ },
+ {
+  "persona": "P01-target",
+  "seed": 1,
+  "day": 75,
+  "date": "2027-03-20",
+  "time": "11:09",
+  "request": "whatToEat:breakfast",
+  "meal": "breakfast",
+  "kcal": 521,
+  "protein": 38,
+  "target": 500,
+  "context": {
+   "hour": 11,
+   "eatenTodayKcal": 0,
+   "kcalLeft": 2000,
+   "fridgeProducts": 20,
+   "allergies": [],
+   "diet": []
+  },
+  "items": [
+   {
+    "id": "av-1012710",
+    "name": "Творог безлактозный Comfort 5%, Parmalat, 260 г",
+    "role": "dairy",
+    "grams": 260,
+    "pkg": 260,
+    "kcal": 286,
+    "protein": 36,
+    "source": "buy"
+   },
+   {
+    "id": "av-093541",
+    "name": "Груши «Конференс», 500 г",
+    "role": "fruit",
+    "grams": 500,
+    "pkg": 500,
+    "kcal": 235,
+    "protein": 2,
+    "source": "fridge"
+   }
+  ],
+  "rating": 1,
+  "note": "груши 500 г"
+ }
+]
