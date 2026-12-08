@@ -40,7 +40,7 @@ describe('Временные и постоянные исключения', () =
   });
   it('«Сбросить обучение» не трогает любимое и «Не предлагать»', () => {
     const p = resetLearning({ scores: { a: 3 }, favorites: ['f'], disliked: ['x'], hotPreference: 0.4, shown: { a: { d: TODAY, n: 2 } }, notToday: { y: TODAY } });
-    expect(p).toEqual({ scores: {}, favorites: ['f'], disliked: ['x'], hotPreference: 0, shown: {}, notToday: {} });
+    expect(p).toEqual({ scores: {}, scoreAt: {}, favorites: ['f'], disliked: ['x'], hotPreference: 0, shown: {}, notToday: {} });
   });
 });
 

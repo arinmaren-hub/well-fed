@@ -1,19 +1,37 @@
 import type { Preferences } from './types';
-import { addDays } from './dates';
+import { addDays, daysBetween, todayISO } from './dates';
 
 export const emptyPrefs = (): Preferences => ({ scores: {}, favorites: [], disliked: [], hotPreference: 0 });
 
 const clamp = (n: number) => Math.max(-6, Math.min(10, n));
 
-export function bump(p: Preferences, ids: string[], delta: number): Preferences {
+/** Период полураспада оценки, дней: через месяц без подтверждений прежний выбор весит вдвое меньше. */
+export const PREF_HALF_LIFE_DAYS = 30;
+
+/** Оценка продукта на сегодня с учётом давности (без даты — как есть: старые данные до 1.16). */
+export function prefScore(p: Preferences, id: string, today: string): number {
+  const s = p.scores[id] ?? 0;
+  const at = p.scoreAt?.[id];
+  if (!s || !at) return s;
+  const age = Math.max(0, daysBetween(at, today));
+  return s * Math.pow(0.5, age / PREF_HALF_LIFE_DAYS);
+}
+
+export function bump(p: Preferences, ids: string[], delta: number, today = todayISO()): Preferences {
   const scores = { ...p.scores };
-  for (const id of ids) scores[id] = clamp((scores[id] ?? 0) + delta);
-  return { ...p, scores };
+  const scoreAt = { ...(p.scoreAt ?? {}) };
+  for (const id of ids) {
+    // Сначала «состарить» прежнюю оценку до сегодняшнего дня, потом добавить новое наблюдение
+    const cur = Math.round(prefScore(p, id, today) * 100) / 100;
+    scores[id] = clamp(cur + delta);
+    scoreAt[id] = today;
+  }
+  return { ...p, scores, scoreAt };
 }
 
 /** Выбор варианта или съеденное: +1; повторные отказы: −1. Явное «не люблю» — исключение. */
-export const chosen = (p: Preferences, ids: string[]) => bump(p, ids, 1);
-export const rejected = (p: Preferences, ids: string[]) => bump(p, ids, -0.5);
+export const chosen = (p: Preferences, ids: string[], today?: string) => bump(p, ids, 1, today);
+export const rejected = (p: Preferences, ids: string[], today?: string) => bump(p, ids, -0.5, today);
 
 export function toggleFavorite(p: Preferences, id: string): Preferences {
   return { ...p, favorites: p.favorites.includes(id) ? p.favorites.filter((x) => x !== id) : [...p.favorites, id] };
@@ -54,5 +72,5 @@ export const isNotToday = (p: Preferences, id: string, today: string) => p.notTo
 
 /** Сбросить обучение (оценки, показанное, тёплое/холодное), но не любимое и не постоянные исключения. */
 export function resetLearning(p: Preferences): Preferences {
-  return { ...p, scores: {}, shown: {}, hotPreference: 0, notToday: {} };
+  return { ...p, scores: {}, scoreAt: {}, shown: {}, hotPreference: 0, notToday: {} };
 }

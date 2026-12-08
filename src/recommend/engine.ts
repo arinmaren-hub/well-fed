@@ -1,5 +1,5 @@
 import { comboHabits, comboKey } from './habits';
-import { flavorOf, learnedPortions, mealCompatible, servingOptions } from './courses';
+import { coherencePenalty, flavorOf, learnedPortions, mealCompatibility, servingOptions, venueOversized } from './courses';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
 // Локальный алгоритм рекомендаций Well Fed.
 // Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
@@ -9,6 +9,7 @@ import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent 
 import { allergyVerdict, productAllergens } from '../domain/allergens';
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
 import { daysBetween } from '../domain/dates';
+import { prefScore } from '../domain/prefs';
 import { displayName, nutrientsFor, plausibleNutrition, round, sumNutrients } from '../domain/nutrition';
 import type { ComboItem, DiaryEntry, FridgeItem, MealType, Preferences, Product, Profile, Role } from '../domain/types';
 
@@ -75,12 +76,12 @@ function textHits(p: Product, words: string[]): boolean {
 }
 
 /** Мясо и птица (без рыбы). Имена сравниваются после замены «ё» на «е». */
-const MEAT = /копчен|ветчин|колбас|куриц|курин|кур[иыа]\b|цыпл|индейк|говяд|телят|свин|бекон|карбонад|мяс|утк[аиуой]|утин|гус[ья]|перепел|кролик|баран|ягн|оленин|печень(?! трески)|язык|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|сардел|пельмен|плов|болоньез|прошутто|хамон|салями|пепперони|чоризо|бастурм|буженин|грудинк|окорок|чихиртм|фрикадел|тефтел|гуляш|шашлык|люля|шаверм|шаурм|наггетс|стрипс|чикен|бургер|паштет|холодец|сало\b|фо |карбонара|чили кон карне/i;
+const MEAT = /копчен|ветчин|колбас|куриц|курин|кур[иыа](?![а-яё])|цыпл|индейк|говяд|телят|свин|бекон|карбонад|мяс|утк[аиуой]|утин|гус[ья]|перепел|кролик|баран|ягн|оленин|печень(?! трески)|язык|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|сардел|пельмен|плов|болоньез|прошутто|хамон|салями|пепперони|чоризо|бастурм|буженин|грудинк|окорок|чихиртм|фрикадел|тефтел|гуляш|шашлык|люля|шаверм|шаурм|наггетс|стрипс|чикен|бургер|паштет|холодец|сало(?![а-яё])|фо |карбонара|чили кон карне/i;
 /** Рыба и морепродукты. */
-const FISH = /уха|эсколар|горбуш|минта|дорад|сибас|суши|ролл|рыб|тун[ец]|тунц|лосос|семг|форел|треск|судак|сельд(?!ере)|скумбри|анчоус|сардин|шпрот|кильк|палтус|угор|унаги|кижуч|нерк|балык|(?<!кабачковая |баклажанная |овощная )икр(?!а (кабачк|баклажан|овощ))|кревет|краб|раков|лангуст|кальмар|мидии|осьмин|гребеш|морепродукт|фиш\b/i;
+const FISH = /уха|эсколар|горбуш|минта|дорад|сибас|суши|ролл|рыб|тун[ец]|тунц|лосос|семг|форел|треск|судак|сельд(?!ере)|скумбри|анчоус|сардин|шпрот|кильк|палтус|угор|унаги|кижуч|нерк|балык|(?<!кабачковая |баклажанная |овощная )икр(?!а (кабачк|баклажан|овощ))|кревет|краб|раков|лангуст|кальмар|мидии|осьмин|гребеш|морепродукт|фиш(?![а-яё])/i;
 const dietText = (p: Product) => p.name.toLowerCase().replace(/ё/g, 'е');
 const DIET_RULES: Record<string, RegExp> = {
-  'без свинины': /свин|бекон|пастрами|карбонад|корейк|рульк|пепперони|прошутто|хамон|салями|чоризо|сало\b|грудинк|буженин|(ветчин|колбас|сосиск|сардел)(?![а-я ]*(из |с )?(индейк|куриц|курин|говяд|говяж|телят))/i,
+  'без свинины': /свин|бекон|пастрами|карбонад|корейк|рульк|пепперони|прошутто|хамон|салями|чоризо|сало(?![а-яё])|грудинк|буженин|(ветчин|колбас|сосиск|сардел)(?![а-я ]*(из |с )?(индейк|куриц|курин|говяд|говяж|телят))/i,
   'без алкоголя': /вино|пиво|коктейл/i,
 };
 
@@ -252,8 +253,10 @@ export interface ScoreInput {
   venueMode?: boolean;
   /** Привычные сочетания (ключи наборов продуктов) */
   usualCombos?: Set<string>;
-  /** Набор изменён пользователем вручную (убрал продукт) */
+  /** Набор изменён пользователем вручную (убрал продукт): всё оставшееся — его выбор */
   userEdited?: boolean;
+  /** Продукты, выбранные человеком («А с чем сочетать?», замена одного продукта): правила касаются только добавленного */
+  fixed?: Set<string>;
   /** Выученные порции: медиана съеденного по продукту */
   learned?: Map<string, number>;
 }
@@ -269,9 +272,9 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   if (products.some((p) => !p)) return null;
   if (!compatible(products)) return null;
   if (products.some(isSweetDish) && products.some((p) => SAVORY_ROLES.includes(p.role))) return null;
-  // Аудит 02: кулинарная совместимость (сладкое/солёное, основное + гарнир, без йогурта и фруктов к основному)
-  // Правку пользователя («убрать» продукт) не отменяем: совместимость проверяется только в подборе
-  if (!input.userEdited && !mealCompatible(products, input.meal)) return null;
+  // Кулинарная совместимость с учётом контекста: выбранное человеком не запрещается, правила — для того, что добавляет подбор
+  const fixed = input.userEdited ? new Set(products.map((p) => p.id)) : input.fixed;
+  if (!mealCompatibility(products, input.meal, { fixed, venue: input.venueMode }).ok) return null;
   // Завтрак с овощами — только солёный (фриттата, омлет, сосиски) и только лёгкие овощи, без винегретов
   if (input.meal === 'breakfast' && products.some((p) => p.role === 'veg')) {
     if (products.some((p) => p.role === 'veg' && !/помидор|черри|огур|овощ/i.test(p.name))) return null;
@@ -300,10 +303,15 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   const hasVeg = products.some((p) => p.role === 'veg' || p.category === 'Овощи' || p.category === 'Салаты');
   if (hasVeg && input.meal !== 'snack') { score += 3; reasons.push('Есть овощи: блюдо будет сытнее'); }
 
+  // Составные блюда: два гарнира, самостоятельное блюдо + ещё одно сложное, конкурирующие соусы — мягкий штраф.
+  // Он сильнее бонуса «есть дома»: запасы не должны перевешивать кулинарную связность.
+  const coh = coherencePenalty(products, { fixed, hungry: situation === 'hungry' });
+  score -= coh.penalty;
+
   // 7. Предпочтения
   let pref = 0;
   for (const p of products) {
-    pref += Math.max(-3, Math.min(4, ctx.prefs.scores[p.id] ?? 0));
+    pref += Math.max(-3, Math.min(4, prefScore(ctx.prefs, p.id, ctx.today)));
     if (ctx.prefs.favorites.includes(p.id)) pref += 3;
   }
   score += pref * 2.5;
@@ -321,6 +329,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     else if (age <= 4) score -= 4;
   }
   for (const p of products) score -= shownPenalty(ctx.prefs, p.id, ctx.today);
+  // Тот же набор целиком, что показывали вчера или сегодня, — отдельный штраф: по одному продукту повтор можно, весь вариант — нет
+  if (!fixed?.size && products.every((p) => { const r = ctx.prefs.shown?.[p.id]; return r && daysBetween(r.d, ctx.today) <= 1; })) score -= 10;
 
   // 9. Продукты дома
   const fromFridge: string[] = [];
@@ -421,6 +431,8 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
     if (opts.onlyStores && !opts.onlyStores.includes(p.store)) return false;
     if (opts.excludeProducts?.has(p.id)) return false;
     if (ctx.unavailable?.has(p.id)) return false; // «нет в магазине» на этот визит
+    // Порция заведения «на компанию» (наггетсы 18 шт., двойной картофель) — только по просьбе или при сильном голоде
+    if (venueOversized(p) && opts.situation !== 'hungry' && !opts.mustInclude?.includes(p.id)) return false;
     if (ctx.prefs.notToday?.[p.id] === ctx.today) return false; // «Сегодня не хочется»
     if (opts.fridgeOnly && !fridgeIds.has(p.id)) return false;
     if (!plausibleNutrition(p)) return false;
@@ -457,7 +469,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
   const recent = recentProductIds(ctx.diary, ctx.today, 5);
   const usualCombos = new Set(comboHabits(ctx.diary, ctx.today).map((h) => comboKey(h.keys)));
   const learned = learnedPortions(ctx.diary, ctx.today);
-  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos, learned };
+  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos, learned, fixed: opts.locked ? new Set(opts.locked.map((l) => l.productId)) : undefined };
 
   const out: Combo[] = [];
   const seen = new Set<string>();
@@ -502,7 +514,7 @@ function baseRank(p: Product, input: ScoreInput): number {
   // Белковая плотность важна, но не должна раз за разом выводить наверх одно и то же (творог, фриттата)
   let r = Math.min(12, (p.per100.protein ?? 0) / Math.max(30, p.per100.kcal ?? 100) * 100);
   r -= shownPenalty(input.ctx.prefs, p.id, input.ctx.today);
-  r += (input.ctx.prefs.scores[p.id] ?? 0) * 3;
+  r += prefScore(input.ctx.prefs, p.id, input.ctx.today) * 3;
   if (input.fridgeIds.has(p.id)) r += 30;
   if (input.recent.get(p.id) != null) r -= 10;
   r += pseudo(p.id, input.ctx.today.length + Number(input.ctx.today.slice(-2))) * 14; // ежедневная ротация

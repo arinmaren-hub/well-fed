@@ -4,7 +4,7 @@ import type { AppData, Availability, ComboItem, MealType, Product, Role } from '
 import { nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { dayBudget, mealBudget } from '../domain/day';
 import { recentProductIds } from '../domain/day';
-import { courseOf, mealCompatible, servingOptions } from './courses';
+import { compositionOf, courseOf, isFullMeal, servingOptions } from './courses';
 import { fridgeMap, generateCombos, productIndex, safety, scoreCombo, situationMeal, type Combo, type Ctx } from './engine';
 const isDrink = (p: Product) => p.role === 'drink';
 
@@ -110,7 +110,11 @@ export function selectionSufficient(ctx: Ctx, items: ComboItem[], meal: MealType
   if (!ps.length) return false;
   const kcal = sumNutrients(items.map((i) => nutrientsFor(idx.get(i.productId)!, i.grams))).kcal;
   const mb = mealBudget(ctx.profile, dayBudget(ctx.profile, ctx.diary, ctx.today, ctx.hour), meal);
-  return kcal >= mb.kcal * 0.8 && mealCompatible(ps, meal);
+  if (!isFullMeal(ps, meal)) return false;
+  if (kcal >= mb.kcal * 0.8) return true;
+  // Одно самостоятельное блюдо (белок с гарниром) — уже полноценный приём, даже если калорий меньше ориентира
+  const comps = ps.map(compositionOf);
+  return comps.some((c) => c.standalone && c.protein && c.starch) && kcal >= mb.kcal * 0.55;
 }
 
 /**
@@ -128,14 +132,14 @@ export function completeMeal(ctx: Ctx, locked: ComboItem[], opts: CompleteOption
     return true;
   });
   const ps = safe.map((i) => idx.get(i.productId)!);
-  const meal = opts.meal ?? (ps.some((p) => p.role === 'breakfast') ? 'breakfast' : situationMeal('surprise', ctx.hour));
+  const meal = opts.meal ?? (ps.some((p) => p.role === 'breakfast') ? 'breakfast' : ps.every((p) => ['dessert', 'treat', 'snack'].includes(p.role)) ? 'snack' : situationMeal('surprise', ctx.hour));
   const none = (note: string | null, sufficient = false): CompleteResult => ({ combos: [], sufficient, dropped, note });
   if (!safe.length) return none(dropped.length ? 'Выбранное не подходит под твои ограничения, поэтому сочетание не составляю.' : null);
   if (opts.intent === 'logging') return none(null, true);
   if (opts.intent === 'beverage' || ps.every((p) => isDrink(p))) return none('Это напиток: еду к нему сама не добавляю.', true);
   if (selectionSufficient(ctx, safe, meal)) return none('Этого достаточно для приёма пищи, добавлять ничего не нужно.', true);
   const mains = ps.filter((p) => courseOf(p) === 'main');
-  if (mains.length > 1) return none('Здесь несколько основных блюд: это на разные приёмы пищи. Удобнее разложить их в корзине через «Что из этого приготовить».');
+  if (mains.length > 1) return none('Здесь несколько основных блюд: это на разные приёмы пищи. Удобнее разложить их в корзине через «Собрать трапезу».');
 
   const roles = ps.map((p) => p.role);
   const templates = completionTemplates(roles, meal);
@@ -154,10 +158,11 @@ export function completeMeal(ctx: Ctx, locked: ComboItem[], opts: CompleteOption
 /** Кулинарные шаблоны, которые содержат выбранные роли и добавляют хотя бы одну позицию. */
 function completionTemplates(roles: Role[], meal: MealType): Role[][] {
   const base: Record<MealType, Role[][]> = {
-    breakfast: [['breakfast', 'fruit'], ['breakfast', 'veg'], ['dairy', 'fruit'], ['main', 'veg'], ['sandwich', 'veg']],
+    breakfast: [['breakfast', 'fruit'], ['breakfast', 'veg'], ['dairy', 'fruit'], ['main', 'veg'], ['sandwich', 'veg'], ['dessert', 'drink'], ['snack', 'drink']],
     lunch: [['main', 'side'], ['main', 'veg'], ['main', 'side', 'veg'], ['meal', 'veg'], ['soup', 'salad'], ['soup', 'veg'], ['soup', 'main'], ['salad', 'main'], ['sandwich', 'veg'], ['side', 'main'], ['veg', 'main']],
     dinner: [['main', 'side'], ['main', 'veg'], ['main', 'side', 'veg'], ['meal', 'veg'], ['soup', 'main'], ['soup', 'veg'], ['salad', 'main']],
-    snack: [['dairy', 'fruit'], ['snack', 'fruit']],
+    // Выпечка и пирожное по выбору человека: к ним — напиток (кофе, чай), а не ещё еда
+    snack: [['dairy', 'fruit'], ['snack', 'fruit'], ['dessert', 'drink'], ['snack', 'drink']],
   };
   const out: Role[][] = [];
   for (const t of base[meal]) {

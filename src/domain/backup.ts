@@ -90,6 +90,7 @@ export function parseBackup(text: string): { ok: true; data: AppData; skipped: s
     data.drinkConfigs = out;
   }
   if (data.prefs.notToday && !isObj(data.prefs.notToday)) data.prefs = { ...data.prefs, notToday: {} };
+  if (data.prefs.scoreAt && !isObj(data.prefs.scoreAt)) data.prefs = { ...data.prefs, scoreAt: {} };
   return { ok: true, data, skipped };
 }
 

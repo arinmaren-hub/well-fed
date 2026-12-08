@@ -37,6 +37,7 @@ const DEPTS: { name: string; icon: string; cats: string[] }[] = [
   { name: 'Супы', icon: 'bowl', cats: ['Супы'] },
   { name: 'Завтраки', icon: 'sparkle', cats: ['Завтраки', 'Сырники', 'Каши'] },
   { name: 'Сэндвичи и хлеб', icon: 'leaf', cats: ['Сэндвичи', 'Хлеб'] },
+  { name: 'Выпечка', icon: 'sparkle', cats: ['Выпечка'] },
   { name: 'Молочное и сыры', icon: 'drop', cats: ['Молочные продукты', 'Сыры', 'Протеиновые продукты'] },
   { name: 'Овощи и фрукты', icon: 'leaf', cats: ['Овощи', 'Фрукты и ягоды'] },
   { name: 'Орехи и семечки', icon: 'leaf', cats: ['Орехи'] },
@@ -296,16 +297,16 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
               <div key={s.id} className="card">
                 <b>{s.title}</b>
                 <p className="small muted" style={{ margin: '4px 0 10px' }}>{s.reason}</p>
-                <button className="btn small secondary" onClick={() => {
+                {s.kind !== 'info' && <button className="btn small secondary" onClick={() => {
                   if (s.add) for (const it of s.add) { const p = product(it.productId)!; setLines((ls) => [...ls, { key: uid(), productId: p.id, packs: 1, grams: it.grams }]); }
                   if (s.replace) setLines((ls) => ls.map((l) => (l.key === s.replace!.from ? { key: uid(), productId: s.replace!.to.productId, packs: l.packs, grams: s.replace!.to.grams } : l)));
                   if (s.setGrams) setLines((ls) => ls.map((l) => (l.key === s.setGrams!.key ? { ...l, grams: s.setGrams!.grams } : l)));
-                }}>{s.kind === 'replace' ? 'Заменить' : s.kind === 'portion' ? 'Взять половину' : 'Добавить'}</button>
+                }}>{s.kind === 'replace' ? 'Заменить' : s.kind === 'portion' ? 'Взять половину' : 'Добавить'}</button>}
               </div>
             ))}
             {lines.length > 1 && (
               <details onToggle={(e) => setCooking((e.target as HTMLDetailsElement).open)}>
-                <summary>Что из этого приготовить</summary>
+                <summary>Собрать трапезу</summary>
                 {cooking && <CartMeals lines={lines.map((l) => ({ productId: l.productId, grams: l.packs * product(l.productId)!.packageWeight }))}
                   onAdd={(items) => { setLines((ls) => [...ls, ...items.filter((it) => !ls.some((l) => l.productId === it.productId)).map((it) => ({ key: uid(), productId: it.productId, packs: 1, grams: it.grams }))]); toast('Добавила недостающее в корзину'); }} />}
               </details>

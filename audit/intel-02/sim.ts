@@ -641,7 +641,7 @@ export function simulate(persona: Persona, seed: number, R: Recorder, opts: { pe
         let chosen = best && accept(best) ? best : undefined;
         if (!chosen && res.variants.length && best) {
           // «А что ещё?» — как в приложении: отказ от показанного (rejected), исключение его ключа, seed + 1
-          st.d = { ...st.d, prefs: rejected(st.d.prefs, best.items.map((i) => i.productId)) };
+          st.d = { ...st.d, prefs: rejected(st.d.prefs, best.items.map((i) => i.productId), date) };
           const again = whatToEat(day, mdate, min, situation, intent, explicit, { seed: 1, excludeKeys: new Set([best.key]) });
           if (again.best && best) {
             const overlap = again.best.items.filter((i) => best.items.some((j) => j.productId === i.productId)).length / again.best.items.length;
