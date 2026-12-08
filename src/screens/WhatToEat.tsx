@@ -73,7 +73,7 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
     const c = ctx();
     const b = dayBudget(c.profile, c.diary, c.today, c.hour);
     const mb = mealBudget(c.profile, b, meal);
-    const re = scoreCombo(items, { ctx: c, meal, situation: situation!, kcalTarget: mb.kcal, proteinTarget: mb.protein, recent: recentProductIds(c.diary, c.today, 5), fridgeIds: fridgeMap(c.fridge, c.today) });
+    const re = scoreCombo(items, { ctx: c, meal, situation: situation!, kcalTarget: mb.kcal, proteinTarget: mb.protein, recent: recentProductIds(c.diary, c.today, 5), fridgeIds: fridgeMap(c.fridge, c.today), userEdited: true });
     if (re) setOverrides((o) => ({ ...o, [idx]: { ...re, tier: v.tier } }));
   };
 

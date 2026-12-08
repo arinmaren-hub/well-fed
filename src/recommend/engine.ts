@@ -250,6 +250,8 @@ export interface ScoreInput {
   venueMode?: boolean;
   /** Привычные сочетания (ключи наборов продуктов) */
   usualCombos?: Set<string>;
+  /** Набор изменён пользователем вручную (убрал продукт) */
+  userEdited?: boolean;
   /** Выученные порции: медиана съеденного по продукту */
   learned?: Map<string, number>;
 }
@@ -266,7 +268,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   if (!compatible(products)) return null;
   if (products.some(isSweetDish) && products.some((p) => SAVORY_ROLES.includes(p.role))) return null;
   // Аудит 02: кулинарная совместимость (сладкое/солёное, основное + гарнир, без йогурта и фруктов к основному)
-  if (!mealCompatible(products, input.meal)) return null;
+  // Правку пользователя («убрать» продукт) не отменяем: совместимость проверяется только в подборе
+  if (!input.userEdited && !mealCompatible(products, input.meal)) return null;
   // Завтрак с овощами — только солёный (фриттата, омлет, сосиски) и только лёгкие овощи, без винегретов
   if (input.meal === 'breakfast' && products.some((p) => p.role === 'veg')) {
     if (products.some((p) => p.role === 'veg' && !/помидор|черри|огур|овощ/i.test(p.name))) return null;

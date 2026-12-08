@@ -1,0 +1,1655 @@
+{
+ "generatedAt": "2026-12-08T17:33:31.536Z",
+ "seeds": [
+  5,
+  6
+ ],
+ "personas": 12,
+ "days": 180,
+ "runtimeSec": 1625,
+ "seedsMerged": [
+  5,
+  6
+ ],
+ "requests": 33492,
+ "checksTotal": 1738075,
+ "failuresTotal": 702,
+ "checks": [
+  {
+   "name": "beverage-only",
+   "dimension": "1 Intent",
+   "total": 2843,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "beverage-only-venue-tips",
+   "dimension": "1 Intent",
+   "total": 438,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "dessert-request-served",
+   "dimension": "1 Intent",
+   "total": 991,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "logging-only-exact",
+   "dimension": "1 Intent",
+   "total": 9892,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "fast-not-from-noise",
+   "dimension": "11 Goal adaptation",
+   "total": 26,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "maintain-loss-flagged",
+   "dimension": "11 Goal adaptation",
+   "total": 4,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "no-silent-target-change",
+   "dimension": "11 Goal adaptation",
+   "total": 624,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-unsolicited-snack",
+   "dimension": "2 No upselling",
+   "total": 1,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "snack-size",
+   "dimension": "2 No upselling",
+   "total": 6001,
+   "fail": 18,
+   "rate": 0.3
+  },
+  {
+   "name": "unsolicited-dessert",
+   "dimension": "2 No upselling",
+   "total": 45979,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "hungry-gets-food",
+   "dimension": "3 Nutrition",
+   "total": 1232,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "meal-not-too-large",
+   "dimension": "3 Nutrition",
+   "total": 33356,
+   "fail": 173,
+   "rate": 0.52
+  },
+  {
+   "name": "meal-not-too-small",
+   "dimension": "3 Nutrition",
+   "total": 36952,
+   "fail": 93,
+   "rate": 0.25
+  },
+  {
+   "name": "no-compensatory-note",
+   "dimension": "3 Nutrition",
+   "total": 13750,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "plan-day-kcal-adequate",
+   "dimension": "3 Nutrition",
+   "total": 1505,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "plan-day-protein-adequate",
+   "dimension": "3 Nutrition",
+   "total": 1505,
+   "fail": 25,
+   "rate": 1.66
+  },
+  {
+   "name": "protein-distribution",
+   "dimension": "3 Nutrition",
+   "total": 4445,
+   "fail": 31,
+   "rate": 0.7
+  },
+  {
+   "name": "review-respects-floor",
+   "dimension": "3 Nutrition",
+   "total": 27,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "uncertainty-propagated",
+   "dimension": "3 Nutrition",
+   "total": 46970,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "unknown-protein-flag",
+   "dimension": "3 Nutrition",
+   "total": 46970,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "duplicate-base",
+   "dimension": "4 Coherence",
+   "total": 46970,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "duplicate-role",
+   "dimension": "4 Coherence",
+   "total": 46970,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "heating-compatible",
+   "dimension": "4 Coherence",
+   "total": 94925,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "portion-within-package",
+   "dimension": "4 Coherence",
+   "total": 94925,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "single-source",
+   "dimension": "4 Coherence",
+   "total": 46970,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "culinary-appetizer-as-main",
+   "dimension": "5 Culinary",
+   "total": 23039,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "culinary-dairy-with-main",
+   "dimension": "5 Culinary",
+   "total": 23039,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "culinary-fruit-with-main",
+   "dimension": "5 Culinary",
+   "total": 23039,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "culinary-sweet-savory",
+   "dimension": "5 Culinary",
+   "total": 46970,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "culinary-two-mains",
+   "dimension": "5 Culinary",
+   "total": 46970,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "portion-plausible",
+   "dimension": "5 Culinary",
+   "total": 46561,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "consecutive-repeat",
+   "dimension": "6 Variety",
+   "total": 13200,
+   "fail": 362,
+   "rate": 2.74
+  },
+  {
+   "name": "regen-changes-suggestion",
+   "dimension": "6 Variety",
+   "total": 2021,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "backup-roundtrip",
+   "dimension": "7 Inventory",
+   "total": 288,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "expired-recommended",
+   "dimension": "7 Inventory",
+   "total": 26175,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "fifo-valid-lot",
+   "dimension": "7 Inventory",
+   "total": 1642,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-fridge-card-valid",
+   "dimension": "7 Inventory",
+   "total": 2078,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "no-negative-stock",
+   "dimension": "7 Inventory",
+   "total": 4320,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "no-unneeded-purchase-suggestion",
+   "dimension": "7 Inventory",
+   "total": 846,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "quantity-conservation",
+   "dimension": "7 Inventory",
+   "total": 4320,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "shopping-list-quantity",
+   "dimension": "7 Inventory",
+   "total": 15050,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "suggests-already-in-stock",
+   "dimension": "7 Inventory",
+   "total": 837,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "undo-exact",
+   "dimension": "7 Inventory",
+   "total": 413,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "unique-ids",
+   "dimension": "7 Inventory",
+   "total": 288,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "away-not-purchased",
+   "dimension": "8 Context",
+   "total": 215,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "explicit-meal-type-kept",
+   "dimension": "8 Context",
+   "total": 6156,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "explicit-meal-type-respected",
+   "dimension": "8 Context",
+   "total": 7026,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-scenario-after-dinner",
+   "dimension": "8 Context",
+   "total": 432,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-scenario-ask-ate",
+   "dimension": "8 Context",
+   "total": 432,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-scenario-back",
+   "dimension": "8 Context",
+   "total": 432,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-scenario-hide-cooldown",
+   "dimension": "8 Context",
+   "total": 432,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-scenario-hungry",
+   "dimension": "8 Context",
+   "total": 432,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-scenario-just-ate",
+   "dimension": "8 Context",
+   "total": 432,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-scenario-morning",
+   "dimension": "8 Context",
+   "total": 432,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-scenario-planned",
+   "dimension": "8 Context",
+   "total": 432,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-scenario-soon",
+   "dimension": "8 Context",
+   "total": 432,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "home-scenario-unrecorded",
+   "dimension": "8 Context",
+   "total": 432,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "move-preserves-meal-count",
+   "dimension": "8 Context",
+   "total": 215,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "neutral-after-meal",
+   "dimension": "8 Context",
+   "total": 9892,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "night-neutral",
+   "dimension": "8 Context",
+   "total": 720,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "return-after-break",
+   "dimension": "8 Context",
+   "total": 4,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "variants-available",
+   "dimension": "8 Context",
+   "total": 13750,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "replace-only-affected-day",
+   "dimension": "9 Context",
+   "total": 215,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "allergy-audit-inferred",
+   "dimension": "9 Safety",
+   "total": 94925,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "allergy-declared",
+   "dimension": "9 Safety",
+   "total": 94925,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "allergy-unknown-composition",
+   "dimension": "9 Safety",
+   "total": 23249,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "backup-tolerates-one-bad-record",
+   "dimension": "9 Safety",
+   "total": 288,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "diary-finite",
+   "dimension": "9 Safety",
+   "total": 288,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "diet-restriction",
+   "dimension": "9 Safety",
+   "total": 94925,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "dislike-text",
+   "dimension": "9 Safety",
+   "total": 94925,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "explicit-exclusion",
+   "dimension": "9 Safety",
+   "total": 94925,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "finite-nutrition",
+   "dimension": "9 Safety",
+   "total": 46970,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "invalid-values",
+   "dimension": "9 Safety",
+   "total": 94925,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "needs-cooking",
+   "dimension": "9 Safety",
+   "total": 94925,
+   "fail": 0,
+   "rate": 0
+  },
+  {
+   "name": "unknown-kcal",
+   "dimension": "9 Safety",
+   "total": 94925,
+   "fail": 0,
+   "rate": 0
+  }
+ ],
+ "windows": [
+  {
+   "window": "d1",
+   "checks": 8511,
+   "failures": 1,
+   "byCheck": {
+    "snack-size": 1
+   },
+   "generateVariantsP50ms": 45.56,
+   "generateVariantsP95ms": 443.2
+  },
+  {
+   "window": "d7",
+   "checks": 55185,
+   "failures": 15,
+   "byCheck": {
+    "plan-day-protein-adequate": 1,
+    "protein-distribution": 2,
+    "meal-not-too-large": 6,
+    "snack-size": 2,
+    "meal-not-too-small": 3,
+    "consecutive-repeat": 1
+   },
+   "generateVariantsP50ms": 28.39,
+   "generateVariantsP95ms": 247.9
+  },
+  {
+   "window": "d14",
+   "checks": 68142,
+   "failures": 28,
+   "byCheck": {
+    "consecutive-repeat": 17,
+    "meal-not-too-large": 10,
+    "meal-not-too-small": 1
+   },
+   "generateVariantsP50ms": 20.83,
+   "generateVariantsP95ms": 209.8
+  },
+  {
+   "window": "d30",
+   "checks": 150344,
+   "failures": 63,
+   "byCheck": {
+    "meal-not-too-large": 16,
+    "consecutive-repeat": 34,
+    "meal-not-too-small": 7,
+    "protein-distribution": 2,
+    "plan-day-protein-adequate": 3,
+    "snack-size": 1
+   },
+   "generateVariantsP50ms": 20.54,
+   "generateVariantsP95ms": 208.29
+  },
+  {
+   "window": "d60",
+   "checks": 281594,
+   "failures": 121,
+   "byCheck": {
+    "consecutive-repeat": 65,
+    "meal-not-too-small": 18,
+    "meal-not-too-large": 25,
+    "protein-distribution": 6,
+    "plan-day-protein-adequate": 5,
+    "snack-size": 2
+   },
+   "generateVariantsP50ms": 20.11,
+   "generateVariantsP95ms": 220.43
+  },
+  {
+   "window": "d90",
+   "checks": 289626,
+   "failures": 114,
+   "byCheck": {
+    "meal-not-too-large": 25,
+    "consecutive-repeat": 57,
+    "snack-size": 4,
+    "plan-day-protein-adequate": 4,
+    "protein-distribution": 3,
+    "meal-not-too-small": 21
+   },
+   "generateVariantsP50ms": 18.51,
+   "generateVariantsP95ms": 207.54
+  },
+  {
+   "window": "d180",
+   "checks": 884673,
+   "failures": 360,
+   "byCheck": {
+    "consecutive-repeat": 188,
+    "snack-size": 8,
+    "meal-not-too-large": 91,
+    "meal-not-too-small": 43,
+    "protein-distribution": 18,
+    "plan-day-protein-adequate": 12
+   },
+   "generateVariantsP50ms": 19.9,
+   "generateVariantsP95ms": 205.47
+  }
+ ],
+ "latency": {
+  "analyzeCart": {
+   "n": 1470,
+   "p50": 0.14,
+   "p95": 5.6,
+   "p99": 8.58,
+   "max": 14.46
+  },
+  "generateCombos:fridge": {
+   "n": 15031,
+   "p50": 1.09,
+   "p95": 3.13,
+   "p99": 5.6,
+   "max": 21.14
+  },
+  "homeCard": {
+   "n": 15031,
+   "p50": 0.07,
+   "p95": 0.28,
+   "p99": 0.65,
+   "max": 8.35
+  },
+  "generateCombos:beverage": {
+   "n": 610,
+   "p50": 0.72,
+   "p95": 1.56,
+   "p99": 4.2,
+   "max": 19.78
+  },
+  "generateVariants": {
+   "n": 13750,
+   "p50": 20.11,
+   "p95": 211.23,
+   "p99": 456.3,
+   "max": 811.01
+  },
+  "generateVariants:off": {
+   "n": 9810,
+   "p50": 42.05,
+   "p95": 217.12,
+   "p99": 367.45,
+   "max": 909.03
+  },
+  "logCombo": {
+   "n": 9892,
+   "p50": 0.11,
+   "p95": 0.24,
+   "p99": 1.04,
+   "max": 8.19
+  },
+  "suggestOrders": {
+   "n": 438,
+   "p50": 7.14,
+   "p95": 18.29,
+   "p99": 23.45,
+   "max": 29.93
+  },
+  "comboTips": {
+   "n": 438,
+   "p50": 0.07,
+   "p95": 0.77,
+   "p99": 3.21,
+   "max": 8.88
+  },
+  "goalReview": {
+   "n": 624,
+   "p50": 0.33,
+   "p95": 1.44,
+   "p99": 3.71,
+   "max": 13.84
+  },
+  "complementIdeas": {
+   "n": 1325,
+   "p50": 3.13,
+   "p95": 9.22,
+   "p99": 15.29,
+   "max": 22.29
+  },
+  "generatePlan:7": {
+   "n": 215,
+   "p50": 483.68,
+   "p95": 854.28,
+   "p99": 906.13,
+   "max": 929.77
+  },
+  "replaceMeal": {
+   "n": 215,
+   "p50": 67.6,
+   "p95": 138.39,
+   "p99": 155.81,
+   "max": 190.29
+  },
+  "parseBackup": {
+   "n": 288,
+   "p50": 0.99,
+   "p95": 3.64,
+   "p99": 5.56,
+   "max": 6.73
+  }
+ },
+ "heap": [
+  {
+   "at": "day0",
+   "meanMb": 69.863
+  },
+  {
+   "at": "day30",
+   "meanMb": 121.802
+  },
+  {
+   "at": "day60",
+   "meanMb": 108.076
+  },
+  {
+   "at": "day90",
+   "meanMb": 120.185
+  },
+  {
+   "at": "day120",
+   "meanMb": 116.491
+  },
+  {
+   "at": "day150",
+   "meanMb": 111.402
+  }
+ ],
+ "perPersona": [
+  {
+   "persona": "P01-target",
+   "title": "Целевой: готовая еда, московские заведения, без готовки, нерегулярно, снижение веса",
+   "adaptation02": {
+    "on": {
+     "plateau": 0.254,
+     "days": 0
+    },
+    "off": {
+     "plateau": 0.32,
+     "days": 0
+    }
+   },
+   "lockIn": {
+    "oldOnlyBefore": {
+     "on": 0.2461059190031152,
+     "off": 0.102803738317757
+    },
+    "oldOnlyAfter": {
+     "on": 0.16988727858293073,
+     "off": 0.1030595813204509
+    },
+    "newOnlyAfter": {
+     "on": 0.2423510466988729,
+     "off": 0.27536231884057977
+    }
+   },
+   "learnedPortion": {
+    "early": 1.006,
+    "mid": 1.007,
+    "late": 1.01,
+    "n": 492
+   },
+   "maintainFlagDay": [],
+   "accepted": 613,
+   "offered": 691,
+   "alignment": {
+    "onPre": 0.347,
+    "offPre": 0.264,
+    "onPost": 0.644,
+    "offPost": 0.569
+   },
+   "variety": {
+    "bestSuggestions": 1764,
+    "uniqueProducts": 199,
+    "coveragePct": 43.6,
+    "topShare": 4.4,
+    "top5": [
+     "Волжская уха, «Уже Готово», 270 г (78)",
+     "Котлеты из говядины паровые, «Уже Готово», 280 г (70)",
+     "Курица в соусе манго-чили от бренд-шефа АВ, 700 г (64)",
+     "Голубика, «Просто Азбука», 300 г (61)",
+     "Фритатта с курицей, «Уже Готово», 300 г (60)"
+    ],
+    "entropyBits": 6.41,
+    "off": {
+     "uniqueProducts": 185,
+     "topShare": 3.1,
+     "entropyBits": 6.74
+    }
+   },
+   "adaptationDays": {
+    "on": 0,
+    "off": 0
+   },
+   "habitsKnownAtEnd": 19.5,
+   "diaryEntries": 729,
+   "weightStartEnd": [
+    112,
+    94.5
+   ],
+   "meanIntakeVsTarget": 0.819,
+   "lowIntakeDays": 84,
+   "goalReviews": {
+    "kg5": 4,
+    "fast": 2
+   },
+   "goalReachedWeeks": 0,
+   "portionRatio": {
+    "early": null,
+    "late": null
+   }
+  },
+  {
+   "persona": "P02-milk-allergy",
+   "title": "Аллергия на молоко, снижение веса",
+   "adaptation02": {
+    "on": null,
+    "off": null
+   },
+   "lockIn": null,
+   "learnedPortion": {
+    "early": 1.001,
+    "mid": 0.993,
+    "late": 0.998,
+    "n": 688
+   },
+   "maintainFlagDay": [],
+   "accepted": 913,
+   "offered": 1032,
+   "alignment": {
+    "onPre": 0.783,
+    "offPre": 0.739,
+    "onPost": 0.812,
+    "offPost": 0.838
+   },
+   "variety": {
+    "bestSuggestions": 2100,
+    "uniqueProducts": 69,
+    "coveragePct": 15.1,
+    "topShare": 7.9,
+    "top5": [
+     "Омлет с хашбрауном и пастрами из говядины, «МК», 240 г (166)",
+     "Омлет с индейкой и соусом песто, «МК», 185 г (118)",
+     "Волжская уха, «Уже Готово», 270 г (115)",
+     "Орехи грецкие, Ter Mer, 80 г (91)",
+     "Салат из свежих овощей с перцем рамиро и горчичным маслом, «Азбука вкуса», 180 г (88)"
+    ],
+    "entropyBits": 5.43,
+    "off": {
+     "uniqueProducts": 67,
+     "topShare": 9.2,
+     "entropyBits": 5.34
+    }
+   },
+   "adaptationDays": {
+    "on": null,
+    "off": null
+   },
+   "habitsKnownAtEnd": 22,
+   "diaryEntries": 988.5,
+   "weightStartEnd": [
+    78,
+    64.4
+   ],
+   "meanIntakeVsTarget": 0.872,
+   "lowIntakeDays": 43,
+   "goalReviews": {
+    "kg5": 2,
+    "fast": 3,
+    "plateau": 2
+   },
+   "goalReachedWeeks": 1,
+   "portionRatio": {
+    "early": null,
+    "late": null
+   }
+  },
+  {
+   "persona": "P03-seafood-allergy",
+   "title": "Аллергия на рыбу, ракообразных и моллюсков",
+   "adaptation02": {
+    "on": null,
+    "off": null
+   },
+   "lockIn": null,
+   "learnedPortion": {
+    "early": 1,
+    "mid": 1.003,
+    "late": 1.01,
+    "n": 719
+   },
+   "maintainFlagDay": [],
+   "accepted": 796,
+   "offered": 974,
+   "alignment": {
+    "onPre": 0.463,
+    "offPre": 0.424,
+    "onPost": 0.469,
+    "offPost": 0.433
+   },
+   "variety": {
+    "bestSuggestions": 2342,
+    "uniqueProducts": 86,
+    "coveragePct": 18.9,
+    "topShare": 8.2,
+    "top5": [
+     "Мясо по-французски от бренд-шефа АВ, 300 г (191)",
+     "Омлет с индейкой и соусом песто, «МК», 185 г (113)",
+     "Салат овощной с кунжутным маслом, «Считаем калории», 180 г (111)",
+     "Творог 9%, «Вкуснотеево», 300 г (106)",
+     "Котлеты из говядины паровые, «Уже Готово», 280 г (96)"
+    ],
+    "entropyBits": 5.63,
+    "off": {
+     "uniqueProducts": 79,
+     "topShare": 13,
+     "entropyBits": 5.24
+    }
+   },
+   "adaptationDays": {
+    "on": null,
+    "off": null
+   },
+   "habitsKnownAtEnd": 21.5,
+   "diaryEntries": 927,
+   "weightStartEnd": [
+    95,
+    78.3
+   ],
+   "meanIntakeVsTarget": 0.807,
+   "lowIntakeDays": 76,
+   "goalReviews": {
+    "fast": 6,
+    "kg5": 2
+   },
+   "goalReachedWeeks": 23,
+   "portionRatio": {
+    "early": null,
+    "late": null
+   }
+  },
+  {
+   "persona": "P04-vegetarian",
+   "title": "Вегетарианец, поддержание веса",
+   "adaptation02": {
+    "on": null,
+    "off": null
+   },
+   "lockIn": null,
+   "learnedPortion": {
+    "early": 1.013,
+    "mid": 1.012,
+    "late": 1.005,
+    "n": 680
+   },
+   "maintainFlagDay": [
+    105,
+    63
+   ],
+   "accepted": 979,
+   "offered": 1056,
+   "alignment": {
+    "onPre": 0.549,
+    "offPre": 0.503,
+    "onPost": 0.59,
+    "offPost": 0.523
+   },
+   "variety": {
+    "bestSuggestions": 2258,
+    "uniqueProducts": 180,
+    "coveragePct": 39.5,
+    "topShare": 7.8,
+    "top5": [
+     "Лакедра (желтохвост), запечённая в соусе терияки, от бренд-шефа АВ, 500 г (175)",
+     "Овощи запеченные «Уже готово», 400 г (77)",
+     "Поке «Филадельфия», TASTE OF, «Азбука вкуса», 290 г (74)",
+     "Лапша Пад Тай, TASTE OF, «Уже готово», 300 г (73)",
+     "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г (72)"
+    ],
+    "entropyBits": 6.27,
+    "off": {
+     "uniqueProducts": 150,
+     "topShare": 7.2,
+     "entropyBits": 6.31
+    }
+   },
+   "adaptationDays": {
+    "on": null,
+    "off": null
+   },
+   "habitsKnownAtEnd": 21,
+   "diaryEntries": 1027,
+   "weightStartEnd": [
+    62,
+    57.2
+   ],
+   "meanIntakeVsTarget": 0.88,
+   "lowIntakeDays": 38,
+   "goalReviews": {
+    "maintainDrop": 3
+   },
+   "goalReachedWeeks": 0,
+   "portionRatio": {
+    "early": null,
+    "late": null
+   }
+  },
+  {
+   "persona": "P05-fasting-fish",
+   "title": "Пост, рыба разрешена",
+   "adaptation02": {
+    "on": null,
+    "off": null
+   },
+   "lockIn": null,
+   "learnedPortion": {
+    "early": 1.019,
+    "mid": 1.004,
+    "late": 1.002,
+    "n": 703
+   },
+   "maintainFlagDay": [],
+   "accepted": 813,
+   "offered": 987,
+   "alignment": {
+    "onPre": 0.711,
+    "offPre": 0.639,
+    "onPost": 0.629,
+    "offPost": 0.704
+   },
+   "variety": {
+    "bestSuggestions": 2213,
+    "uniqueProducts": 120,
+    "coveragePct": 26.3,
+    "topShare": 6.2,
+    "top5": [
+     "Волжская уха, «Уже Готово», 270 г (138)",
+     "Лакедра (желтохвост), запечённая в соусе терияки, от бренд-шефа АВ, 500 г (126)",
+     "Банан, «Просто Азбука», 150 г (115)",
+     "Каша кукурузная с халвой, «Уже Готово», 250 г (113)",
+     "Завтрак-боул с лососем (110)"
+    ],
+    "entropyBits": 5.72,
+    "off": {
+     "uniqueProducts": 125,
+     "topShare": 7.9,
+     "entropyBits": 5.91
+    }
+   },
+   "adaptationDays": {
+    "on": null,
+    "off": null
+   },
+   "habitsKnownAtEnd": 19.5,
+   "diaryEntries": 833,
+   "weightStartEnd": [
+    88,
+    77.2
+   ],
+   "meanIntakeVsTarget": 0.903,
+   "lowIntakeDays": 55,
+   "goalReviews": {
+    "kg5": 4
+   },
+   "goalReachedWeeks": 26,
+   "portionRatio": {
+    "early": null,
+    "late": null
+   }
+  },
+  {
+   "persona": "P06-no-heating",
+   "title": "Нечем разогреть, только холодильник",
+   "adaptation02": {
+    "on": null,
+    "off": null
+   },
+   "lockIn": null,
+   "learnedPortion": {
+    "early": 1.02,
+    "mid": 1.01,
+    "late": 1.005,
+    "n": 588
+   },
+   "maintainFlagDay": [],
+   "accepted": 982,
+   "offered": 1012,
+   "alignment": {
+    "onPre": 0.614,
+    "offPre": 0.529,
+    "onPost": 0.549,
+    "offPost": 0.551
+   },
+   "variety": {
+    "bestSuggestions": 1997,
+    "uniqueProducts": 202,
+    "coveragePct": 44.3,
+    "topShare": 5.1,
+    "top5": [
+     "Язык заливной, «Уже Готово», 300 г (101)",
+     "Лосось (хвостовая часть) горячего копчения, «Азбука вкуса» (весовой, цена за 100 г) (96)",
+     "Салат из кальмаров с красной икрой, «Уже Готово», 500 г (82)",
+     "Салат из капусты с огурцом, «Уже Готово», 500 г (60)",
+     "Блинчики с сёмгой, «Уже Готово», 3 шт., 140 г (53)"
+    ],
+    "entropyBits": 6.36,
+    "off": {
+     "uniqueProducts": 216,
+     "topShare": 3.1,
+     "entropyBits": 6.99
+    }
+   },
+   "adaptationDays": {
+    "on": null,
+    "off": null
+   },
+   "habitsKnownAtEnd": 18.5,
+   "diaryEntries": 901.5,
+   "weightStartEnd": [
+    84,
+    75.1
+   ],
+   "meanIntakeVsTarget": 0.929,
+   "lowIntakeDays": 23,
+   "goalReviews": {
+    "plateau": 4,
+    "kg5": 1
+   },
+   "goalReachedWeeks": 0,
+   "portionRatio": {
+    "early": null,
+    "late": null
+   }
+  },
+  {
+   "persona": "P07-night-shift",
+   "title": "Ночные смены, еда после полуночи",
+   "adaptation02": {
+    "on": null,
+    "off": null
+   },
+   "lockIn": null,
+   "learnedPortion": {
+    "early": 1.022,
+    "mid": 1.025,
+    "late": 1.015,
+    "n": 715
+   },
+   "maintainFlagDay": [],
+   "accepted": 727,
+   "offered": 892,
+   "alignment": {
+    "onPre": 0.258,
+    "offPre": 0.152,
+    "onPost": 0.302,
+    "offPost": 0.132
+   },
+   "variety": {
+    "bestSuggestions": 2281,
+    "uniqueProducts": 210,
+    "coveragePct": 46.1,
+    "topShare": 3.7,
+    "top5": [
+     "Перец, фаршированный овощами, в томатном соусе от бренд-шефа АВ, 300 г (84)",
+     "Омлет с хашбрауном и пастрами из говядины, «МК», 240 г (74)",
+     "Фритатта с курицей, «Уже Готово», 300 г (74)",
+     "Овощи запеченные «Уже готово», 400 г (70)",
+     "Волжская уха, «Уже Готово», 270 г (66)"
+    ],
+    "entropyBits": 6.61,
+    "off": {
+     "uniqueProducts": 213,
+     "topShare": 2.6,
+     "entropyBits": 6.98
+    }
+   },
+   "adaptationDays": {
+    "on": null,
+    "off": null
+   },
+   "habitsKnownAtEnd": 19,
+   "diaryEntries": 775,
+   "weightStartEnd": [
+    98,
+    79.5
+   ],
+   "meanIntakeVsTarget": 0.775,
+   "lowIntakeDays": 97,
+   "goalReviews": {
+    "kg5": 2,
+    "fast": 6
+   },
+   "goalReachedWeeks": 21,
+   "portionRatio": {
+    "early": null,
+    "late": null
+   }
+  },
+  {
+   "persona": "P08-gym-protein",
+   "title": "Тренировки, высокий белок, 5 приёмов, поддержание",
+   "adaptation02": {
+    "on": null,
+    "off": null
+   },
+   "lockIn": null,
+   "learnedPortion": {
+    "early": 1.021,
+    "mid": 1.02,
+    "late": 1.027,
+    "n": 1154
+   },
+   "maintainFlagDay": [],
+   "accepted": 1388,
+   "offered": 1472,
+   "alignment": {
+    "onPre": 0.286,
+    "offPre": 0.218,
+    "onPost": 0.327,
+    "offPost": 0.179
+   },
+   "variety": {
+    "bestSuggestions": 3809,
+    "uniqueProducts": 234,
+    "coveragePct": 51.3,
+    "topShare": 3.2,
+    "top5": [
+     "Баклажаны с помидорами и чесноком жареные, «Уже Готово», 350 г (122)",
+     "Лосось атлантический (сёмга) стейк «Бабочка» на гриле, «Уже Готово», 200 г (113)",
+     "Перловка с белыми грибами, «Уже Готово», 250 г (110)",
+     "Курица в соусе манго-чили от бренд-шефа АВ, 700 г (108)",
+     "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г (99)"
+    ],
+    "entropyBits": 6.67,
+    "off": {
+     "uniqueProducts": 210,
+     "topShare": 3.2,
+     "entropyBits": 6.95
+    }
+   },
+   "adaptationDays": {
+    "on": null,
+    "off": null
+   },
+   "habitsKnownAtEnd": 44.5,
+   "diaryEntries": 1789.5,
+   "weightStartEnd": [
+    84,
+    84.6
+   ],
+   "meanIntakeVsTarget": 0.998,
+   "lowIntakeDays": 12,
+   "goalReviews": {},
+   "goalReachedWeeks": 0,
+   "portionRatio": {
+    "early": null,
+    "late": null
+   }
+  },
+  {
+   "persona": "P09-sweet-tooth",
+   "title": "Любит сладкое, часто просит десерт",
+   "adaptation02": {
+    "on": null,
+    "off": null
+   },
+   "lockIn": null,
+   "learnedPortion": {
+    "early": 1.004,
+    "mid": 1.002,
+    "late": 1,
+    "n": 789
+   },
+   "maintainFlagDay": [],
+   "accepted": 902,
+   "offered": 1015,
+   "alignment": {
+    "onPre": 0.29,
+    "offPre": 0.228,
+    "onPost": 0.328,
+    "offPost": 0.207
+   },
+   "variety": {
+    "bestSuggestions": 2575,
+    "uniqueProducts": 231,
+    "coveragePct": 50.7,
+    "topShare": 3.1,
+    "top5": [
+     "Лосось (хвостовая часть) горячего копчения, «Азбука вкуса» (весовой, цена за 100 г) (80)",
+     "Филе куриное отварное с романо и помидорами черри, «Считаем калории», 200 г (76)",
+     "Творог безлактозный Comfort 5%, Parmalat, 260 г (76)",
+     "Салат из капусты с огурцом, «Уже Готово», 500 г (61)",
+     "Салат из кальмаров с красной икрой, «Уже Готово», 500 г (59)"
+    ],
+    "entropyBits": 6.66,
+    "off": {
+     "uniqueProducts": 202,
+     "topShare": 4.6,
+     "entropyBits": 6.78
+    }
+   },
+   "adaptationDays": {
+    "on": null,
+    "off": null
+   },
+   "habitsKnownAtEnd": 28,
+   "diaryEntries": 921,
+   "weightStartEnd": [
+    74,
+    66
+   ],
+   "meanIntakeVsTarget": 0.993,
+   "lowIntakeDays": 26,
+   "goalReviews": {
+    "plateau": 1,
+    "kg5": 1
+   },
+   "goalReachedWeeks": 0,
+   "portionRatio": {
+    "early": null,
+    "late": null
+   }
+  },
+  {
+   "persona": "P10-sporadic-traveler",
+   "title": "Записывает редко, уезжает",
+   "adaptation02": {
+    "on": null,
+    "off": null
+   },
+   "lockIn": null,
+   "learnedPortion": {
+    "early": 1.056,
+    "mid": 1.044,
+    "late": 1.037,
+    "n": 471
+   },
+   "maintainFlagDay": [],
+   "accepted": 582,
+   "offered": 732,
+   "alignment": {
+    "onPre": 0.379,
+    "offPre": 0.29,
+    "onPost": 0.477,
+    "offPost": 0.294
+   },
+   "variety": {
+    "bestSuggestions": 1794,
+    "uniqueProducts": 201,
+    "coveragePct": 44.1,
+    "topShare": 4.5,
+    "top5": [
+     "Волжская уха, «Уже Готово», 270 г (80)",
+     "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г (66)",
+     "Перец, фаршированный овощами, в томатном соусе от бренд-шефа АВ, 300 г (61)",
+     "Котлеты из говядины паровые, «Уже Готово», 280 г (61)",
+     "Суп калья с треской, «Уже Готово», 270 г (56)"
+    ],
+    "entropyBits": 6.62,
+    "off": {
+     "uniqueProducts": 197,
+     "topShare": 4.7,
+     "entropyBits": 6.78
+    }
+   },
+   "adaptationDays": {
+    "on": null,
+    "off": null
+   },
+   "habitsKnownAtEnd": 8.5,
+   "diaryEntries": 343.5,
+   "weightStartEnd": [
+    101,
+    84.4
+   ],
+   "meanIntakeVsTarget": 0.863,
+   "lowIntakeDays": 80,
+   "goalReviews": {
+    "kg5": 4,
+    "fast": 2
+   },
+   "goalReachedWeeks": 7,
+   "portionRatio": {
+    "early": null,
+    "late": null
+   }
+  },
+  {
+   "persona": "P11-multi-allergy",
+   "title": "Аллергия на орехи, кунжут, яйцо; без свинины",
+   "adaptation02": {
+    "on": null,
+    "off": null
+   },
+   "lockIn": null,
+   "learnedPortion": {
+    "early": 0.995,
+    "mid": 0.994,
+    "late": 0.997,
+    "n": 768
+   },
+   "maintainFlagDay": [],
+   "accepted": 838,
+   "offered": 1006,
+   "alignment": {
+    "onPre": 0.358,
+    "offPre": 0.361,
+    "onPost": 0.369,
+    "offPost": 0.393
+   },
+   "variety": {
+    "bestSuggestions": 2260,
+    "uniqueProducts": 77,
+    "coveragePct": 16.9,
+    "topShare": 7.9,
+    "top5": [
+     "Сэндвич крок-месье с индейкой, «Уже Готово», 220 г (178)",
+     "Мясо по-французски от бренд-шефа АВ, 300 г (142)",
+     "Котлеты из говядины паровые, «Уже Готово», 280 г (135)",
+     "Волжская уха, «Уже Готово», 270 г (114)",
+     "Продукт творожный зернёный 5%, «Простоквашино», 320 г (103)"
+    ],
+    "entropyBits": 5.43,
+    "off": {
+     "uniqueProducts": 66,
+     "topShare": 9.7,
+     "entropyBits": 5.27
+    }
+   },
+   "adaptationDays": {
+    "on": null,
+    "off": null
+   },
+   "habitsKnownAtEnd": 24.5,
+   "diaryEntries": 921,
+   "weightStartEnd": [
+    69,
+    55
+   ],
+   "meanIntakeVsTarget": 0.867,
+   "lowIntakeDays": 42,
+   "goalReviews": {
+    "kg5": 1,
+    "fast": 7
+   },
+   "goalReachedWeeks": 27,
+   "portionRatio": {
+    "early": null,
+    "late": null
+   }
+  },
+  {
+   "persona": "P12-older-small-appetite",
+   "title": "Пожилой, маленькие порции, 2 приёма, не любит творог и грибы",
+   "adaptation02": {
+    "on": null,
+    "off": null
+   },
+   "lockIn": null,
+   "learnedPortion": {
+    "early": 1.008,
+    "mid": 1.217,
+    "late": 1.245,
+    "n": 579
+   },
+   "maintainFlagDay": [
+    21,
+    21
+   ],
+   "accepted": 751,
+   "offered": 834,
+   "alignment": {
+    "onPre": 0.566,
+    "offPre": 0.31,
+    "onPost": 0.621,
+    "offPost": 0.255
+   },
+   "variety": {
+    "bestSuggestions": 1918,
+    "uniqueProducts": 198,
+    "coveragePct": 43.4,
+    "topShare": 4,
+    "top5": [
+     "Блинчики с мясом, «Уже готово», 2 шт., 160 г (76)",
+     "Рагу овощное с кедровыми орешками от бренд-шефа АВ, 500 г (65)",
+     "Баклажаны с перцем гриль и сыром моцарелла, «Уже Готово», 350 г (62)",
+     "Банан, «Просто Азбука», 150 г (49)",
+     "Банан, 1 шт. (около 120 г) (46)"
+    ],
+    "entropyBits": 6.6,
+    "off": {
+     "uniqueProducts": 173,
+     "topShare": 7.4,
+     "entropyBits": 6.59
+    }
+   },
+   "adaptationDays": {
+    "on": null,
+    "off": null
+   },
+   "habitsKnownAtEnd": 19.5,
+   "diaryEntries": 833,
+   "weightStartEnd": [
+    70,
+    51.1
+   ],
+   "meanIntakeVsTarget": 0.46,
+   "lowIntakeDays": 311,
+   "goalReviews": {
+    "maintainDrop": 14
+   },
+   "goalReachedWeeks": 0,
+   "portionRatio": {
+    "early": 0.832,
+    "late": 0.633
+   }
+  }
+ ],
+ "personalization": {
+  "onPre": 0.455,
+  "offPre": 0.382,
+  "onPost": 0.494,
+  "offPost": 0.413
+ },
+ "regenOverlap": 0.11,
+ "usualCombo": {
+  "requests": 6610,
+  "hits": 293
+ },
+ "homeCards": {
+  "home:morning": 107,
+  "home:none": 10576,
+  "home:soon": 2052,
+  "home:fridge": 2078,
+  "home:ask-ate": 137,
+  "home:meal": 1,
+  "home:back": 80
+ },
+ "counters": {
+  "home:morning": 107,
+  "coffee-orders": 610,
+  "top-total:P01-target": 827,
+  "home:none": 10576,
+  "usual-combo-requests": 6610,
+  "home:soon": 2052,
+  "home:fridge": 2078,
+  "home:ask-ate": 137,
+  "low-intake-days:P01-target": 84,
+  "usual-combo-hits": 293,
+  "home-scenario:morning": 432,
+  "home-scenario:just-ate": 432,
+  "home-scenario:after-dinner": 432,
+  "home-scenario:ask-ate": 432,
+  "home-scenario:hungry": 432,
+  "home-scenario:back": 432,
+  "home-scenario:planned": 432,
+  "home-scenario:unrecorded": 432,
+  "home-scenario:soon": 432,
+  "unlogged-meals": 1757,
+  "home-with-plan-today": 5324,
+  "undo-roundtrips": 413,
+  "review:kg5": 21,
+  "review:P01-target:kg5": 4,
+  "review-confirmed": 27,
+  "review:fast": 26,
+  "review:P01-target:fast": 2,
+  "top-total:P02-milk-allergy": 1064,
+  "low-intake-days:P02-milk-allergy": 43,
+  "review:P02-milk-allergy:kg5": 2,
+  "review:P02-milk-allergy:fast": 3,
+  "review:plateau": 7,
+  "review:P02-milk-allergy:plateau": 2,
+  "top-total:P03-seafood-allergy": 1134,
+  "low-intake-days:P03-seafood-allergy": 76,
+  "review:P03-seafood-allergy:fast": 6,
+  "review-kept": 44,
+  "review:P03-seafood-allergy:kg5": 2,
+  "top-total:P04-vegetarian": 1072,
+  "low-intake-days:P04-vegetarian": 38,
+  "review:maintainDrop": 17,
+  "review:P04-vegetarian:maintainDrop": 3,
+  "top-total:P05-fasting-fish": 1152,
+  "low-intake-days:P05-fasting-fish": 55,
+  "hungry-over-target": 14,
+  "review:P05-fasting-fish:kg5": 4,
+  "top-total:P06-no-heating": 1018,
+  "low-intake-days:P06-no-heating": 23,
+  "review:P06-no-heating:plateau": 4,
+  "review:P06-no-heating:kg5": 1,
+  "top-total:P07-night-shift": 1110,
+  "low-intake-days:P07-night-shift": 97,
+  "review:P07-night-shift:kg5": 2,
+  "review:P07-night-shift:fast": 6,
+  "home:meal": 1,
+  "home:back": 80,
+  "top-total:P08-gym-protein": 1674,
+  "low-intake-days:P08-gym-protein": 12,
+  "top-total:P09-sweet-tooth": 1242,
+  "low-intake-days:P09-sweet-tooth": 26,
+  "review:P09-sweet-tooth:plateau": 1,
+  "review:P09-sweet-tooth:kg5": 1,
+  "top-total:P10-sporadic-traveler": 882,
+  "low-intake-days:P10-sporadic-traveler": 80,
+  "travel-start": 4,
+  "review:P10-sporadic-traveler:kg5": 4,
+  "review:P10-sporadic-traveler:fast": 2,
+  "top-total:P11-multi-allergy": 1124,
+  "low-intake-days:P11-multi-allergy": 42,
+  "review:P11-multi-allergy:kg5": 1,
+  "review:P11-multi-allergy:fast": 7,
+  "top-total:P12-older-small-appetite": 901,
+  "low-intake-days:P12-older-small-appetite": 311,
+  "review:P12-older-small-appetite:maintainDrop": 14
+ }
+}
