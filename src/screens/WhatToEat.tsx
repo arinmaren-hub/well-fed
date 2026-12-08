@@ -4,6 +4,7 @@ import { rejected } from '../domain/prefs';
 import { MEAL_LABEL } from '../domain/targets';
 import type { ComboItem } from '../domain/types';
 import { generateVariants, scoreCombo, situationMeal, SITUATIONS, type Situation, type Variant } from '../recommend/engine';
+import { isFasting } from '../recommend/engine';
 import { fridgeMap } from '../recommend/engine';
 import { recentProductIds, dayBudget, mealBudget } from '../domain/day';
 import { Icon } from '../ui/Icon';
@@ -66,6 +67,12 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
             return <VariantCard key={shown.key} combo={shown} tier={shown.tier} meal={meal} onAnother={() => another(v)} onChange={(items) => changeItems(idx, v, items)} />;
           })}
           {result.note && <p className="tip">{result.note}</p>}
+          {isFasting(data.profile!) && (
+            <p className="tiny muted" style={{ margin: 0 }}>
+              Пост: без мяса, молочного и яиц{data.profile!.diet.includes('пост, рыба можно') ? ', рыба можно' : ''}. Белка в пост меньше — это нормально, я не гонюсь за полной нормой.
+              Постный белок: хумус, фасоль, нут, чечевица, тофу, орехи{data.profile!.diet.includes('пост, рыба можно') ? ', рыба и морепродукты' : ''}.
+            </p>
+          )}
           {situation === 'fridge' && !result.variants.length && (
             <p className="tip">Дома пока не из чего собрать полноценный приём пищи. Попробуй «Я в магазине» — подскажу, что докупить.</p>
           )}

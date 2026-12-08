@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useStore } from '../app/store';
 import { THEME_LABEL } from '../app/theme';
 import { CATALOG_VERSION, STORES } from '../data/catalog';
-import { makeBackup, parseBackup } from '../domain/backup';
+import { downloadBackup, parseBackup } from '../domain/backup';
 import { emptyData } from '../domain/data';
 import { todayISO } from '../domain/dates';
 import { emptyPrefs, undislike } from '../domain/prefs';
@@ -40,12 +40,8 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const [requestOpen, setRequestOpen] = useState(false);
 
   const exportBackup = () => {
-    const blob = new Blob([JSON.stringify(makeBackup(data), null, 1)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `well-fed-backup-${todayISO()}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    downloadBackup(data, todayISO());
+    update((d) => ({ ...d, settings: { ...d.settings, lastBackupAt: todayISO() } }));
     toast('Резервная копия сохранена');
   };
 
@@ -123,7 +119,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
 
       <section className="card stack">
         <h3>Резервная копия</h3>
-        <p className="small muted" style={{ margin: 0 }}>Все данные хранятся только на этом устройстве. При очистке данных браузера, удалении приложения или потере телефона история может быть утрачена — сохраняй копию, например, раз в неделю.</p>
+        <p className="small muted" style={{ margin: 0 }}>Все данные хранятся только на этом устройстве.{data.settings.lastBackupAt ? ` Последняя копия: ${new Date(data.settings.lastBackupAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}.` : ' Копию ещё не сохраняли.'} При очистке данных браузера, удалении приложения или потере телефона история может быть утрачена — сохраняй копию, например, раз в неделю.</p>
         <div className="grid2">
           <button className="btn secondary" onClick={exportBackup}><Icon name="download" />Сохранить</button>
           <button className="btn ghost" onClick={() => fileRef.current?.click()}><Icon name="upload" />Восстановить</button>

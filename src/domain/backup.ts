@@ -42,3 +42,24 @@ export function parseBackup(text: string): { ok: true; data: AppData } | { ok: f
   if (errors.length) return { ok: false, errors: errors.slice(0, 8) };
   return { ok: true, data: migrate(d) };
 }
+
+/** Пора ли напомнить о резервной копии: раз в 10 дней с последней копии (или с начала пользования). */
+export function backupDue(d: AppData, today: string, every = 10): boolean {
+  const s = d.settings;
+  const starts = [s.lastBackupAt, s.backupSnoozedAt, s.startedAt, d.diary[0]?.date].filter(Boolean) as string[];
+  if (!starts.length) return false;
+  const ref = starts.sort().at(-1)!;
+  // если копию ни разу не делали — считаем от самой ранней даты пользования
+  const from = s.lastBackupAt || s.backupSnoozedAt ? ref : starts.sort()[0];
+  const days = (Date.parse(today) - Date.parse(from)) / 86400000;
+  return days >= every;
+}
+
+export function downloadBackup(d: AppData, today: string) {
+  const blob = new Blob([JSON.stringify(makeBackup(d), null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `well-fed-backup-${today}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}

@@ -109,6 +109,12 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 export interface Settings {
   theme: ThemeMode;
   onboarded: boolean;
+  /** Когда последний раз сохраняли резервную копию (YYYY-MM-DD) */
+  lastBackupAt?: string;
+  /** Когда нажали «Позже» на напоминании о копии */
+  backupSnoozedAt?: string;
+  /** Когда начали пользоваться приложением */
+  startedAt?: string;
 }
 
 export interface Nutrients {
@@ -141,6 +147,8 @@ export interface FridgeItem {
   remainingGrams: number;
   purchasedAt: string;
   expiresAt: string | null;
+  /** Срок поставлен приложением примерно, а не введён с упаковки */
+  expiresApprox?: boolean;
   opened: boolean;
 }
 

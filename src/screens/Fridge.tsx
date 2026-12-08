@@ -48,8 +48,8 @@ export function Fridge({ goShop }: { goShop: () => void }) {
                   </div>
                   <div className="row wrap" style={{ marginTop: 6, gap: 6 }}>
                     {st === 'unknown' && <span className="badge">срок не указан</span>}
-                    {st === 'ok' && <span className="badge">годен до {humanDate(f.expiresAt!, today)}</span>}
-                    {st === 'soon' && <span className="badge soon">съесть до {humanDate(f.expiresAt!, today)}</span>}
+                    {st === 'ok' && <span className="badge">{f.expiresApprox ? 'примерно до' : 'годен до'} {humanDate(f.expiresAt!, today)}</span>}
+                    {st === 'soon' && <span className="badge soon">съесть до {humanDate(f.expiresAt!, today)}{f.expiresApprox ? ' (примерно)' : ''}</span>}
                     {st === 'expired' && <span className="badge soon">срок истёк — не рекомендую</span>}
                     {p?.heating === 'none' ? <span className="badge">без разогрева</span> : <span className="badge">лучше тёплым</span>}
                   </div>
@@ -163,7 +163,7 @@ function ExpirySheet({ item, onClose }: { item: FridgeItem; onClose: () => void 
       <div className="stack">
         <p className="small muted" style={{ margin: 0 }}>Посмотри дату на упаковке. Если не знаешь — оставь пустым, я ничего не буду выдумывать.</p>
         <input autoComplete="off" className="input" type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Годен до" />
-        <button className="btn block" onClick={() => { update((d) => ({ ...d, fridge: d.fridge.map((f) => (f.id === item.id ? { ...f, expiresAt: date || null } : f)) })); onClose(); }}>Сохранить</button>
+        <button className="btn block" onClick={() => { update((d) => ({ ...d, fridge: d.fridge.map((f) => (f.id === item.id ? { ...f, expiresAt: date || null, expiresApprox: false } : f)) })); onClose(); }}>Сохранить</button>
       </div>
     </Sheet>
   );

@@ -1,5 +1,5 @@
 import { addDays, daysBetween } from './dates';
-import type { Profile, WeightEntry } from './types';
+import type { DiaryEntry, Profile, WeightEntry } from './types';
 
 export function sortedWeights(w: WeightEntry[]) {
   return [...w].sort((a, b) => a.date.localeCompare(b.date));
@@ -85,5 +85,32 @@ export function progressSummary(profile: Profile, w: WeightEntry[], today: strin
     month: changeOver(w, 30, today),
     total: avg7 != null ? avg7 - start : null,
     percent, pace, nextMilestone: next, reachedMilestones: reached, goalReached, notes,
+  };
+}
+
+export interface WeekSummary {
+  daysLogged: number;
+  avgKcal: number;
+  avgProtein: number;
+  daysOnPlan: number;
+  daysProteinOk: number;
+}
+
+/** Итоги последних 7 дней (не считая сегодняшнего, он ещё не закончился). Учитываются только дни с записями. */
+export function weekSummary(profile: Profile, diary: DiaryEntry[], today: string): WeekSummary {
+  const days: { kcal: number; protein: number }[] = [];
+  for (let i = 1; i <= 7; i++) {
+    const d = addDays(today, -i);
+    const es = diary.filter((e) => e.date === d && e.source !== 'skip');
+    if (!es.length) continue;
+    days.push({ kcal: es.reduce((s, e) => s + e.nutrients.kcal, 0), protein: es.reduce((s, e) => s + e.nutrients.protein, 0) });
+  }
+  const n = days.length || 1;
+  return {
+    daysLogged: days.length,
+    avgKcal: days.reduce((s, d) => s + d.kcal, 0) / n,
+    avgProtein: days.reduce((s, d) => s + d.protein, 0) / n,
+    daysOnPlan: days.filter((d) => d.kcal <= profile.calorieTarget * 1.1).length,
+    daysProteinOk: days.filter((d) => d.protein >= profile.proteinMin * 0.9).length,
   };
 }

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useStore } from '../app/store';
 import { humanDate, todayISO, uid } from '../domain/dates';
-import { movingAverage, progressSummary, sortedWeights } from '../domain/progress';
+import { movingAverage, progressSummary, sortedWeights, weekSummary } from '../domain/progress';
 import { suggestTargets } from '../domain/targets';
 import type { WeightEntry } from '../domain/types';
 import { Bar } from '../ui/common';
@@ -100,6 +100,22 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
         </div>
         <p className="small muted" style={{ marginBottom: 0 }}>Темп: {sum.pace == null ? 'нужно 2+ недели и 4+ взвешивания' : `${fmt(sum.pace)} в неделю (оценка по последним 4 неделям)`}.</p>
       </section>
+
+      {(() => {
+        const w = weekSummary(profile, data.diary, todayISO());
+        if (w.daysLogged < 2) return <section className="card"><h3>Итоги недели</h3><p className="small muted" style={{ margin: 0 }}>Появятся, когда наберётся хотя бы 2 дня с записями.</p></section>;
+        return (
+          <section className="card">
+            <h3>Итоги недели</h3>
+            <div className="grid2" style={{ marginTop: 8 }}>
+              <div className="stat"><b style={{ fontSize: 20 }}>{Math.round(w.avgKcal)}</b><span>ккал в среднем за день (план {profile.calorieTarget})</span></div>
+              <div className="stat"><b style={{ fontSize: 20 }}>{Math.round(w.avgProtein)} г</b><span>белка в среднем (цель от {profile.proteinMin} г)</span></div>
+            </div>
+            <p className="small" style={{ margin: '10px 0 0' }}>В план по калориям уложились {w.daysOnPlan} из {w.daysLogged} дн., белка хватило в {w.daysProteinOk} из {w.daysLogged} дн.</p>
+            <p className="tiny muted" style={{ margin: '4px 0 0' }}>Считаются последние 7 дней без сегодняшнего и только дни с записями. Один неудачный день на картину почти не влияет — важнее среднее.</p>
+          </section>
+        );
+      })()}
 
       <section className="card"><WeightChart weights={data.weights} goal={profile.goalWeight} />
         <p className="tiny muted" style={{ margin: '4px 0 0' }}>Точки — взвешивания, линия — скользящее среднее за 7 дней.</p>

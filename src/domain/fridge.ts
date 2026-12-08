@@ -1,4 +1,4 @@
-import { daysBetween, nowTime, uid } from './dates';
+import { addDays, daysBetween, nowTime, uid } from './dates';
 import { nutrientsFor } from './nutrition';
 import type { DiaryEntry, FridgeItem, MealType, Product } from './types';
 
@@ -7,7 +7,7 @@ export function addToFridge(fridge: FridgeItem[], p: Product, packs: number, dat
   const items: FridgeItem[] = [];
   for (let i = 0; i < packs; i++)
     items.push({ id: uid(), productId: p.id, name: p.name, packageWeight: p.packageWeight, remainingGrams: grams ?? p.packageWeight, purchasedAt: date, expiresAt, opened: grams != null && grams < p.packageWeight });
-  return [...fridge, ...items];
+  return [...fridge, ...(expiresAt ? items : withApproxExpiry(items, p))];
 }
 
 /** Съел часть или всё: остаток уменьшается, в дневник добавляется запись. */
@@ -45,4 +45,23 @@ export function sortFridge(items: FridgeItem[], today: string): FridgeItem[] {
     return s === 'soon' ? 0 : f.opened ? 1 : s === 'ok' ? 2 : s === 'unknown' ? 3 : 4;
   };
   return [...items].sort((a, b) => rank(a) - rank(b) || (a.expiresAt ?? '9').localeCompare(b.expiresAt ?? '9'));
+}
+
+/**
+ * Примерный срок хранения после покупки — только для готовой еды и свежих продуктов,
+ * у которых срок на сайте не указан. Это ориентир: точная дата — на упаковке.
+ */
+export function approxShelfDays(p: Product): number | null {
+  if (p.role === 'treat' || p.role === 'snack' || p.role === 'drink' || p.role === 'bread') return null;
+  if (p.role === 'dairy') return null; // у молочного срок короткий и разный — смотреть на упаковке
+  if (p.role === 'fruit' || p.role === 'veg' && /огур|томат|морков/i.test(p.name)) return 5;
+  if (p.role === 'sandwich' || p.role === 'salad') return 2;
+  if (/уже готово|готов|считаем калории|taste of/i.test(p.name) || ['meal', 'main', 'side', 'soup', 'breakfast', 'veg', 'dessert'].includes(p.role)) return 3;
+  return null;
+}
+
+export function withApproxExpiry(items: FridgeItem[], p: Product): FridgeItem[] {
+  const days = approxShelfDays(p);
+  if (days == null) return items;
+  return items.map((f) => (f.expiresAt ? f : { ...f, expiresAt: addDays(f.purchasedAt, days), expiresApprox: true }));
 }

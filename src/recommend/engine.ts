@@ -78,6 +78,16 @@ const DIET_RULES: Record<string, RegExp> = {
 const MEAT = /куриц|кур[иы]|индейк|говяд|свин|мяс|утк|печень(?! трески)|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|пельмен|плов|болоньезе|прошутто|чихиртма|фо |карбонара|чили кон карне|бекон|ветчин/i;
 const FISH = /рыб|тун[ец]|тунц|лосос|сёмг|семг|треск|судак|сельд|кревет|кальмар|мидии|осьмин|краб/i;
 
+/** В пост белка из разрешённых продуктов меньше — не гонимся за полной нормой, иначе подбор упирается в 1–2 блюда. */
+export function fastingProteinFactor(profile: Profile): number {
+  if (profile.diet.includes('пост')) return 0.6;
+  if (profile.diet.includes('пост, рыба можно')) return 0.8;
+  return 1;
+}
+export function isFasting(profile: Profile): boolean {
+  return profile.diet.some((d) => d.startsWith('пост'));
+}
+
 /** Пост: без мяса, птицы, молочного и яиц. «Пост с рыбой» — рыба и морепродукты разрешены. */
 function fastingOk(p: Product, fishAllowed: boolean): boolean {
   if (MEAT.test(p.name)) return false;
@@ -352,7 +362,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
   const budget = dayBudget(ctx.profile, ctx.diary, ctx.today, ctx.hour);
   const mb = mealBudget(ctx.profile, budget, meal);
   const kcalTarget = opts.kcalTarget ?? mb.kcal;
-  const proteinTarget = opts.proteinTarget ?? mb.protein;
+  const proteinTarget = opts.proteinTarget ?? mb.protein * fastingProteinFactor(ctx.profile);
   const fridgeIds = fridgeMap(ctx.fridge, ctx.today);
   const recent = recentProductIds(ctx.diary, ctx.today, 5);
   const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds };
@@ -430,7 +440,7 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
         continue;
       }
     }
-    const combos = generateCombos(ctx, { ...opts, meal, kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier], limit: 60 });
+    const combos = generateCombos(ctx, { ...opts, meal, kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier] * fastingProteinFactor(ctx.profile), limit: 60 });
     const pick = combos.find((c) => !c.items.some((i) => usedProducts.has(i.productId)) && !variants.some((v) => Math.abs(v.kcal - c.kcal) < 60));
     if (!pick) continue;
     pick.items.forEach((i) => usedProducts.add(i.productId));

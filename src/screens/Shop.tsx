@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { buy, buyAndEat, currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
-import { CATEGORIES } from '../data/catalog';
 import { uid } from '../domain/dates';
 import { nutrientsFor, portionLabel } from '../domain/nutrition';
 import { searchProducts } from '../domain/search';
@@ -22,12 +21,27 @@ import { ShoppingList, useShoppingList } from '../ui/ShoppingList';
 export interface Line { key: string; productId: string; packs: number; grams: number }
 
 type Filter = 'all' | 'fav' | 'recent' | 'frequent' | 'pairs' | 'now' | 'togo' | 'heat' | 'hotmeal';
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: 'all', label: 'Все' },
+const MINE: { id: Filter; label: string }[] = [
   { id: 'fav', label: 'Избранное' },
+  { id: 'frequent', label: 'Часто беру' },
   { id: 'recent', label: 'Недавно купленные' },
-  { id: 'frequent', label: 'Часто выбираю' },
-  { id: 'pairs', label: 'Популярные сочетания' },
+  { id: 'pairs', label: 'Сочетания' },
+];
+/** Отделы — как разделы на сайте Азбуки вкуса. */
+const DEPTS: { name: string; icon: string; cats: string[] }[] = [
+  { name: 'Готовая еда', icon: 'bowl', cats: ['Горячие блюда', 'Готовые комплексные блюда', 'Птица', 'Мясо', 'Рыба', 'Морепродукты', 'Гарниры', 'Омлеты'] },
+  { name: 'Салаты и закуски', icon: 'leaf', cats: ['Салаты', 'Закуски', 'Хумус'] },
+  { name: 'Супы', icon: 'bowl', cats: ['Супы'] },
+  { name: 'Завтраки', icon: 'sparkle', cats: ['Завтраки', 'Сырники', 'Каши'] },
+  { name: 'Сэндвичи и хлеб', icon: 'leaf', cats: ['Сэндвичи', 'Хлеб'] },
+  { name: 'Молочное и сыры', icon: 'drop', cats: ['Молочные продукты', 'Сыры', 'Протеиновые продукты'] },
+  { name: 'Овощи и фрукты', icon: 'leaf', cats: ['Овощи', 'Фрукты и ягоды'] },
+  { name: 'Орехи и семечки', icon: 'leaf', cats: ['Орехи'] },
+  { name: 'Десерты', icon: 'sparkle', cats: ['Десерты'] },
+  { name: 'Вредности', icon: 'sparkle', cats: ['Вредности'] },
+  { name: 'Напитки', icon: 'drop', cats: ['Напитки'] },
+];
+const FILTERS: { id: Filter; label: string }[] = [
   { id: 'now', label: 'Можно съесть сразу' },
   { id: 'togo', label: 'Можно взять с собой' },
   { id: 'heat', label: 'Разогреть в аэрогриле' },
@@ -39,6 +53,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const [q, setQ] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [category, setCategory] = useState('');
+  const [dept, setDept] = useState<string | null>(null);
   const [scenario, setScenario] = useState<CartScenario>('meal');
   const [meal, setMeal] = useState<MealType>(currentMeal());
   const [days, setDays] = useState(3);
@@ -47,7 +62,6 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const [open, setOpen] = useState<Product | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
-  const [catOpen, setCatOpen] = useState(false);
   const shopping = useShoppingList().filter((l) => l.packs > 0);
   const shoppingLeft = shopping.filter((l) => !data.shoppingChecked.includes(l.productId)).length;
 
@@ -63,6 +77,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const list = useMemo(() => {
     let base = q ? searchProducts(products, q) : products;
     if (category) base = base.filter((p) => p.category === category);
+    if (dept && !q) { const d = DEPTS.find((x) => x.name === dept); if (d) base = base.filter((p) => d.cats.includes(p.category) || (d.name === 'Готовая еда' && !DEPTS.some((o) => o.cats.includes(p.category)))); }
     switch (filter) {
       case 'fav': base = base.filter((p) => data.prefs.favorites.includes(p.id)); break;
       case 'recent': {
@@ -81,7 +96,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       case 'hotmeal': base = base.filter((p) => p.serve === 'hot' && ['meal', 'main', 'soup'].includes(p.role)); break;
     }
     return base;
-  }, [q, filter, category, products, data.prefs, data.purchases, data.diary]);
+  }, [q, filter, category, dept, products, data.prefs, data.purchases, data.diary]);
 
   const pairs = useMemo(() => {
     if (filter !== 'pairs') return [];
@@ -95,6 +110,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
     return [...fromHistory, ...generated];
   }, [filter, data.diary, meal]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const home = !q && !dept && filter === 'all' && !category;
   const cartKcal = lines.reduce((s, l) => s + nutrientsFor(product(l.productId)!, l.grams).kcal, 0);
 
   return (
@@ -109,14 +125,34 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
         <Icon name="cart" /><span className="grow"><b>Мой список покупок</b><br /><span className="small muted">{shopping.length ? (shoppingLeft ? `Осталось взять: ${shoppingLeft} из ${shopping.length}` : 'Всё отмечено') : 'Пока пуст'}</span></span><Icon name="chevron" />
       </button>
       <SearchBox value={q} onChange={setQ} placeholder="Сырники, лосось, лазанья…" />
-      <div className="chips">
-        {FILTERS.map((f) => <button key={f.id} className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(f.id)}>{f.label}</button>)}
-        <button className="chip" aria-pressed={!!category} onClick={() => setCatOpen(true)}>{category || 'Категория'} ▾</button>
-      </div>
-      {lines.length === 0 && <p className="small muted" style={{ margin: 0 }}>Нажми «+» у продуктов, которые берёшь. Потом открой корзину — я скажу, что получилось и что поправить.</p>}
+      {home ? (
+        <div className="chips">{MINE.map((f) => <button key={f.id} className="chip" onClick={() => setFilter(f.id)}>{f.label}</button>)}</div>
+      ) : (
+        <>
+          {!q && (
+            <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+              <button className="icon-btn" aria-label="Назад к отделам" onClick={() => { setDept(null); setFilter('all'); setCategory(''); }}><Icon name="back" /></button>
+              <h2 style={{ margin: 0 }}>{dept ?? MINE.find((m) => m.id === filter)?.label ?? 'Все товары'}</h2>
+            </div>
+          )}
+          {filter !== 'pairs' && !MINE.some((m) => m.id === filter) && (
+            <div className="chips">{FILTERS.map((f) => <button key={f.id} className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(filter === f.id ? 'all' : f.id)}>{f.label}</button>)}</div>
+          )}
+        </>
+      )}
+      {lines.length === 0 && !home && <p className="small muted" style={{ margin: 0 }}>Нажми «+» у продуктов, которые берёшь. Потом открой корзину — я скажу, что получилось и что поправить.</p>}
+      {home && (
+        <div className="dept-grid">
+          {DEPTS.map((d) => {
+            const n = products.filter((p) => d.cats.includes(p.category)).length;
+            if (!n) return null;
+            return <button key={d.name} className="dept" onClick={() => setDept(d.name)}><Icon name={d.icon} /><span>{d.name}</span><span className="tiny muted">{n}</span></button>;
+          })}
+        </div>
+      )}
       {filter === 'heat' && !canHeat(data.profile!) && <p className="note">В настройках не отмечено оборудование для разогрева. Эти блюда обычно едят тёплыми.</p>}
 
-      {filter === 'pairs' ? (
+      {home ? null : filter === 'pairs' ? (
         <div className="stack">
           {pairs.map((pr, k) => {
             const ps = pr.ids.map((id) => product(id)).filter(Boolean) as Product[];
@@ -163,15 +199,6 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
 
       {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g) => addLine(open, g)} />}
       {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} setScenario={setScenario} meal={meal} setMeal={setMeal} days={days} setDays={setDays} onClose={() => setCartOpen(false)} />}
-      {catOpen && (
-        <Sheet title="Категория" onClose={() => setCatOpen(false)}>
-          <div className="stack">
-            {['', ...CATEGORIES.filter((c) => products.some((p) => p.category === c))].map((c) => (
-              <button key={c || 'all'} className="btn ghost block" aria-pressed={category === c} onClick={() => { setCategory(c); setCatOpen(false); }}>{c || 'Все категории'}</button>
-            ))}
-          </div>
-        </Sheet>
-      )}
       {requestOpen && <CatalogRequestSheet initial={q} onClose={() => setRequestOpen(false)} />}
       {addOpen && <AddProductSheet onClose={() => setAddOpen(false)} onSaved={(p) => addLine(p)} />}
       {sub === 'restaurant' && <RestaurantSheet onClose={() => go(undefined)} />}

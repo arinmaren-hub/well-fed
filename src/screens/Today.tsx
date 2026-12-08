@@ -4,7 +4,8 @@ import { useStore } from '../app/store';
 import { AmountInput } from '../ui/AmountInput';
 import { nextTheme, THEME_LABEL } from '../app/theme';
 import { dayBudget, entriesFor, unrecordedMeals } from '../domain/day';
-import { todayISO } from '../domain/dates';
+import { addDays, nowTime, todayISO, uid } from '../domain/dates';
+import { backupDue, downloadBackup } from '../domain/backup';
 import { fmtG, portionLabel } from '../domain/nutrition';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
 import type { DiaryEntry, MealType } from '../domain/types';
@@ -31,6 +32,13 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
   const entries = entriesFor(data.diary, today).filter((e) => e.source !== 'skip');
   const proteinMid = (profile.proteinMin + profile.proteinMax) / 2;
   const hero = insights[0];
+  // «Как вчера»: вчерашний приём пищи, который сегодня ещё не записан
+  const yesterday = addDays(today, -1);
+  const repeatMeal = (['breakfast', 'lunch', 'dinner', 'snack'] as MealType[]).find((m) =>
+    m === nextMeal && data.diary.some((e) => e.date === yesterday && e.meal === m && e.source !== 'skip') && !data.diary.some((e) => e.date === today && e.meal === m));
+  const repeatEntries = repeatMeal ? data.diary.filter((e) => e.date === yesterday && e.meal === repeatMeal && e.source !== 'skip') : [];
+  const repeatKcal = repeatEntries.reduce((s, e) => s + e.nutrients.kcal, 0);
+  const showBackup = backupDue(data, today);
   const rest = insights.slice(1);
 
   const removeEntry = (e: DiaryEntry) => {
@@ -78,6 +86,28 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
         {b.over && <p className="small muted" style={{ marginBottom: 0 }}>Сегодня на {Math.round(b.eaten.kcal - profile.calorieTarget)} ккал больше плана{b.eaten.kcal > profile.calorieTarget * 1.3 ? ` (это примерно +${Math.round((b.eaten.kcal / profile.calorieTarget - 1) * 100)} %)` : ''}. Один такой день на результат почти не влияет — завтра просто едим как обычно, урезать ничего не нужно.</p>}
         {b.incomplete && !b.over && <p className="small muted" style={{ marginBottom: 0 }}>Не все приёмы пищи записаны, поэтому цифры ориентировочные.</p>}
       </section>
+
+      {showBackup && (
+        <section className="card alt">
+          <p style={{ margin: '0 0 4px' }}><b>Пора сохранить резервную копию</b></p>
+          <p className="small muted" style={{ margin: '0 0 10px' }}>Все записи хранятся только в этом телефоне. Копия займёт пару секунд и спасёт историю, если что-то случится с браузером.</p>
+          <div className="row wrap">
+            <button className="btn small" onClick={() => { downloadBackup(data, today); update((d) => ({ ...d, settings: { ...d.settings, lastBackupAt: today } })); toast('Копия сохранена в «Файлы»'); }}>Сохранить копию</button>
+            <button className="btn ghost small" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, backupSnoozedAt: today } }))}>Позже</button>
+          </div>
+        </section>
+      )}
+
+      {repeatMeal && repeatEntries.length > 0 && (
+        <section className="card">
+          <p style={{ margin: '0 0 4px' }}><b>{MEAL_LABEL[repeatMeal]} как вчера?</b></p>
+          <p className="small muted" style={{ margin: '0 0 10px' }}>{repeatEntries.map((e) => e.name.split(',')[0]).join(', ')} · {Math.round(repeatKcal)} ккал</p>
+          <button className="btn small" onClick={() => {
+            update((d) => ({ ...d, diary: [...d.diary, ...repeatEntries.map((e) => ({ ...e, id: uid(), date: today, time: nowTime(), source: e.source === 'fridge' ? 'catalog' as const : e.source }))] }));
+            toast(`${MEAL_LABEL[repeatMeal]} записан как вчера`);
+          }}>Записать так же</button>
+        </section>
+      )}
 
       {unrecorded.map((m) => (
         <section key={m} className="card alt">

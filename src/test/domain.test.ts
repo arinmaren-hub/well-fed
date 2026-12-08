@@ -3,7 +3,7 @@ import { allergyVerdict } from '../domain/allergens';
 import { parseBackup, makeBackup } from '../domain/backup';
 import { migrate } from '../domain/data';
 import { addDays } from '../domain/dates';
-import { addToFridge, consumeFromFridge, expiryState, sortFridge } from '../domain/fridge';
+import { addToFridge, approxShelfDays, consumeFromFridge, expiryState, sortFridge } from '../domain/fridge';
 import { nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { movingAverage, pacePerWeek, progressSummary } from '../domain/progress';
 import { searchProducts } from '../domain/search';
@@ -104,13 +104,21 @@ describe('холодильник', () => {
     expect(r.entry.grams).toBe(100);
     expect(r.fridge).toHaveLength(0);
   });
-  it('сроки годности: неизвестный срок не выдумывается, истекающие — первыми', () => {
+  it('примерный срок ставится только готовой еде и помечается как примерный; молочному — нет', () => {
+    const ready = addToFridge([], p, 1, TODAY, null)[0];
+    if (approxShelfDays(p) != null) { expect(ready.expiresApprox).toBe(true); expect(ready.expiresAt).toBe(addDays(TODAY, approxShelfDays(p)!)); }
+    const dairy = catalogProducts().find((x) => x.role === 'dairy')!;
+    const d = addToFridge([], dairy, 1, TODAY, null)[0];
+    expect(d.expiresAt).toBeNull();
+    expect(expiryState(d, TODAY)).toBe('unknown');
+  });
+
+  it('сроки годности: истекающие — первыми', () => {
     const items = [
       ...addToFridge([], p, 1, TODAY, null),
       ...addToFridge([], find('av-370770'), 1, TODAY, addDays(TODAY, 1)),
       ...addToFridge([], find('av-469452'), 1, TODAY, addDays(TODAY, -1)),
     ];
-    expect(expiryState(items[0], TODAY)).toBe('unknown');
     expect(expiryState(items[1], TODAY)).toBe('soon');
     expect(expiryState(items[2], TODAY)).toBe('expired');
     const sorted = sortFridge(items, TODAY);
