@@ -10,7 +10,7 @@ import { backupDue, downloadBackup } from '../domain/backup';
 import { fmtG, portionLabel, unitLabel } from '../domain/nutrition';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
 import type { DiaryEntry, HomeState, MealType } from '../domain/types';
-import { homeCard, hungryMeal, pruneDismissed } from '../recommend/homeCard';
+import { COOLDOWN_H, homeCard, hungryMeal, pruneDismissed } from '../recommend/homeCard';
 import { generateCombos, situationMeal, type Situation } from '../recommend/engine';
 import { todayInsights } from '../recommend/insights';
 import { Bar, shortName } from '../ui/common';
@@ -49,14 +49,12 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
     ctx: c, home: data.home, nowMin: now.getHours() * 60 + now.getMinutes(), nowISO: now.toISOString(),
     hasFridgeCombo: !!fridgeIdea, hasRepeat: !!repeatMeal && repeatEntries.length > 0, hasCombo: !!nextCombo, hasHungryCombo: !!hungryCombo,
   }), [hungryCombo, data.diary, data.fridge, data.home, data.prefs, now.getHours(), today]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Карточка, которую скрыли кнопкой «Скрыть»: её можно вернуть
-  const hiddenCard = useMemo(() => (card || !data.home?.dismissed || !Object.keys(data.home.dismissed).length ? null : homeCard({
-    ctx: c, home: { ...data.home, dismissed: {} }, nowMin: now.getHours() * 60 + now.getMinutes(), nowISO: now.toISOString(),
-    hasFridgeCombo: !!fridgeIdea, hasRepeat: !!repeatMeal && repeatEntries.length > 0, hasCombo: !!nextCombo, hasHungryCombo: !!hungryCombo,
-  })), [card, hungryCombo, data.diary, data.fridge, data.home, data.prefs, now.getHours(), today]); // eslint-disable-line react-hooks/exhaustive-deps
   const [why, setWhy] = useState(false);
 
   const setHome = (fn: (h: HomeState) => HomeState) => update((d) => ({ ...d, home: fn(d.home ?? { dismissed: {} }) }));
+  // Все подсказки, скрытые за последние часы: кнопка видна всегда, пока хоть одна скрыта
+  const hiddenKeys = Object.entries(data.home?.dismissed ?? {}).filter(([, t]) => now.getTime() - Date.parse(t) < COOLDOWN_H * 3600e3).map(([k]) => k);
+  const unhideAll = () => setHome((h) => ({ ...h, dismissed: {} }));
   const unhide = (key: string) => setHome((h) => { const dismissed = { ...h.dismissed }; delete dismissed[key]; return { ...h, dismissed }; });
   const hide = () => {
     if (!card) return;
@@ -161,7 +159,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
       </div>
 
       {HomeCardView()}
-      {!card && hiddenCard && data.home?.dismissed?.[hiddenCard.key] && <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={() => unhide(hiddenCard.key)}>Вернуть скрытую подсказку</button>}
+      {hiddenKeys.length > 0 && <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={unhideAll}>{hiddenKeys.length > 1 ? 'Вернуть скрытые подсказки' : 'Вернуть скрытую подсказку'}</button>}
 
       <section className="card">
         <div className="row between">

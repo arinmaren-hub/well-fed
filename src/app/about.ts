@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.12.5',
+    date: '2026-12-08',
+    items: [
+      'Главная: кнопка «Вернуть скрытую подсказку» теперь видна всегда, пока подсказка скрыта (раньше появлялась, только если на её месте было пусто). Стоит под карточкой, над цифрами дня',
+    ],
+  },
+  {
     version: '1.12.4',
     date: '2026-12-08',
     items: [
