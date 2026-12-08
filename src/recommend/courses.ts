@@ -147,6 +147,9 @@ export function typicalServing(p: Product): number | null {
   if (/^торт/i.test(n) && p.packageWeight > 200) return 100;
   if (/^пирог/i.test(n) && p.packageWeight > 300) return 180;
   if (/^печенье/i.test(n)) return 30;
+  // Мюсли и гранола — тарелка, финики и сухофрукты — горсть, а не вся пачка
+  if (/^(мюсли|гранола)/i.test(n)) return 50;
+  if (/^(финики|сухофрукты|курага|чернослив|изюм)/i.test(n)) return 40;
   // Набор (мини-)пирожных без веса штуки — несколько штук, а не вся коробка
   if (/^набор (мини|пирожн|тарталет)/i.test(n) && p.packageWeight > 90 && !p.serving) return 60;
   // Большой хычин или хачапури (больше 280 г) обычно делят: порция — половина
