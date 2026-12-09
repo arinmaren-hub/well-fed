@@ -1,3 +1,4 @@
+import { isExpired } from '../domain/fridge';
 import { useMemo, useState } from 'react';
 import { logCombo } from '../app/actions';
 import { useStore } from '../app/store';
@@ -121,7 +122,7 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
                         const p = product(it.productId)!;
                         return (
                           <div key={ii} className="list-row">
-                            <div className="grow"><div style={{ fontSize: 15 }}>{shortName(p)}</div><div className="small muted">{portionLabel(p, it.grams)}{data.fridge.some((f) => f.productId === p.id) && !notBuying.has(p.id) ? ' · есть дома' : ''}</div>
+                            <div className="grow"><div style={{ fontSize: 15 }}>{shortName(p)}</div><div className="small muted">{portionLabel(p, it.grams)}{data.fridge.some((f) => f.productId === p.id && f.remainingGrams > 0 && !isExpired(f, today)) && !notBuying.has(p.id) ? ' · есть дома' : ''}</div>
                               {notBuying.has(p.id) && <div className="small planned-missing">Нет: убрано из покупок · <button className="link-btn" style={{ fontSize: "inherit", color: "inherit", padding: 0 }} onClick={() => update((d) => restoreToShopping(d, p.id))}>Вернуть в покупки</button> или замени</div>}</div>
                             <button className="icon-btn" aria-label={`Заменить ${shortName(p)}`} onClick={() => setSwap({ d: di, m: mi, i: ii })}><Icon name="swap" /></button>
                           </div>

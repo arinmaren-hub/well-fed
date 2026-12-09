@@ -1,8 +1,7 @@
 import { productIndex } from './engine';
 // Персональные сообщения на главном экране. Генерируются только из реальных данных пользователя.
 import { dayBudget } from '../domain/day';
-import { freshStock } from '../domain/fridge';
-import { expiryState } from '../domain/fridge';
+import { freshStock, verifiedSoon } from '../domain/fridge';
 import { MEAL_LABEL } from '../domain/targets';
 import { fridgeMap, generateCombos, situationMeal, type Ctx, type Situation } from './engine';
 
@@ -20,7 +19,8 @@ export function todayInsights(ctx: Ctx): Insight[] {
   const meal = situationMeal('surprise', ctx.hour);
 
   // Холодильник: что съесть в первую очередь
-  const soon = ctx.fridge.filter((f) => f.remainingGrams > 0 && expiryState(f, ctx.today) === 'soon');
+  // Только по дате с упаковки: примерный срок — не повод торопить
+  const soon = ctx.fridge.filter((f) => verifiedSoon(f, ctx.today));
   if (soon.length)
     out.push({ id: 'soon', text: `${short(soon[0].name)} стоит съесть в ближайшие дни: срок годности подходит к концу.`, action: { label: 'Что собрать из этого', situation: 'fridge' } });
 
