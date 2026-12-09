@@ -1,6 +1,6 @@
 import { displayName } from '../domain/nutrition';
 import { useMemo, useState, type ReactNode } from 'react';
-import { currentMeal, logCombo, markSkipped, quickEstimate } from '../app/actions';
+import { currentMeal, logCombo, quickEstimate } from '../app/actions';
 import { useStore } from '../app/store';
 import { AmountInput } from '../ui/AmountInput';
 import { nextTheme, THEME_LABEL } from '../app/theme';
@@ -110,15 +110,6 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
       case 'back':
         body = <>{title(backIdea?.text ?? 'С возвращением.')}<div className="row wrap" style={{ marginTop: 12 }}><Hide /></div></>;
         break;
-      case 'ask-ate':
-        body = <>{title('Сегодня уже была еда?')}
-          <div className="row wrap" style={{ marginTop: 12 }}>
-            <button className="btn light small" onClick={() => { setHome((h) => ({ ...h, askedOn: today })); setLogOpen(true); }}>Да, была</button>
-            <button className="btn light small" onClick={() => setHome((h) => ({ ...h, askedOn: today, notEatenOn: today }))}>Ещё нет</button>
-            <button className="btn light small" onClick={() => { setHome((h) => ({ ...h, askedOn: today })); openEat(); }}>Помоги выбрать</button>
-            <button className="link-btn on-accent" onClick={() => setHome((h) => ({ ...h, askedOn: today }))}>Не сейчас</button>
-          </div></>;
-        break;
       case 'planned': {
         if (!planned) return null;
         const kcal = planned.items.reduce((sum, i) => { const p = product(i.productId); return p ? sum + nutrientsFor(p, i.grams).kcal : sum; }, 0);
@@ -140,16 +131,6 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
         const idea = card.kind === 'fridge' ? fridgeIdea : soonIdea;
         body = <>{title(idea?.text ?? '')}<div className="row wrap" style={{ marginTop: 12 }}>
           {idea?.action?.situation && <button className="btn light small" onClick={() => openEat(idea.action!.situation)}>{idea.action.label}</button>}<Hide /></div></>;
-        break;
-      }
-      case 'unrecorded': {
-        const m = card.meal!;
-        body = <>{title(`${MEAL_LABEL[m]} не записан. Как было?`)}
-          <div className="row wrap" style={{ marginTop: 12 }}>
-            <button className="btn light small" onClick={() => update((d) => markSkipped(d, m))}>Пропущено</button>
-            <button className="btn light small" onClick={() => { commit((d) => quickEstimate(d, m, Math.round(profile.calorieTarget * MEAL_SHARE[m]), `${MEAL_LABEL[m]} (примерно)`), 'Записала примерно'); }}>Было, но без записи</button>
-            <button className="btn light small" onClick={() => setLogOpen(true)}>Записать точно</button>
-          </div></>;
         break;
       }
       case 'repeat':
@@ -205,7 +186,6 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
           <div className="bar-row"><span className="tiny muted">Белок</span><Bar value={b.eaten.protein} max={proteinMid} label="Белок за день" /><span className="tiny muted">{b.eaten.proteinPartial ? 'не менее ' : ''}{Math.round(b.eaten.protein)} / {Math.round(proteinMid)} г</span></div>
         </div>
         {b.over && <p className="small muted" style={{ marginBottom: 0 }}>Сегодня на {Math.round(b.eaten.kcal - profile.calorieTarget)} ккал больше плана{b.eaten.kcal > profile.calorieTarget * 1.3 ? ` (это примерно +${Math.round((b.eaten.kcal / profile.calorieTarget - 1) * 100)} %)` : ''}. Один такой день на результат почти не влияет: завтра просто едим как обычно, урезать ничего не нужно.</p>}
-        {b.incomplete && !b.over && <p className="small muted" style={{ marginBottom: 0 }}>Не все приёмы пищи записаны, поэтому цифры ориентировочные.</p>}
       </section>
 
       {showBackup && (
@@ -250,7 +230,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
         <ProductSearchSheet title="Отметить съеденное" onClose={() => setLogOpen(false)} extra={
           <div className="stack">
             <button className="btn ghost block" onClick={() => { setLogOpen(false); go('today', 'restaurant'); }}><Icon name="restaurant" />Еда в ресторане</button>
-            <div className="small muted">Не помнишь точно? Отметь примерно:</div>
+            <div className="small muted">Или отметь примерно:</div>
             <div className="row wrap">
               {[['Лёгкий', 0.7], ['Обычный', 1], ['Плотный', 1.4]].map(([l, k]) => (
                 <button key={l as string} className="chip" onClick={() => {

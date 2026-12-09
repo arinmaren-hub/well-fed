@@ -17,7 +17,7 @@ export function loggedMeals(diary: DiaryEntry[], date: string): Set<MealType> {
 
 const SLOT_END_HOUR: Record<MealType, number> = { breakfast: 12, lunch: 16, snack: 18, dinner: 22 };
 
-/** Приёмы пищи, время которых прошло, а записи нет. Не считаем, что человек ничего не ел, — спрашиваем. */
+/** Приёмы пищи, время которых прошло, а записи нет. Только для внутренней логики: не считаем, что еда была, и не спрашиваем об этом. */
 export function unrecordedMeals(profile: Profile, diary: DiaryEntry[], date: string, hour: number): MealType[] {
   const logged = loggedMeals(diary, date);
   return mealSlots(profile.mealsPerDay, false).filter((m) => !logged.has(m) && dayHour(hour) >= SLOT_END_HOUR[m]);
@@ -30,7 +30,7 @@ export interface DayBudget {
   proteinLeft: number;
   remainingSlots: MealType[];
   over: boolean;
-  /** Есть пропущенные записи — оценки ориентировочные */
+  /** Внутренний признак для подбора: прошло время приёма пищи без записи. На экране не показывается и не означает, что еда была. */
   incomplete: boolean;
 }
 

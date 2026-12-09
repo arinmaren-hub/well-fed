@@ -6,7 +6,7 @@ import { useEffect } from 'react';
 import { StoreProvider, useStore } from '../app/store';
 import { transaction } from '../app/transaction';
 import { catalogProducts } from '../data/catalog';
-import { addDays } from '../domain/dates';
+import { addDays, todayISO } from '../domain/dates';
 import { addToFridge, removeFromFridge, setRemaining, stockReviewCandidates } from '../domain/fridge';
 import { searchProducts } from '../domain/search';
 import { clearAll, loadData } from '../db/storage';
@@ -74,7 +74,7 @@ describe('Привычки', () => {
     const vit = chains().find((c) => c.id === 'vkusnoitochka')!;
     const item = vit.items.find((i) => i.variants[0].productId && productFor(products, i.variants[0]) && i.variants[0].status !== 'conflict' && i.variants[0].status !== 'review')!;
     const p = productFor(products, item.variants[0])!;
-    const diary = [0, -2, -6].map((k) => e(addDays(new Date().toISOString().slice(0, 10), k), p.id, p.name));
+    const diary = [0, -2, -6].map((k) => e(addDays(todayISO(), k), p.id, p.name));
     render(<StoreProvider initial={testData({ diary })}><Probe /><RestaurantSheet onClose={() => undefined} /></StoreProvider>);
     fireEvent.click(screen.getByRole('button', { name: /^Вкусно — и точка/ }));
     const usual = screen.getByRole('region', { name: 'Как обычно' });

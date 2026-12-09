@@ -152,10 +152,11 @@ describe('прогресс', () => {
     const s = progressSummary(testProfile(), fast, TODAY);
     expect(s.notes.some((n) => n.includes('врач'))).toBe(true);
   });
-  it('плато — сначала проверить записи и порции', () => {
+  it('плато — спокойное объяснение, без сомнений в записях (1.17.2)', () => {
     const flat = Array.from({ length: 22 }, (_, i) => ({ id: String(i), date: addDays(TODAY, i - 21), kg: 95 + (i % 2) * 0.2 }));
     const s = progressSummary(testProfile(), flat, TODAY);
-    expect(s.notes.some((n) => n.includes('записаны'))).toBe(true);
+    expect(s.notes.some((n) => n.includes('почти не меняется'))).toBe(true);
+    expect(s.notes.some((n) => /записан/.test(n))).toBe(false);
   });
 });
 
