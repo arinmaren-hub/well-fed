@@ -86,4 +86,9 @@ describe('P1: порции перекуса для больших упаково
       expect(Math.max(...servingOptions(p))).toBeGreaterThanOrEqual(Math.max(...g));
     }
   });
+  it('тартар и карпаччо на перекус — не больше 120 г', () => {
+    for (const p of catalogProducts().filter((x) => /тартар|карпаччо|севиче/i.test(x.name) && !x.venue)) {
+      for (const g of servingOptions(p, undefined, false, true)) expect(g, p.name).toBeLessThanOrEqual(120);
+    }
+  });
 });

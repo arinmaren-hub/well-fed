@@ -203,12 +203,18 @@ const roundTo = (g: number, step = 10) => Math.max(step, Math.round(g / step) * 
 /** Варианты порции продукта для подбора: от вида продукта и выученной порции, а не от веса пачки. */
 /** Сколько ккал разумно для перекуса одним продуктом: больше — это уже приём пищи (Аудит 03: нэмы 160 г, творог 300 г, тартар). */
 export const SNACK_ITEM_KCAL = 300;
+const RAW_STARTER = /тартар|карпаччо|севиче/i;
 
 export function servingOptions(p: Product, learned?: number, hungry = false, snack = false): number[] {
   const base = servingOptionsMeal(p, learned, hungry);
   if (!snack || hungry || p.venue) return base;
   const k100 = p.per100.kcal ?? 0;
   const kcalOf = (g: number) => (k100 * g) / 100;
+  // Сырые закуски (тартар, карпаччо, севиче) вне обеда и ужина — не больше 120 г за раз
+  if (RAW_STARTER.test(p.name)) {
+    const small = [...new Set([...base, roundTo(p.packageWeight / 2), 120].map((g) => Math.min(g, 120, p.packageWeight)))].filter((g) => g >= 50);
+    if (small.length) return small;
+  }
   if (base.every((g) => kcalOf(g) <= SNACK_ITEM_KCAL)) return base;
   // На перекус большая упаковка — часть: половина или столько, чтобы уложиться в перекус (не меньше 50 г)
   const fit = Math.max(50, Math.floor(((SNACK_ITEM_KCAL / Math.max(k100, 1)) * 100) / 10) * 10);
