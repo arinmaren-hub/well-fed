@@ -21,7 +21,6 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
   const [details, setDetails] = useState(false);
   const [replaceIdx, setReplaceIdx] = useState<number | null>(null);
   const [dislikeMode, setDislikeMode] = useState<false | 'today' | 'never'>(false);
-  const [chosenState, setChosen] = useState(false);
   const [more, setMore] = useState(false);
   const [itemMenu, setItemMenu] = useState<string | null>(null);
   const [portionFor, setPortionFor] = useState<string | null>(null);
@@ -40,8 +39,8 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
   const portionItem = items.find(({ p }) => p.id === portionFor);
   const allFav = ids.every((id) => data.prefs.favorites.includes(id));
   const [logged, setLogged] = useState(false); // защита от двойного нажатия: один вариант записывается один раз
-  const logIt = () => { if (logged) return; setLogged(true); commit((d) => logCombo(d, combo.items, meal, product), undefined, `combo:${todayISO()}:${meal}:${combo.key}`); };
-  const toShopping = () => { update((d) => addToShopping(d, combo.items.filter((i) => !combo.fromFridge.includes(i.productId)))); toast('Добавлено в список покупок'); };
+  const logIt = () => { if (logged) return; setLogged(true); update((d) => ({ ...d, prefs: chosen(d.prefs, ids) })); commit((d) => logCombo(d, combo.items, meal, product), undefined, `combo:${todayISO()}:${meal}:${combo.key}`); };
+  const toShopping = () => { update((d) => addToShopping({ ...d, prefs: chosen(d.prefs, ids) }, combo.items.filter((i) => !combo.fromFridge.includes(i.productId)))); toast('Добавлено в список покупок'); };
   const toggleFav = () => { update((d) => ({ ...d, prefs: ids.reduce((pr, id) => (allFav || !pr.favorites.includes(id) ? toggleFavorite(pr, id) : pr), d.prefs) })); toast(allFav ? 'Убрала из любимого' : 'Запомнила на будущее'); };
   const hot = items.filter((x) => x.p.heating !== 'none');
 
@@ -82,14 +81,10 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
       )}
 
       <div className="stack" style={{ marginTop: 12 }}>
-        {!chosenState ? (
-          <button className="btn block" onClick={() => { setChosen(true); update((d) => ({ ...d, prefs: chosen(d.prefs, ids) })); }}>Выбрать этот вариант</button>
-        ) : (
-          <div className="grid2">
-            <button className="btn" onClick={logIt} disabled={logged}><Icon name="check" />{logged ? 'Записала' : 'Съедено'}</button>
-            {!items.some(({ p }) => p.venue) && <button className="btn secondary" onClick={toShopping}>В список покупок</button>}
-          </div>
-        )}
+        <div className="grid2">
+          <button className="btn" onClick={logIt} disabled={logged}><Icon name="check" />{logged ? 'Записала' : 'Съедено'}</button>
+          {!items.some(({ p }) => p.venue) && <button className="btn secondary" onClick={toShopping}>В список покупок</button>}
+        </div>
         <div className="row wrap">
           {onAnother && <button className="btn ghost small" onClick={onAnother}><Icon name="swap" />А что ещё?</button>}
           <button className="btn ghost small" onClick={() => setDetails((v) => !v)}>{details ? 'Скрыть КБЖУ' : 'Подробнее о КБЖУ'}</button>
@@ -110,10 +105,6 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
               onClick={() => { setMore(false); setDislikeMode('never'); }} />
             <Action title="Добавить в список покупок" hint="Продукты, которых нет дома, попадут в список покупок (он есть в «Магазине»)."
               onClick={() => { setMore(false); toShopping(); }} />
-            {!chosenState && (
-              <Action title="Съедено" hint="Запишу в дневник на сегодня."
-                onClick={() => { setMore(false); logIt(); }} />
-            )}
           </div>
         </Sheet>
       )}

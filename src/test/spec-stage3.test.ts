@@ -101,7 +101,7 @@ describe('«Что мне поесть?»: источник и один лучш
     fireEvent.click(screen.getByRole('button', { name: 'Из того, что дома' }));
     // в тестовых данных холодильник пуст: честно говорим, что дома собрать не из чего
     expect(document.querySelectorAll('.variant').length).toBe(0);
-    expect(screen.getByText(/Дома пока не из чего собрать/)).toBeTruthy();
+    expect(screen.getByText(/Из записанных в холодильнике продуктов полноценный приём не собрать/)).toBeTruthy();
     cleanup();
   });
 });

@@ -3,7 +3,7 @@ import { addToShopping } from '../domain/shopping';
 import { currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
 import { humanDate, todayISO } from '../domain/dates';
-import { consumeFromFridge, expiryState, removeFromFridge, setRemaining, sortFridge, stockReviewCandidates } from '../domain/fridge';
+import { consumeFromFridge, expiryState, removeFromFridge, setRemaining, sortFridge } from '../domain/fridge';
 import { nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
 import type { ComboItem, FridgeItem, MealType } from '../domain/types';
@@ -20,8 +20,6 @@ import { AmountInput } from '../ui/AmountInput';
 export function Fridge({ goShop }: { goShop: () => void }) {
   const { data, update, product, toast, ctx } = useStore();
   const today = todayISO();
-  const [reviewOpen, setReviewOpen] = useState(false);
-  const toReview = stockReviewCandidates(data.fridge, today);
   const [eat, setEat] = useState<FridgeItem | null>(null);
   const [editItem, setEditItem] = useState<FridgeItem | null>(null);
   const [addOpen, setAddOpen] = useState(false);
@@ -77,17 +75,11 @@ export function Fridge({ goShop }: { goShop: () => void }) {
 
       {!items.length && (
         <div className="card empty">
-          <p style={{ marginTop: 0 }}>Холодильник пуст. Когда отметишь покупку как «Куплено, на потом», продукты появятся здесь.</p>
+          <p style={{ marginTop: 0 }}>Здесь пока нет продуктов. Когда отметишь покупку как «Куплено, на потом», они появятся здесь.</p>
           <button className="btn small" onClick={goShop}>Перейти в магазин</button>
         </div>
       )}
 
-      {toReview.length > 0 && (
-        <section className="card alt row between">
-          <span className="small grow">Что ещё осталось дома? Давно не проверяли: {toReview.length} {toReview.length === 1 ? 'продукт' : toReview.length < 5 ? 'продукта' : 'продуктов'}.</span>
-          <button className="btn small secondary" onClick={() => setReviewOpen(true)}>Проверить</button>
-        </section>
-      )}
 
       {groups.main.length > 0 && <section>{groups.main.map(renderItem)}</section>}
       <FridgeGroup title="Перекусы" hint="Фрукты, орехи, батончики, хумус" items={groups.snacks} render={renderItem} />
@@ -120,7 +112,6 @@ export function Fridge({ goShop }: { goShop: () => void }) {
 
       {eat && <EatFromFridge item={eat} onClose={() => setEat(null)} />}
       {editItem && <StockSheet item={editItem} onClose={() => setEditItem(null)} />}
-      {reviewOpen && <StockReview items={toReview} onClose={() => setReviewOpen(false)} />}
       {addOpen && <ProductSearchSheet title="Добавить в холодильник" onClose={() => setAddOpen(false)} extra={<p className="small muted" style={{ margin: 0 }}>Выбери продукт и нажми «Куплено, на потом».</p>} />}
     </div>
   );
@@ -199,57 +190,6 @@ function StockSheet({ item, onClose }: { item: FridgeItem; onClose: () => void }
         <button className="btn block" onClick={() => { commit((d) => ({ ...d, fridge: d.fridge.map((f) => (f.id === item.id ? { ...f, expiresAt: date || null, expiresApprox: false } : f)) }), 'Сохранила срок'); onClose(); }}>Сохранить срок</button>
       </div>
       {pair && <CompleteSheet anchors={pair} onClose={() => setPair(null)} />}
-    </Sheet>
-  );
-}
-
-type Answer = { kind: 'yes' } | { kind: 'part'; k: number } | { kind: 'no' };
-
-/** «Что ещё осталось дома?»: только давно не проверенные продукты, одним сохранением и с «Отменить». */
-function StockReview({ items, onClose }: { items: FridgeItem[]; onClose: () => void }) {
-  const { commit, product } = useStore();
-  const today = todayISO();
-  const [ans, setAns] = useState<Record<string, Answer>>({});
-  const set = (id: string, a: Answer) => setAns((x) => ({ ...x, [id]: a }));
-  const apply = () => {
-    commit((d) => {
-      let fridge = d.fridge;
-      for (const f of items) {
-        const a = ans[f.id];
-        if (!a) continue;
-        if (a.kind === 'no') fridge = removeFromFridge(fridge, f.id);
-        else if (a.kind === 'yes') fridge = setRemaining(fridge, f.id, f.remainingGrams, today);
-        else fridge = setRemaining(fridge, f.id, f.remainingGrams * a.k, today);
-      }
-      return { ...d, fridge };
-    }, 'Обновила запасы');
-    onClose();
-  };
-  return (
-    <Sheet title="Что ещё осталось дома?" onClose={onClose}>
-      <div className="stack">
-        <p className="small muted" style={{ margin: 0 }}>Отметь, что знаешь. Пропущенные продукты останутся как есть.</p>
-        {items.map((f) => {
-          const p = product(f.productId);
-          const a = ans[f.id];
-          return (
-            <div key={f.id} className="list-row" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 6 }}>
-              <span><b>{p ? shortName(p) : f.name}</b> <span className="small muted">· {Math.round(f.remainingGrams)} {unitLabel(p ?? f)}</span></span>
-              <div className="chips wrap" role="group" aria-label={`Осталось ли: ${p ? shortName(p) : f.name}`}>
-                <button className="chip" aria-pressed={a?.kind === 'yes'} onClick={() => set(f.id, { kind: 'yes' })}>Есть</button>
-                <button className="chip" aria-pressed={a?.kind === 'part'} onClick={() => set(f.id, { kind: 'part', k: 0.5 })}>Осталась часть</button>
-                <button className="chip" aria-pressed={a?.kind === 'no'} onClick={() => set(f.id, { kind: 'no' })}>Нет</button>
-              </div>
-              {a?.kind === 'part' && (
-                <div className="chips wrap" role="group" aria-label="Какая часть">
-                  {LEFT.slice(1).map((x) => <button key={x.k} className="chip" aria-pressed={a.k === x.k} onClick={() => set(f.id, { kind: 'part', k: x.k })}>{x.label}</button>)}
-                </div>
-              )}
-            </div>
-          );
-        })}
-        <button className="btn block" disabled={!Object.keys(ans).length} onClick={apply}>Готово</button>
-      </div>
     </Sheet>
   );
 }

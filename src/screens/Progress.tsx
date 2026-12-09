@@ -123,12 +123,12 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
           <div className="stat"><b style={{ fontSize: 17 }}>{fmt(sum.month)}</b><span>за месяц</span></div>
           <div className="stat"><b style={{ fontSize: 17 }}>{fmt(sum.total)}</b><span>за всё время</span></div>
         </div>
-        <p className="small muted" style={{ marginBottom: 0 }}>Темп: {sum.pace == null ? 'нужно 2+ недели и 4+ взвешивания' : `${fmt(sum.pace)} в неделю (оценка по последним 4 неделям)`}.</p>
+        {sum.pace != null && <p className="small muted" style={{ marginBottom: 0 }}>Темп: {fmt(sum.pace)} в неделю (оценка по последним 4 неделям).</p>}
       </section>
 
       {(() => {
         const w = weekSummary(profile, data.diary, todayISO());
-        if (w.daysLogged < 2) return <section className="card"><h3>Итоги недели</h3><p className="small muted" style={{ margin: 0 }}>Появятся, когда наберётся хотя бы 2 дня с записями.</p></section>;
+        if (w.daysLogged < 2) return null;
         return (
           <section className="card">
             <h3>Итоги недели</h3>
@@ -136,7 +136,6 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
               <div className="stat"><b style={{ fontSize: 20 }}>{Math.round(w.avgKcal)}</b><span>ккал в среднем за день (план {profile.calorieTarget})</span></div>
               <div className="stat"><b style={{ fontSize: 20 }}>{Math.round(w.avgProtein)} г</b><span>белка в среднем (цель от {profile.proteinMin} г)</span></div>
             </div>
-            <p className="small" style={{ margin: '10px 0 0' }}>В план по калориям уложились {w.daysOnPlan} из {w.daysLogged} дн., белка хватило в {w.daysProteinOk} из {w.daysLogged} дн.</p>
             <p className="tiny muted" style={{ margin: '4px 0 0' }}>Считаются последние 7 дней без сегодняшнего и только дни с записями. Отдельный день на картину почти не влияет: важнее среднее.</p>
           </section>
         );

@@ -36,8 +36,11 @@ export const FRACTIONS: { id: Exclude<Portion, 'custom'>; label: string; k: numb
 export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose: () => void; onAddToCart?: (grams: number) => void }) {
   const { data, update, toast, commit } = useStore();
   const piece = pieceOf(p);
-  const [portion, setPortion] = useState<Portion>(piece ? 'custom' : 'full');
-  const [custom, setCustom] = useState(String(piece ? piece.grams : p.packageWeight));
+  // Порция по умолчанию: последняя, которую человек сам записал для этого продукта
+  const last = [...data.diary].reverse().find((e) => e.productId === p.id && e.source !== 'skip' && (e.grams ?? 0) > 0)?.grams;
+  const lastFrac = last ? FRACTIONS.find((f) => Math.abs(Math.round(p.packageWeight * f.k) - last) <= 1) : undefined;
+  const [portion, setPortion] = useState<Portion>(lastFrac ? lastFrac.id : last ? 'custom' : piece ? 'custom' : 'full');
+  const [custom, setCustom] = useState(String(last ? Math.round(last) : piece ? piece.grams : p.packageWeight));
   const [meal, setMeal] = useState<MealType>(currentMeal());
   const [pair, setPair] = useState<ComboItem[] | null>(null);
   const frac = FRACTIONS.find((f) => f.id === portion);

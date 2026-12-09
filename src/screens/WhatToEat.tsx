@@ -20,7 +20,7 @@ const SOURCES: { id: Source; label: string }[] = [
 
 export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situation; onRestaurant: () => void; onBack: () => void }) {
   const { ctx, update, data } = useStore();
-  const [situation, setSituation] = useState<Situation | null>(initial ?? null);
+  const [situation, setSituation] = useState<Situation | null>(initial ?? (situationMeal('surprise', new Date().getHours()) as Situation));
   const [seed, setSeed] = useState(0);
   const [overrides, setOverrides] = useState<Record<number, Variant>>({});
   const [shownKeys, setShownKeys] = useState<Set<string>>(new Set());
@@ -87,7 +87,6 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
       <div className="chips wrap" role="group" aria-label="Откуда еда">
         {SOURCES.map((x) => <button key={x.id} className="chip" aria-pressed={x.id !== 'cafe' && source === x.id} onClick={() => chooseSource(x.id)}>{x.label}</button>)}
       </div>
-      {!situation && <p className="muted" style={{ margin: 0 }}>Можно сразу выбрать, откуда еда, или уточнить, чего хочется:</p>}
       <div className={situation ? 'chips' : 'chips wrap'} role="group" aria-label="Чего хочется">
         {SITUATIONS.filter((s) => s.id !== 'restaurant' && s.id !== 'fridge').map((s) => (
           <button key={s.id} className="chip" aria-pressed={situation === s.id}
@@ -115,7 +114,7 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
             </p>
           )}
           {(situation === 'fridge' || source === 'home') && !result.variants.length && (
-            <p className="tip">Дома пока не из чего собрать полноценный приём пищи. Попробуй «Я в магазине», там подскажу, что докупить.</p>
+            <p className="tip">Из записанных в холодильнике продуктов полноценный приём не собрать. В «Я в магазине» подскажу, что докупить.</p>
           )}
         </>
       )}
