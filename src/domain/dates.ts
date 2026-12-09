@@ -14,6 +14,12 @@ export function setDayStartHour(h: number | undefined) {
 /** Дата дня приложения: до начала суток — ещё вчерашний день */
 export const appDateOf = (d: Date) => (d.getHours() < dayStart ? toISODate(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1)) : toISODate(d));
 export const todayISO = (now = new Date()) => appDateOf(now);
+/**
+ * Дата для сравнения со сроком годности. Срок на упаковке — календарный: в 2:00 ночи
+ * продукт «до 7-го» уже просрочен, хотя сутки приложения ещё 7-е (Аудит 03, FIFO).
+ * Если передан не текущий день приложения (план, тесты), сравниваем с ним как есть.
+ */
+export const expiryRef = (today: string, now = new Date()) => (today === appDateOf(now) ? toISODate(now) : today);
 /** Ночь после полуночи, но до начала новых суток */
 export const isLateNight = (hour: number) => hour < dayStart;
 /** Час внутри суток приложения: 1:00 ночи → 25, чтобы «вечер» не превращался в «утро» */

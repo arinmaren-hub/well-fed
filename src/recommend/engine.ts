@@ -8,7 +8,7 @@ import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent 
 
 import { allergyVerdict, productAllergens } from '../domain/allergens';
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
-import { daysBetween, isLateNight } from '../domain/dates';
+import { daysBetween, expiryRef, isLateNight } from '../domain/dates';
 import { prefScore } from '../domain/prefs';
 import { displayName, nutrientsFor, plausibleNutrition, round, sumNutrients } from '../domain/nutrition';
 import type { ComboItem, DiaryEntry, FridgeItem, MealType, Preferences, Product, Profile, Role } from '../domain/types';
@@ -76,12 +76,36 @@ function textHits(p: Product, words: string[]): boolean {
 }
 
 /** Мясо и птица (без рыбы). Имена сравниваются после замены «ё» на «е». */
-const MEAT = /копчен|ветчин|колбас|куриц|курин|кур[иыа](?![а-яё])|цыпл|индейк|говяд|телят|свин|бекон|карбонад|мяс|утк[аиуой]|утин|гус[ья]|перепел|кролик|баран|ягн|оленин|печень(?! трески)|язык|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|сардел|пельмен|плов|болоньез|прошутто|хамон|салями|пепперони|чоризо|бастурм|буженин|грудинк|окорок|чихиртм|фрикадел|тефтел|гуляш|шашлык|люля|шаверм|шаурм|наггетс|стрипс|чикен|бургер|паштет|холодец|сало(?![а-яё])|фо |карбонара|чили кон карне/i;
+const MEAT = /копчен|ветчин|колбас|куриц|курин|кур[иыа](?![а-яё])|цыпл|индейк|говяд|телят|свин|бекон|карбонад|мяс|утк[аиуой]|утин|гус[ья]|перепел|кролик|баран|ягн|оленин|печень(?! трески)|язык|котлет|биточ|бефстроганов|ростбиф|пастрами|кебаб|сосиск|сардел|пельмен|плов|болоньез|прошутто|хамон|салями|пепперони|чоризо|бастурм|буженин|грудинк|окорок|чихиртм|фрикадел|тефтел|гуляш|шашлык|люля|шаверм|шаурм|наггетс|стрипс|чикен|бургер|паштет|холодец|сало(?![а-яё])|фо |карбонара|чили кон карне|говяж|щечк|клопс|чахохбил|жарко(?:е|го)(?! из (гриб|овощ))|солянк|харчо|харир|кукси|брискет|корн-?дог|кордон|крок-? ?(месье|мадам)|митбол|чикенбол|парм(?:[аеу](?![а-яё])|о[йю])|пармск|хинкал|манты|чебурек|беляш|самс[аы]|стейк(?! из (лосос|семг|тунц|рыб|форел|цветн|капуст|тыкв))|ребр[аыо]|рульк|холодец|студень|заливное(?! из (рыб|судак|языка трески))|кай(?![а-яё])|биг (спешиал|хит)|гранд(?![а-яё])|(?<![а-яё])фо(?![а-яё])/i;
 /** Рыба и морепродукты. */
-const FISH = /уха|эсколар|горбуш|минта|дорад|сибас|суши|ролл|рыб|тун[ец]|тунц|лосос|семг|форел|треск|судак|сельд(?!ере)|скумбри|анчоус|сардин|шпрот|кильк|палтус|угор|унаги|кижуч|нерк|балык|(?<!кабачковая |баклажанная |овощная )икр(?!а (кабачк|баклажан|овощ))|кревет|краб|раков|лангуст|кальмар|мидии|осьмин|гребеш|морепродукт|фиш(?![а-яё])/i;
+const FISH = /уха|эсколар|горбуш|минта|дорад|сибас|суши|ролл|рыб|тун[ец]|тунц|лосос|семг|форел|треск|судак|сельд(?!ере)|скумбри|анчоус|сардин|шпрот|кильк|палтус|угор|унаги|кижуч|нерк|балык|(?<!кабачковая |баклажанная |овощная )икр(?!а (кабачк|баклажан|овощ))|кревет|краб|раков|лангуст|кальмар|мидии|осьмин|гребеш|морепродукт|фиш(?![а-яё])|корюшк|окун|камбал|лакедр|желтохвост|щук|щуч|(?<![а-яё])сом(?![а-яё])|карп(?![а-яё])|налим|тилапи|(?<![а-яё])хек|пикш|зубатк|мойв|сайр|муксун|омул|нельм|(?<![а-яё])сиг(?![а-яё])|осетр|стерляд|тюрбо|барабулк|навага|путасу|пангасиус|дорадо|филадельфи|калифорни|поке(?![а-яё])|мимоз|морской бриз|том ям|нэм|гедз|онигири с (тунц|лосос|кревет)/i;
+/**
+ * Блюда, где мясо, рыба или мясной бульон обычны, но по названию не видны (борщ, щи, голубцы, лазанья).
+ * Для вегетарианского меню и поста такие блюда без явной пометки «постный/овощной» не предлагаем:
+ * «не нашли слово» не значит «без мяса» (Аудит 03, P0).
+ */
+const MEAT_UNLESS_MARKED = /борщ|щи(?![а-яё])|рассольник|голубц|лазань|пад тай|буррито|кесадиль|мексиканск|снек бокс|бульон|суп(?![а-яё])|суп-лапш|лапша куриная|пельмен|вареник с мяс|сэндвич|клаб|ролл|бургер|шаверм|пицц/i;
+const VEG_MARK = /постн|овощн|веган|вегетар|гриб|шампиньон|тыкв|гаспачо|чечевиц|сельдер|кабач|брокол|спарж|горош|минестрон|авокадо|фасол|томатн(?!ом соус)|свекольн|со шпинатом|с овощами гриль|с моцарелл|с сыром|сырн|фалафел|хумус|маргарит|четыре сыр|с баклажан|с авокадо|огурц/i;
+/** Категории каталога, где всё — мясо/птица или рыба/морепродукты, как бы ни называлось блюдо. */
+const MEAT_CATEGORIES = new Set(['Мясо', 'Птица', 'Бургеры', 'Колбасы', 'Мясные деликатесы']);
+const FISH_CATEGORIES = new Set(['Рыба', 'Морепродукты', 'Роллы', 'Суши']);
+const hasMeat = (p: Product) => MEAT_CATEGORIES.has(p.category) || MEAT.test(dietText(p));
+const hasFish = (p: Product) => {
+  if (FISH_CATEGORIES.has(p.category) || FISH.test(dietText(p))) return true;
+  const { declared } = productAllergens(p);
+  return declared.has('рыба') || declared.has('ракообразные') || declared.has('моллюски');
+};
+/** Обычно с мясом, даже если в названии есть овощи или соус (голубцы в томатном соусе, клаб-сэндвич, цезарь). Снимает только явная пометка. */
+const MEAT_TYPICAL = /голубц|клаб|цезар/i;
+const STRICT_VEG_MARK = /постн|веган|вегетар/i;
+const maybeMeat = (p: Product) => {
+  const t = dietText(p);
+  if (MEAT_TYPICAL.test(t)) return !STRICT_VEG_MARK.test(t);
+  return MEAT_UNLESS_MARKED.test(t) && !VEG_MARK.test(t);
+};
 const dietText = (p: Product) => p.name.toLowerCase().replace(/ё/g, 'е');
 const DIET_RULES: Record<string, RegExp> = {
-  'без свинины': /свин|бекон|пастрами|карбонад|корейк|рульк|пепперони|прошутто|хамон|салями|чоризо|сало(?![а-яё])|грудинк|буженин|(ветчин|колбас|сосиск|сардел)(?![а-я ]*(из |с )?(индейк|куриц|курин|говяд|говяж|телят))/i,
+  'без свинины': /свин|бекон|крок-? ?(месье|мадам)|парм(?:[аеу](?![а-яё])|о[йю])|пармск|кордон|корн-?дог|нэм|мортаделл|пастрами|карбонад|корейк|рульк|пепперони|прошутто|хамон|салями|чоризо|сало(?![а-яё])|грудинк|буженин|(ветчин|колбас|сосиск|сардел)(?![а-я ]*(из |с )?(индейк|куриц|курин|говяд|говяж|телят))/i,
   'без алкоголя': /вино|пиво|коктейл/i,
 };
 
@@ -98,11 +122,10 @@ export function isFasting(profile: Profile): boolean {
 
 /** Пост: без мяса, птицы, молочного и яиц. «Пост с рыбой» — рыба и морепродукты разрешены. */
 function fastingOk(p: Product, fishAllowed: boolean): boolean {
-  const t = dietText(p);
-  if (MEAT.test(t)) return false;
-  // Обычно содержат яйца или молочное, даже если это не видно по названию
-  if (/цезар|протеинов|майонез|сливоч|пармезан|сыр(?!ник)|сырник/i.test(p.name)) return false;
-  if (!fishAllowed && FISH.test(t)) return false;
+  if (hasMeat(p) || maybeMeat(p)) return false;
+  // Обычно содержат яйца, масло или молочное, даже если это не видно по названию
+  if (/цезар|протеинов|майонез|сливоч|пармезан|сыр(?!ник)|сырник|масл(?!ин|о (оливк|растит|подсолн|кунжут|льнян))|круассан|брецел|бриош|блин|оладь|панкейк|запеканк|омлет|молоч|на молоке|топлен|творог|творож|сметан|кефир|йогурт|рикотт|моцарелл/i.test(dietText(p))) return false;
+  if (!fishAllowed && hasFish(p)) return false;
   const { declared, inferred } = productAllergens(p);
   for (const a of ['молоко', 'яйцо']) if (declared.has(a) || inferred.has(a)) return false;
   if (!fishAllowed) for (const a of ['рыба', 'ракообразные', 'моллюски']) if (declared.has(a) || inferred.has(a)) return false;
@@ -130,7 +153,7 @@ function safetyRaw(p: Product, profile: Profile, prefs: Preferences): SafetyResu
   for (const d of profile.diet) {
     const re = DIET_RULES[d];
     if (re && re.test(dietText(p))) return { ok: false };
-    if (d === 'вегетарианское' && (MEAT.test(dietText(p)) || FISH.test(dietText(p)))) return { ok: false };
+    if (d === 'вегетарианское' && (hasMeat(p) || hasFish(p) || maybeMeat(p))) return { ok: false };
     if (d === 'пост' && !fastingOk(p, false)) return { ok: false };
     if (d === 'пост, рыба можно' && !fastingOk(p, true)) return { ok: false };
   }
@@ -451,9 +474,10 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
 
 export function fridgeMap(fridge: FridgeItem[], today: string): Map<string, FridgeItem> {
   const m = new Map<string, FridgeItem>();
+  const ref = expiryRef(today);
   for (const f of fridge) {
     if (f.remainingGrams <= 0) continue;
-    if (f.expiresAt && f.expiresAt < today) continue; // просроченное не рекомендуем
+    if (f.expiresAt && f.expiresAt < ref) continue; // просроченное не рекомендуем
     const prev = m.get(f.productId);
     if (!prev || (f.expiresAt ?? '9999') < (prev.expiresAt ?? '9999')) m.set(f.productId, f);
   }
@@ -496,7 +520,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
       for (const p of trimmed[i]) {
         if (used.has(p.id)) continue;
         const lockedG = opts.locked?.find((l) => l.productId === p.id)?.grams;
-        for (const g of lockedG != null ? [lockedG] : servingOptions(p, learned.get(p.id), opts.situation === 'hungry')) {
+        for (const g of lockedG != null ? [lockedG] : servingOptions(p, learned.get(p.id), opts.situation === 'hungry', opts.meal === 'snack' && opts.intent !== 'meal')) {
           used.add(p.id);
           walk(i + 1, [...acc, { productId: p.id, grams: g }], used);
           used.delete(p.id);

@@ -1,6 +1,6 @@
 // Общие действия с данными: съел, купил, оставил на потом и т. д.
 import { addToFridge, consumeFromFridge, diaryEntryFor } from '../domain/fridge';
-import { nowTime, todayISO, uid } from '../domain/dates';
+import { expiryRef, nowTime, todayISO, uid } from '../domain/dates';
 import { chosen, hotLearning } from '../domain/prefs';
 import { mealByTime } from '../domain/targets';
 import type { AppData, ComboItem, DiaryEntry, MealType, Product } from '../domain/types';
@@ -14,8 +14,9 @@ export function logEaten(d: AppData, p: Product, grams: number, meal: MealType, 
 
 /** Партия для списания: непросроченная, с ближайшим сроком (FIFO по сроку годности). */
 export function pickLot(fridge: AppData['fridge'], productId: string, today: string) {
+  const ref = expiryRef(today);
   return fridge
-    .filter((x) => x.productId === productId && x.remainingGrams > 0 && !(x.expiresAt && x.expiresAt < today))
+    .filter((x) => x.productId === productId && x.remainingGrams > 0 && !(x.expiresAt && x.expiresAt < ref))
     .sort((a, b) => (a.expiresAt ?? '9999').localeCompare(b.expiresAt ?? '9999') || a.purchasedAt.localeCompare(b.purchasedAt))[0];
 }
 

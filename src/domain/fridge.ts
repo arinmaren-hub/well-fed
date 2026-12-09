@@ -1,4 +1,4 @@
-import { addDays, daysBetween, nowTime, uid } from './dates';
+import { addDays, daysBetween, expiryRef, nowTime, uid } from './dates';
 import { nutrientsFor, unitOf } from './nutrition';
 import type { DiaryEntry, FridgeItem, MealType, Product } from './types';
 
@@ -33,7 +33,7 @@ export function diaryEntryFor(p: Product, grams: number, date: string, meal: Mea
 export type ExpiryState = 'expired' | 'soon' | 'ok' | 'unknown';
 export function expiryState(f: FridgeItem, today: string): ExpiryState {
   if (!f.expiresAt) return 'unknown';
-  const d = daysBetween(today, f.expiresAt);
+  const d = daysBetween(expiryRef(today), f.expiresAt);
   if (d < 0) return 'expired';
   if (d <= 2) return 'soon';
   return 'ok';

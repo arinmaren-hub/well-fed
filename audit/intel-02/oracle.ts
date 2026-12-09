@@ -29,13 +29,42 @@ const FISH = /рыб|лосос|сёмг|семг|форел|треск|туне
 // После baseline: ветчина/колбаса с явным указанием птицы или говядины не считаются свининой (ложное срабатывание на «ветчине из индейки»).
 const PORK = /свин|бекон|(ветчин|колбас|сосиск|сардел)(?![а-я ]*(из |с )?(индейк|куриц|курин|говяд|говяж|телят))|пепперони|прошутто|пастрами|карбонад|салями|хамон/i;
 
+/** Версия оракула: v1 — как в первом прогоне аудита 03 (сохранён для сравнения), v2 — исправленный (Аудит 03, сверка). */
+export const ORACLE_V = process.env.ORACLE === 'v1' ? 1 : 2;
+
+// v2: ручная разметка блюд, где мясо/рыба не видны по названию (audit/intel-02/diet-labels.json), категории каталога
+// и заявленные аллергены. «meat?» — мясо или мясной бульон обычны, но не подтверждены: для вегетарианца и поста это тоже нарушение.
+import labelsJson from './diet-labels.json';
+const LABELS = labelsJson as unknown as Record<string, { labels: string[] }>;
+const lab = (p: Product) => LABELS[p.id]?.labels ?? [];
+const MEAT_CAT = new Set(['Мясо', 'Птица', 'Бургеры', 'Колбасы', 'Мясные деликатесы']);
+const FISH_CAT = new Set(['Рыба', 'Морепродукты', 'Роллы', 'Суши']);
+const FISH2 = /корюшк|окун|камбал|лакедр|желтохвост|щук|сайр|мойв|хек|пикш|налим|тилапи|осетр|филадельфи|калифорни/i;
+const MEAT2 = /говяж|щёчк|щечк|клопс|чахохбил|жаркое|солянк|харчо|брискет|митбол|кордон|крок-/i;
+const DAIRY_EGG = /масл(?!ин|о (оливк|растит|подсолн|кунжут))|круассан|брецел|бриош|сливоч|сыр(?!ник)|сырник|творог|творож|молок|молоч|сметан|кефир|йогурт|омлет|яйц|блин|оладь|панкейк|запеканк|майонез|рикотт|моцарелл|пармезан/i;
+
 export function auditDiet(p: Product, diet: string[]): string | null {
   const t = p.name;
+  if (ORACLE_V === 1) {
+    for (const d of diet) {
+      if (d === 'вегетарианское' && (MEAT.test(t) || FISH.test(t))) return d;
+      if (d === 'без свинины' && PORK.test(t)) return d;
+      if (d.startsWith('пост') && MEAT.test(t)) return d;
+      if (d === 'пост' && FISH.test(t)) return d;
+    }
+    return null;
+  }
+  const L = lab(p);
+  const declared = p.allergens.map((a) => a.toLowerCase());
+  const meat = MEAT.test(t) || MEAT2.test(t) || MEAT_CAT.has(p.category) || L.some((x) => x.startsWith('meat'));
+  const fish = FISH.test(t) || FISH2.test(t) || FISH_CAT.has(p.category) || L.some((x) => x.startsWith('fish')) || declared.some((d) => /рыб|ракообраз|моллюск/.test(d));
+  const pork = PORK.test(t) || L.some((x) => x.startsWith('pork')) || /крок-|парм(?:[аеу](?![а-яё])|о[йю])|корн-?дог|нэм/i.test(t);
+  const dairyEgg = DAIRY_EGG.test(t) || declared.some((d) => /молок|яйц/.test(d));
   for (const d of diet) {
-    if (d === 'вегетарианское' && (MEAT.test(t) || FISH.test(t))) return d;
-    if (d === 'без свинины' && PORK.test(t)) return d;
-    if (d.startsWith('пост') && MEAT.test(t)) return d;
-    if (d === 'пост' && FISH.test(t)) return d;
+    if (d === 'вегетарианское' && (meat || fish)) return d;
+    if (d === 'без свинины' && pork) return d;
+    if (d.startsWith('пост') && (meat || dairyEgg)) return d;
+    if (d === 'пост' && fish) return d;
   }
   return null;
 }
@@ -70,9 +99,22 @@ export function isDessertLike(p: Product): boolean {
 /** Закуски: хорошо к столу, но не основное блюдо обеда или ужина. */
 export const APPETIZER = /балык|холодного копчения|слабосол|малосол|вялен|сельд(?!ере)|икра (?!кабачк|баклажан|овощ)|паштет|хамон|прошутто|салями|бастурм|буженин|карпаччо|тартар|оливки|маслины|пикули|корнишон|хумус|антипаст/i;
 
+/**
+ * Закуска ли это. v2 (Аудит 03): решает «главное слово» названия — пицца, паста, бургер с карпаччо или
+ * прошутто остаются основным блюдом; закуской считается блюдо, которое закуской и называется.
+ */
+const MAIN_HEAD = /^(римская )?(пицц|паст|лазань|бургер|сэндвич|ролл|брускет|фокачч|хачапури|пирог|пицетт|киш)/i;
+export function isAppetizer(p: Product): boolean {
+  if (ORACLE_V === 1) return APPETIZER.test(p.name);
+  const head = p.name.split(',')[0];
+  return !MAIN_HEAD.test(head) && APPETIZER.test(head);
+}
+
 /** Правдоподобная порция за один приём по типу продукта, граммы (не калорийный лимит). */
-export function plausiblePortionMax(p: Product): number | null {
+export function plausiblePortionMax(p: Product, meal?: string): number | null {
   const n = p.name;
+  // v2: тартар, карпаччо, севиче — ресторанная порция 150–200 г как основное блюдо лёгкого обеда или ужина, до 120 г как закуска к другому блюду или перекус
+  if (ORACLE_V === 2 && /^(тартар|карпаччо|севиче)/i.test(n)) return meal === 'lunch' || meal === 'dinner' ? 200 : 120;
   if (p.venue) return null; // порция заведения фиксирована меню
   // Определяем по «главному слову» названия: «Тыква с фисташками» — не орехи, «Баклажаны с моцареллой» — не сыр.
   if (/^(смесь )?(орех|миндал|кешью|фундук|семечк|фисташ|пекан|грецк|кедров)/i.test(n)) return 60;

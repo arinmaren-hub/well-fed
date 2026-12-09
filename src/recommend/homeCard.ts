@@ -1,4 +1,4 @@
-import { dayMinutes, isLateNight } from '../domain/dates';
+import { addDays, dayMinutes, dayStartHour, isLateNight } from '../domain/dates';
 // Главный экран: одна адаптивная карточка или нейтральное состояние (сводная спецификация §3).
 // Решение детерминированное: зависит от записей, холодильника, часа и локальной истории «Скрыть»/ответов,
 // но не от минутного таймера. После еды и в конце дня пищевых подсказок нет.
@@ -62,8 +62,13 @@ export function homeCard(i: HomeInput): HomeCard | null {
   if (daysWithoutRecords(ctx.diary, today) >= 2) { const c = pick({ kind: 'back', key: `back-${today}` }); if (c) return c; }
 
   // 3. Только что поел или день закончен: нейтральное состояние, без пищевых подсказок
-  const lastMin = entries.reduce<number | null>((m, e) => { const x = toMin(e.time); return x == null ? m : m == null ? x : Math.max(m, x); }, null);
-  if (lastMin != null && nowMin >= lastMin && nowMin - lastMin < JUST_ATE_MIN) return null;
+  // Аудит 03: считаем по прошедшему времени, а не по суткам приложения. Еда в 4:30 относится к вчерашним суткам
+  // (сутки с 5:00), но в 5:38 человек поел час назад — карточку «пора есть» не показываем.
+  const yesterday = addDays(today, -1);
+  const lastMin = ctx.diary.filter((e) => e.source !== 'skip' && (e.date === today || e.date === yesterday))
+    .reduce<number | null>((m, e) => { const x0 = toMin(e.time); if (x0 == null) return m; const x = e.date === today ? x0 : x0 - 1440; return m == null ? x : Math.max(m, x); }, null);
+  const now = nowMin < dayStartHour() * 60 ? nowMin + 1440 : nowMin;
+  if (lastMin != null && now >= lastMin && now - lastMin < JUST_ATE_MIN) return null;
   if (logged.has('dinner') && h >= 17) return null;
   if (night) return null;
 

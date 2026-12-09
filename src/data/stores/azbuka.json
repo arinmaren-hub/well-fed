@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026-12-08.20",
+  "catalogVersion": "2026-12-09.1",
   "store": {
     "id": "azbuka",
     "name": "Азбука вкуса",
@@ -1780,9 +1780,9 @@
       "heatingInstructions": null,
       "airfryer": "unknown",
       "portionable": false,
-      "source": "Официальная карточка товара на av.ru",
+      "source": "Официальная карточка товара на av.ru. На карточке калорийность (249,8) не сходится с БЖУ (≈209 ккал), поэтому значения примерные",
       "checkedAt": "2026-12-08",
-      "reliability": "verified",
+      "reliability": "approximate",
       "brand": "АйсКро"
     },
     {
@@ -2333,9 +2333,9 @@
       "heatingInstructions": null,
       "airfryer": "unknown",
       "portionable": false,
-      "source": "Официальная карточка товара на av.ru",
+      "source": "Официальная карточка товара на av.ru. На карточке калорийность (333) выше расчёта по БЖУ (≈262 ккал; вероятно, неучтённые пищевые волокна или полиолы), поэтому значения примерные",
       "checkedAt": "2026-12-08",
-      "reliability": "verified",
+      "reliability": "approximate",
       "brand": "CHIKALAB"
     },
     {
@@ -5399,40 +5399,6 @@
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
       "reliability": "verified"
-    },
-    {
-      "id": "av-427980",
-      "store": "azbuka",
-      "name": "Йогурт питьевой «Малина-базилик» 2,5%, EPICA, 260 г",
-      "manufacturer": "ООО «Эрманн»",
-      "category": "Молочные продукты",
-      "role": "dairy",
-      "meals": [
-        "breakfast",
-        "snack"
-      ],
-      "cuisine": "russian",
-      "serve": "cold",
-      "packageWeight": 260,
-      "per100": {
-        "kcal": 85,
-        "protein": 11.6,
-        "fat": 2.5,
-        "carbs": 4,
-        "fiber": null
-      },
-      "price": 89,
-      "url": "https://av.ru/i/427980/",
-      "allergens": [],
-      "allergensKnown": false,
-      "heating": "none",
-      "heatingInstructions": null,
-      "airfryer": "unknown",
-      "portionable": true,
-      "source": "Официальная карточка товара на av.ru",
-      "checkedAt": "2026-12-08",
-      "reliability": "verified",
-      "brand": "EPICA"
     },
     {
       "id": "av-282934",
@@ -27880,9 +27846,9 @@
       "heatingInstructions": null,
       "airfryer": "unknown",
       "portionable": true,
-      "source": "Официальная карточка товара на av.ru",
+      "source": "Официальная карточка товара на av.ru. Вес 650 г — брутто (2 рыбы целиком, съедобная часть на карточке не указана), поэтому порция и КБЖУ примерные",
       "checkedAt": "2026-12-08",
-      "reliability": "verified",
+      "reliability": "approximate",
       "piece": {
         "unit": "шт",
         "grams": 325

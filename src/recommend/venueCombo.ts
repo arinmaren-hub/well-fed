@@ -4,7 +4,7 @@ import { venueData } from '../data/venueRegistry';
 import type { MealType, Product, Role } from '../domain/types';
 import { dayBudget, mealBudget } from '../domain/day';
 import { allergyVerdict } from '../domain/allergens';
-import { generateVariants, productIndex, type Ctx, type Variant as EngineVariant } from './engine';
+import { generateVariants, productIndex, safety, type Ctx, type Variant as EngineVariant } from './engine';
 
 export type ChainStatus = 'secondary' | 'conflict' | 'estimate' | 'review' | 'missing';
 export interface ChainNut { kcal: number; protein: number | null; fat: number | null; carbs: number | null }
@@ -68,7 +68,7 @@ const isSauce = (i: ChainItem) => i.group === 'Соусы';
 const lineOf = (item: ChainItem, v: ChainVariant): Line => ({ itemId: item.id, v: item.variants.indexOf(v) });
 
 /** Варианты меню с данными, отсортированные по калорийности. */
-function options(venue: ChainVenue, pred: (i: ChainItem) => boolean) {
+function menuOptions(venue: ChainVenue, pred: (i: ChainItem) => boolean) {
   const out: { item: ChainItem; v: ChainVariant; kcal: number; protein: number }[] = [];
   for (const item of venue.items) if (pred(item)) for (const v of item.variants) {
     const n = variantNut(v);
@@ -84,8 +84,10 @@ const SIZE_RANK: Record<string, number> = { маленький: 1, средни�
  * Подсказки к заказу: чем дополнить и что заменить, чтобы уложиться в план приёма пищи.
  * Только реальные позиции меню с известными КБЖУ.
  */
-export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number, mealProtein: number, meal: MealType): Tip[] {
+export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number, mealProtein: number, meal: MealType, allowed: (i: ChainItem) => boolean = () => true): Tip[] {
   const tips: Tip[] = [];
+  // Аудит 03 (P0): подсказки «добавить» проходят те же фильтры безопасности, что и подбор (аллергии, вегетарианство, пост, «не люблю»)
+  const options = (v: ChainVenue, pred: (i: ChainItem) => boolean) => menuOptions(v, (i) => pred(i) && allowed(i));
   if (!lines.length) return tips;
   const t = totals(lines);
   const food = lines.filter((l) => !isDrink(l.item) && !isSauce(l.item));
@@ -136,6 +138,12 @@ export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number
   if (lines.some((l) => isSauce(l.item))) tips.push({ text: 'Калорийность соусов оценочная: по данным на 100 г, вес порции не подтверждён.' });
   if (t.unknown.length) tips.push({ text: `Для «${t.unknown.map((l) => l.item.name).join('», «')}» КБЖУ нет. В сумму не вошло, записать не получится.` });
   return tips;
+}
+
+/** Можно ли предложить позицию меню этому человеку: каждый вариант связан с карточкой и проходит safety(). */
+export function itemAllowed(ctx: Ctx, item: ChainItem): boolean {
+  const idx = productIndex(ctx.products);
+  return item.variants.every((v) => { const p = v.productId ? idx.get(v.productId) : undefined; return !!p && safety(p, ctx.profile, ctx.prefs).ok; });
 }
 
 /** Готовые подборки внутри заведения через общий движок (те же ограничения, аллергии, предпочтения). */

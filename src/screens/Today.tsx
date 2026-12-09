@@ -11,7 +11,7 @@ import { fmtG, nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
 import type { DiaryEntry, HomeState, MealType } from '../domain/types';
 import { COOLDOWN_H, homeCard, hungryMeal, pruneDismissed } from '../recommend/homeCard';
-import { generateCombos, situationMeal, type Situation } from '../recommend/engine';
+import { generateCombos, productIndex, safety, situationMeal, type Situation } from '../recommend/engine';
 import { todayInsights } from '../recommend/insights';
 import { Bar, shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
@@ -37,7 +37,9 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
   const yesterday = addDays(today, -1);
   const repeatMeal = (['breakfast', 'lunch', 'dinner', 'snack'] as MealType[]).find((m) =>
     m === nextMeal && data.diary.some((e) => e.date === yesterday && e.meal === m && e.source !== 'skip') && !data.diary.some((e) => e.date === today && e.meal === m));
-  const repeatEntries = repeatMeal ? data.diary.filter((e) => e.date === yesterday && e.meal === repeatMeal && e.source !== 'skip') : [];
+  // Аудит 03 (P0): повтор вчерашнего тоже проходит фильтры (если с тех пор добавили аллергию или ограничение)
+  const repeatAll = repeatMeal ? data.diary.filter((e) => e.date === yesterday && e.meal === repeatMeal && e.source !== 'skip') : [];
+  const repeatEntries = repeatAll.every((e) => { const p = e.productId ? productIndex(c.products).get(e.productId) : undefined; return !e.productId || (p && safety(p, c.profile, c.prefs).ok); }) ? repeatAll : [];
   const repeatKcal = repeatEntries.reduce((s, e) => s + e.nutrients.kcal, 0);
   const showBackup = backupDue(data, today);
   const fridgeIdea = insights.find((x) => x.id === 'fridge');

@@ -6,8 +6,10 @@ const URL = process.env.URL ?? 'http://localhost:4173/well-fed/';
 const errors = [];
 const log = (...a) => console.log('•', ...a);
 const browser = await chromium.launch({ channel: 'chrome' });
-const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', hasTouch: true, isMobile: true });
+const ctx = await browser.newContext({ timezoneId: 'Europe/Moscow', viewport: { width: 390, height: 844 }, locale: 'ru-RU', hasTouch: true, isMobile: true });
 const page = await ctx.newPage();
+// Ориентир на приём зависит от часа (сколько приёмов осталось), поэтому время фиксировано: 13:00 по Москве
+await page.clock.install({ time: new Date(process.env.T ?? '2026-12-09T10:00:00Z') });
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 
 await page.goto(URL);
