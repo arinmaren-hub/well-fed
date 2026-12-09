@@ -61,7 +61,7 @@ describe('Экран холодильника', () => {
     act(() => { store.toasts.filter((t) => t.undo).at(-1)!.undo!(); });
     await waitFor(() => expect(store.data.fridge).toHaveLength(3));
   });
-  it('у каждого продукта есть «Убрать» (свайп вправо) с отменой', async () => {
+  it('у каждого продукта есть «Убрать» (свайп влево) с отменой', async () => {
     render(<StoreProvider initial={data()}><Probe /><Fridge goShop={() => undefined} /></StoreProvider>);
     const btns = screen.getAllByRole('button', { name: /этого уже нет дома/ });
     expect(btns.length).toBe(3);
@@ -71,5 +71,20 @@ describe('Экран холодильника', () => {
     await waitFor(() => expect(store.toasts.some((t) => t.undo)).toBe(true));
     act(() => { store.toasts.filter((t) => t.undo).at(-1)!.undo!(); });
     await waitFor(() => expect(store.data.fridge).toHaveLength(3));
+  });
+  it('свайп справа налево убирает продукт, слева направо — ничего', async () => {
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', { configurable: true, get() { return 320; } });
+    render(<StoreProvider initial={data()}><Probe /><Fridge goShop={() => undefined} /></StoreProvider>);
+    const swipe = (el: HTMLElement, x0: number, x1: number) => {
+      fireEvent.pointerDown(el, { pointerId: 1, clientX: x0, clientY: 100, button: 0, pointerType: 'touch' });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: (x0 + x1) / 2, clientY: 101, pointerType: 'touch' });
+      fireEvent.pointerMove(el, { pointerId: 1, clientX: x1, clientY: 102, pointerType: 'touch' });
+      fireEvent.pointerUp(el, { pointerId: 1, clientX: x1, clientY: 102, pointerType: 'touch' });
+    };
+    swipe(screen.getAllByTestId('swipe-row')[0], 20, 310);
+    expect(store.data.fridge).toHaveLength(3);
+    swipe(screen.getAllByTestId('swipe-row')[0], 310, 20);
+    await waitFor(() => expect(store.data.fridge).toHaveLength(2));
+    expect(store.data.diary).toHaveLength(0);
   });
 });

@@ -1,4 +1,4 @@
-// Список покупок: свайп слева направо убирает позицию, «Вернуть» возвращает,
+// Список покупок: свайп справа налево убирает позицию, «Вернуть» возвращает,
 // убранное не возвращается само после пересборки рациона и перезагрузки,
 // холодильник, дневник, покупки и вкусы не меняются.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -11,7 +11,7 @@ import { displayName } from '../domain/nutrition';
 import { migrate } from '../domain/data';
 import { addToShopping, REMOVED_KEEP, removeFromShopping, restoreToShopping, shoppingSummary } from '../domain/shopping';
 import { clearAll, loadData } from '../db/storage';
-import { EDGE_PX, lockAxis, releaseAction, REVEAL_PX } from '../ui/SwipeRow';
+import { lockAxis, releaseAction, REVEAL_PX } from '../ui/SwipeRow';
 import { ShoppingList, useMissingFromPlan, useShoppingList } from '../ui/ShoppingList';
 import { testData } from './fixtures';
 import type { AppData, Plan } from '../domain/types';
@@ -112,7 +112,7 @@ describe('Список покупок', () => {
   it('частичный свайп открывает «Убрать»; нажатие по открытой строке закрывает её, а не отмечает', () => {
     mount(testData({ plan: plan([a.id, b.id]) }));
     const row = rowOf(name(a));
-    swipe(row, [60, 100], [60 + REVEAL_PX, 104]);
+    swipe(row, [60 + REVEAL_PX, 100], [60, 104]);
     expect(row.className).toContain('open');
     tap(within(row).getByRole('checkbox'));
     expect(row.className).not.toContain('open');
@@ -125,7 +125,7 @@ describe('Список покупок', () => {
     const before = screen.getByTestId('shopping-summary').textContent!;
     expect(before).toContain('из 2');
     const row = rowOf(name(a));
-    swipe(row, [60, 100], [60 + REVEAL_PX, 100]);
+    swipe(row, [60 + REVEAL_PX, 100], [60, 100]);
     tap(within(row).getByText('Убрать'));
     expect(visible).not.toContain(a.id);
     expect(screen.getByTestId('shopping-summary').textContent).toContain('из 1');
@@ -142,14 +142,14 @@ describe('Список покупок', () => {
 
   it('полный свайп убирает сразу', () => {
     mount(testData({ plan: plan([a.id, b.id]) }));
-    swipe(rowOf(name(a)), [40, 100], [300, 102]);
+    swipe(rowOf(name(a)), [300, 100], [40, 102]);
     expect(visible).toEqual([b.id]);
   });
 
-  it('вертикальная прокрутка и касание у левого края экрана ничего не убирают', () => {
+  it('вертикальная прокрутка и свайп слева направо ничего не убирают', () => {
     mount(testData({ plan: plan([a.id, b.id]) }));
-    swipe(rowOf(name(a)), [60, 100], [90, 400]);
-    swipe(rowOf(name(a)), [EDGE_PX - 10, 100], [310, 100]);
+    swipe(rowOf(name(a)), [90, 100], [60, 400]);
+    swipe(rowOf(name(a)), [10, 100], [310, 100]);
     expect(visible.sort()).toEqual([a.id, b.id].sort());
     expect(rowOf(name(a)).className).not.toContain('open');
   });

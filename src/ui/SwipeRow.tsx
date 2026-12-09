@@ -1,13 +1,10 @@
-// Строка со свайпом слева направо: частичный свайп открывает «Убрать», полный — убирает.
-// Вертикальная прокрутка не превращается в свайп (направление фиксируется по первым пикселям движения),
-// а касания у самого левого края экрана игнорируются: там жест «назад» в iOS.
+// Строка со свайпом справа налево (как в iOS): частичный свайп открывает «Убрать» справа, полный — убирает.
+// Вертикальная прокрутка не превращается в свайп (направление фиксируется по первым пикселям движения).
 // Без жеста: кнопка «Убрать» доступна с клавиатуры и экранному диктору, при фокусе строка открывается.
 import { useRef, useState, type ReactNode } from 'react';
 
 /** Ширина открытой кнопки «Убрать». */
 export const REVEAL_PX = 96;
-/** Касания ближе к левому краю экрана отдаём системе (жест «назад» в Safari). */
-export const EDGE_PX = 28;
 /** Пока палец сдвинулся меньше — направление ещё не ясно. */
 export const SLOP_PX = 10;
 /** Доля ширины строки, после которой свайп убирает сразу. */
@@ -64,13 +61,12 @@ export function SwipeRow({ children, actionLabel, onRemove }: Props) {
         // Новое касание: если прошлый свайп не закончился «кликом» (касание пальцем), не глотаем этот
         swallowClick.current = false;
         if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if (e.clientX < EDGE_PX) return;
         g.current = { x: e.clientX, y: e.clientY, base: offset, axis: null, id: e.pointerId };
       }}
       onPointerMove={(e) => {
         const s = g.current;
         if (!s || s.id !== e.pointerId) return;
-        const dx = e.clientX - s.x;
+        const dx = s.x - e.clientX; // влево — положительное
         const dy = e.clientY - s.y;
         if (!s.axis) {
           s.axis = lockAxis(dx, dy);
@@ -86,7 +82,7 @@ export function SwipeRow({ children, actionLabel, onRemove }: Props) {
         const s = g.current;
         g.current = null;
         if (!s || s.axis !== 'h') return;
-        finish(s.base + (e.clientX - s.x));
+        finish(s.base + (s.x - e.clientX));
       }}
       onPointerCancel={() => {
         const s = g.current;
@@ -107,7 +103,7 @@ export function SwipeRow({ children, actionLabel, onRemove }: Props) {
         onFocus={() => { if (!dragging) setOffset(REVEAL_PX); }}
         onClick={onRemove}
       >Убрать</button>
-      <div className="swipe-content" onFocus={(e) => { if (!dragging && isKeyboardFocus(e.target)) setOffset(0); }} style={{ transform: offset ? `translateX(${offset}px)` : undefined }}>{children}</div>
+      <div className="swipe-content" onFocus={(e) => { if (!dragging && isKeyboardFocus(e.target)) setOffset(0); }} style={{ transform: offset ? `translateX(${-offset}px)` : undefined }}>{children}</div>
     </div>
   );
 }
