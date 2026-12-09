@@ -2,12 +2,14 @@
 """Сравнение нескольких прогонов (Аудит 03, оракул v2): каждая проверка со знаменателем и классом сбоя.
 Использование: compare-n.py <dir>=<название> [<dir>=<название> ...] > table.md
 Класс: safety (безопасность), defect (дефект приложения), preference (вкусовое/субъективное),
-withdrawn (требование снято решением Арины в 1.17.2: не спрашивать о пропущенных записях).
+withdrawn (требование снято решением Арины: 1.17.2 — не спрашивать о пропущенных записях; PR #4 — без карточек «С возвращением» и «утро»).
 """
 import json, sys
 
 CLASS = {
     'home-scenario-ask-ate': 'withdrawn', 'home-scenario-unrecorded': 'withdrawn',
+    # PR #4 (1.18): отдельных карточек «С возвращением» и «утро» больше нет, сразу обычная идея еды
+    'home-scenario-back': 'withdrawn', 'home-scenario-morning': 'withdrawn',
     'consecutive-repeat': 'preference', 'culinary-appetizer-as-main': 'preference',
     'same-base-pair': 'preference', 'novelty': 'preference',
 }

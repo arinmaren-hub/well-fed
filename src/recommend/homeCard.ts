@@ -89,7 +89,8 @@ export function homeCard(i: HomeInput): HomeCard | null {
   if (i.hasCart && !logged.has(slot)) { const c = pick({ kind: 'cart', key: `cart-${today}-${slot}`, meal: slot }); if (c) return c; }
 
   // 9. Один конкретный вариант на текущий приём пищи. Есть ли записи сегодня, не важно: пропуски ничего не значат.
-  if (!logged.has(slot) && i.hasCombo) return pick({ kind: 'meal', key: `meal-${today}-${slot}`, meal: slot });
+  // Перекус «по расписанию» на главной не предлагаем (без навязывания): только основной приём пищи
+  if (!logged.has(slot) && i.hasCombo && slot !== 'snack') return pick({ kind: 'meal', key: `meal-${today}-${slot}`, meal: slot });
   return null;
 }
 

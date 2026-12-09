@@ -30,6 +30,7 @@ export function flavorOf(p: Product): Flavor {
   const n = p.name;
   if (p.role === 'dessert' || p.role === 'treat' || sweetName(n)) return 'sweet';
   if (p.role === 'veg' || p.role === 'salad' || p.role === 'soup') return 'savory';
+  if (courseOf(p) === 'starter') return 'savory'; // копчёная рыба, тартар, паштет — солёное, даже без «мясного» слова
   if (SAVORY_HINT.test(n)) return 'savory';
   if (SWEET_HINT.test(n)) return 'sweet';
   if (p.role === 'fruit') return 'sweet';
@@ -103,7 +104,8 @@ export function mealCompatibility(products: Product[], meal: MealType, opts: Com
     if (!(flavors[i] === 'savory' && ['main', 'side', 'salad', 'soup', 'sandwich', 'starter'].includes(courses[i]))) continue;
     for (let j = 0; j < products.length; j++) {
       if (i === j || flavors[j] !== 'sweet' || courses[j] === 'drink') continue;
-      if (!(mainMeal || isDessertLike(products[j]))) continue;
+      // Перекус тоже: копчёная/солёная рыба или тартар со сладким фруктом — не пара (рыба с лимоном — исключение ниже)
+      if (!(mainMeal || isDessertLike(products[j]) || (courses[i] === 'starter' && courses[j] === 'fruit'))) continue;
       if (!pairBad(i, j)) continue;
       if (culinaryException(products[i], products[j])) continue;
       // В заведении десерт — отдельная подача после основного, не «смешивание»
@@ -223,9 +225,21 @@ export function servingOptions(p: Product, learned?: number, hungry = false, sna
   return opts.length && p.portionable !== false ? opts : base;
 }
 
+/**
+ * Целая рыба штуками (окунь, 2 шт., 650 г): вес на карточке — брутто, с костями и головой, съедобная часть не указана.
+ * Порция — одна рыба, и при сильном голоде тоже: вторая целая рыба сверху — это уже еда на двоих.
+ */
+export function wholeFishPiece(p: Product): number | null {
+  if (!p.piece || p.piece.grams >= p.packageWeight) return null;
+  if (p.category !== 'Рыба' || /филе|стейк|котлет|кусоч|ломтик|нарезк|тартар|фарш/i.test(p.name)) return null;
+  return /\d+\s*шт|тушк|целик/i.test(p.name) ? p.piece.grams : null;
+}
+
 function servingOptionsMeal(p: Product, learned?: number, hungry = false): number[] {
   const w = p.packageWeight;
   if (p.venue) return [w]; // порция заведения фиксирована меню
+  const fish = wholeFishPiece(p);
+  if (fish) return [fish];
   const out: number[] = [];
   const t = typicalServing(p);
   const range = servingRange(p);

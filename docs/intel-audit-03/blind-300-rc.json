@@ -1,7 +1,9 @@
 {
  "meta": {
   "build": "afe84ac",
-  "appVersion": "1.17.2",
+  "appVersionInBuild": "1.17.2",
+  "release": "1.17.3 (main 7e71b95)",
+  "appVersion": "1.17.3",
   "catalogVersion": "2026-12-09.1",
   "seeds": [
    7,

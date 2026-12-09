@@ -6,7 +6,7 @@ import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent 
 // белок → сытость → предпочтения → разнообразие → продукты дома → удобство покупки.
 // Комбинации оцениваются по диапазонам, а не по точному совпадению.
 
-import { allergyVerdict, productAllergens } from '../domain/allergens';
+import { allergyVerdict, compositionKnown, productAllergens } from '../domain/allergens';
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
 import { daysBetween, expiryRef, isLateNight } from '../domain/dates';
 import { prefScore } from '../domain/prefs';
@@ -121,6 +121,7 @@ export function isFasting(profile: Profile): boolean {
 }
 
 /** Пост: без мяса, птицы, молочного и яиц. «Пост с рыбой» — рыба и морепродукты разрешены. */
+const FAST_HIDDEN_ANIMAL = /ризотто|паст[аы](?![а-яё])|фарфалле|спагетти|пенне|лапш|пирог|пирож|выпечк|кекс|маффин|печень[ея]|торт|соус|крем-суп|суп-пюре|теплый салат|запеч/i;
 function fastingOk(p: Product, fishAllowed: boolean): boolean {
   if (hasMeat(p) || maybeMeat(p)) return false;
   // Обычно содержат яйца, масло или молочное, даже если это не видно по названию
@@ -129,6 +130,9 @@ function fastingOk(p: Product, fishAllowed: boolean): boolean {
   const { declared, inferred } = productAllergens(p);
   for (const a of ['молоко', 'яйцо']) if (declared.has(a) || inferred.has(a)) return false;
   if (!fishAllowed) for (const a of ['рыба', 'ракообразные', 'моллюски']) if (declared.has(a) || inferred.has(a)) return false;
+  // Ревью RC: на карточках av.ru нет списка ингредиентов. Блюда, где масло, яйца или молоко обычно есть, но не видны по названию
+  // (ризотто, паста, лапша, выпечка, соусы), без подтверждённых аллергенов в пост не предлагаем — только явно постные или веганские.
+  if (!compositionKnown(p) && FAST_HIDDEN_ANIMAL.test(dietText(p)) && !/постн|веган/i.test(dietText(p))) return false;
   return true;
 }
 
@@ -353,6 +357,11 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     else if (age <= 4) score -= 4;
   }
   for (const p of products) score -= shownPenalty(ctx.prefs, p.id, ctx.today);
+  // Перекус: молочное не по умолчанию. Лёгкий штраф всегда и сильнее, если сегодня молочное уже было; выбранное человеком не штрафуем
+  if (input.meal === 'snack' && products.some((p) => p.role === 'dairy' && !fixed?.has(p.id))) {
+    const dairyToday = ctx.diary.filter((e) => e.date === ctx.today && e.productId && idx.get(e.productId)?.role === 'dairy').length;
+    score -= 4 + 6 * Math.min(dairyToday, 2);
+  }
   // Тот же набор целиком, что показывали вчера или сегодня, — отдельный штраф: по одному продукту повтор можно, весь вариант — нет
   if (!fixed?.size && products.every((p) => { const r = ctx.prefs.shown?.[p.id]; return r && daysBetween(r.d, ctx.today) <= 1; })) score -= 10;
 
@@ -578,14 +587,16 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
     // Лёгкий вариант всё равно должен быть приёмом пищи: не меньше половины обычного (кроме перекуса)
     const floor = meal === 'snack' ? 0 : mb.kcal * 0.5;
     const fresh = (c: Combo) => c.kcal >= floor && !c.items.some((i) => usedProducts.has(i.productId)) && !variants.some((v) => Math.abs(v.kcal - c.kcal) < 60);
-    const baseFree = (c: Combo) => !c.items.some((i) => { const p = productIndex(ctx.products).get(i.productId); return p && basesOf(p).some((b) => usedBases.has(b)); });
+    // На перекус молочное — одна «основа»: не три молочных варианта подряд (творог, йогурт, кефир), если есть другие
+    const basesFor = (p: Product) => (meal === 'snack' && p.role === 'dairy' ? [...basesOf(p), '#snack-dairy'] : basesOf(p));
+    const baseFree = (c: Combo) => !c.items.some((i) => { const p = productIndex(ctx.products).get(i.productId); return p && basesFor(p).some((b) => usedBases.has(b)); });
     // Сначала ищем вариант на другой основе (не три творожных подряд), иначе — просто с другими продуктами
     // Если среди лучших 60 нет варианта на другой основе, смотрим глубже, и только потом соглашаемся на повтор основы
     const pick = combos.find((c) => fresh(c) && baseFree(c))
       ?? generateCombos(ctx, { ...opts, meal, kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier] * fastingProteinFactor(ctx.profile), limit: 250 }).find((c) => fresh(c) && baseFree(c))
       ?? combos.find(fresh);
     if (!pick) continue;
-    pick.items.forEach((i) => { usedProducts.add(i.productId); const p = productIndex(ctx.products).get(i.productId); if (p) basesOf(p).forEach((b) => usedBases.add(b)); });
+    pick.items.forEach((i) => { usedProducts.add(i.productId); const p = productIndex(ctx.products).get(i.productId); if (p) basesFor(p).forEach((b) => usedBases.add(b)); });
     variants.push({ ...pick, tier });
   }
   // Сортируем по калорийности, чтобы названия уровней соответствовали содержанию
