@@ -200,6 +200,8 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
 
       <nav className="actions" aria-label="Основные действия">
         <button className="action primary" onClick={() => openEat()}><Icon name="sparkle" />Что мне поесть?</button>
+        <button className="action" onClick={() => go('shop')}><Icon name="shop" />Я в магазине</button>
+        <button className="action" onClick={() => go('fridge')}><Icon name="fridge" />Что есть дома?</button>
         <button className="action wide" onClick={() => go('today', 'restaurant')}><Icon name="restaurant" />Я в кафе</button>
       </nav>
 

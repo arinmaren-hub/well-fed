@@ -15,9 +15,9 @@ describe('Скрытые подсказки на главном', () => {
     await screen.findByRole('navigation', { name: 'Основные действия' });
     expect(screen.queryByRole('button', { name: /Вернуть скрыт/ })).toBeNull();
   });
-  it('на главном только «Что мне поесть?» и «Я в кафе»: разделы — в нижнем меню', async () => {
+  it('на главном «Что мне поесть?», магазин, холодильник и кафе; рацион и прогресс — в нижнем меню', async () => {
     render(<StoreProvider initial={testData()}><Today openEat={() => undefined} go={() => undefined} /></StoreProvider>);
     const nav = await screen.findByRole('navigation', { name: 'Основные действия' });
-    expect([...nav.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Что мне поесть?', 'Я в кафе']);
+    expect([...nav.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Что мне поесть?', 'Я в магазине', 'Что есть дома?', 'Я в кафе']);
   });
 });
