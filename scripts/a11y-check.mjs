@@ -45,8 +45,6 @@ for (const scheme of ['dark', 'light']) {
   await page.getByRole('button', { name: 'Готово' }).click();
   await page.getByText('Что мне поесть?').first().waitFor();
   await audit(page, `${scheme}: Сегодня`);
-  if (!(await page.locator('[data-card="ask-ate"]').count())) console.log('• предупреждение: карточки «Сегодня уже была еда?» нет');
-  else { await page.getByRole('button', { name: 'Ещё нет' }).click(); await audit(page, `${scheme}: Сегодня, карточка «Ещё не ел»`); }
   await page.getByRole('button', { name: 'Что мне поесть?' }).click();
   await page.getByRole('button', { name: 'Хочу пообедать' }).click();
   await page.locator('.variant').first().waitFor();

@@ -137,7 +137,7 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
               <div className="stat"><b style={{ fontSize: 20 }}>{Math.round(w.avgProtein)} г</b><span>белка в среднем (цель от {profile.proteinMin} г)</span></div>
             </div>
             <p className="small" style={{ margin: '10px 0 0' }}>В план по калориям уложились {w.daysOnPlan} из {w.daysLogged} дн., белка хватило в {w.daysProteinOk} из {w.daysLogged} дн.</p>
-            <p className="tiny muted" style={{ margin: '4px 0 0' }}>Считаются последние 7 дней без сегодняшнего и только дни с записями. Один неудачный день на картину почти не влияет: важнее среднее.</p>
+            <p className="tiny muted" style={{ margin: '4px 0 0' }}>Считаются последние 7 дней без сегодняшнего и только дни с записями. Отдельный день на картину почти не влияет: важнее среднее.</p>
           </section>
         );
       })()}

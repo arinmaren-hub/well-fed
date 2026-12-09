@@ -207,7 +207,8 @@ describe('11. Несколько дней не записывает питани
     const d = logEaten(testData(), find('av-279012'), 300, 'breakfast', addDays(TODAY, -5));
     const ins = todayInsights(testCtx(d, 10));
     const back = ins.find((i) => i.id === 'back')!;
-    expect(back.text).toMatch(/не считаю, что еды не было/);
+    expect(back.text).toMatch(/С возвращением/);
+    expect(back.text).not.toMatch(/записей нет|не ел|не было/);
   });
 });
 

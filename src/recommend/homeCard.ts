@@ -2,12 +2,14 @@ import { dayMinutes, isLateNight } from '../domain/dates';
 // Главный экран: одна адаптивная карточка или нейтральное состояние (сводная спецификация §3).
 // Решение детерминированное: зависит от записей, холодильника, часа и локальной истории «Скрыть»/ответов,
 // но не от минутного таймера. После еды и в конце дня пищевых подсказок нет.
-import { daysWithoutRecords, entriesFor, loggedMeals, unrecordedMeals } from '../domain/day';
+// Записи человека принимаются как есть: по времени суток, частоте еды или малому числу калорий
+// приложение не делает вывод, что что-то не записано, и не спрашивает об этом (1.17.2).
+import { daysWithoutRecords, entriesFor, loggedMeals } from '../domain/day';
 import { expiryState } from '../domain/fridge';
 import type { HomeState, MealType } from '../domain/types';
 import { situationMeal, type Ctx } from './engine';
 
-export type HomeCardKind = 'hungry' | 'back' | 'ask-ate' | 'planned' | 'fridge' | 'soon' | 'unrecorded' | 'repeat' | 'meal' | 'morning';
+export type HomeCardKind = 'hungry' | 'back' | 'planned' | 'fridge' | 'soon' | 'repeat' | 'meal' | 'morning';
 export interface HomeCard { kind: HomeCardKind; key: string; meal?: MealType }
 
 /** После «Скрыть» та же карточка не возвращается это время. */
@@ -50,7 +52,7 @@ export function homeCard(i: HomeInput): HomeCard | null {
   const slot = situationMeal('surprise', h) as MealType;
   const night = h >= 23 || h < 5 || isLateNight(h);
 
-  // 1. Человек сам сказал, что ещё не ел: предлагаем нормальную еду, даже если уже сверх плана
+  // 1. Человек сам сказал, что ещё не ел (отметка из прежних версий): предлагаем нормальную еду, даже если уже сверх плана
   if (home?.notEatenOn === today && !entries.length) {
     const c = pick({ kind: 'hungry', key: `hungry-${today}`, meal: hungryMeal(h) });
     if (c && (i.hasHungryCombo ?? i.hasCombo)) return c;
@@ -65,9 +67,6 @@ export function homeCard(i: HomeInput): HomeCard | null {
   if (logged.has('dinner') && h >= 17) return null;
   if (night) return null;
 
-  // 4. Записей нет, а уже вторая половина дня: спросить, не чаще раза в день
-  if (!entries.length && h >= 15 && home?.askedOn !== today) { const c = pick({ kind: 'ask-ate', key: `ask-${today}` }); if (c) return c; }
-
   // 5. В рационе на этот приём уже есть план: напоминаем его, а не подбираем новое
   if (i.plannedMeals?.includes(slot) && !logged.has(slot)) { const c = pick({ kind: 'planned', key: `planned-${today}-${slot}`, meal: slot }); if (c) return c; }
 
@@ -76,13 +75,6 @@ export function homeCard(i: HomeInput): HomeCard | null {
 
   // 6. Срок годности подходит к концу
   if (ctx.fridge.some((f) => f.remainingGrams > 0 && expiryState(f, today) === 'soon')) { const c = pick({ kind: 'soon', key: `soon-${today}` }); if (c) return c; }
-
-  // 7. Пропущенная запись: только одна и только если сегодня уже что-то записано
-  if (entries.length) {
-    const un = unrecordedMeals(ctx.profile, ctx.diary, today, h);
-    const m = un[un.length - 1];
-    if (m) { const c = pick({ kind: 'unrecorded', key: `unrec-${today}-${m}`, meal: m }); if (c) return c; }
-  }
 
   // 8. «Как вчера»
   if (i.hasRepeat) { const c = pick({ kind: 'repeat', key: `repeat-${today}-${slot}`, meal: slot }); if (c) return c; }

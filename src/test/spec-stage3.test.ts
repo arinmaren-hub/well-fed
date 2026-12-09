@@ -34,8 +34,8 @@ describe('Карточка главного экрана', () => {
   it('днём без записей ничего не навязывает', () => {
     expect(run(y, '12:30')).toBeNull();
   });
-  it('после 15:00 без записей один раз спрашивает «Сегодня уже была еда?»', () => {
-    expect(run(y, '16:00')?.kind).toBe('ask-ate');
+  it('после 15:00 без записей не спрашивает, была ли еда (1.17.2)', () => {
+    expect(run(y, '16:00')).toBeNull();
     expect(run(y, '16:00', { dismissed: {}, askedOn: TODAY })).toBeNull();
   });
   it('«Ещё не ел» → нормальная еда, даже если калорий уже нет', () => {
@@ -52,9 +52,8 @@ describe('Карточка главного экрана', () => {
     const home = { dismissed: { [c.key]: `${TODAY}T13:30:00` } };
     expect(run([...y, entry('breakfast', '08:30')], '14:00', home)).toBeNull();
   });
-  it('пропущенный приём: одна карточка, только если сегодня уже что-то записано', () => {
-    const c = run([...y, entry('breakfast', '08:30')], '17:00', undefined, { hasCombo: false });
-    expect(c).toMatchObject({ kind: 'unrecorded', meal: 'lunch' });
+  it('время обеда прошло без записи: карточки «не записан» нет (1.17.2)', () => {
+    expect(run([...y, entry('breakfast', '08:30')], '17:00', undefined, { hasCombo: false })).toBeNull();
   });
   it('после перерыва: «С возвращением», без упрёков', () => {
     expect(run([entry('dinner', '19:00', addDays(TODAY, -5))], '10:00')?.kind).toBe('back');

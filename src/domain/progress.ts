@@ -98,7 +98,7 @@ export function progressSummary(profile: Profile, w: WeightEntry[], today: strin
     if (-pace > ref * 0.01 && robust != null && -robust > ref * 0.01)
       notes.push('Вес снижается быстрее 1 % в неделю. Если есть слабость, головокружение или плохое самочувствие, стоит обсудить питание с врачом. Возможно, имеет смысл есть немного больше.');
     if (Math.abs(pace) < 0.1 && s.length >= 6)
-      notes.push('Последние недели вес почти не меняется. Прежде чем что-то менять, проверь: все ли приёмы пищи записаны, совпадают ли порции с упаковками и взвешиваешься ли ты в похожих условиях (утром, до еды). Колебания воды тоже могут скрывать прогресс.');
+      notes.push('Последние недели вес почти не меняется. Так бывает: колебания воды могут на время скрывать прогресс. Удобнее всего сравнивать взвешивания в похожих условиях, например утром до еды.');
   }
   if (s.length && s.length < 4) notes.push('Пока данных мало: динамику лучше оценивать по нескольким неделям, вес естественно колеблется на 0,5–1,5 кг из‑за воды.');
   return {
@@ -159,7 +159,7 @@ export function goalReview(profile: Profile, w: WeightEntry[], settings: Setting
     const drop = base.weight - avg;
     if (since < 14 || drop < Math.max(2, base.weight * 0.03)) return null;
     const keep = suggestTargets({ ...profile, currentWeight: base.weight });
-    return { reason: 'maintainDrop', weight: avg, suggested: keep, text: `Цель сейчас — поддерживать вес, а он снизился примерно на ${drop.toFixed(1).replace('.', ',')} кг. Проверь, все ли приёмы пищи записаны. Если снижение не задумано, можно есть немного больше: для веса ${base.weight} кг рекомендуется ${keep.calorieTarget} ккал, сейчас ${profile.calorieTarget} ккал. Если вес уходит без понятной причины, стоит обсудить это с врачом.` };
+    return { reason: 'maintainDrop', weight: avg, suggested: keep, text: `Цель сейчас — поддерживать вес, а он снизился примерно на ${drop.toFixed(1).replace('.', ',')} кг. Если снижение не задумано, можно есть немного больше: для веса ${base.weight} кг рекомендуется ${keep.calorieTarget} ккал, сейчас ${profile.calorieTarget} ккал. Если вес уходит без понятной причины, стоит обсудить это с врачом.` };
   }
   if (profile.mode !== 'lose') return null;
   const suggested = suggestTargets({ ...profile, currentWeight: Math.round(avg * 10) / 10 });
@@ -181,6 +181,6 @@ export function goalReview(profile: Profile, w: WeightEntry[], settings: Setting
   if (-ch > avg * 0.03 && robust != null && -robust > avg * 0.01 && (withoutLast == null || -withoutLast > avg * 0.008))
     return { reason: 'fast', weight: avg, suggested, text: `Три недели вес снижается быстрее 1 % в неделю. Это может быть слишком быстро. Стоит подумать, не есть ли немного больше.${tail}` };
   if (Math.abs(ch) < 0.3)
-    return { reason: 'plateau', weight: avg, suggested, text: `Три недели вес почти не меняется. Сначала проверь, все ли приёмы пищи записаны. Если записи полные, цели можно пересмотреть.${tail}` };
+    return { reason: 'plateau', weight: avg, suggested, text: `Три недели вес почти не меняется. Если хочешь, цели можно пересмотреть.${tail}` };
   return null;
 }
