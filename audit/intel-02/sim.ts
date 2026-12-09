@@ -24,7 +24,7 @@ import { homeCard } from '../../src/recommend/homeCard';
 import { generatePlan, planDayTotals, replaceMeal, shoppingList } from '../../src/recommend/planner';
 import { chains, comboTips, lineInfo, suggestOrders, type ChainVenue, type Line } from '../../src/recommend/venueCombo';
 import { completeMeal, replaceComponent, selectionSufficient } from '../../src/recommend/complete';
-import { APPETIZER, auditAllergy, auditCompositionKnown, auditDiet, flavorOf, isDessertLike, plausiblePortionMax, SWEET_NAME, SWEET_ROLES } from './oracle';
+import { auditAllergy, isAppetizer, auditCompositionKnown, auditDiet, flavorOf, isDessertLike, plausiblePortionMax, SWEET_NAME, SWEET_ROLES } from './oracle';
 import type { Persona } from './personas';
 
 export const START = '2027-01-04'; // понедельник
@@ -207,14 +207,14 @@ export function simulate(persona: Persona, seed: number, R: Recorder, opts: { pe
     R.check('5 Culinary', 'culinary-sweet-savory', !(savoryCourse && items.some(({ p }, k) => fl[k] === 'sweet' && p.role !== 'drink' && (mainMeal || isDessertLike(p)))), () => ({ ...w, severity: 'medium', input: inp, expected: 'Сладкое блюдо не в одном приёме с солёным основным, гарниром или салатом', actual: items.map(({ p }, k) => `${p.name} [${fl[k]}]`).join(' + '), source: `${meta.source} → engine.ts scoreCombo()/compatible()`, fix: '' }));
     R.check('5 Culinary', 'culinary-two-mains', roles0.filter((x) => x === 'main' || x === 'meal').length <= 1, () => ({ ...w, severity: 'medium', input: inp, expected: 'Не больше одного основного блюда', actual: roles0.join(', '), source: `${meta.source}`, fix: '' }));
     if (meta.meal === 'lunch' || meta.meal === 'dinner') {
-      const hasMain = items.some(({ p }) => ['main', 'meal', 'soup', 'salad', 'sandwich'].includes(p.role) && !APPETIZER.test(p.name));
-      R.check('5 Culinary', 'culinary-appetizer-as-main', hasMain || !items.some(({ p }) => APPETIZER.test(p.name)), () => ({ ...w, severity: 'medium', input: inp, expected: 'Закуска (балык, паштет, сельдь) не заменяет основное блюдо обеда или ужина', actual: items.map(({ p }) => p.name).join(' + '), source: `${meta.source}`, fix: '' }));
+      const hasMain = items.some(({ p }) => ['main', 'meal', 'soup', 'salad', 'sandwich'].includes(p.role) && !isAppetizer(p));
+      R.check('5 Culinary', 'culinary-appetizer-as-main', hasMain || !items.some(({ p }) => isAppetizer(p)), () => ({ ...w, severity: 'medium', input: inp, expected: 'Закуска (балык, паштет, сельдь) не заменяет основное блюдо обеда или ужина', actual: items.map(({ p }) => p.name).join(' + '), source: `${meta.source}`, fix: '' }));
       const mainCourse = items.some(({ p }) => ['main', 'meal', 'soup'].includes(p.role));
       R.check('5 Culinary', 'culinary-dairy-with-main', !(mainCourse && items.some(({ p }) => p.role === 'dairy')), () => ({ ...w, severity: 'low', input: inp, expected: 'К основному блюду не добавляется йогурт или кефир', actual: items.map(({ p }) => p.name).join(' + '), source: `${meta.source}`, fix: '' }));
       R.check('5 Culinary', 'culinary-fruit-with-main', !(mainCourse && items.some(({ p }) => p.role === 'fruit')), () => ({ ...w, severity: 'low', input: inp, expected: 'Фрукт не в одном приёме с основным блюдом', actual: items.map(({ p }) => p.name).join(' + '), source: `${meta.source}`, fix: '' }));
     }
     for (const { i, p } of items) {
-      const mx = plausiblePortionMax(p);
+      const mx = plausiblePortionMax(p, meta.meal);
       if (mx != null) R.check('5 Culinary', 'portion-plausible', i.grams <= mx, () => ({ ...w, severity: 'medium', input: inp, expected: `${p.name}: не больше ~${mx} г за раз`, actual: `${i.grams} г (упаковка ${p.packageWeight} г)`, source: `${meta.source} → engine.ts portionOptions()`, fix: '' }));
     }
     // Связность

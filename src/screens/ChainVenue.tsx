@@ -11,7 +11,7 @@ import type { ComboItem, MealType } from '../domain/types';
 import { markUnavailable } from '../recommend/complete';
 import { CompleteSheet } from '../ui/CompleteSheet';
 import {
-  chainStore, comboTips, lineInfo, venueAllergyNote, mealTarget, productFor, suggestOrders, totals, variantLabel, variantNut,
+  chainStore, comboTips, itemAllowed, lineInfo, venueAllergyNote, mealTarget, productFor, suggestOrders, totals, variantLabel, variantNut,
   type ChainItem, type ChainVenue, type Line, type LineInfo,
 } from '../recommend/venueCombo';
 
@@ -83,7 +83,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
     });
     return out;
   }, [lines, venue]);
-  const tips = comboTips(venue, infos, target.kcal, target.protein, meal);
+  const tips = comboTips(venue, infos, target.kcal, target.protein, meal, (i) => itemAllowed(c, i));
   const loggable = infos.filter((l) => l.known && l.variant.status !== 'review');
   const shown = q.trim() ? searchMenu(venue.items, q) : venue.items.filter((i) => i.group === group);
 
@@ -94,7 +94,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
       const p = productFor(products, v);
       keyToLine.set(p ? p.id : entryKey({ productId: null, name: `${it.name}${v.label ? `, ${v.label}` : ''} (${venue.name})` }), { itemId: it.id, v: k });
     }));
-    const ok = (l: LineInfo | null): l is LineInfo => !!l && l.known && l.variant.status !== 'review';
+    const ok = (l: LineInfo | null): l is LineInfo => !!l && l.known && l.variant.status !== 'review' && itemAllowed(c, l.item);
     // Сначала привычные сочетания целиком (бургер + напиток), потом отдельные позиции
     const combos = comboHabits(data.diary, todayISO(), (e) => keyToLine.has(entryKey(e)))
       .map((h) => h.keys.map((k) => lineInfo(venue, keyToLine.get(k)!)))
