@@ -1,3 +1,4 @@
+import { sanitizePersonal } from './personal';
 import { RETIRED_PRODUCT_IDS } from '../data/retired';
 import { addDays, DEFAULT_DAY_START } from './dates';
 import { emptyPrefs } from './prefs';
@@ -77,6 +78,7 @@ export function migrate(raw: any): AppData {
     // Товары, убранные из каталога из-за неверных данных источника, не должны ломать корзину и план
     ...(Array.isArray(d.cart) ? { cart: d.cart.filter((l: any) => l && !RETIRED_PRODUCT_IDS.has(l.productId)) } : {}),
     ...(d.plan && Array.isArray(d.plan.days) ? { plan: { ...d.plan, days: d.plan.days.map((day: any) => ({ ...day, meals: Array.isArray(day?.meals) ? day.meals.map((m: any) => ({ ...m, items: Array.isArray(m?.items) ? m.items.filter((i: any) => i && !RETIRED_PRODUCT_IDS.has(i.productId)) : [] })) : [] })) } } : {}),
+    ...(d.personal !== undefined ? { personal: sanitizePersonal(d.personal) } : {}),
     schemaVersion: SCHEMA_VERSION,
   };
 }

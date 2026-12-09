@@ -16,6 +16,8 @@ import { ProductSearchSheet } from '../ui/ProductSearch';
 import { Sheet } from '../ui/Sheet';
 import { VariantCard } from '../ui/VariantCard';
 import { AmountInput } from '../ui/AmountInput';
+import { Hint } from '../ui/Hint';
+import { markHint } from '../domain/personal';
 
 export function Fridge({ goShop }: { goShop: () => void }) {
   const { data, update, product, toast, ctx } = useStore();
@@ -129,7 +131,8 @@ function EatFromFridge({ item, onClose }: { item: FridgeItem; onClose: () => voi
   const doEat = (gr: number) => {
     commit((d) => {
       const r = consumeFromFridge(d.fridge, item.id, gr, p, todayISO(), m);
-      return { ...d, fridge: r.fridge, diary: [...d.diary, r.entry] };
+      const next = { ...d, fridge: r.fridge, diary: [...d.diary, r.entry] };
+      return gr < item.remainingGrams ? markHint(next, 'split') : next;
     }, `Записала: ${Math.round(nutrientsFor(p, gr).kcal)} ккал`);
     onClose();
   };
@@ -141,6 +144,7 @@ function EatFromFridge({ item, onClose }: { item: FridgeItem; onClose: () => voi
           <button className="btn" onClick={() => doEat(item.remainingGrams)}>{item.opened ? 'Остаток съеден' : 'Съедено всё'}</button>
           {item.remainingGrams > half + 5 && <button className="btn secondary" onClick={() => doEat(half)}>Съедена половина</button>}
         </div>
+        {item.remainingGrams > half + 5 && <Hint id="split" />}
         <AmountInput p={p} grams={grams} setGrams={setGrams} label="Или укажи, сколько съедено" />
         <label className="field">Приём пищи
           <select className="input" value={m} onChange={(e) => setM(e.target.value as MealType)}>

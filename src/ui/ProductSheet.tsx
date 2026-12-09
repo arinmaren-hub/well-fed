@@ -13,6 +13,8 @@ import { storeName } from '../data/catalog';
 import { FiberLine, Macros, ReliabilityBadge } from './common';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
+import { Hint } from './Hint';
+import { arinaNote, isSweet, markHint } from '../domain/personal';
 
 export function HeatingInfo({ p }: { p: Product }) {
   if (p.heating === 'none') return <p className="small muted">Можно есть сразу, без разогрева.</p>;
@@ -49,6 +51,9 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
   const fav = data.prefs.favorites.includes(p.id);
   const al = productAllergens(p);
   const av = allergyVerdict(p, data.profile?.allergies ?? []);
+  const portionUsed = () => { if (!data.personal?.hints?.portion) update((d) => markHint(d, 'portion')); };
+  // Пасхалка от Арины: только когда человек сам записал сладкое (редко, не чаще раза в 14 дней)
+  const sweetNote = () => { if (!isSweet(p)) return; const r = arinaNote(data); if (r) { update((d) => ({ ...d, personal: r.next.personal })); toast(r.text, () => undefined, 'Спасибо'); } };
 
   return (
     <Sheet title={displayName(p)} onClose={onClose}>
@@ -61,11 +66,12 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
         <p className="small" style={{ margin: 0 }}>{p.name}</p>
         <div className="small muted">{p.venue ? 'Порция' : 'Упаковка'} {p.packageWeight} {unitLabel(p)}. Сколько из неё?</div>
         <div className="chips wrap" role="group" aria-label="Порция">
-          {piece && <button className="chip" aria-pressed={portion === 'custom'} onClick={() => { setPortion('custom'); setCustom(String(piece.grams)); }}>{piece.unit === 'горсть' ? 'Горстями' : 'Штуками'}</button>}
-          {FRACTIONS.map((f) => <button key={f.id} className="chip" aria-pressed={portion === f.id} onClick={() => setPortion(f.id)}>{f.label}</button>)}
-          <button className="chip" aria-pressed={portion === 'custom' && !piece && Number(custom) > p.packageWeight} onClick={() => { setPortion('custom'); setCustom(String(p.packageWeight * 2)); }}>Больше одной порции</button>
-          {!piece && <button className="chip" aria-pressed={portion === 'custom' && Number(custom) <= p.packageWeight} onClick={() => setPortion('custom')}>Свой вес</button>}
+          {piece && <button className="chip" aria-pressed={portion === 'custom'} onClick={() => { setPortion('custom'); setCustom(String(piece.grams)); portionUsed(); }}>{piece.unit === 'горсть' ? 'Горстями' : 'Штуками'}</button>}
+          {FRACTIONS.map((f) => <button key={f.id} className="chip" aria-pressed={portion === f.id} onClick={() => { setPortion(f.id); portionUsed(); }}>{f.label}</button>)}
+          <button className="chip" aria-pressed={portion === 'custom' && !piece && Number(custom) > p.packageWeight} onClick={() => { setPortion('custom'); setCustom(String(p.packageWeight * 2)); portionUsed(); }}>Больше одной порции</button>
+          {!piece && <button className="chip" aria-pressed={portion === 'custom' && Number(custom) <= p.packageWeight} onClick={() => { setPortion('custom'); portionUsed(); }}>Свой вес</button>}
         </div>
+        {p.packageWeight >= 150 && <Hint id="portion" />}
         {portion === 'custom' && (
           <AmountInput p={p} grams={custom} setGrams={setCustom} />
         )}
@@ -100,6 +106,7 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
           {onAddToCart && <button className="btn" onClick={() => { onAddToCart(grams); onClose(); }}><Icon name="cart" />В корзину</button>}
           <button className={onAddToCart ? 'btn secondary' : 'btn'} onClick={() => {
             commit((d) => logEaten(d, p, grams, meal), `Записала: ${Math.round(n.kcal)} ккал`, `eat:${p.id}:${grams}:${meal}`);
+            sweetNote();
             onClose();
           }}><Icon name="check" />{p.unit === 'ml' || /\d\s*мл/.test(p.name) ? 'Выпито' : 'Съедено'}{frac?.suffix ?? ''}</button>
           <button className="btn ghost" onClick={() => { update((d) => buy(d, p, 1)); toast('Добавлено в холодильник'); onClose(); }}>Куплено, на потом</button>

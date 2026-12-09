@@ -13,6 +13,8 @@ import { FiberLine, Macros, shortName } from './common';
 import { Icon } from './Icon';
 import { HeatingInfo } from './ProductSheet';
 import { Sheet } from './Sheet';
+import { Hint } from './Hint';
+import { arinaNote, isSweet, markHint, markPhrase, phraseReady, PHRASES } from '../domain/personal';
 
 export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
   combo: Combo; tier?: Tier; meal: MealType; onAnother?: () => void; onChange?: (items: ComboItem[]) => void;
@@ -39,7 +41,17 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
   const portionItem = items.find(({ p }) => p.id === portionFor);
   const allFav = ids.every((id) => data.prefs.favorites.includes(id));
   const [logged, setLogged] = useState(false); // защита от двойного нажатия: один вариант записывается один раз
-  const logIt = () => { if (logged) return; setLogged(true); update((d) => ({ ...d, prefs: chosen(d.prefs, ids) })); commit((d) => logCombo(d, combo.items, meal, product), undefined, `combo:${todayISO()}:${meal}:${combo.key}`); };
+  const logIt = () => {
+    if (logged) return;
+    setLogged(true);
+    // Тёплая фраза только по факту: всё из дома или всё из любимого. Каждая не чаще раза в 3 дня.
+    const fromHome = items.length >= 2 && items.every(({ p }) => combo.fromFridge.includes(p.id));
+    const phrase = fromHome && phraseReady(data, 'fromHome') ? 'fromHome' as const : allFav && phraseReady(data, 'loved') ? 'loved' as const : null;
+    update((d) => { const next = { ...d, prefs: chosen(d.prefs, ids) }; return phrase ? markPhrase(next, phrase) : next; });
+    commit((d) => logCombo(d, combo.items, meal, product), phrase ? `Записала. ${PHRASES[phrase]}` : undefined, `combo:${todayISO()}:${meal}:${combo.key}`);
+    // Пасхалка от Арины: только когда человек сам выбрал сладкое
+    if (items.some(({ p }) => isSweet(p))) { const r = arinaNote(data); if (r) { update((d) => ({ ...d, personal: r.next.personal })); toast(r.text, () => undefined, 'Спасибо'); } }
+  };
   const toShopping = () => { update((d) => addToShopping({ ...d, prefs: chosen(d.prefs, ids) }, combo.items.filter((i) => !combo.fromFridge.includes(i.productId)))); toast('Добавлено в список покупок'); };
   const toggleFav = () => { update((d) => ({ ...d, prefs: ids.reduce((pr, id) => (allFav || !pr.favorites.includes(id) ? toggleFavorite(pr, id) : pr), d.prefs) })); toast(allFav ? 'Убрала из любимого' : 'Запомнила на будущее'); };
   const hot = items.filter((x) => x.p.heating !== 'none');
@@ -69,6 +81,7 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
           </li>
         ))}
       </ul>
+      {onChange && items.length > 1 && <Hint id="swap" />}
       <ul className="reasons">{combo.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
       {combo.warnings.map((w) => <p key={w} className="note" style={{ marginTop: 8 }}>{w}</p>)}
 
@@ -120,14 +133,14 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
                 <Action title={p.venue ? 'Нет в наличии' : 'Нет в магазине'} hint="Заменю только это. До конца визита не буду это предлагать; на вкусы не влияет."
                   onClick={() => {
                     const prev = data.availability;
-                    update((d) => markUnavailable(d, p.store, p.id));
+                    update((d) => markHint(markUnavailable(d, p.store, p.id), 'swap'));
                     setItemMenu(null);
                     replaceAt(k, new Set(), new Set([p.id]));
                     toast('Отметила: сейчас нет в наличии', () => update((d) => ({ ...d, availability: prev })));
                   }} />
               )}
               <Action title="Хочу другое" hint="Заменю только это на подходящее к остальному. Остальное в варианте не изменится."
-                onClick={() => { setItemMenu(null); setRejected((s) => new Set([...s, p.id])); replaceAt(k, new Set([p.id])); }} />
+                onClick={() => { setItemMenu(null); setRejected((s) => new Set([...s, p.id])); update((d) => markHint(d, 'swap')); replaceAt(k, new Set([p.id])); }} />
               <Action title="Изменить порцию" hint={`Сейчас ${portionLabel(p, combo.items[k].grams)}. Пересчитаю КБЖУ.`}
                 onClick={() => { setItemMenu(null); setPortionFor(p.id); }} />
               {items.length > 1 && (

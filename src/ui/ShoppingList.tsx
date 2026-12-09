@@ -5,6 +5,8 @@ import { shoppingList, type ShoppingLine } from '../recommend/planner';
 import { removedSet, removeFromShopping, shoppingSummary } from '../domain/shopping';
 import type { AppData } from '../domain/types';
 import { SwipeRow } from './SwipeRow';
+import { Hint } from './Hint';
+import { markHint } from '../domain/personal';
 
 /** Весь список по рациону и добавленному, без учёта того, что человек убрал. */
 function useFullShoppingList() {
@@ -41,13 +43,14 @@ export function ShoppingList() {
   const sum = shoppingSummary(toBuy, data.shoppingChecked);
   const remove = (l: ShoppingLine) => {
     let undo: ((d: AppData) => AppData) | null = null;
-    update((d) => { const r = removeFromShopping(d, l.productId); undo = r.undo; return r.next; });
+    update((d) => { const r = removeFromShopping(d, l.productId); undo = r.undo; return markHint(r.next, 'swipe'); });
     toast('Убрала из списка', () => { if (undo) update(undo); }, 'Вернуть');
   };
   return (
     <section className="stack">
       {!toBuy.length && <p className="empty">Список пуст. Составь рацион или нажми «В список покупок» у любого варианта.</p>}
-      {toBuy.length > 0 && <p className="small muted" style={{ margin: 0 }}>Отмечай, что уже в корзине. В конце нажми «Отмеченное куплено», и продукты попадут в холодильник. Лишнее смахни вправо.</p>}
+      {toBuy.length > 0 && <p className="small muted" style={{ margin: 0 }}>Отмечай, что уже в корзине. В конце нажми «Отмеченное куплено», и продукты попадут в холодильник.</p>}
+      {toBuy.length > 0 && <Hint id="swipe" />}
       {toBuy.length > 0 && (
         <p className="small" style={{ margin: 0 }} aria-live="polite" data-testid="shopping-summary">
           {sum.left ? `Осталось взять: ${sum.left} из ${sum.total}` : 'Всё отмечено'}
