@@ -204,7 +204,7 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
 
 /* Свайп слева направо в списке покупок: под строкой — «Убрать» */
 .swipe-row { position: relative; overflow: hidden; border-radius: var(--wf-radius); touch-action: pan-y; }
-.swipe-action { position: absolute; inset: 0 auto 0 0; width: 96px; border: 0; border-radius: var(--wf-radius) 0 0 var(--wf-radius); background: var(--wf-note-bg); color: var(--wf-note-text); font-weight: 600; cursor: pointer; }
+.swipe-action { position: absolute; inset: 0 0 0 auto; width: 96px; border: 0; border-radius: 0 var(--wf-radius) var(--wf-radius) 0; background: var(--wf-note-bg); color: var(--wf-note-text); font-weight: 600; cursor: pointer; }
 .swipe-content { position: relative; transition: transform var(--wf-dur) var(--wf-ease); }
 .swipe-row.dragging .swipe-content { transition: none; user-select: none; -webkit-user-select: none; }
 @media (prefers-reduced-motion: reduce) { .swipe-content { transition: none; } }

@@ -1,6 +1,6 @@
 // Браузерная проверка (после сборки, сервер как у smoke-test.mjs):
 // 1) без сети: «Нет в магазине» и «Хочу другое» меняют один продукт, варианты без сети строятся;
-// 2) без сети: «В список покупок» → свайп слева направо убирает строку, после перезагрузки строки нет.
+// 2) без сети: «В список покупок» → свайп справа налево убирает строку, после перезагрузки строки нет.
 import { chromium } from 'playwright-core';
 
 const URL = process.env.URL ?? 'http://localhost:4173/well-fed/';
@@ -59,9 +59,11 @@ const box = await rows.first().boundingBox();
 const y = box.y + box.height / 2;
 const cdp = await ctx.newCDPSession(page);
 const touch = (type, x) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
-await touch('touchStart', 60);
-for (let x = 80; x <= 360; x += 20) { await touch('touchMove', x); await page.waitForTimeout(16); }
-await touch('touchEnd', 360);
+// справа налево, как в iOS
+const right = Math.round(box.x + box.width - 20);
+await touch('touchStart', right);
+for (let x = right - 20; x >= right - 300; x -= 20) { await touch('touchMove', x); await page.waitForTimeout(16); }
+await touch('touchEnd', right - 300);
 await page.waitForTimeout(600);
 const n1 = await rows.count();
 log('Список покупок без сети, строк:', n0, '→', n1, `(убрано «${name.slice(0, 40)}»)`);

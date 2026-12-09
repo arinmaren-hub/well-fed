@@ -100,7 +100,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
             <h2 style={{ margin: 0 }}>Срок истёк</h2>
             {expired.length > 1 && <button className="btn ghost small" onClick={clearExpired}>Убрать просроченное</button>}
           </div>
-          <p className="small muted" style={{ margin: 0 }}>Это я не предлагаю. Убранное не считается съеденным. Лишнее можно смахнуть вправо.</p>
+          <p className="small muted" style={{ margin: 0 }}>Это я не предлагаю. Убранное не считается съеденным. Лишнее можно смахнуть влево.</p>
           <div>{expired.map(renderItem)}</div>
         </section>
       )}
