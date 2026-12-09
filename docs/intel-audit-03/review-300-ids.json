@@ -1,0 +1,2402 @@
+[
+{
+"row": 1,
+"stableId": "P02-s7-d48-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 2,
+"stableId": "P02-s8-d163-0906-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 3,
+"stableId": "P02-s8-d116-0856-whatToEat:fridge-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 4,
+"stableId": "P02-s7-d28-0816-whatToEat:hungry-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 5,
+"stableId": "P02-s8-d77-0800-whatToEat:surprise-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 6,
+"stableId": "P02-s7-d6-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 7,
+"stableId": "P02-s8-d36-2017-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 8,
+"stableId": "P02-s7-d48-1945-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 9,
+"stableId": "P02-s7-d143-1719-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 10,
+"stableId": "P02-s8-d83-1956-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 11,
+"stableId": "P02-s7-d48-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 12,
+"stableId": "P02-s8-d78-1505-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 13,
+"stableId": "P02-s8-d110-1250-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 14,
+"stableId": "P02-s8-d89-1357-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 15,
+"stableId": "P02-s8-d169-1458-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 16,
+"stableId": "P02-s7-d86-1750-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 17,
+"stableId": "P02-s8-d179-1645-whatToEat:sweet-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 18,
+"stableId": "P02-s7-d41-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 19,
+"stableId": "P03-s8-d104-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 20,
+"stableId": "P03-s8-d14-0734-whatToEat:breakfast-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 21,
+"stableId": "P03-s8-d12-0726-whatToEat:fridge-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 22,
+"stableId": "P03-s7-d62-0844-whatToEat:hungry-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 23,
+"stableId": "P03-s8-d21-0737-whatToEat:surprise-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 24,
+"stableId": "P03-s8-d104-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 25,
+"stableId": "P03-s8-d104-1819-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 26,
+"stableId": "P03-s8-d64-1948-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 27,
+"stableId": "P03-s8-d108-1627-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 28,
+"stableId": "P03-s8-d54-1927-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 29,
+"stableId": "P03-s7-d153-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 30,
+"stableId": "P03-s7-d128-1147-whatToEat:fridge-lunch-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 31,
+"stableId": "P03-s7-d42-1209-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 32,
+"stableId": "P03-s8-d17-1408-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 33,
+"stableId": "P03-s8-d152-1309-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 34,
+"stableId": "P03-s7-d70-1733-whatToEat:snack-snack-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 35,
+"stableId": "P03-s7-d140-1752-whatToEat:surprise-snack-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 36,
+"stableId": "P03-s7-d74-1729-whatToEat:sweet-snack-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 37,
+"stableId": "P04-s7-d6-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 38,
+"stableId": "P04-s8-d95-0918-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 39,
+"stableId": "P04-s8-d113-0903-whatToEat:fridge-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 40,
+"stableId": "P04-s8-d143-0946-whatToEat:hungry-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 41,
+"stableId": "P04-s8-d80-0854-whatToEat:surprise-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 42,
+"stableId": "P04-s7-d97-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 43,
+"stableId": "P04-s7-d72-2103-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 44,
+"stableId": "P04-s8-d63-1854-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 45,
+"stableId": "P04-s8-d174-2054-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 46,
+"stableId": "P04-s8-d169-2038-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 47,
+"stableId": "P04-s7-d97-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 48,
+"stableId": "P04-s7-d173-1445-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 49,
+"stableId": "P04-s8-d23-1413-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 50,
+"stableId": "P04-s8-d39-1309-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 51,
+"stableId": "P04-s7-d94-1314-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 52,
+"stableId": "P04-s8-d91-1708-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 53,
+"stableId": "P04-s8-d158-1608-whatToEat:sweet-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 54,
+"stableId": "P04-s7-d97-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 55,
+"stableId": "P05-s7-d69-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 56,
+"stableId": "P05-s8-d148-0835-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 57,
+"stableId": "P05-s7-d119-0846-whatToEat:fridge-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 58,
+"stableId": "P05-s7-d132-0714-whatToEat:hungry-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 59,
+"stableId": "P05-s7-d79-0726-whatToEat:surprise-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 60,
+"stableId": "P05-s8-d20-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 61,
+"stableId": "P05-s8-d15-1953-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 62,
+"stableId": "P05-s8-d36-1949-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 63,
+"stableId": "P05-s8-d116-1911-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 64,
+"stableId": "P05-s8-d43-1802-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 65,
+"stableId": "P05-s8-d146-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 66,
+"stableId": "P05-s7-d1-1217-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 67,
+"stableId": "P05-s7-d66-1334-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 68,
+"stableId": "P05-s8-d165-1312-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 69,
+"stableId": "P05-s7-d136-1315-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 70,
+"stableId": "P05-s8-d177-1641-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 71,
+"stableId": "P05-s7-d60-1751-whatToEat:surprise-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 72,
+"stableId": "P05-s8-d20-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 73,
+"stableId": "P06-s7-d62-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 74,
+"stableId": "P06-s8-d127-0922-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 75,
+"stableId": "P06-s7-d136-0815-whatToEat:fridge-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 76,
+"stableId": "P06-s7-d68-0918-whatToEat:hungry-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 77,
+"stableId": "P06-s8-d58-0832-whatToEat:surprise-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 78,
+"stableId": "P06-s8-d27-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 79,
+"stableId": "P06-s8-d166-1851-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 80,
+"stableId": "P06-s8-d85-2017-whatToEat:fridge-dinner-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 81,
+"stableId": "P06-s7-d179-1943-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 82,
+"stableId": "P06-s8-d124-1944-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 83,
+"stableId": "P06-s7-d76-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 84,
+"stableId": "P06-s7-d88-1356-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 85,
+"stableId": "P06-s8-d85-1452-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 86,
+"stableId": "P06-s8-d12-1313-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 87,
+"stableId": "P06-s7-d60-1327-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 88,
+"stableId": "P06-s7-d30-1641-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 89,
+"stableId": "P06-s8-d103-1714-whatToEat:sweet-snack-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 90,
+"stableId": "P06-s7-d34-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 91,
+"stableId": "P07-s7-d62-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 92,
+"stableId": "P07-s8-d29-1406-whatToEat:breakfast-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 93,
+"stableId": "P07-s7-d85-0526-whatToEat:hungry-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 94,
+"stableId": "P07-s7-d132-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 95,
+"stableId": "P07-s8-d166-0253-venue:vkusnoitochka-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 96,
+"stableId": "P07-s8-d81-0146-whatToEat:dinner-dinner-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 97,
+"stableId": "P07-s8-d135-2133-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 98,
+"stableId": "P07-s7-d151-2148-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 99,
+"stableId": "P07-s8-d61-2140-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 100,
+"stableId": "P07-s7-d167-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 101,
+"stableId": "P07-s8-d58-2131-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 102,
+"stableId": "P07-s8-d140-0247-whatToEat:fridge-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 103,
+"stableId": "P07-s8-d161-0140-whatToEat:hungry-snack-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 104,
+"stableId": "P07-s7-d140-0529-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 105,
+"stableId": "P07-s8-d7-0239-whatToEat:surprise-snack-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 106,
+"stableId": "P07-s8-d102-0501-whatToEat:sweet-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 107,
+"stableId": "P07-s7-d76-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 108,
+"stableId": "P07-s7-d114-1434-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 109,
+"stableId": "P08-s7-d55-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 110,
+"stableId": "P08-s8-d20-0605-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 111,
+"stableId": "P08-s7-d143-0651-whatToEat:fridge-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 112,
+"stableId": "P08-s8-d58-0653-whatToEat:hungry-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 113,
+"stableId": "P08-s8-d101-0635-whatToEat:surprise-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 114,
+"stableId": "P08-s7-d69-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 115,
+"stableId": "P08-s8-d130-1811-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 116,
+"stableId": "P08-s7-d12-1906-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 117,
+"stableId": "P08-s7-d64-1859-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 118,
+"stableId": "P08-s7-d105-2010-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 119,
+"stableId": "P08-s8-d69-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 120,
+"stableId": "P08-s7-d5-1314-venue:karavaevy-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 121,
+"stableId": "P08-s8-d119-1103-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 122,
+"stableId": "P08-s7-d71-1225-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 123,
+"stableId": "P08-s8-d160-1216-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 124,
+"stableId": "P08-s7-d133-1221-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 125,
+"stableId": "P08-s8-d8-1759-whatToEat:fridge-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 126,
+"stableId": "P08-s7-d22-1010-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 127,
+"stableId": "P09-s7-d139-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 128,
+"stableId": "P09-s7-d27-0842-venue:karavaevy-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 129,
+"stableId": "P09-s7-d70-0855-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 130,
+"stableId": "P09-s8-d65-0957-whatToEat:fridge-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 131,
+"stableId": "P09-s8-d43-0856-whatToEat:hungry-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 132,
+"stableId": "P09-s7-d4-0803-whatToEat:surprise-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 133,
+"stableId": "P09-s8-d69-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 134,
+"stableId": "P09-s8-d152-1939-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 135,
+"stableId": "P09-s8-d162-1918-whatToEat:fridge-dinner-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 136,
+"stableId": "P09-s8-d178-2039-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 137,
+"stableId": "P09-s8-d66-2106-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 138,
+"stableId": "P09-s7-d69-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 139,
+"stableId": "P09-s8-d145-1448-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 140,
+"stableId": "P09-s7-d70-1420-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 141,
+"stableId": "P09-s7-d162-1442-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 142,
+"stableId": "P09-s8-d113-1328-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 143,
+"stableId": "P09-s7-d56-1757-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 144,
+"stableId": "P09-s8-d96-1614-whatToEat:sweet-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 145,
+"stableId": "P10-s7-d125-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 146,
+"stableId": "P10-s8-d115-1027-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 147,
+"stableId": "P10-s7-d87-0910-whatToEat:fridge-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 148,
+"stableId": "P10-s8-d128-1003-whatToEat:hungry-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 149,
+"stableId": "P10-s8-d151-1051-whatToEat:surprise-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 150,
+"stableId": "P10-s7-d83-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 151,
+"stableId": "P10-s7-d25-2100-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 152,
+"stableId": "P10-s7-d142-2115-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 153,
+"stableId": "P10-s8-d76-2012-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 154,
+"stableId": "P10-s8-d94-1955-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 155,
+"stableId": "P10-s7-d125-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 156,
+"stableId": "P10-s7-d177-1410-venue:vkusnoitochka-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 157,
+"stableId": "P10-s7-d171-1431-whatToEat:fridge-lunch-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 158,
+"stableId": "P10-s7-d15-1559-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 159,
+"stableId": "P10-s8-d27-1404-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 160,
+"stableId": "P10-s7-d35-1435-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 161,
+"stableId": "P10-s7-d118-1611-whatToEat:fridge-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 162,
+"stableId": "P10-s7-d66-1617-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 163,
+"stableId": "P11-s8-d48-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 164,
+"stableId": "P11-s8-d130-0838-whatToEat:breakfast-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 165,
+"stableId": "P11-s8-d33-0723-whatToEat:fridge-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 166,
+"stableId": "P11-s7-d77-0714-whatToEat:hungry-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 167,
+"stableId": "P11-s7-d126-0814-whatToEat:surprise-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 168,
+"stableId": "P11-s7-d34-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 169,
+"stableId": "P11-s7-d71-1933-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 170,
+"stableId": "P11-s8-d103-2103-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 171,
+"stableId": "P11-s8-d36-1954-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 172,
+"stableId": "P11-s7-d89-1848-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 173,
+"stableId": "P11-s8-d83-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 174,
+"stableId": "P11-s8-d76-1356-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 175,
+"stableId": "P11-s8-d56-1336-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 176,
+"stableId": "P11-s8-d35-1353-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 177,
+"stableId": "P11-s7-d87-1150-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 178,
+"stableId": "P11-s7-d139-1641-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 179,
+"stableId": "P11-s7-d31-1644-whatToEat:sweet-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 180,
+"stableId": "P11-s8-d34-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": true
+},
+{
+"row": 181,
+"stableId": "P12-s7-d97-0859-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 182,
+"stableId": "P12-s7-d44-0820-whatToEat:fridge-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 183,
+"stableId": "P12-s8-d50-0842-whatToEat:hungry-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 184,
+"stableId": "P12-s7-d4-0830-whatToEat:surprise-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 185,
+"stableId": "P12-s7-d142-1358-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 186,
+"stableId": "P12-s7-d58-1435-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 187,
+"stableId": "P12-s7-d166-1326-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 188,
+"stableId": "P12-s7-d45-1332-whatToEat:surprise-lunch-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 189,
+"stableId": "P12-s8-d126-1840-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 190,
+"stableId": "P12-s7-d178-1751-whatToEat:sweet-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 191,
+"stableId": "P12-s8-d36-0821-whatToEat:breakfast-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 192,
+"stableId": "P12-s8-d128-0840-whatToEat:fridge-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 193,
+"stableId": "P12-s8-d50-0842-whatToEat:hungry-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 194,
+"stableId": "P12-s8-d141-0818-whatToEat:surprise-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 195,
+"stableId": "P12-s8-d80-1321-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 196,
+"stableId": "P12-s8-d20-1348-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 197,
+"stableId": "P12-s7-d164-1347-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 198,
+"stableId": "P12-s7-d14-1336-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 199,
+"stableId": "P01-s8-d48-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 200,
+"stableId": "P01-s8-d21-0949-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 201,
+"stableId": "P01-s8-d48-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 202,
+"stableId": "P01-s8-d94-2255-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 203,
+"stableId": "P01-s7-d114-2147-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 204,
+"stableId": "P01-s7-d138-2107-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 205,
+"stableId": "P01-s7-d32-2046-whatToEat:surprise-dinner-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 206,
+"stableId": "P01-s8-d13-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 207,
+"stableId": "P01-s7-d127-1435-venue:karavaevy-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 208,
+"stableId": "P01-s8-d54-1459-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 209,
+"stableId": "P01-s8-d16-1429-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 210,
+"stableId": "P01-s8-d6-1612-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 211,
+"stableId": "P01-s7-d79-1500-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 212,
+"stableId": "P01-s8-d153-1629-whatToEat:fridge-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 213,
+"stableId": "P01-s8-d23-1812-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 214,
+"stableId": "P01-s8-d65-1606-whatToEat:surprise-snack-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 215,
+"stableId": "P01-s7-d109-1837-whatToEat:sweet-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 216,
+"stableId": "P01-s8-d34-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 217,
+"stableId": "P01-s8-d150-0959-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 218,
+"stableId": "P01-s8-d34-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 219,
+"stableId": "P01-s8-d83-2057-whatToEat:dinner-dinner-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 220,
+"stableId": "P01-s7-d24-2108-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 221,
+"stableId": "P01-s7-d177-1602-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 222,
+"stableId": "P01-s8-d100-2054-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 223,
+"stableId": "P01-s7-d6-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 224,
+"stableId": "P01-s8-d134-1446-venue:karavaevy-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 225,
+"stableId": "P01-s8-d100-1419-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 226,
+"stableId": "P01-s8-d16-1429-whatToEat:hungry-lunch-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 227,
+"stableId": "P01-s8-d72-1345-whatToEat:lunch-lunch-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 228,
+"stableId": "P01-s7-d20-1333-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 229,
+"stableId": "P01-s7-d97-1750-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 230,
+"stableId": "P01-s8-d103-1613-whatToEat:surprise-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 231,
+"stableId": "P01-s7-d166-1811-whatToEat:sweet-snack-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 232,
+"stableId": "P01-s7-d76-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 233,
+"stableId": "P01-s7-d39-1043-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 234,
+"stableId": "P01-s8-d13-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 235,
+"stableId": "P01-s7-d70-2200-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 236,
+"stableId": "P01-s8-d46-2031-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 237,
+"stableId": "P01-s7-d154-2254-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 238,
+"stableId": "P01-s7-d92-2058-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 239,
+"stableId": "P01-s8-d34-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 240,
+"stableId": "P01-s8-d8-1345-venue:karavaevy-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 241,
+"stableId": "P01-s8-d96-1345-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 242,
+"stableId": "P01-s7-d40-1436-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 243,
+"stableId": "P01-s8-d48-1513-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 244,
+"stableId": "P01-s7-d20-1333-whatToEat:surprise-lunch-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 245,
+"stableId": "P01-s7-d23-1745-whatToEat:snack-snack-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 246,
+"stableId": "P01-s8-d103-1613-whatToEat:surprise-snack-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 247,
+"stableId": "P01-s7-d166-1811-whatToEat:sweet-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 248,
+"stableId": "P01-s7-d6-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 249,
+"stableId": "P01-s8-d145-1022-whatToEat:breakfast-breakfast-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 250,
+"stableId": "P01-s8-d55-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 251,
+"stableId": "P01-s8-d26-2042-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 252,
+"stableId": "P01-s7-d132-2313-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 253,
+"stableId": "P01-s8-d117-2325-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 254,
+"stableId": "P01-s8-d111-2116-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 255,
+"stableId": "P01-s7-d76-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 256,
+"stableId": "P01-s8-d24-1543-venue:vkusnoitochka-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 257,
+"stableId": "P01-s8-d44-1450-whatToEat:fridge-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 258,
+"stableId": "P01-s8-d114-1447-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 259,
+"stableId": "P01-s8-d61-1411-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 260,
+"stableId": "P01-s8-d128-1500-whatToEat:surprise-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 261,
+"stableId": "P01-s7-d170-1735-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 262,
+"stableId": "P01-s8-d65-1606-whatToEat:surprise-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 263,
+"stableId": "P01-s8-d13-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 264,
+"stableId": "P01-s7-d87-1042-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 265,
+"stableId": "P01-s7-d6-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 266,
+"stableId": "P01-s8-d151-2109-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 267,
+"stableId": "P01-s7-d164-2041-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 268,
+"stableId": "P01-s7-d5-1742-whatToEat:hungry-dinner-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 269,
+"stableId": "P01-s7-d74-2117-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 270,
+"stableId": "P01-s8-d55-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 271,
+"stableId": "P01-s8-d25-1551-venue:karavaevy-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 272,
+"stableId": "P01-s7-d153-1338-whatToEat:hungry-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 273,
+"stableId": "P01-s7-d111-1601-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 274,
+"stableId": "P01-s8-d170-1719-whatToEat:snack-snack-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 275,
+"stableId": "P01-s8-d55-0700-plan-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 276,
+"stableId": "P01-s7-d162-1121-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 277,
+"stableId": "P01-s7-d76-0700-plan-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 278,
+"stableId": "P01-s7-d11-2134-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 279,
+"stableId": "P01-s8-d21-2040-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 280,
+"stableId": "P01-s7-d49-2120-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 281,
+"stableId": "P01-s8-d85-2141-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 282,
+"stableId": "P01-s8-d48-0700-plan-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 283,
+"stableId": "P01-s8-d108-1507-venue:vkusnoitochka-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 284,
+"stableId": "P01-s7-d128-1523-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 285,
+"stableId": "P01-s7-d158-1841-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 286,
+"stableId": "P01-s8-d138-0935-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 287,
+"stableId": "P01-s8-d27-2155-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 288,
+"stableId": "P01-s7-d162-2038-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 289,
+"stableId": "P01-s7-d76-1616-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 290,
+"stableId": "P01-s8-d14-2142-whatToEat:surprise-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 291,
+"stableId": "P01-s8-d144-1410-venue:karavaevy-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 292,
+"stableId": "P01-s8-d89-1619-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 293,
+"stableId": "P01-s7-d100-1801-whatToEat:snack-snack-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 294,
+"stableId": "P01-s8-d135-1006-whatToEat:breakfast-breakfast-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 295,
+"stableId": "P01-s8-d169-2315-whatToEat:dinner-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 296,
+"stableId": "P01-s8-d62-2137-whatToEat:fridge-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 297,
+"stableId": "P01-s7-d177-2222-whatToEat:hungry-dinner-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 298,
+"stableId": "P01-s8-d85-2141-whatToEat:surprise-dinner-v1",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 299,
+"stableId": "P01-s8-d147-1552-venue:vkusnoitochka-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+},
+{
+"row": 300,
+"stableId": "P01-s8-d58-1445-whatToEat:lunch-lunch-v0",
+"build": "0e24d37",
+"catalogVersion": "2026-12-08.20",
+"inRawEvents": true,
+"reproducedAtSameCommit": null
+}
+]
