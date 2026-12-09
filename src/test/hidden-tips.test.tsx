@@ -1,32 +1,23 @@
-// Кнопка «Вернуть скрытую подсказку» видна всегда, пока подсказка скрыта, даже если на главном сейчас другая карточка.
+// «Скрыть» на главном: подсказка сама вернётся через несколько часов, отдельной кнопки «Вернуть» нет (меньше кнопок).
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { useEffect } from 'react';
-import { StoreProvider, useStore } from '../app/store';
+import { cleanup, render, screen } from '@testing-library/react';
+import { StoreProvider } from '../app/store';
 import { clearAll, loadData } from '../db/storage';
 import { Today } from '../screens/Today';
 import { testData } from './fixtures';
 
-let store!: ReturnType<typeof useStore>;
-function Probe() { const s = useStore(); useEffect(() => { store = s; }); return null; }
 beforeEach(async () => { await clearAll(); await loadData(); });
 afterEach(() => cleanup());
 
-const mount = (dismissed: Record<string, string>) => render(
-  <StoreProvider initial={{ ...testData(), home: { dismissed } }}><Probe /><Today openEat={() => undefined} go={() => undefined} /></StoreProvider>,
-);
-
 describe('Скрытые подсказки на главном', () => {
-  it('кнопка видна и возвращает все скрытые подсказки', async () => {
-    mount({ 'какая-то-подсказка': new Date().toISOString(), 'другая': new Date().toISOString() });
-    const btn = await screen.findByRole('button', { name: 'Вернуть скрытые подсказки' });
-    fireEvent.click(btn);
-    await waitFor(() => expect(store.data.home?.dismissed).toEqual({}));
+  it('после «Скрыть» нет лишней ссылки «Вернуть скрытые подсказки»', async () => {
+    render(<StoreProvider initial={{ ...testData(), home: { dismissed: { a: new Date().toISOString(), b: new Date().toISOString() } } }}><Today openEat={() => undefined} go={() => undefined} /></StoreProvider>);
+    await screen.findByRole('navigation', { name: 'Основные действия' });
     expect(screen.queryByRole('button', { name: /Вернуть скрыт/ })).toBeNull();
   });
-  it('старое скрытие (больше 6 часов) кнопку не показывает', async () => {
-    mount({ x: new Date(Date.now() - 7 * 3600e3).toISOString() });
-    await screen.findByText(/ккал/);
-    expect(screen.queryByRole('button', { name: /Вернуть скрыт/ })).toBeNull();
+  it('на главном только «Что мне поесть?» и «Я в кафе»: разделы — в нижнем меню', async () => {
+    render(<StoreProvider initial={testData()}><Today openEat={() => undefined} go={() => undefined} /></StoreProvider>);
+    const nav = await screen.findByRole('navigation', { name: 'Основные действия' });
+    expect([...nav.querySelectorAll('button')].map((b) => b.textContent)).toEqual(['Что мне поесть?', 'Я в кафе']);
   });
 });

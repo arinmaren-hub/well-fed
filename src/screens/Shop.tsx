@@ -71,7 +71,8 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const lines: Line[] = data.cart ?? [];
   const setLines = (f: (l: Line[]) => Line[]) => update((d) => ({ ...d, cart: f(d.cart ?? []) }));
   const [cartOpenLocal, setCartOpen] = useState(false);
-  const cartOpen = cartOpenLocal || !!fromPlan;
+  const cook = sub === 'cook';
+  const cartOpen = cartOpenLocal || !!fromPlan || cook;
   const [open, setOpen] = useState<Product | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
@@ -223,7 +224,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       )}
 
       {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g) => addLine(open, g)} />}
-      {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} setScenario={setScenario} meal={meal} setMeal={setMeal} days={days} setDays={setDays} onClose={() => { setCartOpen(false); if (fromPlan) go(undefined); }} />}
+      {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} setScenario={setScenario} meal={meal} setMeal={setMeal} days={days} setDays={setDays} cook={cook} onClose={() => { setCartOpen(false); if (fromPlan || cook) go(undefined); }} />}
       {requestOpen && <CatalogRequestSheet initial={q} onClose={() => setRequestOpen(false)} />}
       {addOpen && <AddProductSheet onClose={() => setAddOpen(false)} onSaved={(p) => addLine(p)} />}
       {sub === 'restaurant' && <RestaurantSheet onClose={() => go(undefined)} />}
@@ -232,16 +233,16 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   );
 }
 
-function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days, setDays, onClose }: {
+function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days, setDays, onClose, cook }: {
   lines: Line[]; setLines: (f: (l: Line[]) => Line[]) => void; scenario: CartScenario; setScenario: (s: CartScenario) => void;
-  meal: MealType; setMeal: (m: MealType) => void; days: number; setDays: (n: number) => void; onClose: () => void;
+  meal: MealType; setMeal: (m: MealType) => void; days: number; setDays: (n: number) => void; onClose: () => void; cook?: boolean;
 }) {
   const { update, toast, ctx, product, data } = useStore();
   const analysisLines = lines.map((l) => ({ key: l.key, productId: l.productId, grams: scenario === 'meal' || scenario === 'single' ? l.grams : l.packs * product(l.productId)!.packageWeight }));
   const a = analyzeCart(ctx(), analysisLines, scenario, meal, days);
   const setLine = (key: string, f: (l: Line) => Line | null) => setLines((ls) => ls.map((l) => (l.key === key ? f(l) : l)).filter(Boolean) as Line[]);
   const finish = (msg: string) => { setLines(() => []); onClose(); toast(msg); };
-  const [cooking, setCooking] = useState(false);
+  const [cooking, setCooking] = useState(!!cook);
 
   return (
     <Sheet title="Корзина" onClose={onClose}>
@@ -308,7 +309,7 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
               </div>
             ))}
             {lines.length > 1 && (
-              <details onToggle={(e) => setCooking((e.target as HTMLDetailsElement).open)}>
+              <details open={cook || undefined} onToggle={(e) => setCooking((e.target as HTMLDetailsElement).open)}>
                 <summary>Собрать трапезу</summary>
                 {cooking && <CartMeals lines={lines.map((l) => ({ productId: l.productId, grams: l.packs * product(l.productId)!.packageWeight }))}
                   onAdd={(items) => { setLines((ls) => [...ls, ...items.filter((it) => !ls.some((l) => l.productId === it.productId)).map((it) => ({ key: uid(), productId: it.productId, packs: 1, grams: it.grams }))]); toast('Добавила недостающее в корзину'); }} />}

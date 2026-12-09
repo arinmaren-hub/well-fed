@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { buy, buyAndEat, currentMeal, logEaten } from '../app/actions';
+import { buy, buyAndEat, currentMeal, logCombo, logEaten } from '../app/actions';
 import { useStore } from '../app/store';
 import { allergyVerdict, productAllergens } from '../domain/allergens';
 import { displayName, nutrientsFor, pieceOf, unitLabel } from '../domain/nutrition';
@@ -105,7 +105,8 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
         <div className="grid2">
           {onAddToCart && <button className="btn" onClick={() => { onAddToCart(grams); onClose(); }}><Icon name="cart" />В корзину</button>}
           <button className={onAddToCart ? 'btn secondary' : 'btn'} onClick={() => {
-            commit((d) => logEaten(d, p, grams, meal), `Записала: ${Math.round(n.kcal)} ккал`, `eat:${p.id}:${grams}:${meal}`);
+            // Если продукт записан дома — списываем оттуда (как при записи варианта); в магазине — просто запись
+            commit((d) => (onAddToCart ? logEaten(d, p, grams, meal) : logCombo(d, [{ productId: p.id, grams }], meal, (id) => (id === p.id ? p : undefined))), `Записала: ${Math.round(n.kcal)} ккал`, `eat:${p.id}:${grams}:${meal}`);
             sweetNote();
             onClose();
           }}><Icon name="check" />{p.unit === 'ml' || /\d\s*мл/.test(p.name) ? 'Выпито' : 'Съедено'}{frac?.suffix ?? ''}</button>

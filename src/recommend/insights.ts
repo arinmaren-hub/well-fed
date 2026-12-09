@@ -1,6 +1,7 @@
 import { productIndex } from './engine';
 // Персональные сообщения на главном экране. Генерируются только из реальных данных пользователя.
-import { dayBudget, daysWithoutRecords } from '../domain/day';
+import { dayBudget } from '../domain/day';
+import { freshStock } from '../domain/fridge';
 import { expiryState } from '../domain/fridge';
 import { MEAL_LABEL } from '../domain/targets';
 import { fridgeMap, generateCombos, situationMeal, type Ctx, type Situation } from './engine';
@@ -17,19 +18,17 @@ export function todayInsights(ctx: Ctx): Insight[] {
   const out: Insight[] = [];
   const b = dayBudget(ctx.profile, ctx.diary, ctx.today, ctx.hour);
   const meal = situationMeal('surprise', ctx.hour);
-  const gap = daysWithoutRecords(ctx.diary, ctx.today);
-
-  if (gap >= 2)
-    out.push({ id: 'back', text: 'С возвращением. Продолжим с сегодняшнего дня.' });
 
   // Холодильник: что съесть в первую очередь
-  const fm = fridgeMap(ctx.fridge, ctx.today);
   const soon = ctx.fridge.filter((f) => f.remainingGrams > 0 && expiryState(f, ctx.today) === 'soon');
   if (soon.length)
     out.push({ id: 'soon', text: `${short(soon[0].name)} стоит съесть в ближайшие дни: срок годности подходит к концу.`, action: { label: 'Что собрать из этого', situation: 'fridge' } });
 
-  if (fm.size >= 2 && b.remainingSlots.length) {
-    const combos = generateCombos(ctx, { situation: meal, meal, fridgeOnly: true, limit: 1 });
+  // «Ничего докупать не нужно» говорим только про недавно купленное или подтверждённое: старые записи
+  // не удаляем и не считаем съеденными, просто не утверждаем, что они точно дома.
+  const fresh = freshStock(ctx.fridge, ctx.today);
+  if (fridgeMap(fresh, ctx.today).size >= 2 && b.remainingSlots.length) {
+    const combos = generateCombos({ ...ctx, fridge: fresh }, { situation: meal, meal, fridgeOnly: true, limit: 1 });
     if (combos[0] && combos[0].items.length >= 2) {
       const names = combos[0].items.map((i) => short(productIndex(ctx.products).get(i.productId)?.name ?? '').toLowerCase());
       out.push({ id: 'fridge', text: `В холодильнике есть ${names.join(' и ')}. Из них получится хороший ${MEAL_LABEL[meal].toLowerCase()}. Ничего докупать не нужно.`, action: { label: 'Посмотреть', situation: 'fridge' } });

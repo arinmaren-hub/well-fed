@@ -1,3 +1,6 @@
+import { Hint } from '../ui/Hint';
+import { arinaNote, isSweet, markHint, PHRASES } from '../domain/personal';
+import { SWEET_NAME } from '../recommend/intent';
 import { useMemo, useState } from 'react';
 import { currentMeal, logEaten } from '../app/actions';
 import { useStore } from '../app/store';
@@ -121,7 +124,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
   /** Убрать одну порцию этой позиции (последнюю добавленную). */
   const removeOne = (l: Line) => { const k = lines.map((x) => x.itemId === l.itemId && x.v === l.v).lastIndexOf(true); if (k >= 0) saveDraft(lines.filter((_, j) => j !== k)); };
 
-  const logAll = (src: LineInfo[], clearDraft: boolean) => {
+  const logAll = (src: LineInfo[], clearDraft: boolean, usualOrder = false) => {
     const list = src.filter((l) => l.known && l.variant.status !== 'review');
     if (!list.length) return;
     commit((d) => {
@@ -141,8 +144,10 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
         delete drafts[venue.id];
         next = { ...next, mealDrafts: drafts };
       }
-      return next;
-    }, 'Записала как примерную оценку', `chain:${venue.id}:${meal}:${list.map((l) => l.item.id + '/' + l.item.variants.indexOf(l.variant)).sort().join(',')}`);
+      return usualOrder ? markHint(next, 'usual') : next;
+    }, usualOrder ? PHRASES.usual : 'Записала как примерную оценку', `chain:${venue.id}:${meal}:${list.map((l) => l.item.id + '/' + l.item.variants.indexOf(l.variant)).sort().join(',')}`);
+    // Пасхалка от Арины: только когда человек сам записал десерт
+    if (list.some((l) => isSweet(productFor(products, l.variant)) || SWEET_NAME.test(l.item.name))) { const r = arinaNote(data); if (r) { update((d) => ({ ...d, personal: r.next.personal })); toast(r.text, () => undefined, 'Спасибо'); } }
     onDone();
   };
 
@@ -200,11 +205,12 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
             return (
               <div key={k} className="list-row" style={{ padding: '6px 0' }}>
                 <span className="grow small">{name}{ls.length === 1 && variantLabel(ls[0].variant) ? <span className="muted"> · {variantLabel(ls[0].variant)}</span> : null}<br /><span className="tiny muted">{kcalText(ls.reduce((a, l) => a + l.kmin, 0), ls.reduce((a, l) => a + l.kmax, 0))}</span></span>
-                <button className="btn small" onClick={() => logAll(ls, false)}>{ls.length === 1 ? ateLabel(ls[0].item) : 'Съедено'}</button>
+                <button className="btn small" onClick={() => logAll(ls, false, true)}>{ls.length === 1 ? ateLabel(ls[0].item) : 'Съедено'}</button>
                 <button className="btn ghost small" aria-label={`В трапезу: ${name}`} onClick={() => saveDraft([...lines, ...ls.map((l) => ({ itemId: l.item.id, v: l.item.variants.indexOf(l.variant) }))])}>+</button>
               </div>
             );
           })}
+          <Hint id="usual" />
         </section>
       )}
 

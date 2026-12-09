@@ -1,22 +1,26 @@
 import { displayName } from '../domain/nutrition';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { currentMeal, logCombo, quickEstimate } from '../app/actions';
 import { useStore } from '../app/store';
 import { AmountInput } from '../ui/AmountInput';
 import { nextTheme, THEME_LABEL } from '../app/theme';
 import { dayBudget, entriesFor } from '../domain/day';
-import { addDays, dayHour, nowTime, todayISO, uid } from '../domain/dates';
+import { addDays, daysBetween, dayHour, nowTime, todayISO, uid } from '../domain/dates';
+import { PHRASES } from '../domain/personal';
 import { backupDue, downloadBackup } from '../domain/backup';
 import { fmtG, nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
 import type { DiaryEntry, HomeState, MealType } from '../domain/types';
-import { COOLDOWN_H, homeCard, hungryMeal, pruneDismissed } from '../recommend/homeCard';
+import { homeCard, hungryMeal, pruneDismissed } from '../recommend/homeCard';
 import { generateCombos, productIndex, safety, situationMeal, type Situation } from '../recommend/engine';
 import { todayInsights } from '../recommend/insights';
 import { Bar, shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
 import { ProductSearchSheet } from '../ui/ProductSearch';
 import { Sheet } from '../ui/Sheet';
+
+/** Винительный падеж для «Посмотреть …» */
+const MEAL_ACC: Record<MealType, string> = { breakfast: 'завтрак', lunch: 'обед', dinner: 'ужин', snack: 'перекус' };
 
 export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (tab: 'today' | 'shop' | 'fridge' | 'plan' | 'progress', sub?: string) => void }) {
   const { data, update, ctx, product, toast, commit } = useStore();
@@ -33,42 +37,36 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
   const nextCombo = useMemo(() => generateCombos(c, { situation: nextMeal, meal: nextMeal, limit: 1 })[0], [data.diary, data.fridge, data.prefs]); // eslint-disable-line react-hooks/exhaustive-deps
   const entries = entriesFor(data.diary, today).filter((e) => e.source !== 'skip');
   const proteinMid = (profile.proteinMin + profile.proteinMax) / 2;
-  // «Как вчера»: вчерашний приём пищи, который сегодня ещё не записан
-  const yesterday = addDays(today, -1);
-  const repeatMeal = (['breakfast', 'lunch', 'dinner', 'snack'] as MealType[]).find((m) =>
-    m === nextMeal && data.diary.some((e) => e.date === yesterday && e.meal === m && e.source !== 'skip') && !data.diary.some((e) => e.date === today && e.meal === m));
-  // Аудит 03 (P0): повтор вчерашнего тоже проходит фильтры (если с тех пор добавили аллергию или ограничение)
-  const repeatAll = repeatMeal ? data.diary.filter((e) => e.date === yesterday && e.meal === repeatMeal && e.source !== 'skip') : [];
+  // «Как обычно»: последний такой же приём пищи за 7 дней (не обязательно вчера), если сегодня его ещё нет
+  const repeatFrom = data.diary.some((e) => e.date === today && e.meal === nextMeal) ? undefined
+    : data.diary.filter((e) => e.meal === nextMeal && e.source !== 'skip' && e.date < today && e.date >= addDays(today, -7)).reduce<string | undefined>((m, e) => (!m || e.date > m ? e.date : m), undefined);
+  const repeatMeal: MealType | undefined = repeatFrom ? nextMeal : undefined;
+  // Аудит 03 (P0): повтор тоже проходит фильтры (если с тех пор добавили аллергию или ограничение)
+  const repeatAll = repeatMeal ? data.diary.filter((e) => e.date === repeatFrom && e.meal === repeatMeal && e.source !== 'skip') : [];
   const repeatEntries = repeatAll.every((e) => { const p = e.productId ? productIndex(c.products).get(e.productId) : undefined; return !e.productId || (p && safety(p, c.profile, c.prefs).ok); }) ? repeatAll : [];
   const repeatKcal = repeatEntries.reduce((s, e) => s + e.nutrients.kcal, 0);
   const showBackup = backupDue(data, today);
   const fridgeIdea = insights.find((x) => x.id === 'fridge');
   const soonIdea = insights.find((x) => x.id === 'soon');
-  const backIdea = insights.find((x) => x.id === 'back');
   const hMeal = hungryMeal(now.getHours());
   const hungryCombo = useMemo(() => (data.home?.notEatenOn === today ? generateCombos(c, { situation: 'hungry', meal: hMeal, limit: 1 })[0] : undefined), [data.home, data.diary, data.fridge, data.prefs, hMeal, today]); // eslint-disable-line react-hooks/exhaustive-deps
   // Рацион на сегодня: запланированный приём на текущее время — контекст для карточки
   const planToday = data.plan?.days.find((d) => d.date === today);
   const plannedMeals = (planToday?.meals ?? []).filter((m) => !m.away && m.items.length).map((m) => m.meal);
   const planned = planToday?.meals.find((m) => m.meal === nextMeal && !m.away && m.items.length);
+  // «Рада тебя видеть»: только если приложение не открывали 2+ дня (по факту открытия, а не по записям)
+  const [prevSeen] = useState(() => data.personal?.seenAt);
+  const welcome = !!prevSeen && daysBetween(prevSeen, today) >= 3;
+  useEffect(() => { if (data.personal?.seenAt !== today) update((d) => ({ ...d, personal: { ...(d.personal ?? {}), seenAt: today } })); }, [today]); // eslint-disable-line react-hooks/exhaustive-deps
+  const hasCart = (data.cart?.length ?? 0) >= 2;
+  const plannedUnavailable = !!planned?.items.some((i) => c.unavailable?.has(i.productId));
   const card = useMemo(() => homeCard({
     ctx: c, home: data.home, nowMin: dayHour(now.getHours()) * 60 + now.getMinutes(), nowISO: now.toISOString(),
-    hasFridgeCombo: !!fridgeIdea, hasRepeat: !!repeatMeal && repeatEntries.length > 0, hasCombo: !!nextCombo, hasHungryCombo: !!hungryCombo, plannedMeals,
-  }), [hungryCombo, data.diary, data.fridge, data.home, data.prefs, data.plan, now.getHours(), today]); // eslint-disable-line react-hooks/exhaustive-deps
+    hasFridgeCombo: !!fridgeIdea, hasRepeat: !!repeatMeal && repeatEntries.length > 0, hasCombo: !!nextCombo, hasHungryCombo: !!hungryCombo, plannedMeals, hasCart,
+  }), [hungryCombo, data.diary, data.fridge, data.home, data.prefs, data.plan, data.cart, now.getHours(), today]); // eslint-disable-line react-hooks/exhaustive-deps
   const [why, setWhy] = useState(false);
 
   const setHome = (fn: (h: HomeState) => HomeState) => update((d) => ({ ...d, home: fn(d.home ?? { dismissed: {} }) }));
-  // Все подсказки, скрытые за последние часы: кнопка видна всегда, пока хоть одна скрыта
-  const hiddenKeys = Object.entries(data.home?.dismissed ?? {}).filter(([, t]) => now.getTime() - Date.parse(t) < COOLDOWN_H * 3600e3).map(([k]) => k);
-  const unhideAll = () => {
-    setHome((h) => ({ ...h, dismissed: {} }));
-    // Если сейчас подсказке не время (недавно была еда, вечер после ужина, ночь), честно говорим об этом
-    const next = homeCard({
-      ctx: c, home: { ...(data.home ?? { dismissed: {} }), dismissed: {} }, nowMin: dayHour(now.getHours()) * 60 + now.getMinutes(), nowISO: now.toISOString(),
-      hasFridgeCombo: !!fridgeIdea, hasRepeat: !!repeatMeal && repeatEntries.length > 0, hasCombo: !!nextCombo, hasHungryCombo: !!hungryCombo,
-    });
-    if (!next) toast('Подсказки вернула. Прямо сейчас их нет: после еды я пару часов ничего не предлагаю, а после ужина и ночью молчу. Идею в любой момент даст «Что мне поесть?»');
-  };
   const unhide = (key: string) => setHome((h) => { const dismissed = { ...h.dismissed }; delete dismissed[key]; return { ...h, dismissed }; });
   const hide = () => {
     if (!card) return;
@@ -106,11 +104,8 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
           <div className="row wrap" style={{ marginTop: 12 }}><button className="btn light small" onClick={logHungry}>Съедено</button><button className="btn light small" onClick={() => openEat('hungry')}>А что ещё?</button><Hide /></div></>;
         break;
       case 'meal':
-        body = <>{title(`${MEAL_LABEL[nextMeal]}: есть идея`)}{nextCombo && <ComboList combo={nextCombo} />}
+        body = <>{title(welcome ? PHRASES.welcome : `${MEAL_LABEL[nextMeal]}: есть идея`)}{welcome && <p className="small" style={{ margin: '6px 0 0' }}>{MEAL_LABEL[nextMeal]} на сейчас:</p>}{nextCombo && <ComboList combo={nextCombo} />}
           <div className="row wrap" style={{ marginTop: 12 }}><button className="btn light small" onClick={logCombo1}>Съедено</button><button className="btn light small" onClick={() => openEat(nextMeal)}>А что ещё?</button><Hide /></div></>;
-        break;
-      case 'back':
-        body = <>{title(backIdea?.text ?? 'С возвращением.')}<div className="row wrap" style={{ marginTop: 12 }}><Hide /></div></>;
         break;
       case 'planned': {
         if (!planned) return null;
@@ -122,8 +117,8 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
           <p className="small muted" style={{ margin: 0 }}>≈ {Math.round(kcal)} ккал</p>
           <div className="row wrap" style={{ marginTop: 12 }}>
             <button className="btn light small" onClick={() => commit((d) => (d.diary.some((e) => e.date === todayISO() && e.meal === nextMeal && e.source !== 'skip') ? d : logCombo(d, planned.items, nextMeal, product)), undefined, `planned:${today}:${nextMeal}`)}>Съедено</button>
-            <button className="btn light small" onClick={() => openEat(nextMeal)}>Хочу другое</button>
-            <button className="btn light small" onClick={() => go('plan')}>Рацион</button>
+            <button className="btn light small" onClick={() => openEat(nextMeal)}>{plannedUnavailable ? 'Найти замену' : 'Хочу другое'}</button>
+            <button className="btn light small" onClick={() => go('plan')}>Посмотреть {MEAL_ACC[nextMeal]}</button>
             <Hide />
           </div></>;
         break;
@@ -132,21 +127,24 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
       case 'soon': {
         const idea = card.kind === 'fridge' ? fridgeIdea : soonIdea;
         body = <>{title(idea?.text ?? '')}<div className="row wrap" style={{ marginTop: 12 }}>
-          {idea?.action?.situation && <button className="btn light small" onClick={() => openEat(idea.action!.situation)}>{idea.action.label}</button>}<Hide /></div></>;
+          {idea?.action?.situation && <button className="btn light small" onClick={() => openEat(idea.action!.situation)}>{card.kind === 'fridge' ? 'Что поесть дома' : idea.action.label}</button>}<Hide /></div></>;
         break;
       }
       case 'repeat':
-        body = <>{title(`${MEAL_LABEL[repeatMeal!]} как вчера?`)}
+        body = <>{title(`${MEAL_LABEL[repeatMeal!]} как обычно?`)}
           <p className="small muted" style={{ margin: '6px 0 0' }}>{repeatEntries.map((e) => entryName(e)).join(', ')} · {Math.round(repeatKcal)} ккал</p>
           <div className="row wrap" style={{ marginTop: 12 }}>
             <button className="btn light small" onClick={() => {
-              commit((d) => ({ ...d, diary: [...d.diary, ...repeatEntries.map((e) => ({ ...e, id: uid(), date: today, time: nowTime(), txId: undefined, source: e.source === 'fridge' ? 'catalog' as const : e.source }))] }), undefined, `repeat:${today}:${repeatMeal}`);
-            }}>Записать так же</button><Hide /></div></>;
+              commit((d) => ({ ...d, diary: [...d.diary, ...repeatEntries.map((e) => ({ ...e, id: uid(), date: today, time: nowTime(), txId: undefined, source: e.source === 'fridge' ? 'catalog' as const : e.source }))] }), PHRASES.usual, `repeat:${today}:${repeatMeal}`);
+            }}>Как обычно</button><Hide /></div></>;
         break;
-      case 'morning':
-        body = <>{title('Доброе утро. Если хочешь, подберу завтрак.')}
-          <div className="row wrap" style={{ marginTop: 12 }}><button className="btn light small" onClick={() => openEat('breakfast')}>Подобрать завтрак</button><Hide /></div></>;
+      case 'cart': {
+        const names = (data.cart ?? []).map((l) => product(l.productId)).filter(Boolean).map((p) => shortName(p!).toLowerCase());
+        body = <>{title('В корзине уже кое-что есть')}
+          <p className="small" style={{ margin: '6px 0 0' }}>{names.slice(0, 3).join(', ')}{names.length > 3 ? ` и ещё ${names.length - 3}` : ''}</p>
+          <div className="row wrap" style={{ marginTop: 12 }}><button className="btn light small" onClick={() => go('shop', 'cook')}>Собрать трапезу</button><Hide /></div></>;
         break;
+      }
     }
     return <section className="hero" aria-live="polite" data-card={card.kind}>{body}</section>;
   };
@@ -170,7 +168,6 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
       </div>
 
       {HomeCardView()}
-      {hiddenKeys.length > 0 && <button className="link-btn small" style={{ alignSelf: 'flex-start' }} onClick={unhideAll}>{hiddenKeys.length > 1 ? 'Вернуть скрытые подсказки' : 'Вернуть скрытую подсказку'}</button>}
 
       <section className="card">
         <div className="row between">
@@ -203,10 +200,6 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
 
       <nav className="actions" aria-label="Основные действия">
         <button className="action primary" onClick={() => openEat()}><Icon name="sparkle" />Что мне поесть?</button>
-        <button className="action" onClick={() => go('shop')}><Icon name="shop" />Я в магазине</button>
-        <button className="action" onClick={() => go('fridge')}><Icon name="fridge" />Что есть дома?</button>
-        <button className="action" onClick={() => go('plan')}><Icon name="plan" />Мой рацион</button>
-        <button className="action" onClick={() => go('progress')}><Icon name="progress" />Мой прогресс</button>
         <button className="action wide" onClick={() => go('today', 'restaurant')}><Icon name="restaurant" />Я в кафе</button>
       </nav>
 

@@ -203,12 +203,11 @@ describe('10. Закрывает приложение и возвращаетс�
 });
 
 describe('11. Несколько дней не записывает питание', () => {
-  it('приветствие без упрёков и без допущения, что ничего не ел', () => {
+  it('без отдельного «С возвращением» и без допущения, что ничего не ел', () => {
     const d = logEaten(testData(), find('av-279012'), 300, 'breakfast', addDays(TODAY, -5));
     const ins = todayInsights(testCtx(d, 10));
-    const back = ins.find((i) => i.id === 'back')!;
-    expect(back.text).toMatch(/С возвращением/);
-    expect(back.text).not.toMatch(/записей нет|не ел|не было/);
+    expect(ins.find((i) => i.id === 'back')).toBeUndefined();
+    for (const i of ins) expect(i.text).not.toMatch(/записей нет|не ел|не было|С возвращением/);
   });
 });
 

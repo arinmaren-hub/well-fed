@@ -87,6 +87,7 @@ export function sanitizePersonal(v: unknown): Personal | undefined {
   return {
     hints: strMap(o.hints),
     said: strMap(o.said),
+    seenAt: typeof o.seenAt === 'string' ? o.seenAt : undefined,
     arina: a && typeof a === 'object' && typeof a.at === 'string' ? { at: a.at, last: typeof a.last === 'number' ? a.last : undefined } : undefined,
   };
 }
