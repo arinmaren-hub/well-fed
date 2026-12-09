@@ -95,3 +95,26 @@ export function freshStock(fridge: FridgeItem[], today: string, days = 7): Fridg
   const stale = new Set(stockReviewCandidates(fridge, today, days).map((f) => f.id));
   return fridge.filter((f) => !stale.has(f.id) || (!!f.expiresAt && !f.expiresApprox));
 }
+
+/** Срок истёк (по дате с упаковки или по примерной оценке). Такое никогда не рекомендуется. */
+export const isExpired = (f: FridgeItem, today: string) => expiryState(f, today) === 'expired';
+
+/**
+ * Стоит посмотреть дату на упаковке: срок не указан, примерный срок уже прошёл,
+ * или продукт с примерным сроком давно не подтверждали. Точная дата с упаковки проверки не требует.
+ */
+export function needsExpiryCheck(f: FridgeItem, today: string, staleDays = 5): boolean {
+  if (f.remainingGrams <= 0) return false;
+  if (!f.expiresAt) return true;
+  if (!f.expiresApprox) return false;
+  if (isExpired(f, today)) return true;
+  return daysBetween(f.checkedAt ?? f.purchasedAt, today) >= staleDays;
+}
+
+/** Срок подходит к концу по дате с упаковки (не по примерной оценке): повод для подсказки на главном. */
+export const verifiedSoon = (f: FridgeItem, today: string) => f.remainingGrams > 0 && !f.expiresApprox && expiryState(f, today) === 'soon';
+
+/** «Убрать просроченное»: только из запасов, в дневник ничего не попадает и в покупки ничего не добавляется. */
+export function removeExpired(fridge: FridgeItem[], today: string): FridgeItem[] {
+  return fridge.filter((f) => !isExpired(f, today));
+}

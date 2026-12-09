@@ -5,7 +5,7 @@ import { addDays, dayMinutes, dayStartHour, isLateNight } from '../domain/dates'
 // Записи человека принимаются как есть: по времени суток, частоте еды или малому числу калорий
 // приложение не делает вывод, что что-то не записано, и не спрашивает об этом (1.17.2).
 import { entriesFor, loggedMeals } from '../domain/day';
-import { expiryState } from '../domain/fridge';
+import { verifiedSoon } from '../domain/fridge';
 import type { HomeState, MealType } from '../domain/types';
 import { situationMeal, type Ctx } from './engine';
 
@@ -80,7 +80,7 @@ export function homeCard(i: HomeInput): HomeCard | null {
   if (i.hasFridgeCombo && !logged.has(slot)) { const c = pick({ kind: 'fridge', key: `fridge-${today}-${slot}`, meal: slot }); if (c) return c; }
 
   // 6. Срок годности подходит к концу
-  if (ctx.fridge.some((f) => f.remainingGrams > 0 && expiryState(f, today) === 'soon')) { const c = pick({ kind: 'soon', key: `soon-${today}` }); if (c) return c; }
+  if (ctx.fridge.some((f) => verifiedSoon(f, today))) { const c = pick({ kind: 'soon', key: `soon-${today}` }); if (c) return c; }
 
   // 8. «Как вчера»
   if (i.hasRepeat) { const c = pick({ kind: 'repeat', key: `repeat-${today}-${slot}`, meal: slot }); if (c) return c; }

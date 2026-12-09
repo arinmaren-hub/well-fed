@@ -3,7 +3,8 @@ import { addToShopping } from '../domain/shopping';
 import { currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
 import { humanDate, todayISO } from '../domain/dates';
-import { consumeFromFridge, expiryState, removeFromFridge, setRemaining, sortFridge } from '../domain/fridge';
+import { consumeFromFridge, expiryState, isExpired, needsExpiryCheck, removeExpired, removeFromFridge, setRemaining, sortFridge } from '../domain/fridge';
+import { SwipeRow } from '../ui/SwipeRow';
 import { nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
 import type { ComboItem, FridgeItem, MealType } from '../domain/types';
@@ -20,7 +21,7 @@ import { Hint } from '../ui/Hint';
 import { markHint } from '../domain/personal';
 
 export function Fridge({ goShop }: { goShop: () => void }) {
-  const { data, update, product, toast, ctx } = useStore();
+  const { data, update, product, toast, ctx, commit } = useStore();
   const today = todayISO();
   const [eat, setEat] = useState<FridgeItem | null>(null);
   const [editItem, setEditItem] = useState<FridgeItem | null>(null);
@@ -40,18 +41,21 @@ export function Fridge({ goShop }: { goShop: () => void }) {
   const renderItem = (f: FridgeItem) => {
             const p = product(f.productId);
             const st = expiryState(f, today);
+            const check = needsExpiryCheck(f, today);
+            const label = p ? shortName(p) : f.name;
             return (
-              <div key={f.id} className="product" style={st === 'expired' ? { opacity: 0.7 } : undefined}>
+              <SwipeRow key={f.id} actionLabel={`Убрать «${label}»: этого уже нет дома`} onRemove={() => commit((d) => ({ ...d, fridge: removeFromFridge(d.fridge, f.id) }), `Убрала «${label}». В дневник не записано`)}>
+              <div className="product" style={st === 'expired' ? { opacity: 0.7 } : undefined}>
                 <div className="grow">
                   <div className="name">{p ? shortName(p) : f.name}</div>
                   <div className="meta">
                     {f.opened ? `Открыто, осталось ${Math.round(f.remainingGrams)} из ${f.packageWeight} ${unitLabel(f)}` : `${f.packageWeight} ${unitLabel(f)}`} · куплено {humanDate(f.purchasedAt, today)}
                   </div>
                   <div className="row wrap" style={{ marginTop: 6, gap: 6 }}>
-                    {st === 'unknown' && <span className="badge">срок не указан</span>}
                     {st === 'ok' && <span className="badge">{f.expiresApprox ? 'примерно до' : 'годен до'} {humanDate(f.expiresAt!, today)}</span>}
                     {st === 'soon' && <span className="badge soon">съесть до {humanDate(f.expiresAt!, today)}{f.expiresApprox ? ' (примерно)' : ''}</span>}
-                    {st === 'expired' && <span className="badge soon">срок истёк, не рекомендую</span>}
+                    {st === 'expired' && <span className="badge soon">{f.expiresApprox ? 'примерный срок прошёл, не рекомендую' : 'срок истёк, не рекомендую'}</span>}
+                    {check && <span className="badge">Проверь срок годности</span>}
                     {p?.heating === 'none' ? <span className="badge">без разогрева</span> : <span className="badge">лучше тёплым</span>}
                   </div>
                   <div className="row wrap" style={{ marginTop: 10, gap: 6 }}>
@@ -60,6 +64,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
                   </div>
                 </div>
               </div>
+              </SwipeRow>
             );
   };
   const kindOf = (f: FridgeItem): 'main' | 'snacks' | 'treats' => {
@@ -68,7 +73,10 @@ export function Fridge({ goShop }: { goShop: () => void }) {
     if (r === 'fruit' || r === 'snack') return 'snacks';
     return 'main';
   };
-  const groups = { main: items.filter((f) => kindOf(f) === 'main'), snacks: items.filter((f) => kindOf(f) === 'snacks'), treats: items.filter((f) => kindOf(f) === 'treats') };
+  const active = items.filter((f) => !isExpired(f, today));
+  const expired = items.filter((f) => isExpired(f, today));
+  const groups = { main: active.filter((f) => kindOf(f) === 'main'), snacks: active.filter((f) => kindOf(f) === 'snacks'), treats: active.filter((f) => kindOf(f) === 'treats') };
+  const clearExpired = () => commit((d) => ({ ...d, fridge: removeExpired(d.fridge, todayISO()) }), `Убрала просроченное: ${expired.length}. В дневник не записано`);
   return (
     <div className="stack-l">
       <div className="topbar"><span className="logo">Что есть дома</span>
@@ -86,6 +94,16 @@ export function Fridge({ goShop }: { goShop: () => void }) {
       {groups.main.length > 0 && <section>{groups.main.map(renderItem)}</section>}
       <FridgeGroup title="Перекусы" hint="Фрукты, орехи, батончики, хумус" items={groups.snacks} render={renderItem} />
       <FridgeGroup title="Чипсы и сладкое" hint="Отдельно, чтобы не мешали основным продуктам" items={groups.treats} render={renderItem} />
+      {expired.length > 0 && (
+        <section className="stack" aria-label="Срок истёк">
+          <div className="row between">
+            <h2 style={{ margin: 0 }}>Срок истёк</h2>
+            {expired.length > 1 && <button className="btn ghost small" onClick={clearExpired}>Убрать просроченное</button>}
+          </div>
+          <p className="small muted" style={{ margin: 0 }}>Это я не предлагаю. Убранное не считается съеденным. Лишнее можно смахнуть вправо.</p>
+          <div>{expired.map(renderItem)}</div>
+        </section>
+      )}
 
       {ideas.full.length > 0 && (
         <section className="stack">
