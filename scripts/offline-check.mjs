@@ -29,7 +29,6 @@ await page.getByRole('button', { name: 'Что мне поесть?' }).click();
 await page.getByRole('button', { name: 'Хочу пообедать' }).click();
 const variants = await page.locator('.variant').first().waitFor({ timeout: 8000 }).then(() => page.locator('.variant').count(), () => 0);
 log('Варианты обеда без сети:', variants); if (!variants) errors.push('офлайн: нет вариантов');
-await page.getByRole('button', { name: 'Выбрать этот вариант' }).first().click();
 await page.getByRole('button', { name: 'Съедено', exact: true }).first().click();
 await page.waitForTimeout(800);
 const before = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('well-fed'); r.onsuccess = () => { const db = r.result; const names = [...db.objectStoreNames]; const tx = db.transaction(names, 'readonly'); const out = {}; let left = names.length; for (const n of names) { const q = tx.objectStore(n).getAll(); q.onsuccess = () => { out[n] = JSON.stringify(q.result).length; if (!--left) res(out); }; } }; r.onerror = () => res(null); }));

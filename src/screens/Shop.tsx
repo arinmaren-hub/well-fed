@@ -16,6 +16,8 @@ import { Icon } from '../ui/Icon';
 import { ProductRow, SearchBox } from '../ui/ProductSearch';
 import { ProductSheet } from '../ui/ProductSheet';
 import { Sheet } from '../ui/Sheet';
+import { Hint } from '../ui/Hint';
+import { markHint, markPhrase, phraseReady, PHRASES } from '../domain/personal';
 import { AddProductSheet } from './AddProduct';
 import { CatalogRequestSheet } from '../ui/CatalogRequestSheet';
 import { RestaurantSheet } from './Restaurant';
@@ -69,7 +71,8 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const lines: Line[] = data.cart ?? [];
   const setLines = (f: (l: Line[]) => Line[]) => update((d) => ({ ...d, cart: f(d.cart ?? []) }));
   const [cartOpenLocal, setCartOpen] = useState(false);
-  const cartOpen = cartOpenLocal || !!fromPlan;
+  const cook = sub === 'cook';
+  const cartOpen = cartOpenLocal || !!fromPlan || cook;
   const [open, setOpen] = useState<Product | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
@@ -221,7 +224,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       )}
 
       {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g) => addLine(open, g)} />}
-      {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} setScenario={setScenario} meal={meal} setMeal={setMeal} days={days} setDays={setDays} onClose={() => { setCartOpen(false); if (fromPlan) go(undefined); }} />}
+      {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} setScenario={setScenario} meal={meal} setMeal={setMeal} days={days} setDays={setDays} cook={cook} onClose={() => { setCartOpen(false); if (fromPlan || cook) go(undefined); }} />}
       {requestOpen && <CatalogRequestSheet initial={q} onClose={() => setRequestOpen(false)} />}
       {addOpen && <AddProductSheet onClose={() => setAddOpen(false)} onSaved={(p) => addLine(p)} />}
       {sub === 'restaurant' && <RestaurantSheet onClose={() => go(undefined)} />}
@@ -230,24 +233,25 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   );
 }
 
-function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days, setDays, onClose }: {
+function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days, setDays, onClose, cook }: {
   lines: Line[]; setLines: (f: (l: Line[]) => Line[]) => void; scenario: CartScenario; setScenario: (s: CartScenario) => void;
-  meal: MealType; setMeal: (m: MealType) => void; days: number; setDays: (n: number) => void; onClose: () => void;
+  meal: MealType; setMeal: (m: MealType) => void; days: number; setDays: (n: number) => void; onClose: () => void; cook?: boolean;
 }) {
-  const { update, toast, ctx, product } = useStore();
+  const { update, toast, ctx, product, data } = useStore();
   const analysisLines = lines.map((l) => ({ key: l.key, productId: l.productId, grams: scenario === 'meal' || scenario === 'single' ? l.grams : l.packs * product(l.productId)!.packageWeight }));
   const a = analyzeCart(ctx(), analysisLines, scenario, meal, days);
   const setLine = (key: string, f: (l: Line) => Line | null) => setLines((ls) => ls.map((l) => (l.key === key ? f(l) : l)).filter(Boolean) as Line[]);
   const finish = (msg: string) => { setLines(() => []); onClose(); toast(msg); };
-  const [cooking, setCooking] = useState(false);
+  const [cooking, setCooking] = useState(!!cook);
 
   return (
     <Sheet title="Корзина" onClose={onClose}>
       <div className="stack">
         <div className="small muted">Для чего покупка?</div>
         <div className="chips">
-          {(Object.keys(SCENARIO_LABEL) as CartScenario[]).map((s) => <button key={s} className="chip" aria-pressed={scenario === s} onClick={() => setScenario(s)}>{SCENARIO_LABEL[s]}</button>)}
+          {(Object.keys(SCENARIO_LABEL) as CartScenario[]).map((s) => <button key={s} className="chip" aria-pressed={scenario === s} onClick={() => { setScenario(s); if (s === 'days') update((d) => markHint(d, 'days')); }}>{SCENARIO_LABEL[s]}</button>)}
         </div>
+        {lines.length >= 3 && scenario !== 'days' && <Hint id="days" />}
         {scenario === 'meal' && (
           <div className="segmented" role="group" aria-label="Приём пищи">
             {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <button key={m} aria-pressed={meal === m} onClick={() => setMeal(m)}>{MEAL_LABEL[m]}</button>)}
@@ -305,7 +309,7 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
               </div>
             ))}
             {lines.length > 1 && (
-              <details onToggle={(e) => setCooking((e.target as HTMLDetailsElement).open)}>
+              <details open={cook || undefined} onToggle={(e) => setCooking((e.target as HTMLDetailsElement).open)}>
                 <summary>Собрать трапезу</summary>
                 {cooking && <CartMeals lines={lines.map((l) => ({ productId: l.productId, grams: l.packs * product(l.productId)!.packageWeight }))}
                   onAdd={(items) => { setLines((ls) => [...ls, ...items.filter((it) => !ls.some((l) => l.productId === it.productId)).map((it) => ({ key: uid(), productId: it.productId, packs: 1, grams: it.grams }))]); toast('Добавила недостающее в корзину'); }} />}
@@ -318,8 +322,9 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
                 finish('Записала. Остальное в холодильнике');
               }}><Icon name="check" />Съедено сейчас</button>
               <button className="btn secondary" onClick={() => {
-                update((d) => lines.reduce((acc, l) => buy(acc, product(l.productId)!, l.packs), d));
-                finish('Покупки в холодильнике. В дневник ничего не записано');
+                const stocked = scenario === 'days' && phraseReady(data, 'stocked');
+                update((d) => { const next = lines.reduce((acc, l) => buy(acc, product(l.productId)!, l.packs), d); return stocked ? markPhrase(next, 'stocked') : next; });
+                finish(stocked ? `Покупки в холодильнике. ${PHRASES.stocked}` : 'Покупки в холодильнике. В дневник ничего не записано');
               }}>Куплено, на потом</button>
             </div>
             <p className="tiny muted" style={{ margin: 0 }}>«Съедено сейчас» записывает в дневник столько, сколько выбрано («Целиком» или «Половина»), остальное уходит в холодильник. «Куплено, на потом» только кладёт продукты в холодильник. Доесть открытую упаковку можно в разделе «Холодильник».</p>

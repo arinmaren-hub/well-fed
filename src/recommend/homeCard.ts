@@ -4,12 +4,12 @@ import { addDays, dayMinutes, dayStartHour, isLateNight } from '../domain/dates'
 // но не от минутного таймера. После еды и в конце дня пищевых подсказок нет.
 // Записи человека принимаются как есть: по времени суток, частоте еды или малому числу калорий
 // приложение не делает вывод, что что-то не записано, и не спрашивает об этом (1.17.2).
-import { daysWithoutRecords, entriesFor, loggedMeals } from '../domain/day';
+import { entriesFor, loggedMeals } from '../domain/day';
 import { expiryState } from '../domain/fridge';
 import type { HomeState, MealType } from '../domain/types';
 import { situationMeal, type Ctx } from './engine';
 
-export type HomeCardKind = 'hungry' | 'back' | 'planned' | 'fridge' | 'soon' | 'repeat' | 'meal' | 'morning';
+export type HomeCardKind = 'hungry' | 'planned' | 'fridge' | 'soon' | 'repeat' | 'cart' | 'meal';
 export interface HomeCard { kind: HomeCardKind; key: string; meal?: MealType }
 
 /** После «Скрыть» та же карточка не возвращается это время. */
@@ -33,6 +33,8 @@ export interface HomeInput {
   hasHungryCombo?: boolean;
   /** Приёмы пищи, запланированные в рационе на сегодня (не «вне дома») */
   plannedMeals?: MealType[];
+  /** В корзине магазина уже есть выбранные продукты (2+) */
+  hasCart?: boolean;
 }
 
 /** Не ел до вечера и хочет есть: полноценный приём пищи, а не перекус. Ночью — сытный перекус. */
@@ -58,8 +60,7 @@ export function homeCard(i: HomeInput): HomeCard | null {
     if (c && (i.hasHungryCombo ?? i.hasCombo)) return c;
   }
 
-  // 2. Возвращение после перерыва: без упрёков и без требования что-то навёрстывать
-  if (daysWithoutRecords(ctx.diary, today) >= 2) { const c = pick({ kind: 'back', key: `back-${today}` }); if (c) return c; }
+  // 2. После перерыва отдельной карточки нет: сразу обычная идея еды (обзор для занятого пользователя)
 
   // 3. Только что поел или день закончен: нейтральное состояние, без пищевых подсказок
   // Аудит 03: считаем по прошедшему времени, а не по суткам приложения. Еда в 4:30 относится к вчерашним суткам
@@ -84,9 +85,11 @@ export function homeCard(i: HomeInput): HomeCard | null {
   // 8. «Как вчера»
   if (i.hasRepeat) { const c = pick({ kind: 'repeat', key: `repeat-${today}-${slot}`, meal: slot }); if (c) return c; }
 
-  // 9. Время: утром без записей — спокойная идея, днём — конкретный вариант на текущий приём пищи
-  if (!entries.length && h < 11) return pick({ kind: 'morning', key: `morning-${today}`, meal: 'breakfast' });
-  if (!logged.has(slot) && i.hasCombo && entries.length) return pick({ kind: 'meal', key: `meal-${today}-${slot}`, meal: slot });
+  // 8б. В корзине уже выбраны продукты: собрать из них трапезу
+  if (i.hasCart && !logged.has(slot)) { const c = pick({ kind: 'cart', key: `cart-${today}-${slot}`, meal: slot }); if (c) return c; }
+
+  // 9. Один конкретный вариант на текущий приём пищи. Есть ли записи сегодня, не важно: пропуски ничего не значат.
+  if (!logged.has(slot) && i.hasCombo) return pick({ kind: 'meal', key: `meal-${today}-${slot}`, meal: slot });
   return null;
 }
 

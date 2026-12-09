@@ -63,7 +63,6 @@ await page.getByText('Хочу другое', { exact: true }).waitFor();
 await shot('03b-more-actions-dark');
 await page.keyboard.press('Escape');
 await page.locator('.sheet').waitFor({ state: 'detached' }).catch(() => {});
-await page.getByRole('button', { name: 'Выбрать этот вариант' }).first().click();
 await page.getByRole('button', { name: 'Съедено', exact: true }).first().click();
 log('Вариант выбран и записан');
 

@@ -120,11 +120,11 @@ describe('Остальные тексты: без сомнений в запис
     expect(r?.reason).toBe('maintainDrop');
     expect(r!.text).not.toMatch(DISTRUST);
   });
-  it('«С возвращением» без подсчёта дней без записей', () => {
+  it('после перерыва нет отдельного сообщения о днях без записей, тексты без сомнений', () => {
     const ctx = testCtx(testData({ diary: [entry('dinner', '19:00', 700, addDays(TODAY, -5))] }), 10);
-    const back = todayInsights(ctx).find((i) => i.id === 'back');
-    expect(back?.text).toBeTruthy();
-    expect(back!.text).not.toMatch(DISTRUST);
+    const ins = todayInsights(ctx);
+    expect(ins.find((i) => i.id === 'back')).toBeUndefined();
+    for (const i of ins) expect(i.text).not.toMatch(DISTRUST);
   });
   it('запись о версии не повторяет убранную фразу', () => {
     expect(CHANGELOG[0].items.join(' ')).not.toMatch(DISTRUST);

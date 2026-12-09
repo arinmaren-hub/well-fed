@@ -46,7 +46,6 @@ for (const action of [/Нет в магазине/, /Хочу другое/]) {
 }
 
 // Список покупок без сети: добавить вариант, убрать свайпом
-await card.getByRole('button', { name: 'Выбрать этот вариант' }).click();
 await card.getByRole('button', { name: 'В список покупок' }).click();
 await page.waitForTimeout(400);
 await page.goto(URL + '#/shop').catch(() => {});

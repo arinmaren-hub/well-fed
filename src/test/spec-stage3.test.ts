@@ -18,8 +18,8 @@ const run = (diary: DiaryEntry[], hhmm: string, home?: HomeState, more: Partial<
 const y = [entry('dinner', '19:00', addDays(TODAY, -1))];
 
 describe('Карточка главного экрана', () => {
-  it('утро без записей: спокойная идея, без предположения о голоде', () => {
-    expect(run(y, '08:30')?.kind).toBe('morning');
+  it('утро без записей: сразу конкретный завтрак, без предположения о голоде', () => {
+    expect(run(y, '08:30')).toMatchObject({ kind: 'meal', meal: 'breakfast' });
   });
   it('только что поел: нейтральное состояние, никакой еды', () => {
     expect(run([...y, entry('breakfast', '08:30')], '09:15')).toBeNull();
@@ -31,12 +31,11 @@ describe('Карточка главного экрана', () => {
   it('ночью пищевых подсказок нет', () => {
     expect(run([...y, entry('lunch', '13:00')], '23:40')).toBeNull();
   });
-  it('днём без записей ничего не навязывает', () => {
-    expect(run(y, '12:30')).toBeNull();
+  it('днём без записей: одна идея на текущий приём, без вопросов (пропуски ничего не значат)', () => {
+    expect(run(y, '12:30')).toMatchObject({ kind: 'meal', meal: 'lunch' });
   });
   it('после 15:00 без записей не спрашивает, была ли еда (1.17.2)', () => {
-    expect(run(y, '16:00')).toBeNull();
-    expect(run(y, '16:00', { dismissed: {}, askedOn: TODAY })).toBeNull();
+    for (const c of [run(y, '16:00'), run(y, '16:00', { dismissed: {}, askedOn: TODAY })]) expect(c?.kind ?? 'none').not.toMatch(/ask|unrecorded/);
   });
   it('«Ещё не ел» → нормальная еда, даже если калорий уже нет', () => {
     const c = run(y, '17:30', { dismissed: {}, askedOn: TODAY, notEatenOn: TODAY });
@@ -55,8 +54,12 @@ describe('Карточка главного экрана', () => {
   it('время обеда прошло без записи: карточки «не записан» нет (1.17.2)', () => {
     expect(run([...y, entry('breakfast', '08:30')], '17:00', undefined, { hasCombo: false })).toBeNull();
   });
-  it('после перерыва: «С возвращением», без упрёков', () => {
-    expect(run([entry('dinner', '19:00', addDays(TODAY, -5))], '10:00')?.kind).toBe('back');
+  it('после перерыва: без отдельной карточки, сразу обычная идея', () => {
+    expect(run([entry('dinner', '19:00', addDays(TODAY, -5))], '10:00')?.kind).toBe('meal');
+  });
+  it('выбранные продукты в корзине → «Собрать трапезу»; без корзины такой карточки нет', () => {
+    expect(run(y, '13:00', undefined, { hasCart: true })?.kind).toBe('cart');
+    expect(run(y, '13:00', undefined, { hasCart: false })?.kind).toBe('meal');
   });
   it('продукты дома важнее общего варианта', () => {
     expect(run([...y, entry('breakfast', '08:30')], '13:30', undefined, { hasFridgeCombo: true })?.kind).toBe('fridge');
@@ -101,7 +104,7 @@ describe('«Что мне поесть?»: источник и один лучш
     fireEvent.click(screen.getByRole('button', { name: 'Из того, что дома' }));
     // в тестовых данных холодильник пуст: честно говорим, что дома собрать не из чего
     expect(document.querySelectorAll('.variant').length).toBe(0);
-    expect(screen.getByText(/Дома пока не из чего собрать/)).toBeTruthy();
+    expect(screen.getByText(/Из записанных в холодильнике продуктов полноценный приём не собрать/)).toBeTruthy();
     cleanup();
   });
 });

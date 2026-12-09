@@ -280,7 +280,11 @@ export interface AppData {
   drinkConfigs?: Record<string, DrinkConfig>;
   /** Недавние отправки (ключ действия → ISO-время): повторное нажатие или повторная доставка не записывают дважды */
   recentTx?: Record<string, string>;
+  /** Подсказки, тёплые фразы и пасхалка: что и когда уже показано. Только на устройстве. */
+  personal?: Personal;
 }
+
+export interface Personal { hints?: Record<string, string>; said?: Record<string, string>; arina?: { at: string; last?: number }; /** День приложения, когда его последний раз открывали */ seenAt?: string }
 
 export interface DrinkConfig { size: number | null; milk: string | null; addons: string[]; at: string }
 

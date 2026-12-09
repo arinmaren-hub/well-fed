@@ -86,3 +86,12 @@ export function setRemaining(fridge: FridgeItem[], itemId: string, grams: number
 export function stockReviewCandidates(fridge: FridgeItem[], today: string, days = 5): FridgeItem[] {
   return fridge.filter((f) => f.remainingGrams > 0 && (Date.parse(today) - Date.parse(f.checkedAt ?? f.purchasedAt)) / 86400e3 >= days);
 }
+
+/**
+ * Запасы, про которые можно уверенно сказать «есть дома»: куплены или подтверждены за последние дни,
+ * либо с точным (не примерным) сроком годности. Остальное не удаляется и не считается съеденным.
+ */
+export function freshStock(fridge: FridgeItem[], today: string, days = 7): FridgeItem[] {
+  const stale = new Set(stockReviewCandidates(fridge, today, days).map((f) => f.id));
+  return fridge.filter((f) => !stale.has(f.id) || (!!f.expiresAt && !f.expiresApprox));
+}
