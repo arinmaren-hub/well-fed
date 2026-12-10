@@ -10,6 +10,7 @@ import { allergyVerdict, compositionKnown, productAllergens } from '../domain/al
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
 import { daysBetween, expiryRef, isLateNight } from '../domain/dates';
 import { prefScore } from '../domain/prefs';
+import { balanceSnapshot, fiberFor, fiberGoalToday, fiberLikely, foodProfile, plantSideName, PRODUCE_GOAL_G, toHistory, type BalanceSnapshot, type HistoryEntry, type PlantGroup } from '../domain/foodGroups';
 import { displayName, nutrientsFor, plausibleNutrition, round, sumNutrients } from '../domain/nutrition';
 import type { ComboItem, DiaryEntry, FridgeItem, MealType, Preferences, Product, Profile, Role } from '../domain/types';
 
@@ -56,6 +57,8 @@ export interface Combo {
   carbs: number | null;
   fiber: number | null;
   fiberPartial: boolean;
+  /** Оценка клетчатки для подбора (диапазон, г). Только для ранжирования, на экране не показывается. */
+  fiberEstimate?: { low: number; likely: number; high: number };
   score: number;
   reasons: string[];
   warnings: string[];
@@ -287,10 +290,45 @@ export interface ScoreInput {
   fixed?: Set<string>;
   /** Выученные порции: медиана съеденного по продукту */
   learned?: Map<string, number>;
+  /** Что уже съедено сегодня и за неделю (1.19.0): клетчатка, растительные группы, типы блюд, источники белка */
+  balance?: Balance;
 }
+
+export interface Balance {
+  snap: BalanceSnapshot;
+  /** Цель по клетчатке на сегодня (постепенная) */
+  fiberGoal: number;
+  proteinDay: number;
+  kcalDay: number;
+}
+
+/** Сводка баланса для подбора: дневник + (для рациона) уже запланированные приёмы. */
+export function balanceFor(ctx: Ctx, extra: HistoryEntry[] = []): Balance {
+  const idx = productIndex(ctx.products);
+  const hist = [...ctx.diary.filter((e) => e.source !== 'skip').map(toHistory), ...extra];
+  const snap = balanceSnapshot(hist, ctx.today, (id) => idx.get(id), (id, date) => ctx.prefs.shown?.[id]?.d === date);
+  return { snap, fiberGoal: fiberGoalToday(ctx.profile.fiberTarget, snap), proteinDay: (ctx.profile.proteinMin + ctx.profile.proteinMax) / 2, kcalDay: ctx.profile.calorieTarget };
+}
+
+/** Повтор типа блюда в один день: котлеты на обед и котлеты из птицы на ужин — повтор, даже если продукты разные. */
+const SAME_DAY_DISH_PENALTY: Partial<Record<string, number>> = { patty: 16, sausage: 14, pancake: 12, pasta: 12, dumplings: 12, noodles: 10, pie: 12, sandwich: 10, casserole: 10, stew: 8, bowl: 8, porridge: 6, soup: 8, piece: 5, salad: 0 };
 
 function fridgeExpiringSoon(f: FridgeItem, today: string) {
   return f.expiresAt != null && daysBetween(today, f.expiresAt) <= 2;
+}
+
+/** Клетчатка (диапазон), овощи и фрукты (г), растительные группы набора. */
+export function comboFood(products: Product[], items: ComboItem[]) {
+  let fiberLow = 0, fiberHigh = 0, likely = 0, produce = 0;
+  const plants = new Set<PlantGroup>();
+  products.forEach((p, k) => {
+    const f = fiberFor(p, items[k].grams);
+    fiberLow += f.low; fiberHigh += f.high; likely += fiberLikely(f.low, f.high);
+    const prof = foodProfile(p);
+    produce += items[k].grams * prof.produceShare;
+    prof.plants.forEach((g) => plants.add(g));
+  });
+  return { fiberLow, fiberHigh, fiberLikely: likely, produce, plants };
 }
 
 export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null {
@@ -319,17 +357,90 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // Это не потолок: сытный вариант по-прежнему возможен, при «очень голоден» цель уже увеличена.
   score += d <= 0.15 ? 30 : Math.max(-90, 30 - (d - 0.15) * 120);
 
-  // 5. Белок
+  // 5. Белок — с убывающей отдачей (1.19.0): до ~90 % цели приёма каждый грамм важен, дальше почти ничего не добавляет,
+  // а заметный перебор при уже закрытом дне — мягкий минус. Иначе «белок + белок» (салат с кальмарами + телятина, 74 г белка) всегда выигрывал.
   const pr = totals.protein / Math.max(1, proteinTarget);
-  score += Math.min(pr, 1.15) * 25;
-  if (pr >= 0.9 && input.meal !== 'snack') reasons.push(`${Math.round(totals.protein)} г белка, хорошая часть дневной нормы`);
+  const bal = input.balance;
+  const meal = input.meal;
+  const proteinDayDone = bal ? bal.snap.today.protein / Math.max(1, bal.proteinDay) : 0;
+  score += 27 * Math.min(pr, 0.9) + 8 * Math.max(0, Math.min(pr, 1.15) - 0.9);
+  if (meal !== 'snack' && pr > 1.5) score -= Math.min(10, (pr - 1.5) * (proteinDayDone >= 0.6 ? 14 : 8));
+  // Достаточность белка важнее клетчатки: приём почти без белка (каша на завтрак в пост) не должен выигрывать за счёт крупы
+  if (meal !== 'snack' && pr < 0.5) score -= (0.5 - pr) * 24;
 
-  // 6. Сытость: белок, известная клетчатка, объём на калорию
+  // 6. Сытость: белок, клетчатка (вероятная оценка), объём на калорию
   const grams = items.reduce((s, i) => s + i.grams, 0);
-  const satiety = (totals.protein * 4 + (totals.fiber ?? 0) * 8 + grams * 0.3) / Math.max(1, totals.kcal);
+  const food = comboFood(products, items);
+  const satiety = (totals.protein * 4 + food.fiberLikely * 8 + grams * 0.3) / Math.max(1, totals.kcal);
   score += Math.min(satiety, 0.8) * 12;
-  const hasVeg = products.some((p) => p.role === 'veg' || p.category === 'Овощи' || p.category === 'Салаты');
-  if (hasVeg && input.meal !== 'snack') { score += 3; reasons.push('Есть овощи: блюдо будет сытнее'); }
+
+  // 6б. Клетчатка, овощи и фрукты, растительное разнообразие (1.19.0). Это часть оценки приёма, а не «бонус за огурец»:
+  // ориентир — 25–30 г клетчатки и 400 г овощей и фруктов в день (ВОЗ, 2023). Считаем по дню, а не жёстко на каждый приём.
+  let fiberReason: string | null = null;
+  const added = products.filter((p) => !fixed?.has(p.id));
+  if (bal) {
+    const share = Math.max(0.12, Math.min(0.5, kcalTarget / Math.max(1, bal.kcalDay)));
+    const mealFiber = Math.max(2, bal.fiberGoal * share);
+    const mealProduce = PRODUCE_GOAL_G * share;
+    const kcalPace = bal.snap.today.kcal / Math.max(1, bal.kcalDay);
+    const fiberPace = bal.snap.today.fiberLikely / Math.max(1, bal.fiberGoal);
+    // Клетчатки сегодня уже достаточно — меньше веса; заметно отстаёт от съеденных калорий — чуть больше
+    const pace = fiberPace >= 1 ? 0.4 : fiberPace < kcalPace - 0.2 ? 1.25 : 1;
+    const W = meal === 'snack' ? 8 : 24;
+    // Насыщение раньше полной доли: не нужно «добивать» каждый приём до идеала третьей позицией, баланс считается по дню
+    score += W * Math.min(1, food.fiberLikely / (mealFiber * 0.8)) * pace;
+    score += (meal === 'snack' ? 3 : 10) * Math.min(1, food.produce / Math.max(40, mealProduce * 0.7));
+    // Новые для сегодняшнего дня растительные группы; группы, которых не было всю неделю, — ещё чуть больше
+    let div = 0;
+    for (const g of food.plants) {
+      if (!bal.snap.today.plants.has(g)) div += 3;
+      if (!(bal.snap.week.plants.get(g) ?? 0)) div += 1.5;
+    }
+    score += Math.min(meal === 'snack' ? 3 : 9, div);
+    // Цельные крупы и бобовые — полезные углеводы; уместны только в обед и ужин в составе гарнира или основного блюда
+    if (meal !== 'snack' && (food.plants.has('wholegrain') || food.plants.has('legume'))) score += 4;
+    // Белковый приём почти без клетчатки и овощей: не должен раз за разом выигрывать
+    if (meal !== 'snack' && pr >= 0.9 && food.fiberLikely < mealFiber * 0.3 && food.produce < 60) score -= proteinDayDone >= 0.6 ? 12 : 7;
+
+    // Повтор типа блюда и источника белка за сегодня и за неделю (выбранное человеком не штрафуем)
+    for (const p of added) {
+      const prof = foodProfile(p);
+      if (prof.dish) {
+        if (bal.snap.today.dishes.has(prof.dish)) score -= SAME_DAY_DISH_PENALTY[prof.dish] ?? 6;
+        const wk = bal.snap.week.dishes.get(prof.dish) ?? 0;
+        if (prof.dish !== 'salad' && prof.dish !== 'soup' && wk >= 4) score -= Math.min(8, (wk - 3) * 2);
+      }
+      for (const src of prof.protein) {
+        if (src === 'legume') continue;
+        if (bal.snap.today.sources.has(src)) score -= src === 'dairy' ? 3 : 5;
+        const share7 = (bal.snap.week.sources.get(src) ?? 0) / Math.max(4, bal.snap.week.meals);
+        if (share7 > 0.4) score -= 4;
+      }
+      // Сам выбрал похожее недавно (салат, гречка) — сигнал вкуса, но не правило: один случай весит мало
+      const sc = prof.dish ? bal.snap.selfChosen.dishes.get(prof.dish) ?? 0 : 0;
+      if (sc) score += Math.min(3, 1.5 * sc);
+      const sp = prof.plants.reduce((m, g) => Math.max(m, bal.snap.selfChosen.plants.get(g) ?? 0), 0);
+      if (sp) score += Math.min(2, sp);
+    }
+    // Жиры: если известны и дают больше половины калорий основного приёма — мягкий минус
+    if (meal !== 'snack' && totals.fat != null && !totals.fatPartial && totals.kcal > 0 && (totals.fat * 9) / totals.kcal > 0.55) score -= 4;
+
+    // Объяснение — по-человечески и только правдивое
+    if (meal !== 'snack') {
+      const anchor = products.some((p) => p.role === 'main' || p.role === 'meal' || p.role === 'salad' || p.role === 'soup');
+      const side = added.find((p) => (p.role === 'side' || p.role === 'veg') && plantSideName(p) && (foodProfile(p).plants.includes('wholegrain') || foodProfile(p).plants.includes('legume')));
+      const leafy = food.plants.has('veg') && food.produce >= 120;
+      if (side && anchor) fiberReason = `Добавила ${plantSideName(side)} для сытости и клетчатки`;
+      else if (proteinDayDone >= 0.6 && (leafy || food.plants.has('wholegrain') || food.plants.has('legume')))
+        fiberReason = `С белком сегодня уже хорошо, здесь больше ${leafy && (food.plants.has('wholegrain') || food.plants.has('legume')) ? 'овощей и круп' : leafy ? 'овощей' : 'круп и бобовых'}`;
+      else if (food.plants.has('legume') && leafy && !bal.snap.today.plants.has('legume')) fiberReason = 'Овощи и бобовые: сытно и с клетчаткой';
+      else if (leafy) fiberReason = 'С овощами: сытнее и больше клетчатки';
+    }
+  } else {
+    const hasVeg = products.some((p) => p.role === 'veg' || p.category === 'Овощи' || p.category === 'Салаты');
+    if (hasVeg && meal !== 'snack') { score += 3; fiberReason = 'Есть овощи: блюдо будет сытнее'; }
+  }
+  if (pr >= 0.9 && meal !== 'snack' && proteinDayDone < 0.6) reasons.push(`${Math.round(totals.protein)} г белка, хорошая часть дневной нормы`);
 
   // Составные блюда: два гарнира, самостоятельное блюдо + ещё одно сложное, конкурирующие соусы — мягкий штраф.
   // Он сильнее бонуса «есть дома»: запасы не должны перевешивать кулинарную связность.
@@ -395,6 +506,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
 
   // 10. Удобство: меньше позиций — проще купить
   score -= (products.length - 1) * 2;
+  // 1.19.0: клетчатку добираем заменой гарнира и порциями, а не третьей покупкой: три позиции — только если заметно лучше
+  if (products.length >= 3 && situation !== 'hungry' && !fixed?.size) score -= 9;
 
   // Неопределённость данных
   const approximate = products.some((p) => p.reliability !== 'verified');
@@ -412,6 +525,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   if (situation === 'hungry') score += Math.min(10, grams / 60);
 
   if (Math.abs(totals.kcal - kcalTarget) / kcalTarget <= 0.15) reasons.unshift(`Около ${Math.round(totals.kcal)} ккал, укладывается в план на этот приём`);
+  if (fiberReason) reasons.splice(Math.min(reasons[0]?.startsWith('Около') || reasons[0] === 'Твоё привычное сочетание' ? 1 : 0, reasons.length), 0, fiberReason);
   if (hot) reasons.push('Горячее блюдо');
 
   return {
@@ -423,6 +537,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     carbs: totals.carbs,
     fiber: totals.fiber,
     fiberPartial: totals.fiberPartial,
+    fiberEstimate: { low: food.fiberLow, likely: food.fiberLikely, high: food.fiberHigh },
     score,
     reasons: [...new Set(reasons)].slice(0, 3),
     warnings,
@@ -454,6 +569,8 @@ export interface GenerateOptions {
   onlyStores?: string[];
   /** Выбранное человеком: эти продукты берутся ровно в указанном весе («А с чем сочетать?», замена одного продукта) */
   locked?: ComboItem[];
+  /** Уже запланированные приёмы (рацион): учитываются в балансе дня и недели как съеденные */
+  history?: HistoryEntry[];
 }
 
 function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fridgeIds: Map<string, FridgeItem>): Product[] {
@@ -503,7 +620,8 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
   const recent = recentProductIds(ctx.diary, ctx.today, 5);
   const usualCombos = new Set(comboHabits(ctx.diary, ctx.today).map((h) => comboKey(h.keys)));
   const learned = learnedPortions(ctx.diary, ctx.today);
-  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos, learned, fixed: opts.locked ? new Set(opts.locked.map((l) => l.productId)) : undefined };
+  const balance = balanceFor(ctx, opts.history);
+  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos, learned, fixed: opts.locked ? new Set(opts.locked.map((l) => l.productId)) : undefined, balance };
 
   const out: Combo[] = [];
   const seen = new Set<string>();
@@ -547,6 +665,11 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
 function baseRank(p: Product, input: ScoreInput): number {
   // Белковая плотность важна, но не должна раз за разом выводить наверх одно и то же (творог, фриттата)
   let r = Math.min(12, (p.per100.protein ?? 0) / Math.max(30, p.per100.kcal ?? 100) * 100);
+  // 1.19.0: в пул из 14 лучших по каждой роли должны попадать и гарниры с клетчаткой, и овощи — раньше их отсекала белковая плотность
+  const prof = foodProfile(p);
+  r += Math.min(8, fiberLikely(prof.fiber.low, prof.fiber.high) * 2) + prof.produceShare * 4;
+  const snap = input.balance?.snap;
+  if (snap && prof.dish && (SAME_DAY_DISH_PENALTY[prof.dish] ?? 0) >= 8 && snap.today.dishes.has(prof.dish)) r -= 8;
   r -= shownPenalty(input.ctx.prefs, p.id, input.ctx.today);
   r += prefScore(input.ctx.prefs, p.id, input.ctx.today) * 3;
   if (input.fridgeIds.has(p.id)) r += 30;

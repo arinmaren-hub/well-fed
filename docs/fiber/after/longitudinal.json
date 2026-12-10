@@ -1,0 +1,3511 @@
+[
+ {
+  "seed": 1,
+  "day": 0,
+  "date": "2026-12-14",
+  "meals": [
+   {
+    "title": "Филе куриное отварное с романо и помидорами черри 200 г + Перловка с белыми грибами 250 г + Овощной микс «Капуста цветная 200 г",
+    "tier": "balanced",
+    "kcal": 876,
+    "protein": 82,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 7,
+     "likely": 10.2,
+     "high": 17.8
+    },
+    "produceG": 263,
+    "plants": [
+     "veg",
+     "wholegrain"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 876 ккал, укладывается в план на этот приём",
+     "Добавила перловку для сытости и клетчатки",
+     "82 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Гречка с тушёной говядиной и черносливом 315 г + Овощи запеченные «Уже готово» 200 г",
+    "tier": "light",
+    "kcal": 585,
+    "protein": 37,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4.9,
+     "likely": 7.1,
+     "high": 12.3
+    },
+    "produceG": 160,
+    "plants": [
+     "wholegrain",
+     "fruit",
+     "veg"
+    ],
+    "dishes": [
+     "stew",
+     "soup"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 585 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 1,
+  "date": "2026-12-15",
+  "meals": [
+   {
+    "title": "Блинчики с мясом 240 г + Груши «Конференс» 150 г",
+    "tier": "hearty",
+    "kcal": 748,
+    "protein": 28,
+    "fiber": {
+     "knownPart": 4.2,
+     "unknownParts": 1,
+     "low": 4.2,
+     "likely": 5.1,
+     "high": 7.1
+    },
+    "produceG": 143,
+    "plants": [
+     "fruit"
+    ],
+    "dishes": [
+     "pancake"
+    ],
+    "sources": [],
+    "items": 2,
+    "reasons": [
+     "Около 748 ккал, укладывается в план на этот приём",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Волжская уха 270 г + Салат с белой фасолью 200 г",
+    "tier": "hearty",
+    "kcal": 749,
+    "protein": 71,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.5,
+     "high": 11.2
+    },
+    "produceG": 70,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "soup",
+     "salad"
+    ],
+    "sources": [
+     "fish",
+     "legume"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 749 ккал, укладывается в план на этот приём",
+     "71 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Филе цыплёнка-бройлера су-вид с киноа и спаржей 220 г + Салат из капусты с огурцом 160 г",
+    "tier": "light",
+    "kcal": 293,
+    "protein": 30,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3.7,
+     "likely": 5.3,
+     "high": 9.2
+    },
+    "produceG": 172,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 293 ккал, укладывается в план на этот приём",
+     "С белком сегодня уже хорошо, здесь больше овощей и круп",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 2,
+  "date": "2026-12-16",
+  "meals": [
+   {
+    "title": "Суп из гороха маш с креветками 300 г + Салат с курицей и шампиньонами 250 г",
+    "tier": "light",
+    "kcal": 629,
+    "protein": 50,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4,
+     "likely": 6.6,
+     "high": 12.8
+    },
+    "produceG": 88,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "soup",
+     "salad"
+    ],
+    "sources": [
+     "seafood",
+     "legume",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 629 ккал, укладывается в план на этот приём",
+     "50 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Котлеты из телятины паровые 150 г + Чечевица с овощами 200 г + Салат по-гречески 150 г",
+    "tier": "light",
+    "kcal": 587,
+    "protein": 44,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 7.8,
+     "likely": 10.9,
+     "high": 18.3
+    },
+    "produceG": 220,
+    "plants": [
+     "legume",
+     "veg",
+     "wholegrain"
+    ],
+    "dishes": [
+     "patty",
+     "salad"
+    ],
+    "sources": [
+     "beef",
+     "legume"
+    ],
+    "items": 3,
+    "reasons": [
+     "Добавила чечевицу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 3,
+  "date": "2026-12-17",
+  "meals": [
+   {
+    "title": "Сосиски «Нежные» из индейки 240 г + Овощи запеченные 220 г",
+    "tier": "balanced",
+    "kcal": 526,
+    "protein": 39,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.6,
+     "likely": 4.7,
+     "high": 9.5
+    },
+    "produceG": 176,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "sausage",
+     "soup"
+    ],
+    "sources": [
+     "pork",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 526 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "39 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Лакедра (желтохвост) 250 г + Чечевица отварная 70 г + Винегрет с маслятами и мочёной клюквой 240 г",
+    "tier": "balanced",
+    "kcal": 796,
+    "protein": 51,
+    "fiber": {
+     "knownPart": 5.5,
+     "unknownParts": 2,
+     "low": 8.4,
+     "likely": 10.6,
+     "high": 15.7
+    },
+    "produceG": 192,
+    "plants": [
+     "legume",
+     "berry",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "fish",
+     "legume"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 796 ккал, укладывается в план на этот приём",
+     "Добавила чечевицу для сытости и клетчатки",
+     "51 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Чахохбили 240 г + Капуста тушёная с черносливом 150 г",
+    "tier": "light",
+    "kcal": 451,
+    "protein": 38,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 1.8,
+     "likely": 3.5,
+     "high": 7.4
+    },
+    "produceG": 120,
+    "plants": [
+     "fruit",
+     "veg"
+    ],
+    "dishes": [
+     "stew",
+     "stew"
+    ],
+    "sources": [],
+    "items": 2,
+    "reasons": [
+     "Около 451 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "38 г белка, хорошая часть дневной нормы"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 4,
+  "date": "2026-12-18",
+  "meals": [
+   {
+    "title": "Суп калья с треской 270 г + Салат «Мимоза» с неркой 250 г",
+    "tier": "hearty",
+    "kcal": 1050,
+    "protein": 73,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 0,
+     "likely": 1.9,
+     "high": 6.2
+    },
+    "produceG": 38,
+    "plants": [],
+    "dishes": [
+     "soup",
+     "salad"
+    ],
+    "sources": [
+     "fish"
+    ],
+    "items": 2,
+    "reasons": [
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Запеканка с говядиной и яйцом 250 г + Булгур с лисичками от бренд-шефа АВ 100 г + Салат из капусты с огурцом 250 г",
+    "tier": "light",
+    "kcal": 572,
+    "protein": 50,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 4.5,
+     "likely": 7.4,
+     "high": 14
+    },
+    "produceG": 225,
+    "plants": [
+     "nuts",
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "casserole",
+     "salad"
+    ],
+    "sources": [
+     "beef",
+     "egg",
+     "dairy"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 572 ккал, укладывается в план на этот приём",
+     "Добавила булгур для сытости и клетчатки",
+     "50 г белка, хорошая часть дневной нормы"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 5,
+  "date": "2026-12-19",
+  "meals": [
+   {
+    "title": "Творог безлактозный Comfort 5% 260 г + Яблоки Гала 150 г",
+    "tier": "light",
+    "kcal": 357,
+    "protein": 37,
+    "fiber": {
+     "knownPart": 2.7,
+     "unknownParts": 1,
+     "low": 2.7,
+     "likely": 3.6,
+     "high": 5.8
+    },
+    "produceG": 143,
+    "plants": [
+     "fruit"
+    ],
+    "dishes": [],
+    "sources": [
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 357 ккал, укладывается в план на этот приём",
+     "37 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Говядина с киноа 210 г + Салат из свёклы с укропом 250 г",
+    "tier": "light",
+    "kcal": 500,
+    "protein": 32,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4.7,
+     "likely": 6.8,
+     "high": 11.7
+    },
+    "produceG": 200,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Котлеты из мяса птицы паровые с отварным картофелем «Уже готово» 290 г 290 г + Фасоль стручковая на пару 200 г",
+    "tier": "light",
+    "kcal": 587,
+    "protein": 37,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.4,
+     "likely": 4.5,
+     "high": 9.5
+    },
+    "produceG": 160,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "patty",
+     "salad"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 587 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 6,
+  "date": "2026-12-20",
+  "meals": [
+   {
+    "title": "Горбуша натуральная 245 г + Гречка «зелёная» с овощами 180 г + Салат с шампиньонами 220 г",
+    "tier": "balanced",
+    "kcal": 935,
+    "protein": 67,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 5.3,
+     "likely": 8.5,
+     "high": 15.8
+    },
+    "produceG": 266,
+    "plants": [
+     "wholegrain",
+     "nuts",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "fish"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 935 ккал, укладывается в план на этот приём",
+     "Добавила гречку для сытости и клетчатки",
+     "67 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Чили кон карне 300 г + Винегрет с квашеной капустой 250 г",
+    "tier": "light",
+    "kcal": 561,
+    "protein": 40,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.4,
+     "high": 11.1
+    },
+    "produceG": 200,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "stew",
+     "salad"
+    ],
+    "sources": [
+     "meat"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 561 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 7,
+  "date": "2026-12-21",
+  "meals": [
+   {
+    "title": "Сосиски «Баварские» 250 г + Овощи на пару натуральные от бренд-шефа АВ 250 г",
+    "tier": "hearty",
+    "kcal": 766,
+    "protein": 29,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.3,
+     "high": 10.5
+    },
+    "produceG": 200,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "sausage",
+     "soup"
+    ],
+    "sources": [
+     "pork"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 766 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Котлеты щучьи по-печорски 170 г + Чечевица отварная 70 г + Баклажаны с помидорами и чесноком жареные 180 г",
+    "tier": "hearty",
+    "kcal": 754,
+    "protein": 39,
+    "fiber": {
+     "knownPart": 5.5,
+     "unknownParts": 2,
+     "low": 7.7,
+     "likely": 9.3,
+     "high": 13
+    },
+    "produceG": 144,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "patty",
+     "salad"
+    ],
+    "sources": [
+     "fish",
+     "legume"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 754 ккал, укладывается в план на этот приём",
+     "Добавила чечевицу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Филе цыплёнка-бройлера су-вид с киноа и спаржей 220 г + Салат из капусты с огурцом 160 г",
+    "tier": "light",
+    "kcal": 293,
+    "protein": 30,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3.7,
+     "likely": 5.3,
+     "high": 9.2
+    },
+    "produceG": 172,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 293 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 8,
+  "date": "2026-12-22",
+  "meals": [
+   {
+    "title": "Суп из гороха маш с креветками 300 г + Салат с курицей и шампиньонами 250 г",
+    "tier": "light",
+    "kcal": 629,
+    "protein": 50,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4,
+     "likely": 6.6,
+     "high": 12.8
+    },
+    "produceG": 88,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "soup",
+     "salad"
+    ],
+    "sources": [
+     "seafood",
+     "legume",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 629 ккал, укладывается в план на этот приём",
+     "50 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Мусака мясная с картофелем и баклажанами 300 г + Морковь мини (сырая 200 г",
+    "tier": "light",
+    "kcal": 586,
+    "protein": 30,
+    "fiber": {
+     "knownPart": 4.8,
+     "unknownParts": 1,
+     "low": 6,
+     "likely": 7,
+     "high": 9.3
+    },
+    "produceG": 180,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "casserole",
+     "salad"
+    ],
+    "sources": [
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 9,
+  "date": "2026-12-23",
+  "meals": [
+   {
+    "title": "Омлет с хашбрауном и пастрами из говядины 240 г + Груши «Конференс» 150 г",
+    "tier": "balanced",
+    "kcal": 431,
+    "protein": 17,
+    "fiber": {
+     "knownPart": 4.2,
+     "unknownParts": 1,
+     "low": 4.2,
+     "likely": 5.1,
+     "high": 7.1
+    },
+    "produceG": 143,
+    "plants": [
+     "fruit"
+    ],
+    "dishes": [],
+    "sources": [
+     "beef",
+     "egg"
+    ],
+    "items": 2,
+    "reasons": [
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Лакедра (желтохвост) 250 г + Чечевица с овощами 200 г",
+    "tier": "balanced",
+    "kcal": 802,
+    "protein": 50,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 6,
+     "likely": 8.7,
+     "high": 15
+    },
+    "produceG": 100,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "piece"
+    ],
+    "sources": [
+     "fish",
+     "legume"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 802 ккал, укладывается в план на этот приём",
+     "Добавила чечевицу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Сосиски «Нежные» из индейки 240 г + Полба с овощами 180 г",
+    "tier": "light",
+    "kcal": 426,
+    "protein": 41,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.7,
+     "likely": 4.6,
+     "high": 9.2
+    },
+    "produceG": 90,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "sausage"
+    ],
+    "sources": [
+     "pork",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 426 ккал, укладывается в план на этот приём",
+     "Добавила полбу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 10,
+  "date": "2026-12-24",
+  "meals": [
+   {
+    "title": "Биточки из индейки запеченные 200 г + Котлеты морковные жареные 190 г + Капуста тушёная с грибами 150 г",
+    "tier": "hearty",
+    "kcal": 944,
+    "protein": 45,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 4.1,
+     "likely": 6.6,
+     "high": 12.6
+    },
+    "produceG": 215,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "patty",
+     "patty",
+     "stew"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 3,
+    "reasons": [
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Салат с белой фасолью 200 г + Телятина отварная в бульоне 300 г",
+    "tier": "light",
+    "kcal": 492,
+    "protein": 60,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.6,
+     "high": 11.6
+    },
+    "produceG": 70,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "salad",
+     "soup"
+    ],
+    "sources": [
+     "fish",
+     "legume",
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "60 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 11,
+  "date": "2026-12-25",
+  "meals": [
+   {
+    "title": "Творог 5% 300 г + Яблоки Гала 150 г",
+    "tier": "light",
+    "kcal": 434,
+    "protein": 49,
+    "fiber": {
+     "knownPart": 2.7,
+     "unknownParts": 1,
+     "low": 2.7,
+     "likely": 3.8,
+     "high": 6.3
+    },
+    "produceG": 143,
+    "plants": [
+     "fruit"
+    ],
+    "dishes": [],
+    "sources": [
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 434 ккал, укладывается в план на этот приём",
+     "49 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Говядина с киноа 210 г + Фасоль стручковая на пару 200 г",
+    "tier": "light",
+    "kcal": 484,
+    "protein": 33,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4.1,
+     "likely": 5.9,
+     "high": 10.2
+    },
+    "produceG": 160,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 484 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Котлеты из мяса птицы паровые с отварным картофелем «Уже готово» 290 г 290 г + Салат из свёклы с укропом 250 г",
+    "tier": "light",
+    "kcal": 603,
+    "protein": 36,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.4,
+     "high": 11
+    },
+    "produceG": 200,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "patty",
+     "salad"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 603 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 12,
+  "date": "2026-12-26",
+  "meals": [
+   {
+    "title": "Горбуша натуральная 245 г + Рис коричневый с овощами 220 г + Салат с шампиньонами 220 г",
+    "tier": "balanced",
+    "kcal": 856,
+    "protein": 64,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 5.9,
+     "likely": 9.3,
+     "high": 17.2
+    },
+    "produceG": 286,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "fish"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 856 ккал, укладывается в план на этот приём",
+     "Добавила бурый рис для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Чили кон карне 300 г + Салат из свежей капусты 250 г",
+    "tier": "light",
+    "kcal": 567,
+    "protein": 40,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.4,
+     "high": 11.1
+    },
+    "produceG": 200,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "stew",
+     "salad"
+    ],
+    "sources": [
+     "meat"
+    ],
+    "items": 2,
+    "reasons": [
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 13,
+  "date": "2026-12-27",
+  "meals": [
+   {
+    "title": "Сосиски «Сливочные» 250 г + Овощи запеченные 220 г",
+    "tier": "hearty",
+    "kcal": 741,
+    "protein": 31,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.6,
+     "likely": 4.7,
+     "high": 9.6
+    },
+    "produceG": 176,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "sausage",
+     "soup"
+    ],
+    "sources": [
+     "pork"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 741 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Окунь жареный от бренд-шефа АВ 325 г + Булгур с лисичками от бренд-шефа АВ 100 г + Салат из морских водорослей 200 г",
+    "tier": "hearty",
+    "kcal": 823,
+    "protein": 73,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 3.9,
+     "likely": 6.7,
+     "high": 13.4
+    },
+    "produceG": 185,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "fish"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 823 ккал, укладывается в план на этот приём",
+     "Добавила булгур для сытости и клетчатки",
+     "73 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Котлеты из телятины на пару 160 г + Перловка с белыми грибами 150 г",
+    "tier": "light",
+    "kcal": 343,
+    "protein": 33,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.3,
+     "likely": 3.7,
+     "high": 7.2
+    },
+    "produceG": 38,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "patty"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 343 ккал, укладывается в план на этот приём",
+     "Добавила перловку для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 14,
+  "date": "2026-12-28",
+  "meals": [
+   {
+    "title": "Суп из гороха маш с креветками 300 г + Салат с курицей и шампиньонами 250 г",
+    "tier": "light",
+    "kcal": 629,
+    "protein": 50,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4,
+     "likely": 6.6,
+     "high": 12.8
+    },
+    "produceG": 88,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "soup",
+     "salad"
+    ],
+    "sources": [
+     "seafood",
+     "legume",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 629 ккал, укладывается в план на этот приём",
+     "50 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Гречка с тушёной говядиной и черносливом 315 г + Винегрет с квашеной капустой 250 г",
+    "tier": "light",
+    "kcal": 645,
+    "protein": 36,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 5.5,
+     "likely": 8,
+     "high": 13.8
+    },
+    "produceG": 200,
+    "plants": [
+     "wholegrain",
+     "fruit",
+     "veg"
+    ],
+    "dishes": [
+     "stew",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 645 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 15,
+  "date": "2026-12-29",
+  "meals": [
+   {
+    "title": "Творог «Деревенский» 5% 300 г + Груши «Конференс» 150 г",
+    "tier": "balanced",
+    "kcal": 434,
+    "protein": 49,
+    "fiber": {
+     "knownPart": 4.2,
+     "unknownParts": 1,
+     "low": 4.2,
+     "likely": 5.3,
+     "high": 7.8
+    },
+    "produceG": 143,
+    "plants": [
+     "fruit"
+    ],
+    "dishes": [],
+    "sources": [
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "49 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Курица в соусе манго-чили от бренд-шефа АВ 250 г + Чечевица отварная 70 г + Помидоры черри красные 200 г",
+    "tier": "balanced",
+    "kcal": 830,
+    "protein": 68,
+    "fiber": {
+     "knownPart": 7.9,
+     "unknownParts": 1,
+     "low": 7.9,
+     "likely": 8.8,
+     "high": 10.9
+    },
+    "produceG": 160,
+    "plants": [
+     "fruit",
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "poultry",
+     "legume"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 830 ккал, укладывается в план на этот приём",
+     "Добавила чечевицу для сытости и клетчатки",
+     "68 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Тефтели из говядины и телятины в бульоне 230 г + Полба с овощами 180 г",
+    "tier": "light",
+    "kcal": 386,
+    "protein": 39,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.7,
+     "likely": 4.6,
+     "high": 9.1
+    },
+    "produceG": 90,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "patty"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 386 ккал, укладывается в план на этот приём",
+     "Добавила полбу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 16,
+  "date": "2026-12-30",
+  "meals": [
+   {
+    "title": "Котлеты щучьи по-печорски 170 г + Котлеты морковные жареные 190 г + Баклажаны с помидорами и чесноком жареные 180 г",
+    "tier": "hearty",
+    "kcal": 1031,
+    "protein": 38,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 4.4,
+     "likely": 7.1,
+     "high": 13.1
+    },
+    "produceG": 239,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "patty",
+     "patty",
+     "salad"
+    ],
+    "sources": [
+     "fish"
+    ],
+    "items": 3,
+    "reasons": [
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Телятина отварная в бульоне 300 г + Гречка «зелёная» с овощами 180 г",
+    "tier": "light",
+    "kcal": 519,
+    "protein": 50,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.7,
+     "likely": 4.9,
+     "high": 9.9
+    },
+    "produceG": 90,
+    "plants": [
+     "wholegrain",
+     "nuts",
+     "veg"
+    ],
+    "dishes": [
+     "soup"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 519 ккал, укладывается в план на этот приём",
+     "Добавила гречку для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 17,
+  "date": "2026-12-31",
+  "meals": [
+   {
+    "title": "Продукт творожный зернёный 5% 320 г + Яблоки Гала 150 г",
+    "tier": "light",
+    "kcal": 362,
+    "protein": 29,
+    "fiber": {
+     "knownPart": 2.7,
+     "unknownParts": 1,
+     "low": 2.7,
+     "likely": 3.9,
+     "high": 6.5
+    },
+    "produceG": 143,
+    "plants": [
+     "fruit"
+    ],
+    "dishes": [],
+    "sources": [
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 362 ккал, укладывается в план на этот приём",
+     "29 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Говядина с киноа 210 г + Салат из свёклы с укропом 250 г",
+    "tier": "light",
+    "kcal": 500,
+    "protein": 32,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4.7,
+     "likely": 6.8,
+     "high": 11.7
+    },
+    "produceG": 200,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Салат с белой фасолью 200 г + Сосиски «Нежные» из индейки 240 г",
+    "tier": "light",
+    "kcal": 541,
+    "protein": 51,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.4,
+     "high": 10.9
+    },
+    "produceG": 70,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "salad",
+     "sausage"
+    ],
+    "sources": [
+     "fish",
+     "legume",
+     "pork",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "51 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 18,
+  "date": "2027-01-01",
+  "meals": [
+   {
+    "title": "Горбуша натуральная 245 г + Перловка с белыми грибами 250 г + Фасоль стручковая на пару 200 г",
+    "tier": "balanced",
+    "kcal": 1080,
+    "protein": 90,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 6.2,
+     "likely": 9.6,
+     "high": 17.7
+    },
+    "produceG": 223,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "fish"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 1080 ккал, укладывается в план на этот приём",
+     "Добавила перловку для сытости и клетчатки",
+     "90 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Запеканка с говядиной и яйцом 250 г + Чечевица с овощами 200 г",
+    "tier": "light",
+    "kcal": 568,
+    "protein": 52,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 6,
+     "likely": 8.7,
+     "high": 15
+    },
+    "produceG": 100,
+    "plants": [
+     "nuts",
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "casserole"
+    ],
+    "sources": [
+     "beef",
+     "egg",
+     "dairy",
+     "legume"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 568 ккал, укладывается в план на этот приём",
+     "Добавила чечевицу для сытости и клетчатки",
+     "52 г белка, хорошая часть дневной нормы"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 19,
+  "date": "2027-01-02",
+  "meals": [
+   {
+    "title": "Сосиски «Сливочные» 250 г + Салат из капусты с огурцом 250 г",
+    "tier": "hearty",
+    "kcal": 595,
+    "protein": 29,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.3,
+     "high": 10.5
+    },
+    "produceG": 200,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "sausage",
+     "salad"
+    ],
+    "sources": [
+     "pork"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 595 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Горбуша филе-кусок под сырной шапкой 195 г + Гречка отварная с маслом 150 г + Баклажаны с перцем гриль и сыром моцарелла 180 г",
+    "tier": "hearty",
+    "kcal": 894,
+    "protein": 53,
+    "fiber": {
+     "knownPart": 3.8,
+     "unknownParts": 2,
+     "low": 5.9,
+     "likely": 7.6,
+     "high": 11.5
+    },
+    "produceG": 108,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "fish",
+     "dairy"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 894 ккал, укладывается в план на этот приём",
+     "Добавила гречку для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Филе куриное отварное с романо и помидорами черри 200 г + Булгур с лисичками от бренд-шефа АВ 100 г",
+    "tier": "light",
+    "kcal": 351,
+    "protein": 49,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.3,
+     "likely": 3.6,
+     "high": 6.5
+    },
+    "produceG": 65,
+    "plants": [
+     "veg",
+     "wholegrain"
+    ],
+    "dishes": [
+     "piece"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 351 ккал, укладывается в план на этот приём",
+     "Добавила булгур для сытости и клетчатки",
+     "49 г белка, хорошая часть дневной нормы"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 1,
+  "day": 20,
+  "date": "2027-01-03",
+  "meals": [
+   {
+    "title": "Гречка с тушёной говядиной и черносливом 315 г + Салат из свежей капусты 250 г",
+    "tier": "light",
+    "kcal": 651,
+    "protein": 36,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 5.5,
+     "likely": 8,
+     "high": 13.8
+    },
+    "produceG": 200,
+    "plants": [
+     "wholegrain",
+     "fruit",
+     "veg"
+    ],
+    "dishes": [
+     "stew",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 651 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Студень мясной 250 г + Цукини 270 г + Салат по-гречески 150 г",
+    "tier": "light",
+    "kcal": 740,
+    "protein": 66,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 5,
+     "likely": 8.2,
+     "high": 15.6
+    },
+    "produceG": 255,
+    "plants": [
+     "veg",
+     "wholegrain"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "meat",
+     "dairy"
+    ],
+    "items": 3,
+    "reasons": [
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 0,
+  "date": "2026-12-14",
+  "meals": [
+   {
+    "title": "Блинчики с мясом 240 г + Овощной микс «Капуста цветная 200 г",
+    "tier": "hearty",
+    "kcal": 742,
+    "protein": 31,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.4,
+     "likely": 4.3,
+     "high": 8.9
+    },
+    "produceG": 160,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "pancake",
+     "salad"
+    ],
+    "sources": [],
+    "items": 2,
+    "reasons": [
+     "Около 742 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Ножка кролика томлёная с соусом по-неаполитански 250 г + Чечевица с овощами 200 г",
+    "tier": "hearty",
+    "kcal": 798,
+    "protein": 63,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 6,
+     "likely": 8.7,
+     "high": 15
+    },
+    "produceG": 100,
+    "plants": [
+     "nuts",
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "stew"
+    ],
+    "sources": [
+     "beef",
+     "legume"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 798 ккал, укладывается в план на этот приём",
+     "Добавила чечевицу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Филе куриное су-вид 200 г + Полба с запеченными овощами 200 г",
+    "tier": "light",
+    "kcal": 340,
+    "protein": 48,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 4.9,
+     "high": 9.4
+    },
+    "produceG": 100,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 340 ккал, укладывается в план на этот приём",
+     "Добавила полбу для сытости и клетчатки",
+     "Можно взять в «Братья Караваевы»"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 1,
+  "date": "2026-12-15",
+  "meals": [
+   {
+    "title": "Окунь жареный от бренд-шефа АВ 325 г + Гречка «зелёная» с овощами 180 г",
+    "tier": "light",
+    "kcal": 792,
+    "protein": 73,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.7,
+     "likely": 4.9,
+     "high": 10.2
+    },
+    "produceG": 90,
+    "plants": [
+     "wholegrain",
+     "nuts",
+     "veg"
+    ],
+    "dishes": [
+     "piece"
+    ],
+    "sources": [
+     "fish"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 792 ккал, укладывается в план на этот приём",
+     "Добавила гречку для сытости и клетчатки",
+     "73 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Биточки из индейки запеченные 200 г + Чечевица отварная 70 г + Салат из капусты с кукурузой 150 г",
+    "tier": "light",
+    "kcal": 599,
+    "protein": 49,
+    "fiber": {
+     "knownPart": 5.5,
+     "unknownParts": 2,
+     "low": 7.3,
+     "likely": 8.9,
+     "high": 12.4
+    },
+    "produceG": 120,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "patty",
+     "salad"
+    ],
+    "sources": [
+     "poultry",
+     "legume"
+    ],
+    "items": 3,
+    "reasons": [
+     "Добавила чечевицу для сытости и клетчатки",
+     "49 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 2,
+  "date": "2026-12-16",
+  "meals": [
+   {
+    "title": "Сосиски «Нежные» из индейки 240 г + Овощи запеченные «Уже готово» 200 г",
+    "tier": "balanced",
+    "kcal": 481,
+    "protein": 39,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.4,
+     "likely": 4.3,
+     "high": 8.9
+    },
+    "produceG": 160,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "sausage",
+     "soup"
+    ],
+    "sources": [
+     "pork",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 481 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "39 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Тефтели из говядины и телятины в бульоне 230 г + Перловка с белыми грибами 125 г + Винегрет с маслятами и мочёной клюквой 240 г",
+    "tier": "balanced",
+    "kcal": 640,
+    "protein": 52,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 4.8,
+     "likely": 7.6,
+     "high": 14.3
+    },
+    "produceG": 223,
+    "plants": [
+     "wholegrain",
+     "veg",
+     "berry"
+    ],
+    "dishes": [
+     "patty",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 640 ккал, укладывается в план на этот приём",
+     "Добавила перловку для сытости и клетчатки",
+     "52 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Чили кон карне 300 г + Винегрет с квашеной капустой 250 г",
+    "tier": "light",
+    "kcal": 561,
+    "protein": 40,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.4,
+     "high": 11.1
+    },
+    "produceG": 200,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "stew",
+     "salad"
+    ],
+    "sources": [
+     "meat"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 561 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "40 г белка, хорошая часть дневной нормы"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 3,
+  "date": "2026-12-17",
+  "meals": [
+   {
+    "title": "Котлета по-киевски с сыром и зеленью 340 г + Рис коричневый с овощами 220 г + Тыква запечённая с рикоттой и фисташками 180 г",
+    "tier": "hearty",
+    "kcal": 1414,
+    "protein": 63,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 6.8,
+     "likely": 10.2,
+     "high": 18.2
+    },
+    "produceG": 286,
+    "plants": [
+     "veg",
+     "wholegrain",
+     "nuts"
+    ],
+    "dishes": [
+     "patty",
+     "salad"
+    ],
+    "sources": [
+     "poultry",
+     "dairy"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 1414 ккал, укладывается в план на этот приём",
+     "Добавила бурый рис для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Картофель запечённый с сёмгой 250 г + Фасоль стручковая 100 г",
+    "tier": "light",
+    "kcal": 394,
+    "protein": 43,
+    "fiber": {
+     "knownPart": 2.7,
+     "unknownParts": 1,
+     "low": 2.7,
+     "likely": 3.6,
+     "high": 5.7
+    },
+    "produceG": 80,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "fish"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 394 ккал, укладывается в план на этот приём",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 4,
+  "date": "2026-12-18",
+  "meals": [
+   {
+    "title": "Творог мягкий Греческий 5% 200 г + Банан 150 г",
+    "tier": "light",
+    "kcal": 322,
+    "protein": 30,
+    "fiber": {
+     "knownPart": 2.6,
+     "unknownParts": 1,
+     "low": 4.2,
+     "likely": 4.9,
+     "high": 6.6
+    },
+    "produceG": 143,
+    "plants": [
+     "wholegrain",
+     "fruit"
+    ],
+    "dishes": [],
+    "sources": [
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "30 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Суп чихиртма из курицы 300 г + Салат с белой фасолью 200 г",
+    "tier": "light",
+    "kcal": 594,
+    "protein": 45,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.6,
+     "high": 11.6
+    },
+    "produceG": 70,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "soup",
+     "salad"
+    ],
+    "sources": [
+     "poultry",
+     "fish",
+     "legume"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 594 ккал, укладывается в план на этот приём",
+     "45 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Равиоли «Болоньезе» с томатным соусом 250 г + Салат по-гречески 150 г",
+    "tier": "light",
+    "kcal": 602,
+    "protein": 34,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.8,
+     "likely": 4.4,
+     "high": 8.3
+    },
+    "produceG": 170,
+    "plants": [
+     "veg",
+     "wholegrain"
+    ],
+    "dishes": [
+     "dumplings",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 602 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 5,
+  "date": "2026-12-19",
+  "meals": [
+   {
+    "title": "Мясо по-французски от бренд-шефа АВ 300 г + Полба с овощами 180 г + Салат из капусты с огурцом 250 г",
+    "tier": "balanced",
+    "kcal": 817,
+    "protein": 59,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 5.7,
+     "likely": 9.2,
+     "high": 17.4
+    },
+    "produceG": 290,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "meat"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 817 ккал, укладывается в план на этот приём",
+     "Добавила полбу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Телятина отварная в бульоне 300 г + Перловка с белыми грибами 150 г + Салат с опятами и квашеной капустой 180 г",
+    "tier": "light",
+    "kcal": 630,
+    "protein": 52,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 4.4,
+     "likely": 7.4,
+     "high": 14.3
+    },
+    "produceG": 182,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "soup",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 630 ккал, укладывается в план на этот приём",
+     "Добавила перловку для сытости и клетчатки",
+     "52 г белка, хорошая часть дневной нормы"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 6,
+  "date": "2026-12-20",
+  "meals": [
+   {
+    "title": "Сосиски «Баварские» 250 г + Овощи на пару натуральные от бренд-шефа АВ 250 г",
+    "tier": "hearty",
+    "kcal": 766,
+    "protein": 29,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.3,
+     "high": 10.5
+    },
+    "produceG": 200,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "sausage",
+     "soup"
+    ],
+    "sources": [
+     "pork"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 766 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Де-воляй из филе индейки с рисом 320 г + Салат из свежей капусты 250 г",
+    "tier": "hearty",
+    "kcal": 776,
+    "protein": 38,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.5,
+     "high": 11.3
+    },
+    "produceG": 200,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 776 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Котлеты из телятины на пару 160 г + Чечевица с овощами 150 г",
+    "tier": "light",
+    "kcal": 317,
+    "protein": 38,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4.5,
+     "likely": 6.4,
+     "high": 10.9
+    },
+    "produceG": 75,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "patty"
+    ],
+    "sources": [
+     "beef",
+     "legume"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 317 ккал, укладывается в план на этот приём",
+     "Добавила чечевицу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 7,
+  "date": "2026-12-21",
+  "meals": [
+   {
+    "title": "Нерка с овощами на пару 240 г + Перловка с белыми грибами 250 г",
+    "tier": "light",
+    "kcal": 836,
+    "protein": 59,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4.7,
+     "likely": 7,
+     "high": 12.4
+    },
+    "produceG": 111,
+    "plants": [
+     "veg",
+     "wholegrain"
+    ],
+    "dishes": [
+     "piece"
+    ],
+    "sources": [
+     "fish"
+    ],
+    "items": 2,
+    "reasons": [
+     "Добавила перловку для сытости и клетчатки",
+     "59 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Лапша якуми с курицей и креветками 300 г + Винегрет с маслятами и мочёной клюквой 240 г",
+    "tier": "light",
+    "kcal": 653,
+    "protein": 38,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.9,
+     "likely": 5.3,
+     "high": 10.8
+    },
+    "produceG": 192,
+    "plants": [
+     "berry",
+     "veg"
+    ],
+    "dishes": [
+     "noodles",
+     "salad"
+    ],
+    "sources": [
+     "poultry",
+     "seafood"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 653 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 8,
+  "date": "2026-12-22",
+  "meals": [
+   {
+    "title": "Кубанские сырники с адыгейским сыром 200 г + Голубика 150 г",
+    "tier": "balanced",
+    "kcal": 576,
+    "protein": 34,
+    "fiber": {
+     "knownPart": 3.6,
+     "unknownParts": 1,
+     "low": 3.6,
+     "likely": 4.3,
+     "high": 6
+    },
+    "produceG": 143,
+    "plants": [
+     "berry"
+    ],
+    "dishes": [
+     "pancake"
+    ],
+    "sources": [
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 576 ккал, укладывается в план на этот приём",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Суп из гороха маш с креветками 300 г + Салат с курицей и шампиньонами 250 г",
+    "tier": "balanced",
+    "kcal": 629,
+    "protein": 50,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4,
+     "likely": 6.6,
+     "high": 12.8
+    },
+    "produceG": 88,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "soup",
+     "salad"
+    ],
+    "sources": [
+     "seafood",
+     "legume",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 629 ккал, укладывается в план на этот приём",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Тефтели из говядины и телятины в бульоне 230 г + Винегрет с квашеной капустой 250 г",
+    "tier": "light",
+    "kcal": 500,
+    "protein": 36,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.2,
+     "high": 10.3
+    },
+    "produceG": 200,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "patty",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 500 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 9,
+  "date": "2026-12-23",
+  "meals": [
+   {
+    "title": "Котлета по-киевски с сыром и зеленью 340 г + Чечевица отварная 70 г + Тыква запечённая с рикоттой и фисташками 180 г",
+    "tier": "hearty",
+    "kcal": 1342,
+    "protein": 66,
+    "fiber": {
+     "knownPart": 5.5,
+     "unknownParts": 2,
+     "low": 9.1,
+     "likely": 11.1,
+     "high": 16
+    },
+    "produceG": 176,
+    "plants": [
+     "veg",
+     "legume",
+     "nuts"
+    ],
+    "dishes": [
+     "patty",
+     "salad"
+    ],
+    "sources": [
+     "poultry",
+     "dairy",
+     "legume"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 1342 ккал, укладывается в план на этот приём",
+     "Добавила чечевицу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Говядина с киноа 210 г + Фасоль стручковая 100 г",
+    "tier": "light",
+    "kcal": 368,
+    "protein": 30,
+    "fiber": {
+     "knownPart": 2.7,
+     "unknownParts": 1,
+     "low": 4.4,
+     "likely": 5.1,
+     "high": 6.9
+    },
+    "produceG": 80,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 368 ккал, укладывается в план на этот приём",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 10,
+  "date": "2026-12-24",
+  "meals": [
+   {
+    "title": "Сосиски «Нежные» из индейки 240 г + Овощной микс «Капуста цветная 200 г",
+    "tier": "light",
+    "kcal": 376,
+    "protein": 37,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.4,
+     "likely": 4.3,
+     "high": 8.9
+    },
+    "produceG": 160,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "sausage",
+     "salad"
+    ],
+    "sources": [
+     "pork",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 376 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "37 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Салат с белой фасолью 200 г + Говядина тушеная с черносливом «Уже Готово» 180 г",
+    "tier": "light",
+    "kcal": 546,
+    "protein": 46,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.1,
+     "high": 10.2
+    },
+    "produceG": 70,
+    "plants": [
+     "legume",
+     "veg",
+     "fruit"
+    ],
+    "dishes": [
+     "salad",
+     "stew"
+    ],
+    "sources": [
+     "fish",
+     "legume",
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 546 ккал, укладывается в план на этот приём",
+     "46 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Студень мясной 250 г + Гречка «зелёная» с овощами 180 г",
+    "tier": "light",
+    "kcal": 590,
+    "protein": 56,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.7,
+     "likely": 4.7,
+     "high": 9.3
+    },
+    "produceG": 90,
+    "plants": [
+     "wholegrain",
+     "nuts",
+     "veg"
+    ],
+    "dishes": [
+     "piece"
+    ],
+    "sources": [
+     "meat"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 590 ккал, укладывается в план на этот приём",
+     "Добавила гречку для сытости и клетчатки",
+     "56 г белка, хорошая часть дневной нормы"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 11,
+  "date": "2026-12-25",
+  "meals": [
+   {
+    "title": "Мясо по-французски от бренд-шефа АВ 300 г + Перловка с белыми грибами 150 г + Салат из свёклы с укропом 250 г",
+    "tier": "balanced",
+    "kcal": 974,
+    "protein": 56,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 5.3,
+     "likely": 8.6,
+     "high": 16.4
+    },
+    "produceG": 238,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "meat"
+    ],
+    "items": 3,
+    "reasons": [
+     "Добавила перловку для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Запеканка «Поморская» с треской 340 г + Овощи на пару натуральные от бренд-шефа АВ 250 г",
+    "tier": "light",
+    "kcal": 546,
+    "protein": 37,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.6,
+     "high": 11.6
+    },
+    "produceG": 200,
+    "plants": [
+     "nuts",
+     "veg"
+    ],
+    "dishes": [
+     "casserole",
+     "soup"
+    ],
+    "sources": [
+     "fish",
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 546 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 12,
+  "date": "2026-12-26",
+  "meals": [
+   {
+    "title": "Сосиски «Баварские» 240 г + Салат овощной с кунжутным маслом 180 г",
+    "tier": "hearty",
+    "kcal": 778,
+    "protein": 26,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.2,
+     "likely": 4,
+     "high": 8.3
+    },
+    "produceG": 144,
+    "plants": [
+     "nuts",
+     "veg"
+    ],
+    "dishes": [
+     "sausage",
+     "salad"
+    ],
+    "sources": [
+     "pork"
+    ],
+    "items": 2,
+    "reasons": [
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Ножка кролика томлёная с соусом по-неаполитански 250 г + Полба с овощами 180 г + Капуста тушёная с черносливом 150 г",
+    "tier": "hearty",
+    "kcal": 845,
+    "protein": 63,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 4.5,
+     "likely": 7.3,
+     "high": 13.8
+    },
+    "produceG": 210,
+    "plants": [
+     "nuts",
+     "wholegrain",
+     "veg",
+     "fruit"
+    ],
+    "dishes": [
+     "stew",
+     "stew"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 845 ккал, укладывается в план на этот приём",
+     "Добавила полбу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Филе цыплёнка-бройлера су-вид с киноа и спаржей 220 г + Винегрет с маслятами и мочёной клюквой 240 г",
+    "tier": "light",
+    "kcal": 326,
+    "protein": 31,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4.6,
+     "likely": 6.7,
+     "high": 11.6
+    },
+    "produceG": 236,
+    "plants": [
+     "wholegrain",
+     "veg",
+     "berry"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 326 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 13,
+  "date": "2026-12-27",
+  "meals": [
+   {
+    "title": "Котлеты из телятины на пару 160 г + Перловка с белыми грибами 250 г",
+    "tier": "light",
+    "kcal": 762,
+    "protein": 62,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3.8,
+     "likely": 5.8,
+     "high": 10.7
+    },
+    "produceG": 63,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "patty"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 762 ккал, укладывается в план на этот приём",
+     "Добавила перловку для сытости и клетчатки",
+     "62 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Суп гороховый с копченостями 270 г + Баклажаны с перцем гриль и сыром моцарелла 180 г",
+    "tier": "light",
+    "kcal": 730,
+    "protein": 32,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4.9,
+     "likely": 7.5,
+     "high": 13.5
+    },
+    "produceG": 108,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "soup",
+     "salad"
+    ],
+    "sources": [
+     "legume",
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 730 ккал, укладывается в план на этот приём",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 14,
+  "date": "2026-12-28",
+  "meals": [
+   {
+    "title": "Сосиски «Нежные» из индейки 240 г + Салат из свежих овощей с перцем рамиро и горчичным маслом 180 г",
+    "tier": "balanced",
+    "kcal": 420,
+    "protein": 36,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.2,
+     "likely": 4,
+     "high": 8.3
+    },
+    "produceG": 144,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "sausage",
+     "salad"
+    ],
+    "sources": [
+     "pork",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "С овощами: сытнее и больше клетчатки",
+     "36 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Горбуша натуральная 245 г + Перловка с шампиньонами 150 г + Салат с опятами и квашеной капустой 180 г",
+    "tier": "balanced",
+    "kcal": 709,
+    "protein": 61,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 4.4,
+     "likely": 7.2,
+     "high": 13.6
+    },
+    "produceG": 182,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "fish"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 709 ккал, укладывается в план на этот приём",
+     "Добавила перловку для сытости и клетчатки",
+     "61 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Чили кон карне 300 г + Салат из свежей капусты 250 г",
+    "tier": "light",
+    "kcal": 567,
+    "protein": 40,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.4,
+     "high": 11.1
+    },
+    "produceG": 200,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "stew",
+     "salad"
+    ],
+    "sources": [
+     "meat"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 567 ккал, укладывается в план на этот приём",
+     "С белком сегодня уже хорошо, здесь больше овощей",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 15,
+  "date": "2026-12-29",
+  "meals": [
+   {
+    "title": "Тефтели из говядины и телятины в бульоне 230 г + Перловка с белыми грибами 250 г + Овощной микс «Капуста цветная 200 г",
+    "tier": "hearty",
+    "kcal": 921,
+    "protein": 68,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 3,
+     "low": 6.2,
+     "likely": 9.6,
+     "high": 17.5
+    },
+    "produceG": 223,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "patty",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 921 ккал, укладывается в план на этот приём",
+     "Добавила перловку для сытости и клетчатки",
+     "68 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Волжская уха 270 г + Салат из капусты с огурцом 250 г",
+    "tier": "light",
+    "kcal": 587,
+    "protein": 58,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.3,
+     "high": 10.7
+    },
+    "produceG": 200,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "soup",
+     "salad"
+    ],
+    "sources": [
+     "fish"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 587 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "58 г белка, хорошая часть дневной нормы"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 16,
+  "date": "2026-12-30",
+  "meals": [
+   {
+    "title": "Творог 5% 300 г + Голубика 150 г",
+    "tier": "light",
+    "kcal": 419,
+    "protein": 50,
+    "fiber": {
+     "knownPart": 3.6,
+     "unknownParts": 1,
+     "low": 3.6,
+     "likely": 4.7,
+     "high": 7.2
+    },
+    "produceG": 143,
+    "plants": [
+     "berry"
+    ],
+    "dishes": [],
+    "sources": [
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 419 ккал, укладывается в план на этот приём",
+     "50 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Салат с белой фасолью 200 г + Биточки из индейки запеченные 200 г",
+    "tier": "light",
+    "kcal": 563,
+    "protein": 50,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.2,
+     "high": 10.4
+    },
+    "produceG": 70,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "salad",
+     "patty"
+    ],
+    "sources": [
+     "fish",
+     "legume",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 563 ккал, укладывается в план на этот приём",
+     "50 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Говядина с киноа 210 г + Салат по-гречески 150 г",
+    "tier": "light",
+    "kcal": 519,
+    "protein": 34,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3.5,
+     "likely": 5,
+     "high": 8.7
+    },
+    "produceG": 120,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 519 ккал, укладывается в план на этот приём",
+     "С белком сегодня уже хорошо, здесь больше овощей и круп",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 17,
+  "date": "2026-12-31",
+  "meals": [
+   {
+    "title": "Говядина тушеная с черносливом «Уже Готово» 180 г + Чечевица отварная 70 г + Салат с шампиньонами 220 г",
+    "tier": "balanced",
+    "kcal": 763,
+    "protein": 44,
+    "fiber": {
+     "knownPart": 5.5,
+     "unknownParts": 2,
+     "low": 8.2,
+     "likely": 10,
+     "high": 14.3
+    },
+    "produceG": 176,
+    "plants": [
+     "fruit",
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "stew",
+     "salad"
+    ],
+    "sources": [
+     "beef",
+     "legume"
+    ],
+    "items": 3,
+    "reasons": [
+     "Добавила чечевицу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Запеканка «Поморская» с треской 340 г + Салат из свёклы с укропом 250 г",
+    "tier": "light",
+    "kcal": 643,
+    "protein": 37,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3,
+     "likely": 5.6,
+     "high": 11.6
+    },
+    "produceG": 200,
+    "plants": [
+     "nuts",
+     "veg"
+    ],
+    "dishes": [
+     "casserole",
+     "salad"
+    ],
+    "sources": [
+     "fish",
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 643 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 18,
+  "date": "2027-01-01",
+  "meals": [
+   {
+    "title": "Сосиски «Баварские» 250 г + Салат из капусты с огурцом 160 г",
+    "tier": "hearty",
+    "kcal": 733,
+    "protein": 28,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 1.9,
+     "likely": 3.7,
+     "high": 7.8
+    },
+    "produceG": 128,
+    "plants": [
+     "veg"
+    ],
+    "dishes": [
+     "sausage",
+     "salad"
+    ],
+    "sources": [
+     "pork"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 733 ккал, укладывается в план на этот приём",
+     "С овощами: сытнее и больше клетчатки",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Филе куриное отварное с романо и помидорами черри 200 г + Перловка с белыми грибами 250 г",
+    "tier": "hearty",
+    "kcal": 812,
+    "protein": 78,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4.6,
+     "likely": 6.7,
+     "high": 11.8
+    },
+    "produceG": 103,
+    "plants": [
+     "veg",
+     "wholegrain"
+    ],
+    "dishes": [
+     "piece"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 812 ккал, укладывается в план на этот приём",
+     "Добавила перловку для сытости и клетчатки",
+     "78 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Котлеты из телятины паровые 150 г + Полба с овощами 180 г",
+    "tier": "light",
+    "kcal": 322,
+    "protein": 34,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 2.7,
+     "likely": 4.3,
+     "high": 8.1
+    },
+    "produceG": 90,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "patty"
+    ],
+    "sources": [
+     "beef"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 322 ккал, укладывается в план на этот приём",
+     "Добавила полбу для сытости и клетчатки",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 19,
+  "date": "2027-01-02",
+  "meals": [
+   {
+    "title": "Суп из гороха маш с креветками 300 г + Салат с курицей и шампиньонами 250 г",
+    "tier": "light",
+    "kcal": 629,
+    "protein": 50,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 4,
+     "likely": 6.6,
+     "high": 12.8
+    },
+    "produceG": 88,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "soup",
+     "salad"
+    ],
+    "sources": [
+     "seafood",
+     "legume",
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 629 ккал, укладывается в план на этот приём",
+     "50 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Студень мясной 250 г + Гречка «зелёная» с овощами 180 г + Фасоль стручковая 100 г",
+    "tier": "light",
+    "kcal": 631,
+    "protein": 58,
+    "fiber": {
+     "knownPart": 2.7,
+     "unknownParts": 2,
+     "low": 5.4,
+     "likely": 7.4,
+     "high": 12
+    },
+    "produceG": 170,
+    "plants": [
+     "wholegrain",
+     "nuts",
+     "veg"
+    ],
+    "dishes": [
+     "piece",
+     "salad"
+    ],
+    "sources": [
+     "meat"
+    ],
+    "items": 3,
+    "reasons": [
+     "Около 631 ккал, укладывается в план на этот приём",
+     "Добавила гречку для сытости и клетчатки",
+     "58 г белка, хорошая часть дневной нормы"
+    ]
+   }
+  ]
+ },
+ {
+  "seed": 2,
+  "day": 20,
+  "date": "2027-01-03",
+  "meals": [
+   {
+    "title": "Творог 9% 300 г + Голубика 150 г",
+    "tier": "balanced",
+    "kcal": 527,
+    "protein": 50,
+    "fiber": {
+     "knownPart": 3.6,
+     "unknownParts": 1,
+     "low": 3.6,
+     "likely": 4.7,
+     "high": 7.2
+    },
+    "produceG": 143,
+    "plants": [
+     "berry"
+    ],
+    "dishes": [],
+    "sources": [
+     "dairy"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 527 ккал, укладывается в план на этот приём",
+     "50 г белка, хорошая часть дневной нормы"
+    ]
+   },
+   {
+    "title": "Мясо по-французски от бренд-шефа АВ 300 г + Чечевица с овощами 200 г",
+    "tier": "balanced",
+    "kcal": 823,
+    "protein": 58,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 6,
+     "likely": 8.9,
+     "high": 15.6
+    },
+    "produceG": 100,
+    "plants": [
+     "legume",
+     "veg"
+    ],
+    "dishes": [
+     "piece"
+    ],
+    "sources": [
+     "meat",
+     "legume"
+    ],
+    "items": 2,
+    "reasons": [
+     "Добавила чечевицу для сытости и клетчатки",
+     "58 г белка, хорошая часть дневной нормы",
+     "Горячее блюдо"
+    ]
+   },
+   {
+    "title": "Паэлья гречневая с курицей и белыми грибами 250 г + Салат из капусты с кукурузой 150 г",
+    "tier": "light",
+    "kcal": 443,
+    "protein": 26,
+    "fiber": {
+     "knownPart": 0,
+     "unknownParts": 2,
+     "low": 3.8,
+     "likely": 5.5,
+     "high": 9.5
+    },
+    "produceG": 170,
+    "plants": [
+     "wholegrain",
+     "veg"
+    ],
+    "dishes": [
+     "bowl",
+     "salad"
+    ],
+    "sources": [
+     "poultry"
+    ],
+    "items": 2,
+    "reasons": [
+     "Около 443 ккал, укладывается в план на этот приём",
+     "С белком сегодня уже хорошо, здесь больше овощей и круп",
+     "Горячее блюдо"
+    ]
+   }
+  ]
+ }
+]

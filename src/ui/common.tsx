@@ -29,10 +29,15 @@ export function Macros({ n, partial }: { n: Nutrients; partial?: { fat?: boolean
   );
 }
 
+/**
+ * Клетчатка — только если есть надёжные данные (упаковка или справочник для простого продукта). Неизвестное не показываем
+ * и не считаем нулём; если известна не для всех продуктов набора — «не менее».
+ */
 export function FiberLine({ fiber, partial }: { fiber: number | null; partial?: boolean }) {
+  if (fiber == null || (partial && fiber < 0.5)) return null;
   return (
     <p className="tiny muted" style={{ margin: '6px 0 0' }}>
-      Клетчатка: {fiber == null ? 'нет данных' : fmtG(fiber) + (partial ? ' (известна не для всех продуктов)' : '')}
+      Клетчатка: {partial ? 'не менее ' : 'около '}{fmtG(fiber)}
     </p>
   );
 }
