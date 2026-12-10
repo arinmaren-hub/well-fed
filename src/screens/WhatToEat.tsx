@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSwipeBack } from '../ui/SwipeBack';
 import { useStore } from '../app/store';
 import { markShown, rejected } from '../domain/prefs';
 import { MEAL_LABEL } from '../domain/targets';
@@ -77,8 +78,9 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
     if (re) setOverrides((o) => ({ ...o, [idx]: { ...re, tier: v.tier } }));
   };
 
+  const swipeBack = useSwipeBack(onBack);
   return (
-    <div className="stack-l">
+    <div className="stack-l" {...swipeBack}>
       <div className="topbar">
         <button className="icon-btn" onClick={onBack} aria-label="Назад"><Icon name="back" /></button>
         <span className="logo">Что мне поесть?</span>

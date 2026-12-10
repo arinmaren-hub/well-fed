@@ -3,13 +3,10 @@ import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as R
 /** Сколько окон открыто: вложенное окно выше предыдущего, прокрутка страницы закрыта, пока открыто хоть одно. */
 let openSheets = 0;
 import { Icon } from './Icon';
+import { shouldCommit } from './gestures';
 
 /** Сколько нужно протянуть вниз, чтобы закрыть: четверть высоты окна, но не меньше 90 px. Или быстрый рывок. */
-export function shouldDismiss(dy: number, ms: number, height: number): boolean {
-  if (dy <= 0) return false;
-  const fast = ms > 0 && dy / ms > 0.6 && dy > 40;
-  return fast || dy > Math.max(90, height * 0.25);
-}
+export const shouldDismiss = (dy: number, ms: number, height: number) => shouldCommit(dy, ms, height, 0.25, 90);
 
 /**
  * Модальное окно в виде нижнего листа. Закрывается по фону, крестику, Escape и свайпом вниз
@@ -32,8 +29,14 @@ export function Sheet({ title, onClose, children, footer }: { title?: string; on
     document.addEventListener('keydown', h);
     openSheets++;
     document.body.style.overflow = 'hidden';
+    // Высота окна по видимой области Safari (панели браузера, клавиатура): кнопки внизу окна не уходят за край экрана
+    const vv = window.visualViewport;
+    const fit = () => { if (vv && ref.current) ref.current.style.setProperty('--wf-vvh', `${Math.round(vv.height)}px`); };
+    fit();
+    vv?.addEventListener('resize', fit);
     return () => {
       document.removeEventListener('keydown', h);
+      vv?.removeEventListener('resize', fit);
       openSheets = Math.max(0, openSheets - 1);
       if (!openSheets) document.body.style.overflow = '';
       prev?.focus?.();
