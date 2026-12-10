@@ -235,7 +235,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   );
 }
 
-/** Сколько всего в корзине: разные товары, упаковки, штуки свежих овощей и фруктов, примерная цена. */
+/** Сколько всего в корзине: разные товары, упаковки, штуки свежих овощей и фруктов. Цены не показываем (Арина, 1.21.5). */
 export function basketCounts(lines: Line[], product: (id: string) => Product | undefined) {
   let packs = 0, cost = 0, unpriced = 0;
   for (const l of lines) {
@@ -249,7 +249,6 @@ export function basketCounts(lines: Line[], product: (id: string) => Product | u
 export function basketSummary(c: ReturnType<typeof basketCounts>): string {
   const parts = [`${c.distinct} ${plural(c.distinct, ['товар', 'товара', 'товаров'])}`];
   if (c.packs !== c.distinct) parts.push(`${c.packs} ${plural(c.packs, ['упаковка', 'упаковки', 'упаковок'])}`);
-  if (c.cost > 0) parts.push(`≈ ${c.cost.toLocaleString('ru-RU')} ₽${c.unpriced ? ` (без цены: ${c.unpriced})` : ''}`);
   return parts.join(' · ');
 }
 
@@ -324,7 +323,7 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
             : loose
               // 1.21.0: свежее россыпью — без выдуманной упаковки, только примерный вес покупки
               ? (naturalPurchase(p, l.grams) ?? '').replace(/^[^,]*, /, '')
-              : [`${l.packs} × ${p.packageWeight} ${p.unit === 'ml' ? 'мл' : 'г'}`, pieces ? `≈ ${pieces.split(',')[0]}` : '', p.price != null ? `≈ ${p.price * l.packs} ₽` : ''].filter(Boolean).join(' · ');
+              : [`${l.packs} × ${p.packageWeight} ${p.unit === 'ml' ? 'мл' : 'г'}`, pieces ? `≈ ${pieces.split(',')[0]}` : ''].filter(Boolean).join(' · ');
           return (
             <div key={l.key} className="product">
               <div className="grow">

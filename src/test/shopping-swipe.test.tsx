@@ -129,7 +129,7 @@ describe('Список покупок', () => {
     tap(within(row).getByText('Убрать'));
     expect(visible).not.toContain(a.id);
     expect(screen.getByTestId('shopping-summary').textContent).toContain('из 1');
-    expect(screen.getByTestId('shopping-summary').textContent).toContain(`${(b.price! * Math.ceil(50 / b.packageWeight - 1e-6)).toLocaleString('ru-RU')} ₽`);
+    expect(screen.getByTestId('shopping-summary').textContent).not.toContain('₽');
     await waitFor(() => expect(store.toasts.map((t) => t.text)).toContain('Убрала из списка'));
     const t = store.toasts.find((x) => x.text === 'Убрала из списка')!;
     expect(t.undoLabel).toBe('Вернуть');
