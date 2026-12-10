@@ -157,7 +157,7 @@ def main() -> None:
                     raise Err(f'нет доли съедобной части в CoFID {erec}')
                 if e < 1:
                     food['edibleShare'] = round(e, 2)
-                    notes.append(f'съедобная часть {round(e * 100)}% веса покупки — UK CoFID 2021, {erec} «{cofid[erec]["desc"]}»')
+                    food['edibleShareSource'] = f'UK CoFID 2021, {erec} «{cofid[erec]["desc"]}»'
             food['units'] = parse_units(units, portions, f'{DS_NAME.get(ds, ds)} {rec}')
             food['source'] = source
             if unc not in ('low', 'medium', 'high'):

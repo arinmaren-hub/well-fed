@@ -244,7 +244,6 @@ ref-coconut-oil | Кокосовое масло | масло кокосовое 
 ref-sesame-oil | Кунжутное масло | масло кунжутное | oil | ready | | sr:171016 | tsp*=p:tsp;tbsp=p:tablespoon | | low | кунжут! |
 ref-linseed-oil | Льняное масло | масло льняное | oil | ready | холодного отжима | sr:167702 | tsp=p:tbsp/3;tbsp*=p:tbsp | | low | ! |
 ref-ghee | Топлёное масло | гхи,ги,масло топлёное | butter | ready | | sr:173412 | tsp=p:tbsp/3;tbsp*=p:tbsp | | low | молоко! |
-ref-lard | Смалец | свиной жир,жир свиной топлёный | oil | ready | | sr:171401 | tsp=p:tbsp/3;tbsp*=p:tbsp | | low | ! |
 ref-margarine-80 | Маргарин | маргарин сливочный,спред 80% | spread | ready | 80% | sr:173585 | layer_thin=p:pat;layer*=p:pat*2;layer_generous=p:pat*3;tbsp=p:tbsp | | medium | | состав маргаринов и спредов различается
 ref-spread-60 | Спред растительно-сливочный | спред,спред 60%,мягкое масло | spread | ready | ≈ 60% | sr:171039 | layer_thin=p:teaspoon;layer*=p:teaspoon*2;layer_generous=p:teaspoon*3;tbsp=p:tbsp | | medium | | слои — как у масла: тонкий ≈ 1 ч. л. (оценка)
 

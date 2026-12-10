@@ -391,6 +391,8 @@ export interface ReferenceFood {
   unit?: 'ml';
   /** Доля съедобной части от веса покупки (кожура, косточки), 0..1 — если она есть */
   edibleShare?: number;
+  /** Откуда доля съедобной части: 'UK CoFID 2021, 14-259 «Sharon fruit, flesh only»' */
+  edibleShareSource?: string;
   /** Бытовые меры, подходящие этому продукту (не все подряд) */
   units: ReferenceUnit[];
   source: ReferenceSource;
