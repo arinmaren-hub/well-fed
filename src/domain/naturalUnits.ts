@@ -4,7 +4,7 @@
 import type { Product } from './types';
 
 /** Формы слова: 1 / 2–4 / 5+ */
-type Forms = [string, string, string];
+export type Forms = [string, string, string];
 export const plural = (n: number, f: Forms) => {
   const m10 = n % 10, m100 = n % 100;
   if (m10 === 1 && m100 !== 11) return f[0];
@@ -166,6 +166,8 @@ export function isFreshProduce(p: Product): boolean {
   if (p.venue || p.unit === 'ml') return false;
   if (p.role !== 'fruit' && p.role !== 'veg' && !FRESH_CATS.has(p.category)) return false;
   if (!FRESH_CATS.has(p.category) && p.store !== 'generic') return false;
+  // Общий справочник: свежим считаем только то, что считают штуками (у зелени и прочего — свои меры)
+  if (p.refUnits) return false;
   if (PROCESSED.test(p.name)) return false;
   if (p.role === 'veg' && COOKED_BRAND.test(p.name)) return false;
   return true;
@@ -174,7 +176,7 @@ export function isFreshProduce(p: Product): boolean {
 /** Модель счёта для свежего продукта или null, если продукт не из этой группы. */
 export function produceModel(p: Product): ProduceModel | null {
   if (!isFreshProduce(p)) return null;
-  const loose = p.store === 'generic' || p.weightBasis === 'variable';
+  const loose = p.store === 'generic' || p.store === 'reference' || p.weightBasis === 'variable';
   // Смеси и миксы («манго, киви, клубника…») считаем порциями: штуки одного фрукта к ним не подходят
   const mixed = /смес|микс|\bи\s|палочки/i.test(p.name);
   const u = mixed ? undefined : PRODUCE.find(([re]) => re.test(p.name))?.[1];
@@ -185,7 +187,7 @@ export function produceModel(p: Product): ProduceModel | null {
     return { kind: 'handful', forms, unitGrams: 50, loose, step: 1 };
   }
   if (piece && !GREENS.test(p.name)) {
-    const forms: Forms = u?.forms ?? ['шт.', 'шт.', 'шт.'];
+    const forms: Forms = u?.forms ?? p.piece?.forms ?? ['шт.', 'шт.', 'шт.'];
     // Черри и мини-морковь — мелкие: шаг в одну штуку; крупные — половинками
     const step = piece < 40 ? 1 : 0.5;
     return { kind: 'piece', forms, unitGrams: piece, loose, packPieces: kp?.count ?? (loose ? undefined : Math.round(p.packageWeight / piece) || undefined), step };

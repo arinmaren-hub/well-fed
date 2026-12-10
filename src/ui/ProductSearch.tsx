@@ -15,7 +15,10 @@ export function ProductRow({ p, onOpen, right }: { p: Product; onOpen: () => voi
       <Thumb p={p} />
       <button className="grow" style={{ background: 'none', border: 0, textAlign: 'left', padding: 0, cursor: 'pointer', color: 'inherit' }} onClick={onOpen}>
         <div className="name">{shortName(p)}</div>
-        <div className="meta">{p.packageWeight} {unitLabel(p)} · {Math.round(n.kcal)} ккал · {Math.round(n.protein)} г белка</div>
+        <div className="meta">{p.store === 'reference'
+          // Справочник: упаковки нет — показываем одну штуку или 100 г
+          ? (p.piece ? `1 ${p.piece.unit} ≈ ${p.piece.grams} г · ${Math.round(n.kcal)} ккал` : `100 ${unitLabel(p)} · ${Math.round(p.per100.kcal ?? 0)} ккал · ${p.per100.protein == null ? 'белок неизвестен' : `${Math.round(p.per100.protein)} г белка`}`)
+          : `${p.packageWeight} ${unitLabel(p)} · ${Math.round(n.kcal)} ккал · ${Math.round(n.protein)} г белка`}</div>
         <div style={{ marginTop: 6 }}><ReliabilityBadge r={p.reliability} /></div>
       </button>
       {right}
@@ -47,8 +50,9 @@ export function ProductSearchSheet({ title, onClose, extra, mode }: { title: str
   return (
     <Sheet title={title} onClose={onClose}>
       <div className="stack">
-        <SearchBox value={q} onChange={setQ} />
-        {extra}
+        <div className="sheet-sticky"><SearchBox value={q} onChange={setQ} /></div>
+        {/* Пока идёт поиск, прочие кнопки скрыты: больше места для результатов над клавиатурой */}
+        {!q && extra}
         {!q && list.length > 0 && <div className="small muted">Любимое и недавние</div>}
         <div>{list.map((p) => <ProductRow key={p.id} p={p} onOpen={() => setOpen(p)} />)}</div>
         {q && !list.length && <p className="empty">Ничего не нашлось. Продукт можно добавить в разделе «Магазин».</p>}

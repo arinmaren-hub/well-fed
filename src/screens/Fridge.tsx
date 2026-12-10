@@ -25,6 +25,8 @@ import { useScrollRestore, useSessionState } from '../ui/useSessionState';
 import { useSwipeBack } from '../ui/SwipeBack';
 import { fridgeCategories, fridgeCategoryOf, groupStock, groupUnits, orderItems, searchFridge, showCategories, type StockGroup } from '../domain/fridgeView';
 import { MultiEatSheet } from '../ui/MultiEatSheet';
+import { householdGrams, householdUnits } from '../domain/householdUnits';
+import { HouseholdPicker, type HouseholdAmount } from '../ui/HouseholdPicker';
 import { plural } from '../domain/naturalUnits';
 import { markHint } from '../domain/personal';
 
@@ -215,8 +217,12 @@ function EatPackage({ group, onClose }: { group: StockGroup; onClose: () => void
   const total = group.remainingGrams;
   const [grams, setGrams] = useState(String(Math.round(item.remainingGrams)));
   const [m, setM] = useState<MealType>(currentMeal());
+  // Хлеб, сыр, масло, мёд, орехи — бытовыми мерами (ломтик, ложка, горсть), как в карточке товара
+  const hu = p ? householdUnits(p) : [];
+  const [hAmount, setHAmount] = useState<HouseholdAmount | null>(hu.length ? { unitId: hu[0].id, count: 1 } : null);
+  const hUnit = hAmount ? hu.find((x) => x.id === hAmount.unitId) : undefined;
   if (!p) return null;
-  const g = Math.min(total, Math.max(1, Number(grams) || 0));
+  const g = hUnit && hAmount ? Math.min(total, householdGrams(hUnit, hAmount.count)) : Math.min(total, Math.max(1, Number(grams) || 0));
   const n = nutrientsFor(p, g);
   const half = Math.round(item.packageWeight / 2);
   const doEat = (gr: number) => {
@@ -237,13 +243,15 @@ function EatPackage({ group, onClose }: { group: StockGroup; onClose: () => void
           {item.remainingGrams > half + 5 && <button className="btn secondary" onClick={() => doEat(half)}>Съедена половина</button>}
         </div>
         {item.remainingGrams > half + 5 && <Hint id="split" />}
-        <AmountInput p={p} grams={grams} setGrams={setGrams} label="Или укажи, сколько съедено" />
+        {hUnit && hAmount
+          ? <HouseholdPicker units={hu} value={hAmount} onChange={setHAmount} onOther={() => setHAmount(null)} otherLabel="Граммами" />
+          : <AmountInput p={p} grams={grams} setGrams={setGrams} label="Или укажи, сколько съедено" />}
         <label className="field">Приём пищи
           <select className="input" value={m} onChange={(e) => setM(e.target.value as MealType)}>
             {(Object.keys(MEAL_LABEL) as MealType[]).map((x) => <option key={x} value={x}>{MEAL_LABEL[x]}</option>)}
           </select>
         </label>
-        <button className="btn ghost block" onClick={() => doEat(g)}>Записать {g} {unitLabel(p)} · {Math.round(n.kcal)} ккал</button>
+        <button className={hUnit ? 'btn block' : 'btn ghost block'} onClick={() => doEat(g)}>Записать {hUnit ? '≈ ' : ''}{g} {unitLabel(p)} · {Math.round(n.kcal)} ккал</button>
       </div>
     </Sheet>
   );
