@@ -7,7 +7,7 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
-    version: '1.21.5',
+    version: '1.21.6',
     date: '2026-12-10',
     items: [
       'Без цен: корзина, список покупок, рацион на несколько дней и карточка товара показывают только товары и упаковки',

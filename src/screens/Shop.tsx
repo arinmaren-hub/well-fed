@@ -235,7 +235,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   );
 }
 
-/** Сколько всего в корзине: разные товары, упаковки, штуки свежих овощей и фруктов. Цены не показываем (Арина, 1.21.5). */
+/** Сколько всего в корзине: разные товары, упаковки, штуки свежих овощей и фруктов. Цены не показываем (Арина, 1.21.6). */
 export function basketCounts(lines: Line[], product: (id: string) => Product | undefined) {
   let packs = 0, cost = 0, unpriced = 0;
   for (const l of lines) {

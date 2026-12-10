@@ -56,7 +56,7 @@ describe('Рацион на несколько дней: компактная к
     const meals = plan.days.reduce((s, d) => s + d.meals.length, 0);
     expect(ids.size).toBeLessThanOrEqual(meals * 2);
   }, 90_000);
-  it('кнопка покупки показывает число товаров, без цен (1.21.5: Арина «цены не нужны»)', () => {
+  it('кнопка покупки показывает число товаров, без цен (1.21.6: Арина «цены не нужны»)', () => {
     expect(planSrc).toMatch(/Купить недостающее · \{missing\.length\}/);
     expect(planSrc).not.toMatch(/₽|по ценам на дату проверки/);
   });

@@ -68,7 +68,7 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
   const list = useShoppingList();
   const notBuying = useMissingFromPlan();
   const missing = list.filter((l) => l.packs > 0);
-  // 1.21.5: перед покупкой — только сколько товаров, без цен (Арина: «цены не нужны»)
+  // 1.21.6: перед покупкой — только сколько товаров, без цен (Арина: «цены не нужны»)
   const buyMissing = () => {
     if (!plan) return;
     const r = addMissingToCart(data.cart ?? [], missing, (id) => product(id)?.packageWeight ?? 100, uid);
