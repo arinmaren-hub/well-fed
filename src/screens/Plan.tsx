@@ -9,6 +9,7 @@ import { MEAL_LABEL } from '../domain/targets';
 import type { Plan as PlanT } from '../domain/types';
 import { alternativesFor, generatePlan, planDayTotals, replaceMeal, swapAndRebalance } from '../recommend/planner';
 import { ShoppingList, useMissingFromPlan, useShoppingList } from '../ui/ShoppingList';
+import { plural } from '../domain/naturalUnits';
 import { restoreToShopping } from '../domain/shopping';
 import { addMissingToCart, planCartScenario, type CartScenario } from '../recommend/cart';
 import { generateVariants, situationMeal } from '../recommend/engine';
@@ -29,6 +30,7 @@ const MODES: { id: Mode; label: string }[] = [
 export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) {
   const { data, update, ctx, product, toast, commit } = useStore();
   const [mode, setMode] = useState<Mode>('today');
+  const [mealMenu, setMealMenu] = useState<string | null>(null);
   const [meals, setMeals] = useState(data.profile!.mealsPerDay);
   const [problems, setProblems] = useState<string[]>([]);
   const [swap, setSwap] = useState<{ d: number; m: number; i: number } | null>(null);
@@ -66,6 +68,9 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
   const list = useShoppingList();
   const notBuying = useMissingFromPlan();
   const missing = list.filter((l) => l.packs > 0);
+  // 1.21.1: перед покупкой — сколько товаров и примерно сколько это стоит (цены каталога, не живые)
+  const missingCost = missing.reduce((s, l) => s + (l.price ?? 0) * l.packs, 0);
+  const missingNoPrice = missing.filter((l) => l.price == null).length;
   const buyMissing = () => {
     if (!plan) return;
     const r = addMissingToCart(data.cart ?? [], missing, (id) => product(id)?.packageWeight ?? 100, uid);
@@ -112,7 +117,7 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
                   <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, savedDays: [...d.savedDays, { id: uid(), title: `День ${d.savedDays.length + 1}: ${Math.round(t.kcal)} ккал`, meals: day.meals.map(({ away: _a, ...m }) => m) }] })); toast('День сохранён в любимые'); }}><Icon name="heart" />Сохранить</button>
                 </div>
                 {day.date === today && <button className="btn ghost small" style={{ alignSelf: 'flex-start' }} onClick={() => rebuildRest(di)}>Пересобрать остаток дня</button>}
-                <div className="small muted">{Math.round(t.kcal)} ккал · {Math.round(t.protein)} г белка{t.fiber != null ? ` · клетчатка от ${Math.round(t.fiber)} г (известна не для всех продуктов)` : ''}</div>
+                <div className="small muted">{Math.round(t.kcal)} ккал · {Math.round(t.protein)} г белка</div>
                 {day.meals.map((m, mi) => {
                   const mt = sumNutrients(m.items.map((i) => nutrientsFor(product(i.productId)!, i.grams)));
                   return (
@@ -128,22 +133,30 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
                           </div>
                         );
                       })}
+                      {/* 1.21.1: на виду «Съедено» и «Хочу другое»; перенос, «вне дома» и «закрепить» — под «⋯», функции те же */}
                       <div className="row wrap" style={{ marginTop: 10 }}>
+                        {day.date === today && (data.diary.some((e) => e.date === today && e.meal === m.meal)
+                          ? <span className="small muted">Записано</span>
+                          : <button className="btn small" onClick={() => { commit((d) => (d.diary.some((e) => e.date === today && e.meal === m.meal) ? d : logCombo(d, m.items, m.meal, product))); }}>Съедено</button>)}
                         {m.away ? (
                           <button className="btn ghost small" onClick={() => setPlan(toggleAway(plan, di, mi))}>Всё же поем дома</button>
                         ) : <>
                         <button className="btn ghost small" onClick={() => { setSeed((s) => s + 7); setPlan(replaceMeal(ctx(), plan, di, mi, seed + 7)); toast('Заменила и пересобрала остаток дня'); }}>Хочу другое</button>
-                        {day.date >= today && !eatenHere(day.date, m.meal) && <button className="btn ghost small" onClick={() => {
-                          const spoil = spoilsBy(plan, di, mi, data.fridge);
-                          commit((d) => ({ ...d, plan: d.plan && moveToNextDay(d.plan, di, mi) }), spoil.length ? `Перенесла на завтра. Проверь срок: ${spoil.join(', ')}` : 'Перенесла на завтра');
-                        }}>Не сегодня</button>}
-                        {day.date === today && !eatenHere(day.date, m.meal) && <button className="btn ghost small" onClick={() => setPlan(toggleAway(plan, di, mi))}>Поем вне дома</button>}
+                        <button className="btn ghost small" aria-expanded={mealMenu === `${di}:${mi}`} aria-label={`Ещё действия: ${MEAL_LABEL[m.meal]}`} onClick={() => setMealMenu((x) => (x === `${di}:${mi}` ? null : `${di}:${mi}`))}>⋯</button>
                         </>}
-                        {day.date === today && (data.diary.some((e) => e.date === today && e.meal === m.meal)
-                          ? <span className="small muted">Записано</span>
-                          : <button className="btn small" onClick={() => { commit((d) => (d.diary.some((e) => e.date === today && e.meal === m.meal) ? d : logCombo(d, m.items, m.meal, product))); }}>Съедено</button>)}
-                        {!m.away && <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, plan: d.plan && { ...d.plan, days: d.plan.days.map((x, xi) => xi !== di ? x : { ...x, meals: x.meals.map((y, yi) => yi !== mi ? y : { ...y, locked: !y.locked }) }) } })); }}>{m.locked ? 'Закреплён' : 'Закрепить'}</button>}
                       </div>
+                      {!m.away && mealMenu === `${di}:${mi}` && (
+                        <div className="row wrap" style={{ marginTop: 6 }}>
+                          {day.date >= today && !eatenHere(day.date, m.meal) && <button className="btn ghost small" onClick={() => {
+                            const spoil = spoilsBy(plan, di, mi, data.fridge);
+                            setMealMenu(null);
+                            commit((d) => ({ ...d, plan: d.plan && moveToNextDay(d.plan, di, mi) }), spoil.length ? `Перенесла на завтра. Проверь срок: ${spoil.join(', ')}` : 'Перенесла на завтра');
+                          }}>Не сегодня</button>}
+                          {day.date === today && !eatenHere(day.date, m.meal) && <button className="btn ghost small" onClick={() => { setMealMenu(null); setPlan(toggleAway(plan, di, mi)); }}>Поем вне дома</button>}
+                          <button className="btn ghost small" onClick={() => { setMealMenu(null); update((d) => ({ ...d, plan: d.plan && { ...d.plan, days: d.plan.days.map((x, xi) => xi !== di ? x : { ...x, meals: x.meals.map((y, yi) => yi !== mi ? y : { ...y, locked: !y.locked }) }) } })); }}>{m.locked ? 'Открепить' : 'Закрепить'}</button>
+                        </div>
+                      )}
+                      {m.locked && <span className="tiny muted">Закреплён: при «Составить заново» не меняется</span>}
                     </div>
                   );
                 })}
@@ -151,7 +164,10 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
             );
           })}
           {mode !== 'meal' && plan && (missing.length > 0
-            ? <button className="btn block" onClick={buyMissing}><Icon name="cart" />Купить недостающее · {missing.length}</button>
+            ? <>
+                <button className="btn block" onClick={buyMissing}><Icon name="cart" />Купить недостающее · {missing.length} {plural(missing.length, ['товар', 'товара', 'товаров'])}{missingCost > 0 ? ` ≈ ${Math.round(missingCost / 10) * 10} ₽` : ''}</button>
+                {missingCost > 0 && <p className="tiny muted" style={{ margin: 0 }}>Сумма по ценам на дату проверки каталога{missingNoPrice ? `, без ${missingNoPrice} ${plural(missingNoPrice, ['товара', 'товаров', 'товаров'])} без цены` : ''}: в магазине может отличаться.</p>}
+              </>
             : <p className="small muted center">Всё для этого рациона уже есть дома</p>)}
           {mode !== 'meal' && !plan && <p className="empty">Нажми «Составить рацион», и я подберу меню из готовой еды с учётом холодильника и твоих предпочтений.</p>}
         </>

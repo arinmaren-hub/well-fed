@@ -29,7 +29,25 @@ export function markUnavailable(d: AppData, scope: string, productId: string, no
   const cur = activeAvailability(d.availability, now);
   const base = cur && cur.scope === scope ? cur : { scope, since: now.toISOString(), ids: [] };
   if (base.ids.includes(productId)) return d;
-  return { ...d, availability: { ...base, ids: [...base.ids, productId] } };
+  // Повторное «нет» в другом визите — копится; в том же визите — не считается дважды
+  const h = d.missingHistory?.[productId];
+  const n = h && h.visit === base.since ? h.n : (h?.n ?? 0) + 1;
+  return { ...d, availability: { ...base, ids: [...base.ids, productId] }, missingHistory: { ...d.missingHistory, [productId]: { n, last: now.toISOString().slice(0, 10), visit: base.since } } };
+}
+
+/**
+ * Мягкий минус к покупке продукта, которого не было в нескольких разных визитах. Не «не люблю» и не «снят с продажи»:
+ * первый раз — ничего (на это есть отметка на визит), дальше по 3 балла за раз, не больше 9, и вдвое меньше каждые 14 дней.
+ */
+export function missingPenalties(d: AppData, today: string): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const [id, h] of Object.entries(d.missingHistory ?? {})) {
+    if (h.n < 2) continue;
+    const days = Math.max(0, (Date.parse(today) - Date.parse(h.last)) / 864e5);
+    const w = Math.min(9, 3 * (h.n - 1)) * Math.pow(0.5, days / 14);
+    if (w >= 0.5) m.set(id, Math.round(w * 10) / 10);
+  }
+  return m;
 }
 
 /** Явно начать новый визит (или сменить магазин): временные отметки сбрасываются. Вкусы не трогаются. */

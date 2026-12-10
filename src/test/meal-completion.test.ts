@@ -127,7 +127,7 @@ describe('Корзина: блюда из выбранного', () => {
   it('10. отмена отметки «нет в наличии» возвращает прежнее состояние', () => {
     const d0 = testData();
     const d1 = markUnavailable(d0, 'azbuka', 'p1', at(12));
-    const undone = { ...d1, availability: d0.availability };
+    const undone = { ...d1, availability: d0.availability, missingHistory: d0.missingHistory };
     expect(undone).toEqual(d0);
   });
 });

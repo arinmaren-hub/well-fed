@@ -295,6 +295,8 @@ export interface AppData {
   mealDrafts?: Record<string, MealDraft>;
   /** Временно недоступные продукты на текущий визит */
   availability?: Availability;
+  /** 1.21.1: сколько разных визитов подряд продукта не было (id → число, дата, визит). Не вкус: сбрасывается покупкой */
+  missingHistory?: Record<string, { n: number; last: string; visit: string }>;
   /** Главный экран: «Скрыть» (время по ключу карточки) и ответы на «Сегодня уже была еда?» */
   home?: HomeState;
   /** Заведения: избранные и когда открывали последний раз (id → ISO-время) */

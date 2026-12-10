@@ -60,6 +60,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
   const draft = data.mealDrafts?.[venue.id];
   const [help, setHelp] = useState(false);
   const [trayOpen, setTrayOpen] = useState(false);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
   const [meal, setMealState] = useState<MealType>(draft?.meal ?? currentMeal());
   const [seed, setSeed] = useState(0);
   const lines: Line[] = useMemo(() => (draft?.lines ?? []).filter((l) => lineInfo(venue, l)), [draft, venue]);
@@ -179,8 +180,11 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
                 {idx === 0 && <span className="tiny muted">Лучший вариант</span>}
                 <ul className="small" style={{ margin: 0, paddingLeft: 18 }}>
                   {li.map((l) => <li key={l.item.id + l.variant.productId}>{l.item.name}{variantLabel(l.variant) ? <span className="muted"> · {variantLabel(l.variant)}</span> : null}
-                    {l.variant.productId && <button className="btn ghost small" style={{ marginLeft: 6, padding: '0 6px', minHeight: 0 }} aria-label={`Нет в наличии: ${l.item.name}`}
-                      onClick={() => { const prev = data.availability; update((d) => markUnavailable(d, chainStore(venue), l.variant.productId!)); toast('Отметила: сейчас нет. Подберу без этого', () => update((d) => ({ ...d, availability: prev }))); }}>нет в наличии</button>}</li>)}
+                    {/* 1.21.1: «нет в наличии» — действие в меню «⋯», а не надпись рядом с позицией (она читалась как статус) */}
+                    {l.variant.productId && <button className="btn ghost small" style={{ marginLeft: 6, padding: '0 8px', minHeight: 0 }} aria-label={`Ещё действия: ${l.item.name}`} aria-expanded={menuFor === `${v.key}:${l.item.id}`}
+                      onClick={() => setMenuFor((x) => (x === `${v.key}:${l.item.id}` ? null : `${v.key}:${l.item.id}`))}>⋯</button>}
+                    {l.variant.productId && menuFor === `${v.key}:${l.item.id}` && <div><button className="btn ghost small" style={{ minHeight: 0 }}
+                      onClick={() => { const prev = data.availability; const prevMiss = data.missingHistory; setMenuFor(null); update((d) => markUnavailable(d, chainStore(venue), l.variant.productId!)); toast('Отметила: сейчас нет. Подберу без этого', () => update((d) => ({ ...d, availability: prev, missingHistory: prevMiss }))); }}>Сейчас нет в наличии</button></div>}</li>)}
                 </ul>
                 <div className="row between"><b>{kcalText(t.kmin, t.kmax)}</b><span className="small muted">белок ≈ {r0(t.protein)} г</span></div>
                 {v.reasons[0] && <div className="tiny muted">{v.reasons.filter((x) => !x.startsWith('Можно взять'))[0] ?? ''}</div>}

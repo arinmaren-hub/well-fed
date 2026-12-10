@@ -50,13 +50,16 @@ describe('Клетчатка: данные и происхождение', () =>
     expect(catalogProducts().filter((p) => p.role === 'dessert').every((p) => foodProfile(p).plants.length === 0)).toBe(true);
   });
 
-  it('клетчатка на экране: неизвестное не показываем, при частичных данных — «не менее»', () => {
+  it('клетчатка на экране: неизвестное и частичное не показываем (1.21.1: честнее промолчать, чем «не менее»)', () => {
     const a = render(createElement(FiberLine, { fiber: null }));
     expect(a.container.textContent).toBe('');
     a.unmount();
     const b = render(createElement(FiberLine, { fiber: 5.5, partial: true }));
-    expect(b.container.textContent).toMatch(/не менее/);
+    expect(b.container.textContent).toBe('');
     b.unmount();
+    const c = render(createElement(FiberLine, { fiber: 5.5 }));
+    expect(c.container.textContent).toMatch(/5/);
+    c.unmount();
   });
 
   it('реальный дневник: котлеты, котлеты, уха и салат — один тип блюда дважды, клетчатка оценивается диапазоном', () => {

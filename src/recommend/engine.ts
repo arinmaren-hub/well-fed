@@ -10,7 +10,8 @@ import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent 
 
 import { allergyVerdict, compositionKnown, productAllergens } from '../domain/allergens';
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
-import { addDays, daysBetween, expiryRef, isLateNight } from '../domain/dates';
+import { addDays, dayHour, daysBetween, expiryRef, isLateNight } from '../domain/dates';
+import { mealAt } from '../domain/mealTiming';
 import { prefScore } from '../domain/prefs';
 import { balanceSnapshot, fiberFor, fiberGoalToday, fiberLikely, foodProfile, plantKeys, plantSideName, PRODUCE_GOAL_G, toHistory, type BalanceSnapshot, type HistoryEntry, type PlantGroup } from '../domain/foodGroups';
 import { displayName, nutrientsFor, plausibleNutrition, round, sumNutrients } from '../domain/nutrition';
@@ -26,6 +27,8 @@ export interface Ctx {
   hour: number;
   /** Временно нет в магазине или заведении (на этот визит): не предлагать, но и не считать нелюбимым */
   unavailable?: Set<string>;
+  /** 1.21.1: «нет в магазине» в разных визитах подряд — мягкий минус к покупке (не вкус; со временем проходит) */
+  missing?: Map<string, number>;
 }
 
 export type Situation =
@@ -291,6 +294,9 @@ const TEMPLATES: Record<MealType, Template[]> = {
 export function situationMeal(s: Situation, hour: number): MealType {
   if (s === 'breakfast' || s === 'lunch' || s === 'dinner' || s === 'snack') return s;
   if (s === 'sweet') return 'snack';
+  // 1.21.1: выученное привычное время приёмов (если записей достаточно); при «очень голоден» перекус не предлагаем
+  const learned = mealAt(dayHour(hour));
+  if (learned && !(learned === 'snack' && s === 'hungry')) return learned;
   if (isLateNight(hour)) return 'snack';
   if (hour < 11) return 'breakfast';
   if (hour < 16) return 'lunch';
@@ -622,6 +628,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
       toBuy.push(p.id);
       // Наличие под вопросом (не нашлось в приложении, на сайте без цены): не исключаем, но реже предлагаем купить
       if (p.availability === 'unknown') score -= 6;
+      score -= ctx.missing?.get(p.id) ?? 0;
     }
   }
   if (fromFridge.length) reasons.push(fromFridge.length === products.length ? 'Всё уже есть дома' : 'Часть продуктов уже есть дома');
@@ -654,6 +661,14 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     const s = safety(p, ctx.profile, ctx.prefs);
     if (s.warning && !warnings.includes(s.warning)) { warnings.unshift(s.warning); score -= 6; }
   }
+
+  // 1.21.1: «Неважно, реши сама» не значит «я рядом с этим кафе»: сначала то, что дома, потом магазин, и только потом кафе.
+  // В режиме заведения (выбрано кафе) это не применяется. Крупный размер напитка не берём только потому, что он «влезает» в калории.
+  if (!input.venueMode) {
+    const venueItems = products.filter((p) => p.venue && !fixed?.has(p.id));
+    if (venueItems.length) score -= situation === 'sweet' ? 12 : 6;
+  }
+  for (const p of products) if (p.venue && p.role === 'drink' && !fixed?.has(p.id) && /больш|(?<![а-яё])L(?![а-яё])|гранде/i.test(p.name)) score -= 6;
 
   // Ситуации
   if (situation === 'tasty') score += products.some((p) => ['Горячие блюда', 'Десерты', 'Сырники', 'Морепродукты'].includes(p.category)) ? 8 : 0;
