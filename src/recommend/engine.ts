@@ -845,6 +845,8 @@ function baseRank(p: Product, input: ScoreInput): number {
   if (snap && prof.dish && (SAME_DAY_DISH_PENALTY[prof.dish] ?? 0) >= 8 && snap.today.dishes.has(prof.dish)) r -= 8;
   r -= shownPenalty(input.ctx.prefs, p.id, input.ctx.today);
   r += prefScore(input.ctx.prefs, p.id, input.ctx.today) * 3;
+  // 1.21.2: избранное должно доходить до перебора (раньше его отсекал отбор 14 лучших, и плюс за избранное не срабатывал)
+  if (input.ctx.prefs.favorites.includes(p.id)) r += 12;
   if (input.fridgeIds.has(p.id)) r += 30;
   if (input.recent.get(p.id) != null) r -= 10;
   r += pseudo(p.id, input.ctx.today.length + Number(input.ctx.today.slice(-2))) * 14; // ежедневная ротация
@@ -861,6 +863,9 @@ function pseudo(s: string, seed: number): number {
  * Три варианта: лёгкий, сбалансированный, сытный. Варианты различаются основным продуктом.
  * Сытный не показываем, если он заметно выходит за разумный дневной бюджет.
  */
+/** На сколько баллов готовое блюдо целиком может уступать лучшему набору, чтобы стать лёгким вариантом */
+const STANDALONE_SLACK = 14;
+
 export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: Variant[]; note: string | null } {
   const meal = opts.meal ?? situationMeal(opts.situation, ctx.hour);
   const budget = dayBudget(ctx.profile, ctx.diary, ctx.today, ctx.hour);
@@ -888,9 +893,20 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
     const baseFree = (c: Combo) => !c.items.some((i) => { const p = productIndex(ctx.products).get(i.productId); return p && basesFor(p).some((b) => usedBases.has(b)); });
     // Сначала ищем вариант на другой основе (не три творожных подряд), иначе — просто с другими продуктами
     // Если среди лучших 60 нет варианта на другой основе, смотрим глубже, и только потом соглашаемся на повтор основы
-    const pick = combos.find((c) => fresh(c) && baseFree(c))
+    let pick = combos.find((c) => fresh(c) && baseFree(c))
       ?? generateCombos(ctx, { ...opts, meal, kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier] * fastingProteinFactor(ctx.profile), limit: 250 }).find((c) => fresh(c) && baseFree(c))
       ?? combos.find(fresh);
+    // 1.21.2: лёгкий вариант обеда или ужина может быть готовым блюдом целиком, если оно почти так же хорошо
+    // (раньше его всегда обгоняли наборы «белок + гарнир + овощи» на пару баллов белка)
+    if (pick && tier === 'light' && (meal === 'lunch' || meal === 'dinner') && opts.situation !== 'hungry' && !opts.fridgeOnly && !opts.onlyStores && !opts.locked?.length && !opts.mustInclude?.length) {
+      const idx = productIndex(ctx.products);
+      const best = pick;
+      const whole = generateCombos(ctx, { ...opts, meal, templates: [['meal']], kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier] * fastingProteinFactor(ctx.profile), limit: 30 })
+        .find((c) => idx.get(c.items[0].productId)?.role === 'meal' && fresh(c) && baseFree(c) && c.score >= best.score - STANDALONE_SLACK
+          // клетчатка остаётся важной: блюдо без овощей и круп не заменяет набор с ними
+          && (c.fiberEstimate?.likely ?? 0) >= 5);
+      if (whole && best.items.length > 1) pick = whole;
+    }
     if (!pick) continue;
     pick.items.forEach((i) => { usedProducts.add(i.productId); const p = productIndex(ctx.products).get(i.productId); if (p) basesFor(p).forEach((b) => usedBases.add(b)); });
     variants.push({ ...pick, tier });

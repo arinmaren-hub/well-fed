@@ -1,7 +1,7 @@
 // Общие действия с данными: съел, купил, оставил на потом и т. д.
 import { addProduce, addToFridge, consumeFromFridge, diaryEntryFor } from '../domain/fridge';
 import { produceModel } from '../domain/naturalUnits';
-import { expiryRef, nowTime, todayISO, uid } from '../domain/dates';
+import { addDays, expiryRef, nowTime, todayISO, uid } from '../domain/dates';
 import { chosen, hotLearning } from '../domain/prefs';
 import { mealByTime } from '../domain/targets';
 import type { AppData, ComboItem, DiaryEntry, MealType, Product } from '../domain/types';
@@ -102,4 +102,43 @@ export function markSkipped(d: AppData, meal: MealType, date = todayISO()): AppD
     nutrients: { kcal: 0, protein: 0, fat: 0, carbs: 0, fiber: null }, approximate: false, source: 'skip',
   };
   return { ...d, diary: [...d.diary, entry] };
+}
+
+// ---------- 1.21.2: «Остальное дома?» ----------
+
+export interface LeftoverAsk { productId: string; name: string; grams: number }
+const LEFTOVER_ASK_DAYS = 30;
+
+/**
+ * Съедена часть упаковки, которой не было в холодильнике: остаток неизвестен. Можно один раз предложить
+ * «Остальное дома?» — сами ничего не добавляем (без выдуманных запасов). Не спрашиваем: про еду в кафе и ресторанах,
+ * про свежие овощи и фрукты россыпью, про небольшой остаток, если продукт уже есть дома, и про продукт,
+ * о котором спрашивали за последние 30 дней.
+ */
+export function leftoverAsk(before: AppData, after: AppData, find: (id: string) => Product | undefined, today = todayISO()): LeftoverAsk | null {
+  const had = new Set(before.diary.map((e) => e.id));
+  const added = after.diary.filter((e) => !had.has(e.id));
+  const fromFridge = new Set(added.filter((e) => e.source === 'fridge').map((e) => e.productId));
+  for (const e of added) {
+    if (e.source !== 'catalog' || !e.productId || e.grams == null || fromFridge.has(e.productId)) continue;
+    const p = find(e.productId);
+    if (!p || p.venue || p.store === 'user' || produceModel(p)?.loose) continue;
+    const rest = p.packageWeight - e.grams;
+    if (rest < Math.max(50, p.packageWeight * 0.25)) continue;
+    if (after.fridge.some((f) => f.productId === p.id && f.remainingGrams > 0)) continue;
+    const asked = after.leftoverAsked?.[p.id];
+    if (asked && asked > addDays(today, -LEFTOVER_ASK_DAYS)) continue;
+    return { productId: p.id, name: p.name, grams: Math.round(rest) };
+  }
+  return null;
+}
+
+export function markLeftoverAsked(d: AppData, productId: string, today = todayISO()): AppData {
+  return { ...d, leftoverAsked: { ...d.leftoverAsked, [productId]: today } };
+}
+
+/** «Да, остальное дома»: открытая упаковка с известным остатком, срок как у открытой. */
+export function keepLeftover(d: AppData, p: Product, grams: number, today = todayISO()): AppData {
+  if (d.fridge.some((f) => f.productId === p.id && f.remainingGrams > 0)) return d;
+  return { ...d, fridge: addToFridge(d.fridge, p, 1, today, null, Math.min(grams, p.packageWeight)) };
 }

@@ -4,6 +4,7 @@ import { catalogProducts } from '../data/catalog';
 import { loadVenueData, onVenueData, venueData } from '../data/venueRegistry';
 import { setDayStartHour, todayISO, uid } from '../domain/dates';
 import { learnWindows, setActiveWindows } from '../domain/mealTiming';
+import { keepLeftover, leftoverAsk, markLeftoverAsked } from './actions';
 import { DEDUPE_MS, forgetTx, isDuplicate, rememberTx, transaction } from './transaction';
 import type { AppData, Product } from '../domain/types';
 import { ConflictError, loadData, localRev, onOtherTabSaved, saveData, storedRev } from '../db/storage';
@@ -164,19 +165,33 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
     }
     const txId = uid();
     let undo: ((d: AppData) => AppData) | null = null;
+    // 1.21.2: часть упаковки не из холодильника — один раз предложить «Остальное дома?» (без выдуманных запасов)
+    const today = todayISO();
+    const ask = leftoverAsk(data, fn(data), (id) => map.get(id), today);
     update((d) => {
       if (key && isDuplicate(d, key, now)) return d;
-      const t = transaction(d, fn(d), txId);
+      const raw = fn(d);
+      const t = transaction(d, ask ? markLeftoverAsked(raw, ask.productId, today) : raw, txId);
       undo = t.undo;
       return key ? rememberTx(t.next, key, now) : t.next;
     });
     // После отмены то же действие снова можно выполнить
     toast(text, () => { if (undo) { const u = undo; update((d) => (key ? forgetTx(u(d), key) : u(d))); if (key) inflight.current.delete(key); } });
-  }, [update, toast, data]);
+    if (ask) {
+      const p = map.get(ask.productId);
+      if (p) toast(`Остальное дома? ${shortLeft(ask.name)}, около ${ask.grams} г`, () => { update((d) => keepLeftover(d, p, ask.grams, todayISO())); }, 'Да, дома');
+    }
+  }, [update, toast, data, map]);
   const dismiss = useCallback((id: number) => setToasts((t) => t.filter((x) => x.id !== id)), []);
 
   const value: StoreValue = { data, update, replaceAll, conflict, resolveConflict, products, product, ctx, toast, toasts, dismiss, saveError, venues, retryVenues, commit };
   return <StoreCtx.Provider value={value}>{children}</StoreCtx.Provider>;
+}
+
+/** Короткое имя для сообщения: без бренда и уточнений в кавычках. */
+function shortLeft(name: string): string {
+  const n = name.split(/[«(,]/)[0].trim();
+  return n.length > 40 ? `${n.slice(0, 38)}…` : n;
 }
 
 export function useStore() {

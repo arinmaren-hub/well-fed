@@ -29,11 +29,13 @@ const PRODUCE: [RegExp, ProduceUnit][] = [
   [/огурц|огурец/i, { forms: ['огурец', 'огурца', 'огурцов'], acc: 'огурец' }],
   [/черри/i, { forms: ['помидор черри', 'помидора черри', 'помидоров черри'], acc: 'несколько помидоров черри', approx: 'several' }],
   [/помидор|томат/i, { forms: ['помидор', 'помидора', 'помидоров'], acc: 'помидор' }],
-  [/перец сладк/i, { forms: ['перец', 'перца', 'перцев'], acc: 'сладкий перец' }],
+  [/перец (мини )?сладк/i, { forms: ['перец', 'перца', 'перцев'], acc: 'сладкий перец' }],
   [/морковь мини/i, { forms: ['мини-морковка', 'мини-морковки', 'мини-морковок'], acc: 'несколько мини-морковок', approx: 'several' }],
   [/банан/i, { forms: ['банан', 'банана', 'бананов'], acc: 'банан', edibleShare: 0.64 }],
   [/яблок/i, { forms: ['яблоко', 'яблока', 'яблок'], acc: 'яблоко', edibleShare: 0.9 }],
   [/мандарин/i, { forms: ['мандарин', 'мандарина', 'мандаринов'], acc: 'мандарин', edibleShare: 0.74 }],
+  [/апельсин/i, { forms: ['апельсин', 'апельсина', 'апельсинов'], acc: 'апельсин', edibleShare: 0.73 }],
+  [/киви/i, { forms: ['киви', 'киви', 'киви'], acc: 'киви', edibleShare: 0.86 }],
   [/груш/i, { forms: ['груша', 'груши', 'груш'], acc: 'грушу', edibleShare: 0.9 }],
   [/голубик|черник/i, { forms: ['горсть голубики', 'горсти голубики', 'горстей голубики'], acc: 'горсть голубики', approx: 'handful' }],
   [/клубник/i, { forms: ['ягода клубники', 'ягоды клубники', 'ягод клубники'], acc: 'несколько ягод клубники', approx: 'several' }],
@@ -173,10 +175,12 @@ export function isFreshProduce(p: Product): boolean {
 export function produceModel(p: Product): ProduceModel | null {
   if (!isFreshProduce(p)) return null;
   const loose = p.store === 'generic' || p.weightBasis === 'variable';
-  const u = PRODUCE.find(([re]) => re.test(p.name))?.[1];
+  // Смеси и миксы («манго, киви, клубника…») считаем порциями: штуки одного фрукта к ним не подходят
+  const mixed = /смес|микс|\bи\s|палочки/i.test(p.name);
+  const u = mixed ? undefined : PRODUCE.find(([re]) => re.test(p.name))?.[1];
   const kp = knownPieces(p);
   const piece = p.piece?.grams ?? kp?.grams;
-  if (HANDFUL.test(p.name) || u?.approx === 'handful') {
+  if (!mixed && (HANDFUL.test(p.name) || u?.approx === 'handful')) {
     const forms: Forms = u?.forms ?? ['горсть', 'горсти', 'горстей'];
     return { kind: 'handful', forms, unitGrams: 50, loose, step: 1 };
   }
@@ -188,7 +192,10 @@ export function produceModel(p: Product): ProduceModel | null {
   }
   if (u?.approx === 'several') return { kind: 'piece', forms: u.forms, unitGrams: 15, loose, packPieces: loose ? undefined : Math.round(p.packageWeight / 15), step: 1 };
   // Без веса штуки (нарезанный арбуз, салатные листья, зелень): порция = четверть упаковки, но не больше 150 г
-  return { kind: 'portion', forms: ['порция', 'порции', 'порций'], unitGrams: Math.min(150, Math.max(20, Math.round(p.packageWeight / 4))), loose, step: 1 };
+  // Маленькая упаковка для перекуса (морковные палочки 80 г) — одна порция целиком; листья салата легче, остальное от 50 г
+  const greens = GREENS.test(p.name);
+  const unit = !greens && p.packageWeight <= 90 ? p.packageWeight : Math.min(150, Math.max(greens ? 20 : 50, Math.round(p.packageWeight / 4)));
+  return { kind: 'portion', forms: ['порция', 'порции', 'порций'], unitGrams: unit, loose, step: 1 };
 }
 
 /** «2,5» вместо 2.5; целые без дробной части. */
