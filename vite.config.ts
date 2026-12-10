@@ -20,7 +20,8 @@ const csp = {
     const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
     const policy = [
       "default-src 'self'",
-      `script-src 'self' ${hashes.join(' ')}`,
+      // 'wasm-unsafe-eval' — только для WebAssembly (декодер штрихкодов из нашей же сборки), не для eval()
+      `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(' ')}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob:",
       "font-src 'self'",
@@ -68,7 +69,8 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,png,svg,json,webmanifest}'],
+        // .wasm — декодер штрихкодов: сканер работает без интернета
+        globPatterns: ['**/*.{js,css,html,png,svg,json,webmanifest,wasm}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },
