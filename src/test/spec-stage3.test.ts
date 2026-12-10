@@ -102,7 +102,10 @@ describe('«Что мне поесть?»: источник и один лучш
     if (more) fireEvent.click(more);
     const text = [...document.querySelectorAll('.variant li')].map((li) => li.textContent ?? '');
     expect(text.length).toBeGreaterThan(0);
-    for (const t of text) for (const n of venueNames) expect(t.includes(n.split(',')[0]) && n.length > 12 ? n : '').toBe('');
+    // Сравниваем с отображаемым названием блюда кафе целиком: одно первое слово («Лосось») давало ложное
+    // срабатывание на магазинном «Лосось атлантический (сёмга) стейк…» в обеденное время
+    const { displayName } = await import('../domain/nutrition');
+    for (const t of text) for (const n of venueNames) { const dn = displayName({ name: n }); expect(t.includes(dn) && n.length > 12 ? n : '').toBe(''); }
     fireEvent.click(screen.getByRole('button', { name: 'Из того, что дома' }));
     // в тестовых данных холодильник пуст: честно говорим, что дома собрать не из чего
     expect(document.querySelectorAll('.variant').length).toBe(0);
