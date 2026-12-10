@@ -1,4 +1,5 @@
-import { isLateNight } from './dates';
+import { dayHour, isLateNight } from './dates';
+import { mealAt } from './mealTiming';
 import type { Activity, MealType, Profile } from './types';
 
 const ACTIVITY_FACTOR: Record<Activity, number> = { low: 1.2, moderate: 1.375, high: 1.55, very_high: 1.725 };
@@ -77,6 +78,9 @@ export function mealSlots(mealsPerDay: number, snacks: boolean): MealType[] {
 
 /** Какой приём пищи логичен сейчас. */
 export function mealByTime(hour: number): MealType {
+  // 1.21.1: если привычное время приёмов уже выучено по записям — по нему (поздний завтрак, ужин после полуночи)
+  const learned = mealAt(dayHour(hour));
+  if (learned) return learned;
   // После полуночи, но до начала новых суток — поздний перекус, а не завтрак
   if (isLateNight(hour)) return 'snack';
   if (hour < 11) return 'breakfast';

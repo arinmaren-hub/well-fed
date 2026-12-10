@@ -94,8 +94,9 @@ export function Fridge({ goShop }: { goShop: () => void }) {
 
 
       {groups.main.length > 0 && <section>{groups.main.map(renderItem)}</section>}
-      <FridgeGroup title="Перекусы" hint="Фрукты, орехи, батончики, хумус" items={groups.snacks} render={renderItem} />
-      <FridgeGroup title="Чипсы и сладкое" hint="Отдельно, чтобы не мешали основным продуктам" items={groups.treats} render={renderItem} />
+      {/* 1.21.1: пустые группы не показываем — пустой цифровой холодильник не значит, что дома ничего нет, а заголовки без продуктов только мешают */}
+      {groups.snacks.length > 0 && <FridgeGroup title="Перекусы" hint="Фрукты, орехи, батончики, хумус" items={groups.snacks} render={renderItem} />}
+      {groups.treats.length > 0 && <FridgeGroup title="Чипсы и сладкое" hint="Отдельно, чтобы не мешали основным продуктам" items={groups.treats} render={renderItem} />}
       {expired.length > 0 && (
         <section className="stack" aria-label="Срок истёк">
           <div className="row between">

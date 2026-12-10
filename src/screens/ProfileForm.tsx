@@ -78,11 +78,15 @@ export function TargetFields({ p, set }: { p: Profile; set: (p: Partial<Profile>
         <NumField label="Белок до, г" value={p.proteinMax} onChange={(proteinMax) => set({ proteinMax })} />
       </div>
       <span className="tiny muted" style={{ marginTop: -4 }}>Белок помогает дольше оставаться сытым и сохранять мышцы при снижении веса. Обычно 1,6–1,9 г на кг целевого веса.</span>
-      <div className="grid2">
-        <NumField label="Жиры, г" value={p.fatTarget} onChange={(fatTarget) => set({ fatTarget })} hint="Около 0,8 г на кг." />
-        <NumField label="Клетчатка, г" value={p.fiberTarget} onChange={(fiberTarget) => set({ fiberTarget })} hint="Овощи, крупы, хлеб. Обычно 25–35 г." />
-      </div>
-      <span className="tiny muted">Углеводы считаются сами из остатка калорий: ≈ {p.calorieTarget ? carbsTarget(p) : '—'} г.</span>
+      {/* 1.21.1: жиры и клетчатка — необязательные тонкие настройки, заполнены сами; на первом экране не нужны */}
+      <details>
+        <summary className="small">Жиры и клетчатка (необязательно)</summary>
+        <div className="grid2" style={{ marginTop: 8 }}>
+          <NumField label="Жиры, г" value={p.fatTarget} onChange={(fatTarget) => set({ fatTarget })} hint="Около 0,8 г на кг." />
+          <NumField label="Клетчатка, г" value={p.fiberTarget} onChange={(fiberTarget) => set({ fiberTarget })} hint="Овощи, крупы, хлеб. Обычно 25–35 г." />
+        </div>
+        <span className="tiny muted">Углеводы считаются сами из остатка калорий: ≈ {p.calorieTarget ? carbsTarget(p) : '—'} г.</span>
+      </details>
       {p.calorieTarget > 0 && p.calorieTarget < (p.sex === 'male' ? 1500 : 1200) && (
         <p className="note" style={{ margin: 0 }}>Это очень мало. Без наблюдения врача не стоит опускаться так низко. Well Fed не рекомендует экстремальный дефицит.</p>
       )}

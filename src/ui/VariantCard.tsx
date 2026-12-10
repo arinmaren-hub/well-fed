@@ -107,7 +107,8 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
         </div>
         <div className="row wrap">
           {onAnother && <button className="btn ghost small" onClick={onAnother}><Icon name="swap" />А что ещё?</button>}
-          <button className="btn ghost small" onClick={() => setDetails((v) => !v)}>{details ? 'Скрыть КБЖУ' : 'Подробнее о КБЖУ'}</button>
+          {/* 1.21.1: «КБЖУ подробно» — в меню «Ещё…»; на карточке видно, только пока раскрыто (чтобы было чем свернуть) */}
+          {details && <button className="btn ghost small" onClick={() => setDetails(false)}>Скрыть КБЖУ</button>}
           <button className="btn ghost small" onClick={() => setMore(true)}>Ещё…</button>
         </div>
       </div>
@@ -115,6 +116,8 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
       {more && (
         <Sheet title="Что сделать с вариантом" onClose={() => setMore(false)}>
           <div className="stack">
+            <Action title="КБЖУ подробно" hint="Белки, жиры, углеводы и источник данных по каждому продукту."
+              onClick={() => { setMore(false); setDetails(true); }} />
             {onChange && (
               <Action title="Хочу другое" hint={items.length > 1 ? `Например, заменить «${shortName(items[items.length - 1].p)}» на похожее. Остальное в варианте останется.` : 'Подберу похожий продукт с близкой калорийностью.'}
                 onClick={() => { setMore(false); setReplaceIdx(0); }} />

@@ -32,7 +32,10 @@ function mealsTotals(ctx: Ctx, meals: PlannedMeal[]) {
 }
 
 /** Строит один приём пищи с учётом уже использованных в плане продуктов. */
-function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, usedCount: Map<string, number>, exclude: Set<string>, seed: number, history?: HistoryEntry[]): PlannedMeal | null {
+/** 1.21.1: остаток уже купленной по плану упаковки (граммы и день покупки): доесть его — меньше разных покупок и остатков */
+type Leftovers = Map<string, { grams: number; day: number }>;
+
+function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, usedCount: Map<string, number>, exclude: Set<string>, seed: number, history?: HistoryEntry[], leftovers?: Leftovers, day = 0): PlannedMeal | null {
   const combos = generateCombos(ctx, {
     history,
     situation: meal,
@@ -48,9 +51,15 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
   let best = combos[0];
   let bestScore = -Infinity;
   for (const c of combos) {
-    const rep = c.items.reduce((s, i) => s + (usedCount.get(i.productId) ?? 0), 0);
+    // Повтор продукта в плане — минус (разнообразие), но доесть открытую упаковку в ближайшие 2 дня — плюс (компактная корзина)
+    let rep = 0, reuse = 0;
+    for (const i of c.items) {
+      const lo = leftovers?.get(i.productId);
+      if (lo && lo.grams >= i.grams * 0.8 && day - lo.day <= 2) reuse++;
+      else rep += usedCount.get(i.productId) ?? 0;
+    }
     // Аудит 02: недобор белка в приёме плана штрафуется явно — иначе к концу дня белка не хватает (пост с рыбой)
-    const s = c.score - rep * 14 - Math.max(0, protein - c.protein) * 1.5;
+    const s = c.score - rep * 14 + reuse * 12 - Math.max(0, protein - c.protein) * 1.5;
     if (s > bestScore) { bestScore = s; best = c; }
   }
   return { meal, items: best.items };
@@ -63,6 +72,7 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
   const days: PlanDay[] = [];
   /** Уже запланированное в этом рационе: следующий приём дополняет его, а не повторяет */
   let history: HistoryEntry[] = [];
+  const leftovers: Leftovers = new Map();
   for (let d = 0; d < opts.days; d++) {
     const date = addDays(opts.startDate, d);
     const dayCtx: Ctx = { ...ctx, today: date, hour: d === 0 && opts.respectEaten ? ctx.hour : 7, diary: d === 0 && opts.respectEaten ? ctx.diary : ctx.diary.filter((e) => e.date < opts.startDate) };
@@ -83,11 +93,19 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
       const shareSum = rest.reduce((s, x) => s + MEAL_SHARE[x], 0);
       const kcal = Math.max(ctx.profile.calorieTarget * MEAL_SHARE[m] * 0.65, kcalLeft * (MEAL_SHARE[m] / shareSum));
       const prot = Math.max(m === 'snack' ? 8 : 20, protLeft * (MEAL_SHARE[m] / shareSum));
-      const pm = buildMeal(dayCtx, m, kcal, prot, usedCount, new Set(), d * 31 + k + 1, history);
+      const pm = buildMeal(dayCtx, m, kcal, prot, usedCount, new Set(), d * 31 + k + 1, history, leftovers, d);
       if (!pm) { problems.push(`Не удалось подобрать ${m === 'snack' ? 'перекус' : 'приём пищи'} на ${date} с учётом ограничений.`); continue; }
       meals.push(pm);
       history = [...history, ...planHistory(ctx, date, [pm])];
       for (const i of pm.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
+      for (const i of pm.items) {
+        const p = productIndex(ctx.products).get(i.productId);
+        if (!p || p.venue) continue;
+        const lo = leftovers.get(i.productId);
+        if (lo && lo.grams >= i.grams * 0.8 && d - lo.day <= 2) { lo.grams = Math.max(0, lo.grams - i.grams); continue; }
+        const packs = Math.max(1, Math.ceil(i.grams / p.packageWeight - 1e-6));
+        leftovers.set(i.productId, { grams: packs * p.packageWeight - i.grams, day: d });
+      }
       const t = mealsTotals(ctx, [pm]);
       kcalLeft -= t.kcal;
       protLeft = Math.max(0, protLeft - t.protein);

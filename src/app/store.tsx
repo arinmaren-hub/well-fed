@@ -1,8 +1,9 @@
-import { unavailableSet } from '../recommend/complete';
+import { missingPenalties, unavailableSet } from '../recommend/complete';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { catalogProducts } from '../data/catalog';
 import { loadVenueData, onVenueData, venueData } from '../data/venueRegistry';
 import { setDayStartHour, todayISO, uid } from '../domain/dates';
+import { learnWindows, setActiveWindows } from '../domain/mealTiming';
 import { DEDUPE_MS, forgetTx, isDuplicate, rememberTx, transaction } from './transaction';
 import type { AppData, Product } from '../domain/types';
 import { ConflictError, loadData, localRev, onOtherTabSaved, saveData, storedRev } from '../db/storage';
@@ -38,6 +39,8 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
   const [data, setData] = useState(initial);
   // Начало суток приложения: читается всеми расчётами «сегодня» синхронно, до отрисовки экранов
   setDayStartHour(data.settings.dayStartHour);
+  // 1.21.1: привычное время приёмов (по подтверждённым записям) — для «какой сейчас приём»
+  setActiveWindows(learnWindows(data.diary, todayISO()));
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [saveError, setSaveError] = useState<false | 'quota' | 'other'>(false);
   /** Данные изменены в другой вкладке или в установленном приложении */
@@ -143,7 +146,7 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
   const product = useCallback((id: string) => map.get(id), [map]);
   const ctx = useCallback((): Ctx => {
     const now = new Date();
-    return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: data.fridge, today: todayISO(now), hour: now.getHours(), unavailable: unavailableSet(data, now) };
+    return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: data.fridge, today: todayISO(now), hour: now.getHours(), unavailable: unavailableSet(data, now), missing: missingPenalties(data, todayISO(now)) };
   }, [products, data]);
   const toast = useCallback((text: string, undo?: () => void, undoLabel?: string) => {
     const t = { id: Date.now() + Math.random(), text, undo, undoLabel };

@@ -41,7 +41,10 @@ export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (
 }
 
 export function recordPurchase(d: AppData, p: Product, packs: number): AppData {
-  return { ...d, purchases: [...d.purchases, { id: uid(), date: todayISO(), productId: p.id, packs }] };
+  // Купили — значит, продукт есть: отметки «не было в прошлые визиты» сбрасываются
+  let missingHistory = d.missingHistory;
+  if (missingHistory?.[p.id]) { missingHistory = { ...missingHistory }; delete missingHistory[p.id]; }
+  return { ...d, missingHistory, purchases: [...d.purchases, { id: uid(), date: todayISO(), productId: p.id, packs }] };
 }
 
 /** Купил: в холодильник, в дневник ничего не пишем. */

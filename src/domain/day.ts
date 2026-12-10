@@ -1,6 +1,7 @@
 import { addDays, dayHour, daysBetween } from './dates';
 import { sumNutrients } from './nutrition';
 import { MEAL_SHARE, mealSlots } from './targets';
+import { learnWindows } from './mealTiming';
 import type { DiaryEntry, MealType, Profile } from './types';
 
 export function entriesFor(diary: DiaryEntry[], date: string) {
@@ -15,12 +16,12 @@ export function loggedMeals(diary: DiaryEntry[], date: string): Set<MealType> {
   return new Set(entriesFor(diary, date).map((e) => e.meal));
 }
 
-const SLOT_END_HOUR: Record<MealType, number> = { breakfast: 12, lunch: 16, snack: 18, dinner: 22 };
 
 /** Приёмы пищи, время которых прошло, а записи нет. Только для внутренней логики: не считаем, что еда была, и не спрашиваем об этом. */
 export function unrecordedMeals(profile: Profile, diary: DiaryEntry[], date: string, hour: number): MealType[] {
   const logged = loggedMeals(diary, date);
-  return mealSlots(profile.mealsPerDay, false).filter((m) => !logged.has(m) && dayHour(hour) >= SLOT_END_HOUR[m]);
+  const end = learnWindows(diary, date).end;
+  return mealSlots(profile.mealsPerDay, false).filter((m) => !logged.has(m) && dayHour(hour) >= end[m]);
 }
 
 export interface DayBudget {
@@ -41,7 +42,9 @@ export function dayBudget(profile: Profile, diary: DiaryEntry[], date: string, h
   const logged = loggedMeals(diary, date);
   const slots = mealSlots(profile.mealsPerDay, profile.snacks);
   const unrecorded = unrecordedMeals(profile, diary, date, hour);
-  const remainingSlots = slots.filter((m) => !logged.has(m) && !(dayHour(hour) >= SLOT_END_HOUR[m] && m !== 'snack'));
+  // 1.21.1: время «прошло» — по привычкам человека, если они выучены (поздний завтрак не считается пропущенным)
+  const end = learnWindows(diary, date).end;
+  const remainingSlots = slots.filter((m) => !logged.has(m) && !(dayHour(hour) >= end[m] && m !== 'snack'));
   const proteinMid = (profile.proteinMin + profile.proteinMax) / 2;
   return {
     target: profile.calorieTarget,
