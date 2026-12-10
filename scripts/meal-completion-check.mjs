@@ -54,6 +54,8 @@ await page.goto(URL + '#/shop');
 await page.getByRole('searchbox').first().fill('котлеты из говядины паровые');
 await page.waitForTimeout(400);
 await page.locator('.product').first().click();
+// С 1.21.4 редкие действия карточки товара свёрнуты в «Подробнее»
+await page.getByRole('dialog').last().getByText('Подробнее', { exact: true }).click();
 await page.getByRole('button', { name: 'А с чем сочетать?' }).click();
 await page.getByRole('heading', { name: 'А с чем сочетать?' }).waitFor();
 await page.getByRole('dialog').last().getByRole('group', { name: 'Приём пищи' }).getByRole('button', { name: 'Обед' }).click();

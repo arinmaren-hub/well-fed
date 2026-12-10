@@ -33,7 +33,7 @@ export function SearchBox({ value, onChange, placeholder = 'Поиск по на
 }
 
 /** Лист «найти продукт и отметить съеденным». */
-export function ProductSearchSheet({ title, onClose, extra }: { title: string; onClose: () => void; extra?: ReactNode }) {
+export function ProductSearchSheet({ title, onClose, extra, mode }: { title: string; onClose: () => void; extra?: ReactNode; mode?: 'buy' | 'eat' }) {
   const { products, data } = useStore();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState<Product | null>(null);
@@ -53,7 +53,7 @@ export function ProductSearchSheet({ title, onClose, extra }: { title: string; o
         <div>{list.map((p) => <ProductRow key={p.id} p={p} onOpen={() => setOpen(p)} />)}</div>
         {q && !list.length && <p className="empty">Ничего не нашлось. Продукт можно добавить в разделе «Магазин».</p>}
       </div>
-      {open && <ProductSheet p={open} onClose={() => setOpen(null)} />}
+      {open && <ProductSheet p={open} mode={mode} onClose={() => setOpen(null)} />}
     </Sheet>
   );
 }

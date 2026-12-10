@@ -83,11 +83,11 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const shopping = useShoppingList().filter((l) => l.packs > 0);
   const shoppingLeft = shopping.filter((l) => !data.shoppingChecked.includes(l.productId)).length;
 
-  const addLine = (p: Product, grams = p.packageWeight) => {
+  const addLine = (p: Product, grams = p.packageWeight, packs = 1) => {
     setLines((ls) => {
       const ex = ls.find((l) => l.productId === p.id);
-      if (ex) return ls.map((l) => (l.key === ex.key ? { ...l, packs: l.packs + 1, grams: l.grams + grams } : l));
-      return [...ls, { key: uid(), productId: p.id, packs: 1, grams }];
+      if (ex) return ls.map((l) => (l.key === ex.key ? { ...l, packs: l.packs + packs, grams: l.grams + grams } : l));
+      return [...ls, { key: uid(), productId: p.id, packs, grams }];
     });
     toast(`${shortName(p)} в корзине. Когда закончишь, открой корзину внизу`);
   };
@@ -225,7 +225,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
         </div>
       )}
 
-      {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g) => addLine(open, g)} />}
+      {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g, n) => addLine(open, g, n)} />}
       {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} setScenario={setScenario} meal={meal} setMeal={setMeal} days={days} setDays={setDays} cook={cook} onClose={() => { setCartOpen(false); if (fromPlan || cook) go(undefined); }} />}
       {requestOpen && <CatalogRequestSheet initial={q} onClose={() => setRequestOpen(false)} />}
       {addOpen && <AddProductSheet onClose={() => setAddOpen(false)} onSaved={(p) => addLine(p)} />}
