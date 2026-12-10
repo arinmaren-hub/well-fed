@@ -68,9 +68,7 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
   const list = useShoppingList();
   const notBuying = useMissingFromPlan();
   const missing = list.filter((l) => l.packs > 0);
-  // 1.21.1: перед покупкой — сколько товаров и примерно сколько это стоит (цены каталога, не живые)
-  const missingCost = missing.reduce((s, l) => s + (l.price ?? 0) * l.packs, 0);
-  const missingNoPrice = missing.filter((l) => l.price == null).length;
+  // 1.21.6: перед покупкой — только сколько товаров, без цен (Арина: «цены не нужны»)
   const buyMissing = () => {
     if (!plan) return;
     const r = addMissingToCart(data.cart ?? [], missing, (id) => product(id)?.packageWeight ?? 100, uid);
@@ -165,8 +163,7 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
           })}
           {mode !== 'meal' && plan && (missing.length > 0
             ? <>
-                <button className="btn block" onClick={buyMissing}><Icon name="cart" />Купить недостающее · {missing.length} {plural(missing.length, ['товар', 'товара', 'товаров'])}{missingCost > 0 ? ` ≈ ${Math.round(missingCost / 10) * 10} ₽` : ''}</button>
-                {missingCost > 0 && <p className="tiny muted" style={{ margin: 0 }}>Сумма по ценам на дату проверки каталога{missingNoPrice ? `, без ${missingNoPrice} ${plural(missingNoPrice, ['товара', 'товаров', 'товаров'])} без цены` : ''}: в магазине может отличаться.</p>}
+                <button className="btn block" onClick={buyMissing}><Icon name="cart" />Купить недостающее · {missing.length} {plural(missing.length, ['товар', 'товара', 'товаров'])}</button>
               </>
             : <p className="small muted center">Всё для этого рациона уже есть дома</p>)}
           {mode !== 'meal' && !plan && <p className="empty">Нажми «Составить рацион», и я подберу меню из готовой еды с учётом холодильника и твоих предпочтений.</p>}

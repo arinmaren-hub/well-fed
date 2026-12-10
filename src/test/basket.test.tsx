@@ -32,10 +32,11 @@ describe('Счётчики корзины', () => {
   it('склонение и различие товаров, упаковок и цены', () => {
     const P = (price: number | null) => ({ price } as never);
     const prod = (id: string) => (id === 'x' ? P(100) : id === 'y' ? P(null) : P(50));
-    expect(basketSummary(basketCounts([{ key: '1', productId: 'x', packs: 1, grams: 1 }], prod))).toBe('1 товар · ≈ 100 ₽');
-    expect(basketSummary(basketCounts([{ key: '1', productId: 'x', packs: 2, grams: 1 }, { key: '2', productId: 'y', packs: 1, grams: 1 }], prod))).toBe('2 товара · 3 упаковки · ≈ 200 ₽ (без цены: 1)');
+    expect(basketSummary(basketCounts([{ key: '1', productId: 'x', packs: 3, grams: 1 }], prod))).not.toContain('₽');
+    expect(basketSummary(basketCounts([{ key: '1', productId: 'x', packs: 1, grams: 1 }], prod))).toBe('1 товар');
+    expect(basketSummary(basketCounts([{ key: '1', productId: 'x', packs: 2, grams: 1 }, { key: '2', productId: 'y', packs: 1, grams: 1 }], prod))).toBe('2 товара · 3 упаковки');
     const many = Array.from({ length: 31 }, (_, i) => ({ key: String(i), productId: 'z', packs: 1, grams: 1 }));
-    expect(basketSummary(basketCounts(many, prod))).toMatch(/^31 товар · /);
+    expect(basketSummary(basketCounts(many, prod))).toBe('31 товар');
     expect(basketSummary(basketCounts(many.slice(0, 5), prod))).toMatch(/^5 товаров/);
     expect(basketSummary(basketCounts(many.slice(0, 22), prod))).toMatch(/^22 товара/);
   });

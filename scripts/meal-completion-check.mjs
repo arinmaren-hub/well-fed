@@ -20,8 +20,11 @@ await page.getByLabel('Текущий вес, кг').fill('100');
 await page.getByLabel('К чему идём, кг').fill('80');
 await page.getByRole('button', { name: 'Дальше' }).click();
 await page.getByLabel('Калорийность, ккал в сутки').fill('2000');
+// Ждём каждый следующий шаг: два быстрых клика по одной и той же отрисовке шага продвигают анкету только на один шаг
 await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByRole('heading', { name: 'Как ты ешь' }).waitFor();
 await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByRole('heading', { name: 'Что учесть' }).waitFor();
 await page.getByRole('button', { name: 'Готово' }).click();
 
 // 1. «Нет в магазине»: меняется один продукт
