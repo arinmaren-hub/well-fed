@@ -135,9 +135,16 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; 
 
 /* Модальное окно (нижний лист) */
 .scrim { position: fixed; inset: 0; background: var(--wf-scrim); z-index: 40; touch-action: none; animation: wf-fade var(--wf-dur) var(--wf-ease); }
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; background: var(--wf-bg); color: var(--wf-text);
-  border-radius: var(--wf-radius-l) var(--wf-radius-l) 0 0; padding: 10px 16px calc(20px + env(safe-area-inset-bottom)); max-width: 560px; margin: 0 auto;
+.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: 92dvh; display: flex; flex-direction: column; overflow: hidden; background: var(--wf-bg); color: var(--wf-text);
+  border-radius: var(--wf-radius-l) var(--wf-radius-l) 0 0; max-width: 560px; margin: 0 auto;
   animation: wf-up 240ms var(--wf-ease); box-shadow: var(--wf-shadow); }
+/* Шапка закреплена и служит «ручкой»: свайп вниз закрывает окно. touch-action: none — жест не уходит в прокрутку */
+.sheet-head { flex: none; padding: 10px 16px 0; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.sheet-head .icon-btn { cursor: pointer; }
+.sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 0 16px calc(20px + env(safe-area-inset-bottom)); }
+.sheet:has(.sheet-foot) .sheet-body { padding-bottom: 16px; }
+/* Кнопки действий вне прокрутки: всегда видны, не перекрывают список, учитывают «домашнюю полоску» iPhone */
+.sheet-foot { flex: none; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--wf-divider); background: var(--wf-bg); }
 .sheet .grip { width: 40px; height: 5px; border-radius: 3px; background: var(--wf-divider); margin: 0 auto 8px; }
 @keyframes wf-fade { from { opacity: 0; } }
 @keyframes wf-up { from { transform: translateY(24px); opacity: 0.6; } }

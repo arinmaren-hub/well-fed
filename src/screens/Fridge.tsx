@@ -85,7 +85,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
 
       {!items.length && (
         <div className="card empty">
-          <p style={{ marginTop: 0 }}>Здесь пока нет продуктов. Когда отметишь покупку как «Куплено, на потом», они появятся здесь.</p>
+          <p style={{ marginTop: 0 }}>Здесь пока нет продуктов. Когда отметишь покупку как «Куплено», они появятся здесь.</p>
           <button className="btn small" onClick={goShop}>Перейти в магазин</button>
         </div>
       )}
