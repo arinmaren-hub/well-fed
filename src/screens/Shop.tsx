@@ -1,10 +1,11 @@
 import { isVenueProduct } from '../data/catalog';
 import { useMemo, useState } from 'react';
 import { useScrollRestore, useSessionState } from '../ui/useSessionState';
-import { buy, buyAndEat, currentMeal } from '../app/actions';
+import { buyAndEatNatural, buyNatural, currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
 import { uid } from '../domain/dates';
 import { nutrientsFor, portionLabel } from '../domain/nutrition';
+import { produceAmount, produceModel } from '../domain/naturalUnits';
 import { searchProducts } from '../domain/search';
 import { MEAL_LABEL } from '../domain/targets';
 import type { CartLine, ComboItem, MealType, Product } from '../domain/types';
@@ -266,18 +267,30 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
           const p = product(l.productId)!;
           const n = nutrientsFor(p, l.grams);
           const half = l.grams === Math.round((l.packs * p.packageWeight) / 2);
+          const pm = produceModel(p);
+          const loose = pm?.loose ? pm : null;
+          const looseStep = loose ? (loose.kind === 'piece' ? loose.unitGrams : 100) : 0;
           return (
             <div key={l.key} className="product">
               <div className="grow">
                 <div className="name">{shortName(p)}</div>
                 <div className="meta">{scenario === 'meal' ? `Съесть: ${portionLabel(p, l.grams)} · ` : ''}{Math.round(n.kcal)} ккал · {Math.round(n.protein)} г белка</div>
                 <div className="row wrap" style={{ marginTop: 8 }}>
+                  {loose ? (
+                    // 1.21.0: свежее россыпью — штуками (или примерно по 100 г), без выдуманных «упаковок»
+                    <div className="qty" aria-label="Количество">
+                      <button aria-label="Меньше" onClick={() => setLine(l.key, (x) => { const g = x.grams - looseStep; return g < looseStep * 0.5 ? null : { ...x, grams: g, packs: Math.max(1, Math.ceil(g / p.packageWeight)) }; })}>−</button>
+                      <span>{produceAmount(p, l.grams, loose)}</span>
+                      <button aria-label="Больше" onClick={() => setLine(l.key, (x) => { const g = x.grams + looseStep; return { ...x, grams: g, packs: Math.max(1, Math.ceil(g / p.packageWeight)) }; })}>+</button>
+                    </div>
+                  ) : (
                   <div className="qty" aria-label="Количество упаковок">
                     <button aria-label="Меньше" onClick={() => setLine(l.key, (x) => (x.packs <= 1 ? null : { ...x, packs: x.packs - 1, grams: Math.min(x.grams, (x.packs - 1) * p.packageWeight) }))}>−</button>
                     <span>{l.packs} уп.</span>
                     <button aria-label="Больше" onClick={() => setLine(l.key, (x) => ({ ...x, packs: x.packs + 1 }))}>+</button>
                   </div>
-                  {scenario === 'meal' && (
+                  )}
+                  {scenario === 'meal' && !loose && (
                     <div className="segmented" style={{ padding: 3 }}>
                       <button aria-pressed={!half} onClick={() => setLine(l.key, (x) => ({ ...x, grams: p.packageWeight * Math.max(1, Math.round(x.grams / p.packageWeight) || 1) }))}>Целиком</button>
                       <button aria-pressed={half} onClick={() => setLine(l.key, (x) => ({ ...x, grams: Math.round((x.packs * p.packageWeight) / 2) }))}>Половина</button>
@@ -318,12 +331,12 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
             <hr className="divider" />
             <div className="grid2">
               <button className="btn" onClick={() => {
-                update((d) => lines.reduce((acc, l) => buyAndEat(acc, product(l.productId)!, l.packs, Math.min(l.grams, l.packs * product(l.productId)!.packageWeight), meal), d));
+                update((d) => lines.reduce((acc, l) => buyAndEatNatural(acc, product(l.productId)!, l.grams, l.packs, Math.min(l.grams, l.packs * product(l.productId)!.packageWeight), meal), d));
                 finish('Записала. Остальное в холодильнике');
               }}><Icon name="check" />Съедено сейчас</button>
               <button className="btn secondary" onClick={() => {
                 const stocked = scenario === 'days' && phraseReady(data, 'stocked');
-                update((d) => { const next = lines.reduce((acc, l) => buy(acc, product(l.productId)!, l.packs), d); return stocked ? markPhrase(next, 'stocked') : next; });
+                update((d) => { const next = lines.reduce((acc, l) => buyNatural(acc, product(l.productId)!, l.grams, l.packs), d); return stocked ? markPhrase(next, 'stocked') : next; });
                 finish(stocked ? `Покупки в холодильнике. ${PHRASES.stocked}` : 'Покупки в холодильнике. В дневник ничего не записано');
               }}>Куплено, на потом</button>
             </div>

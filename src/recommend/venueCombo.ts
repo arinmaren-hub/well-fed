@@ -84,7 +84,7 @@ const SIZE_RANK: Record<string, number> = { маленький: 1, средни�
  * Подсказки к заказу: чем дополнить и что заменить, чтобы уложиться в план приёма пищи.
  * Только реальные позиции меню с известными КБЖУ.
  */
-export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number, mealProtein: number, meal: MealType, allowed: (i: ChainItem) => boolean = () => true): Tip[] {
+export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number, _mealProtein: number, meal: MealType, allowed: (i: ChainItem) => boolean = () => true): Tip[] {
   const tips: Tip[] = [];
   // Аудит 03 (P0): подсказки «добавить» проходят те же фильтры безопасности, что и подбор (аллергии, вегетарианство, пост, «не люблю»)
   const options = (v: ChainVenue, pred: (i: ChainItem) => boolean) => menuOptions(v, (i) => pred(i) && allowed(i));
@@ -125,19 +125,16 @@ export function comboTips(venue: ChainVenue, lines: LineInfo[], mealKcal: number
 
   // Гарнир «раз есть запас калорий» не предлагаем: без явной просьбы никаких дополнений и увеличений порции.
 
-  // 5. Белка мало — самая белковая позиция, которая влезает в план
-  if (!drinksOnly && !t.proteinPartial && t.protein < mealProtein * 0.6 && meal !== 'snack') {
-    const room = mealKcal - t.kcal;
-    const prot = options(venue, (i) => ['sandwich', 'main', 'meal', 'salad', 'breakfast'].includes(i.role) && !inTray.has(i.id))
-      .filter((o) => o.kcal <= Math.max(room, 250) && o.protein >= 15)
-      .sort((a, b) => b.protein / b.kcal - a.protein / a.kcal).slice(0, 2);
-    if (prot.length) tips.push({ text: `Белка ${Math.round(t.protein)} г из ~${Math.round(mealProtein)} г на этот приём. Больше белка:`, add: prot.map((o) => lineOf(o.item, o.v)) });
-  }
+  // 1.21.0: «Больше белка» убрано: не предлагаем добавить еду ради числа на приём (решение по разбору)
 
   // 6. Соус: калории известны только как оценка
   if (lines.some((l) => isSauce(l.item))) tips.push({ text: 'Калорийность соусов оценочная: по данным на 100 г, вес порции не подтверждён.' });
   if (t.unknown.length) tips.push({ text: `Для «${t.unknown.map((l) => l.item.name).join('», «')}» КБЖУ нет. В сумму не вошло, записать не получится.` });
-  return tips;
+  // Одна полезная подсказка за раз: первая по важности (перебор → напиток → овощи); справочные пометки (соус, нет КБЖУ) остаются.
+  // «Убрать» и «добавить» одновременно не советуем.
+  const isInfo = (x: Tip) => !x.add && !/^Больше плана/.test(x.text);
+  const action = tips.find((x) => !isInfo(x));
+  return [...(action ? [action] : []), ...tips.filter(isInfo)];
 }
 
 /** Можно ли предложить позицию меню этому человеку: каждый вариант связан с карточкой и проходит safety(). */

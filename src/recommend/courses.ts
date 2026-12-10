@@ -161,6 +161,21 @@ export function typicalServing(p: Product): number | null {
   return null;
 }
 
+/**
+ * 1.21.0: «чистый» белок без гарнира и овощей (котлеты, сосиски, телятина, рыба) и творог — порция меньше, чем у готового
+ * блюда: обычно 120–200 г мяса или рыбы и 150–200 г творога. Упаковка 240–300 г — это чаще половина, а не вся.
+ * Целая упаковка остаётся вариантом (её выбирает подбор при голоде или выученной привычке), но не по умолчанию.
+ */
+function naturalRange(p: Product): [number, number] | null {
+  const c = courseOf(p);
+  if (c === 'main') {
+    const comp = compositionOf(p);
+    if (comp.protein && !comp.starch && !comp.veg && !comp.standalone) return [120, 200];
+  }
+  if (c === 'dairy' && /^творог(?! зерн)|^творожн(ая|ый) (масс|паст)/i.test(p.name)) return [150, 200];
+  return null;
+}
+
 /** Порция по виду блюда для больших упаковок: [обычная, максимум], граммы. Не калорийный лимит: сколько блюда разумно съесть за раз. */
 function servingRange(p: Product): [number, number] | null {
   switch (courseOf(p)) {
@@ -263,7 +278,8 @@ function servingOptionsMeal(p: Product, learned?: number, hungry = false): numbe
     return opts.length ? opts : [w];
   }
   const t = typicalServing(p);
-  const range = servingRange(p);
+  const natural = p.portionable !== false ? naturalRange(p) : null;
+  const range = natural ?? servingRange(p);
   // Выученная порция — сколько человек обычно ест; но не больше разумного для такого продукта
   const learnedMax = t != null ? t * 2 : range ? range[1] * 1.25 : Infinity;
   // Выученная порция заменяет типовые варианты (а не добавляет балл продукту: иначе подбор «залипает» на съеденном раньше)
@@ -282,6 +298,7 @@ function servingOptionsMeal(p: Product, learned?: number, hungry = false): numbe
   } else {
     // Большая упаковка: половина, если она в пределах порции, и обычная порция такого блюда
     if (w / 2 <= range[1]) out.push(roundTo(w / 2));
+    else if (natural) out.push(range[1]);
     out.push(range[0]);
     // «Очень голоден»: сытость важнее, блюдо можно целиком (не калорийный потолок)
     if (hungry) out.push(...hungryServing(p));

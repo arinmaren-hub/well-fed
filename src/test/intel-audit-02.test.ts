@@ -85,7 +85,8 @@ describe('P1: реалистичные порции независимо от у
   });
   it('большая упаковка основного — порция, а не вся пачка; при «очень голоден» можно целиком', () => {
     const big = prod({ name: 'Курица в соусе, 700 г', role: 'main', packageWeight: 700, portionable: true });
-    expect(servingOptions(big)).toEqual([350, 250]);
+    // 1.21.0: курица без гарнира — «чистый» белок, порция 120–200 г, а не половина пачки 350 г
+    expect(servingOptions(big)).toEqual([200, 120]);
     expect(servingOptions(big, undefined, true)).toContain(700);
   });
   it('«очень голоден»: гарнир и салат — до 300 г, а не вся пачка 500 г', () => {

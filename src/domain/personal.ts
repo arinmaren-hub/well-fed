@@ -3,7 +3,7 @@
 import type { AppData, Personal, Product } from './types';
 import { SWEET_NAME } from '../recommend/intent';
 
-export type HintId = 'swipe' | 'portion' | 'split' | 'swap' | 'usual' | 'days';
+export type HintId = 'swipe' | 'portion' | 'split' | 'swap' | 'usual' | 'days' | 'install';
 
 export const HINTS: Record<HintId, string> = {
   swipe: 'Лишнее можно смахнуть влево. Если передумаешь, нажми «Вернуть».',
@@ -12,6 +12,7 @@ export const HINTS: Record<HintId, string> = {
   swap: 'Не хочется чего-то одного? Нажми «⋯» рядом с ним, и я заменю только это.',
   usual: 'Одно нажатие, и записано как обычно.',
   days: 'Если покупаешь на несколько дней, выбери «На несколько дней»: распределю по приёмам пищи.',
+  install: 'Удобнее открывать с экрана «Домой»: «Поделиться» → «На экран „Домой“». Данные там хранятся отдельно от Safari, поэтому сначала сохрани копию в Настройках, а в новом значке нажми «Восстановить».',
 };
 
 const personal = (d: AppData): Personal => d.personal ?? {};

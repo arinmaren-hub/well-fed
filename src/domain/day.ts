@@ -32,6 +32,8 @@ export interface DayBudget {
   over: boolean;
   /** Внутренний признак для подбора: прошло время приёма пищи без записи. На экране не показывается и не означает, что еда была. */
   incomplete: boolean;
+  /** Приёмы с записями сегодня */
+  logged?: MealType[];
 }
 
 export function dayBudget(profile: Profile, diary: DiaryEntry[], date: string, hour: number): DayBudget {
@@ -49,23 +51,37 @@ export function dayBudget(profile: Profile, diary: DiaryEntry[], date: string, h
     remainingSlots,
     over: eaten.kcal > profile.calorieTarget,
     incomplete: unrecorded.length > 0,
+    logged: [...logged],
   };
 }
 
 /**
- * Бюджет конкретного приёма пищи. Никогда не предлагает «пропустить» или урезать сверх меры:
- * даже если день уже превышен, приём пищи остаётся обычным, просто без излишеств.
+ * Бюджет конкретного приёма пищи (1.21.0, «без долга»).
+ * Незаписанный прошедший приём — неизвестность, а не голод: его обычная доля дня не переносится на оставшиеся приёмы,
+ * поэтому поздний первый записанный приём остаётся обычного размера. Остаток дня не «добивается» одним приёмом,
+ * а после сытного дня следующий приём не урезается: только мягкий коридор вокруг обычного размера.
+ * Белок — от нижней границы настроенного диапазона (сама цель в настройках не меняется) и с реалистичной плотностью:
+ * не больше ~40 % калорий приёма. Это ориентир для ранжирования, а не требование к приёму.
  */
 export function mealBudget(profile: Profile, b: DayBudget, meal: MealType): { kcal: number; protein: number } {
+  const all = mealSlots(profile.mealsPerDay, profile.snacks);
+  const allShare = all.reduce((s, m) => s + MEAL_SHARE[m], 0) || 1;
   const slots = b.remainingSlots.includes(meal) ? b.remainingSlots : [...b.remainingSlots, meal];
+  // Доли прошедших незаписанных приёмов остаются «за ними»: делим остаток так, будто они были обычного размера
+  const unknown = all.filter((m) => !slots.includes(m) && !(b.logged ?? []).includes(m));
+  const unknownKcal = profile.calorieTarget * unknown.reduce((s, m) => s + MEAL_SHARE[m], 0) / allShare;
   const shareSum = slots.reduce((s, m) => s + MEAL_SHARE[m], 0) || 1;
   const share = MEAL_SHARE[meal] / shareSum;
-  const normal = profile.calorieTarget * MEAL_SHARE[meal] / (mealSlots(profile.mealsPerDay, profile.snacks).reduce((s, m) => s + MEAL_SHARE[m], 0) || 1);
-  const floor = normal * 0.65;
-  const ceil = normal * 1.6;
-  const kcal = Math.min(ceil, Math.max(floor, b.kcalLeft * share));
-  const proteinNormal = ((profile.proteinMin + profile.proteinMax) / 2) * MEAL_SHARE[meal];
-  const protein = Math.max(meal === 'snack' ? 8 : 20, Math.min(b.proteinLeft * share, proteinNormal * 1.8), proteinNormal * 0.7);
+  const normal = profile.calorieTarget * MEAL_SHARE[meal] / allShare;
+  // Сколько дня реально «свободно»: цель минус записанное и минус обычные доли прошедших незаписанных приёмов
+  const free = profile.calorieTarget - b.eaten.kcal - unknownKcal;
+  const kcal = Math.min(normal * 1.2, Math.max(normal * 0.8, free * share));
+  const proteinNormal = profile.proteinMin * MEAL_SHARE[meal] / allShare;
+  const unknownProtein = profile.proteinMin * unknown.reduce((s, m) => s + MEAL_SHARE[m], 0) / allShare;
+  const proteinFree = Math.max(0, profile.proteinMin - b.eaten.protein - unknownProtein);
+  let protein = Math.min(proteinNormal * 1.2, Math.max(proteinNormal * 0.7, proteinFree * share));
+  protein = Math.min(protein, (kcal * 0.4) / 4);
+  protein = Math.max(meal === 'snack' ? 8 : 20, protein);
   return { kcal: Math.round(kcal), protein: Math.round(protein) };
 }
 

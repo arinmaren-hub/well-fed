@@ -77,6 +77,8 @@ export async function loadRaw(): Promise<unknown> {
 
 const SNAP_PREFIX = 'snap-';
 const SNAP_KEEP = 3;
+const WEEK_PREFIX = 'week-';
+const WEEK_KEEP = 4;
 let lastSnapDay = '';
 
 /** Ежедневная автокопия на устройстве (последние 3 дня) — на случай случайного удаления или ошибки. */
@@ -90,6 +92,15 @@ async function dailySnapshot(d: AppData) {
     keys.push(SNAP_PREFIX + day);
     for (const k of keys.sort().slice(0, Math.max(0, keys.length - SNAP_KEEP))) await conn.delete(STORE, k);
   }
+  // 1.21.0 (Арина: «авто копии раз в неделю»): ещё и недельная автокопия на устройстве, последние 4 недели.
+  // Это не файл: при удалении приложения или очистке Safari она пропадёт вместе с данными, поэтому напоминание о копии в файл остаётся.
+  const weeks = (await conn.getAllKeys(STORE)).map(String).filter((k) => k.startsWith(WEEK_PREFIX)).sort();
+  const lastWeek = weeks.at(-1)?.slice(WEEK_PREFIX.length);
+  if (!lastWeek || (Date.parse(day) - Date.parse(lastWeek)) / 86400000 >= 7) {
+    await conn.put(STORE, d, WEEK_PREFIX + day);
+    weeks.push(WEEK_PREFIX + day);
+    for (const k of weeks.slice(0, Math.max(0, weeks.length - WEEK_KEEP))) await conn.delete(STORE, k);
+  }
   lastSnapDay = day;
 }
 
@@ -97,11 +108,12 @@ async function dailySnapshot(d: AppData) {
 export async function listSnapshots(): Promise<string[]> {
   const keys = (await (await db()).getAllKeys(STORE)).map(String);
   const days = keys.filter((k) => k.startsWith(SNAP_PREFIX)).sort().reverse();
-  return [...keys.filter((k) => k === 'before-import'), ...days];
+  const weeks = keys.filter((k) => k.startsWith(WEEK_PREFIX)).sort().reverse();
+  return [...keys.filter((k) => k === 'before-import'), ...days, ...weeks];
 }
 
 export async function loadSnapshot(key: string): Promise<AppData | null> {
-  if (!key.startsWith(SNAP_PREFIX) && key !== 'before-import') return null;
+  if (!key.startsWith(SNAP_PREFIX) && !key.startsWith(WEEK_PREFIX) && key !== 'before-import') return null;
   const raw = await (await db()).get(STORE, key);
   return raw ? migrate(raw) : null;
 }

@@ -1,7 +1,7 @@
 import { purchasable } from '../data/catalogIntegrity';
 import { produceUnit } from '../domain/naturalUnits';
 import { comboHabits, comboKey } from './habits';
-import { coherencePenalty, flavorOf, learnedPortions, mealCompatibility, servingOptions, venueOversized } from './courses';
+import { coherencePenalty, flavorOf, learnedPortions, mealCompatibility, servingOptions, venueOversized, wholeFishPiece } from './courses';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
 // Локальный алгоритм рекомендаций Well Fed.
 // Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
@@ -10,7 +10,7 @@ import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent 
 
 import { allergyVerdict, compositionKnown, productAllergens } from '../domain/allergens';
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
-import { daysBetween, expiryRef, isLateNight } from '../domain/dates';
+import { addDays, daysBetween, expiryRef, isLateNight } from '../domain/dates';
 import { prefScore } from '../domain/prefs';
 import { balanceSnapshot, fiberFor, fiberGoalToday, fiberLikely, foodProfile, plantKeys, plantSideName, PRODUCE_GOAL_G, toHistory, type BalanceSnapshot, type HistoryEntry, type PlantGroup } from '../domain/foodGroups';
 import { displayName, nutrientsFor, plausibleNutrition, round, sumNutrients } from '../domain/nutrition';
@@ -48,6 +48,35 @@ export const SITUATIONS: { id: Situation | 'restaurant'; label: string }[] = [
 
 export type Tier = 'light' | 'balanced' | 'hearty';
 export const TIER_LABEL: Record<Tier, string> = { light: 'Лёгкий', balanced: 'Сбалансированный', hearty: 'Сытный' };
+/** Начало названия без бренда и уточнений: «Тартар из лосося», «Котлеты из говядины». */
+export function nameStem(name: string): string {
+  // «Тартар из лосося» и «Тартар из тунца» — одно семейство: после предлога дальше не смотрим
+  const w = name.toLowerCase().replace(/ё/g, 'е').split(/[,«(]/)[0].trim().split(/\s+/);
+  const cut = w.findIndex((x, i) => i > 0 && /^(из|с|со|в|на|по|под|для)$/.test(x));
+  return w.slice(0, cut > 0 ? cut : 2).join(' ');
+}
+const stemCache = new WeakMap<object, { key: string; m: Map<string, number> }>();
+/** Сколько раз за 7 дней ели продукты с тем же началом названия (по записям дневника). */
+function recentStems(diary: DiaryEntry[], today: string, idx: Map<string, Product>): Map<string, number> {
+  const c = stemCache.get(diary);
+  if (c && c.key === today) return c.m;
+  const from = addDays(today, -7);
+  const m = new Map<string, number>();
+  const seen = new Set<string>();
+  for (const e of diary) {
+    if (!e.productId || e.date < from || e.date > today || e.source === 'skip') continue;
+    const p = idx.get(e.productId);
+    if (!p) continue;
+    const k = nameStem(p.name);
+    const once = `${e.date}|${e.meal}|${k}`;
+    if (seen.has(once)) continue;
+    seen.add(once);
+    m.set(k, (m.get(k) ?? 0) + 1);
+  }
+  stemCache.set(diary, { key: today, m });
+  return m;
+}
+
 const TIER_FACTOR: Record<Tier, number> = { light: 0.75, balanced: 1, hearty: 1.3 };
 
 export interface Combo {
@@ -376,7 +405,9 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // Аудит 02: штраф растёт и дальше (раньше упирался в −30 уже при +65 %, и огромный ужин мог победить за счёт прочих баллов).
   // Это не потолок: сытный вариант по-прежнему возможен, при «очень голоден» цель уже увеличена.
   // «А с чем сочетать?»: к выбранному человеком не добираем калории до «полного» приёма — простое дополнение лучше лишней еды
-  const under = totals.kcal < kcalTarget && !!fixed?.size && situation !== 'hungry';
+  // 1.21.0: одно готовое самостоятельное блюдо чуть меньше ориентира приёма — нормальный обед, а не недобор: калории не «долг»
+  const standaloneDish = !fixed?.size && products.length === 1 && products[0].role === 'meal' && input.meal !== 'snack' && input.meal !== 'breakfast' && totals.kcal >= kcalTarget * 0.55;
+  const under = totals.kcal < kcalTarget && (!!fixed?.size || standaloneDish) && situation !== 'hungry';
   const dEff = under ? d * 0.4 : d;
   score += dEff <= 0.15 ? 30 : Math.max(-90, 30 - (dEff - 0.15) * 120);
 
@@ -384,15 +415,22 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // а заметный перебор при уже закрытом дне — мягкий минус. Иначе «белок + белок» (салат с кальмарами + телятина, 74 г белка) всегда выигрывал.
   // Студень: часть белка — желатин (неполноценный белок), его доля неизвестна. Показанный белок не меняем,
   // а в оценке подбора считаем такой белок наполовину — это только порядок ранжирования, не число для показа (1.19.5)
-  const gelatin = products.reduce((s, p, k) => s + (p.gelatinProtein ? ((p.per100.protein ?? 0) * items[k].grams) / 200 : 0), 0);
+  // Целая рыба на карточке — вес брутто с костями и головой: белок по карточке завышен, в оценке считаем его на ~40 % меньше (1.21.0)
+  const gelatin = products.reduce((s, p, k) => s + (p.gelatinProtein ? ((p.per100.protein ?? 0) * items[k].grams) / 200 : wholeFishPiece(p) ? ((p.per100.protein ?? 0) * items[k].grams * 0.4) / 100 : 0), 0);
   const pr = (totals.protein - gelatin) / Math.max(1, proteinTarget);
   const bal = input.balance;
   const meal = input.meal;
   const proteinDayDone = bal ? bal.snap.today.protein / Math.max(1, bal.proteinDay) : 0;
-  score += 27 * Math.min(pr, 0.9) + 8 * Math.max(0, Math.min(pr, 1.15) - 0.9);
-  if (meal !== 'snack' && pr > 1.5) score -= Math.min(10, (pr - 1.5) * (proteinDayDone >= 0.6 ? 14 : 8));
+  // 1.21.0: отдача убывает раньше — после ~70 % ориентира приёма белок почти ничего не добавляет. Не максимизируем белок:
+  // половина упаковки котлет с гарниром не должна проигрывать целой упаковке только из-за лишних 20 г белка.
+  score += 27 * Math.min(pr, 0.7) + 10 * Math.max(0, Math.min(pr, 1) - 0.7) + 3 * Math.max(0, Math.min(pr, 1.3) - 1);
+  if (meal !== 'snack' && pr > 1.4) score -= Math.min(12, (pr - 1.4) * (proteinDayDone >= 0.6 ? 16 : 10));
+  // Реалистичная плотность: белок больше ~40 % калорий приёма — мягкий минус (не потолок), выбранное человеком не трогаем
+  const protShare = (totals.protein * 4) / Math.max(1, totals.kcal);
+  if (!fixed?.size && meal !== 'snack' && protShare > 0.4) score -= Math.min(8, (protShare - 0.4) * 40);
   // Достаточность белка важнее клетчатки: приём почти без белка (каша на завтрак в пост) не должен выигрывать за счёт крупы
-  if (meal !== 'snack' && pr < 0.5) score -= (0.5 - pr) * 24;
+  // 1.21.0: ориентир приёма теперь от нижней границы диапазона, поэтому «почти без белка» — заметнее (каша на 12 г белка)
+  if (meal !== 'snack' && pr < 0.6) score -= (0.6 - pr) * 34;
 
   // 6. Сытость: белок, клетчатка (вероятная оценка), объём на калорию
   const grams = items.reduce((s, i) => s + i.grams, 0);
@@ -442,6 +480,10 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
       if (meal === 'snack') score -= 2;
       else if (rest.fiberLikely >= mealFiber * 0.6 || rest.produce >= mealProduce * 0.5) score -= 6;
     }
+    // 1.21.0: к готовому самостоятельному блюду (гречка с говядиной, боул) салат или овощи — не обязательная добавка:
+    // если в нём уже есть растительная часть и день не отстаёт по овощам, вторая позиция — лишняя покупка
+    if (!fixed?.size && meal !== 'snack' && products.length === 2 && products.some((p) => p.role === 'meal' && foodProfile(p).plants.length > 0)
+      && products.some((p) => p.role === 'veg' || p.role === 'salad') && pace <= 1) score -= 6;
     // Цельные крупы и бобовые — полезные углеводы; уместны только в обед и ужин в составе гарнира или основного блюда
     if (meal !== 'snack' && (food.plants.has('wholegrain') || food.plants.has('legume'))) score += 4;
     // Белковый приём почти без клетчатки и овощей: не должен раз за разом выигрывать
@@ -508,7 +550,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // в нём есть белок (хотя бы ~45% ориентира на приём) и растительная часть или гарнир. Недобор за день добирается в других приёмах.
   if (!fixed?.size && products.length === 1 && products[0].role === 'meal' && meal !== 'snack' && meal !== 'breakfast') {
     const prof = foodProfile(products[0]);
-    if (pr >= 0.45 && (prof.plants.length > 0 || prof.starch)) score += 12;
+    if (pr >= 0.45 && (prof.plants.length > 0 || prof.starch)) score += 21;
   }
 
   // Простое свежее дополнение (2 огурца, 2 помидора) к солёному белковому блюду: естественно и без лишних калорий
@@ -542,11 +584,24 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   for (const p of products) {
     const age = recent.get(p.id);
     if (age == null) continue;
-    if (age === 0) score -= 18;
-    else if (age <= 2) score -= 9;
-    else if (age <= 4) score -= 4;
+    // 1.21.0: открытая упаковка дома — доесть её на следующий день естественно (большая упаковка на несколько приёмов),
+    // поэтому за «недавно было» штрафуем вдвое мягче
+    const k = input.fridgeIds.get(p.id)?.opened ? 0.5 : 1;
+    if (age === 0) score -= 18 * k;
+    else if (age <= 2) score -= 9 * k;
+    else if (age <= 4) score -= 4 * k;
   }
   for (const p of products) score -= shownPenalty(ctx.prefs, p.id, ctx.today);
+  // 1.21.0: семейство блюда за неделю (тартар из лосося трёх разных упаковок — одно и то же для человека).
+  // Для перекусов сильнее: там выбор шире (фрукты, ягоды, йогурт, орехи, хумус), и повтор заметнее. Выбранное человеком не трогаем.
+  {
+    const stems = recentStems(ctx.diary, ctx.today, idx);
+    for (const p of products) {
+      if (fixed?.has(p.id) || p.role === 'veg' || p.role === 'fruit' || p.role === 'salad') continue;
+      const n = stems.get(nameStem(p.name)) ?? 0;
+      if (n) score -= Math.min(input.meal === 'snack' ? 16 : 6, n * (input.meal === 'snack' ? 8 : 2));
+    }
+  }
   // Перекус: молочное не по умолчанию. Лёгкий штраф всегда и сильнее, если сегодня молочное уже было; выбранное человеком не штрафуем
   if (input.meal === 'snack' && products.some((p) => p.role === 'dairy' && !fixed?.has(p.id))) {
     const dairyToday = ctx.diary.filter((e) => e.date === ctx.today && e.productId && idx.get(e.productId)?.role === 'dairy').length;
@@ -562,7 +617,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     const f = fridgeIds.get(p.id);
     if (f) {
       fromFridge.push(p.id);
-      score += fridgeExpiringSoon(f, ctx.today) ? 16 : 9;
+      score += (fridgeExpiringSoon(f, ctx.today) ? 16 : 9) + (f.opened ? 4 : 0);
     } else {
       toBuy.push(p.id);
       // Наличие под вопросом (не нашлось в приложении, на сайте без цены): не исключаем, но реже предлагаем купить
