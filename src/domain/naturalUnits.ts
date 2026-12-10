@@ -4,7 +4,7 @@
 import type { Product } from './types';
 
 /** Формы слова: 1 / 2–4 / 5+ */
-type Forms = [string, string, string];
+export type Forms = [string, string, string];
 export const plural = (n: number, f: Forms) => {
   const m10 = n % 10, m100 = n % 100;
   if (m10 === 1 && m100 !== 11) return f[0];
