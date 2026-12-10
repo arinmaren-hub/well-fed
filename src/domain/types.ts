@@ -330,3 +330,78 @@ export interface Availability { scope: string; since: string; ids: string[] }
 export interface MealDraft { lines: { itemId: string; v: number }[]; meal: MealType; updatedAt: string }
 
 export interface CartLine { key: string; productId: string; packs: number; grams: number }
+
+// ---------- 1.21.9: общий справочник продуктов (не ассортимент магазина) ----------
+// Данные: src/data/reference/foods.json, описание полей и правил: src/data/reference/README.md.
+
+/** Группа справочного продукта: для поиска, отделов и подходящих мер. */
+export type ReferenceGroup =
+  | 'vegetable' | 'mushroom' | 'legume' | 'fruit' | 'berry' | 'herb' | 'greens' | 'nut' | 'seed'
+  | 'oil' | 'butter' | 'spread' | 'sauce' | 'condiment' | 'spice' | 'bread' | 'bakery' | 'grain' | 'cereal' | 'pasta'
+  | 'dairy' | 'cheese' | 'egg' | 'meat' | 'poultry' | 'offal' | 'sausage' | 'fish' | 'seafood'
+  | 'sweet' | 'sweetener' | 'drink' | 'prepared';
+
+/** Состояние: сырое/варёное, сухое/готовое, свежее/сушёное и т. п. — разные записи, не одна. */
+export type ReferenceState = 'raw' | 'cooked' | 'boiled' | 'fried' | 'baked' | 'grilled' | 'steamed' | 'dry' | 'prepared' | 'fresh' | 'dried' | 'canned' | 'frozen' | 'smoked' | 'pickled' | 'roasted' | 'ready';
+
+/** Источник цифр. Ничего не выдумываем: без источника записи нет. */
+export interface ReferenceSource {
+  /** 'USDA FDC SR Legacy' | 'USDA FDC Foundation' | 'USDA FDC FNDDS' | 'UK CoFID' | другое с названием */
+  dataset: string;
+  /** Версия выпуска набора, например '2018-04' (SR Legacy) или '2021' (CoFID) */
+  version: string;
+  /** Идентификатор записи в источнике (FDC ID, код CoFID) */
+  recordId: string;
+  /** Название записи в источнике, как есть */
+  name: string;
+}
+
+/** Бытовая мера справочного продукта: «штука», «ломтик обычный», «ч. л.», «горсть». */
+export interface ReferenceUnit {
+  /** Код меры: piece, slice, slice_thin, slice_thick, tsp, tsp_heaped, tbsp, tbsp_heaped, handful, half_handful, sprig, pinch, bunch, cup, glass, layer_thin, layer, layer_generous, cube, grated, portion */
+  id: string;
+  /** Формы слова для 1, 2, 5: ['хурма', 'хурмы', 'хурм'] */
+  forms: [string, string, string];
+  /** Граммы съедобной части (или мл для напитков) на одну меру */
+  grams: number;
+  /** Откуда вес меры: 'USDA FDC portion 1 fruit (2-1/2" dia)', 'оценка: средний ломтик 30 г' */
+  source: string;
+  /** Меру по умолчанию показываем первой */
+  default?: boolean;
+}
+
+export interface ReferenceFood {
+  /** Стабильный ID: 'ref-' + латиница/цифры/дефисы, не меняется между выпусками */
+  id: string;
+  /** Русское название для показа: «Хурма» */
+  name: string;
+  /** Синонимы и разговорные названия в нижнем регистре: ['королёк', 'шарон'] */
+  synonyms: string[];
+  group: ReferenceGroup;
+  state: ReferenceState;
+  /** Важный вариант: «2,5%», «несладкий», «без кожи», «очищенный». Разные варианты — разные записи */
+  variant?: string;
+  /** На 100 г съедобной части (или 100 мл, если unit = 'ml'). null — неизвестно (не ноль!) */
+  per100: { kcal: number | null; protein: number | null; fat: number | null; carbs: number | null; fiber: number | null };
+  unit?: 'ml';
+  /** Доля съедобной части от веса покупки (кожура, косточки), 0..1 — если она есть */
+  edibleShare?: number;
+  /** Бытовые меры, подходящие этому продукту (не все подряд) */
+  units: ReferenceUnit[];
+  source: ReferenceSource;
+  /** Насколько цифры могут отличаться от конкретного продукта: 'low' — стандартный продукт, 'high' — сильно зависит от рецепта/сорта */
+  uncertainty: 'low' | 'medium' | 'high';
+  allergens?: string[];
+  /** Только если состав аллергенов действительно известен для этого вида продукта */
+  allergensKnown?: boolean;
+  note?: string;
+}
+
+export interface ReferenceDataset {
+  schemaVersion: 1;
+  /** Версия выпуска справочника, например '2026-12-10.1' */
+  datasetVersion: string;
+  /** Атрибуция и лицензии источников */
+  attribution: { dataset: string; license: string; citation: string; url: string }[];
+  foods: ReferenceFood[];
+}
