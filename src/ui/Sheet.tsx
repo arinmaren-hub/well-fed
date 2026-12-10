@@ -29,6 +29,8 @@ export function Sheet({ title, onClose, children, footer }: { title?: string; on
     document.addEventListener('keydown', h);
     openSheets++;
     document.body.style.overflow = 'hidden';
+    // <html data-sheet>: открыто хотя бы одно окно — плавающие кнопки поверх экрана (.sheet-hide) прячутся
+    document.documentElement.dataset.sheet = '';
     // Окно вписывается в видимую область (visual viewport), а не только по высоте.
     // В iOS клавиатура не уменьшает layout viewport: position: fixed; bottom: 0 остаётся ПОД клавиатурой.
     // Раньше (1.21.3) окно лишь укорачивали до высоты видимой области, и оно опускалось за клавиатуру
@@ -58,7 +60,7 @@ export function Sheet({ title, onClose, children, footer }: { title?: string; on
       vv?.removeEventListener('scroll', fit);
       probe.remove();
       openSheets = Math.max(0, openSheets - 1);
-      if (!openSheets) document.body.style.overflow = '';
+      if (!openSheets) { document.body.style.overflow = ''; delete document.documentElement.dataset.sheet; }
       prev?.focus?.();
     };
   }, []);

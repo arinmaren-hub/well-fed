@@ -1,4 +1,5 @@
-// Браузерная проверка окон с поиском при открытой клавиатуре iOS (регрессия 1.21.3).
+// Браузерная проверка: клавиатура iOS в окнах с поиском (регрессия 1.21.3) и в «Магазине» (меню и корзина над клавиатурой).
+// Два режима: Safari (layout viewport не меняется) и приложение на экране «Домой» (окно укорачивается).
 // В iOS клавиатура уменьшает только visual viewport; layout viewport (и position: fixed; bottom: 0) остаётся прежним.
 // Здесь visualViewport подменяется так, как его видит Safari с клавиатурой 336 px, и проверяется,
 // что поле поиска и первые результаты окна «Отметить съеденное» видны над клавиатурой.
@@ -84,6 +85,60 @@ const s3 = await box(sheet);
 log('offsetTop 120: окно', s3, 'ожидаемый низ', 120 + H - KB);
 if (!s3 || Math.abs(s3.bottom - (120 + H - KB)) > 1) errors.push('при сдвиге видимой области окно не у края клавиатуры');
 
+// Закрыть окно и снять фокус
+await page.keyboard.press('Escape');
+await sheet.waitFor({ state: 'detached' });
+await page.evaluate(() => { document.activeElement?.blur?.(); window.__kb(0); });
+
+// ── «Магазин»: меню и кнопка корзины не должны вставать над клавиатурой ──
+await page.getByRole('button', { name: 'Магазин', exact: true }).click();
+const search = page.getByRole('searchbox').first();
+await search.fill('сэндвич лосос');
+await page.getByRole('button', { name: /Добавить .* в корзину/ }).first().click();
+await search.fill('');
+await page.evaluate(() => document.activeElement?.blur?.());
+await page.waitForTimeout(200);
+const nav = page.locator('nav.nav');
+const basket = page.getByTestId('basket-button');
+if (!(await nav.isVisible()) || !(await basket.isVisible())) errors.push('без клавиатуры нет меню или кнопки корзины');
+const scrollBefore = await page.evaluate(() => scrollY);
+
+const shopCheck = async (mode) => {
+  await search.focus();
+  if (mode === 'safari') await page.evaluate((kb) => window.__kb(kb), KB);
+  else { await page.setViewportSize({ width: W, height: H - KB }); await page.evaluate(() => window.__kb(0)); }
+  await search.fill('суп');
+  await page.waitForTimeout(300);
+  const navShown = await nav.isVisible(), basketShown = await basket.isVisible();
+  const sb = await box(search), first = await box(page.locator('.product').first());
+  const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.app')).paddingBottom));
+  log(`${mode}: меню ${navShown ? 'видно' : 'скрыто'}, корзина ${basketShown ? 'видна' : 'скрыта'}, отступ снизу ${pad}px, поле`, sb, 'первый результат', first);
+  if (navShown) errors.push(`${mode}: меню видно при открытой клавиатуре`);
+  if (basketShown) errors.push(`${mode}: кнопка корзины видна при открытой клавиатуре`);
+  if (pad > 20) errors.push(`${mode}: внизу остаётся пустое место под меню (${pad}px)`);
+  if (!sb || sb.top < 0 || sb.bottom > H - KB) errors.push(`${mode}: поле поиска не видно над клавиатурой`);
+  // клавиатура закрыта
+  await page.evaluate(() => document.activeElement?.blur?.());
+  if (mode === 'safari') await page.evaluate(() => window.__kb(0));
+  else { await page.setViewportSize({ width: W, height: H }); await page.evaluate(() => window.__kb(0)); }
+  await page.waitForTimeout(200);
+  if (!(await nav.isVisible()) || !(await basket.isVisible())) errors.push(`${mode}: после закрытия клавиатуры меню или корзина не вернулись`);
+  if ((await search.inputValue()) !== 'суп') errors.push(`${mode}: запрос потерялся`);
+  if (!(await basket.textContent())?.includes('1 товар')) errors.push(`${mode}: корзина изменилась`);
+  await search.fill('');
+  await page.evaluate(() => document.activeElement?.blur?.());
+};
+await shopCheck('safari');      // Safari: клавиатура накрывает низ, окно не меняется
+await shopCheck('pwa');         // приложение на экране «Домой»: окно укорачивается
+const scrollAfter = await page.evaluate(() => scrollY);
+if (Math.abs(scrollAfter - scrollBefore) > 2) errors.push(`прокрутка страницы изменилась: ${scrollBefore} → ${scrollAfter}`);
+
+// Окно с кнопкой подтверждения при вводе остаётся доступным: корзина открыта, кнопка «Куплено» на месте после ввода
+await basket.click();
+const cart = page.getByRole('dialog').first();
+await cart.waitFor();
+if (!(await cart.locator('.sheet-foot').isVisible())) errors.push('в корзине нет закреплённой кнопки');
+
 await browser.close();
 if (errors.length) { console.error('ОШИБКИ:\n' + errors.join('\n')); process.exit(1); }
-console.log('Окна с поиском и клавиатура: OK');
+console.log('Клавиатура: окна с поиском, меню и корзина — OK');
