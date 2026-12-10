@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.10",
+  "catalogVersion": "2026.12.10b",
   "store": {
     "id": "generic",
     "name": "Обычные продукты",
@@ -118,6 +118,45 @@
       "piece": {
         "unit": "шт",
         "grams": 100
+      }
+    },
+    {
+      "id": "gen-cucumber-mini",
+      "store": "generic",
+      "name": "Огурцы мини",
+      "manufacturer": null,
+      "category": "Овощи",
+      "role": "veg",
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 200,
+      "per100": {
+        "kcal": 15,
+        "protein": 0.8,
+        "fat": 0.1,
+        "carbs": 2.8,
+        "fiber": 0.7
+      },
+      "price": null,
+      "url": null,
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Справочные таблицы химического состава продуктов (усреднённые значения). Не данные «Азбуки вкуса».",
+      "checkedAt": "2026-12-08",
+      "reliability": "approximate",
+      "piece": {
+        "unit": "шт",
+        "grams": 25
       }
     },
     {

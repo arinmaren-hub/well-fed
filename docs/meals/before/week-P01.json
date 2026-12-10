@@ -1,0 +1,69 @@
+{
+ "stats": {
+  "meals": 24,
+  "items": 55,
+  "fullPackage": 31,
+  "freshTomCuc": 3,
+  "optionalShown": 0,
+  "optionalTaken": 0,
+  "purchases": 45,
+  "leftoverG": 3890,
+  "standalone": 0
+ },
+ "plantGroups": {
+  "fruit": 9,
+  "legume": 4,
+  "veg": 27,
+  "berry": 2,
+  "nuts": 6,
+  "wholegrain": 10
+ },
+ "dishes": {
+  "patty": 2,
+  "salad": 7,
+  "stew": 4,
+  "sausage": 2,
+  "soup": 5,
+  "piece": 6,
+  "porridge": 1,
+  "bowl": 1,
+  "casserole": 1
+ },
+ "totals": [
+  {
+   "kcal": 2141.03,
+   "protein": 179.495,
+   "fiber": 23.734
+  },
+  {
+   "kcal": 2022.0049999999999,
+   "protein": 171.815,
+   "fiber": 23.563999999999997
+  },
+  {
+   "kcal": 1609.295,
+   "protein": 103.03500000000001,
+   "fiber": 24.360999999999997
+  },
+  {
+   "kcal": 2296.535,
+   "protein": 139.675,
+   "fiber": 25.221999999999994
+  },
+  {
+   "kcal": 714.1800000000001,
+   "protein": 47.46,
+   "fiber": 7.991999999999999
+  },
+  {
+   "kcal": 2007.3700000000001,
+   "protein": 139.115,
+   "fiber": 24.851
+  },
+  {
+   "kcal": 1993.17,
+   "protein": 144.34,
+   "fiber": 22.08
+  }
+ ]
+}

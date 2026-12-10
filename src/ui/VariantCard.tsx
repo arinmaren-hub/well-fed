@@ -81,6 +81,13 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
           </li>
         ))}
       </ul>
+      {combo.optional && onChange && product(combo.optional.item.productId) && !ids.includes(combo.optional.item.productId) && (
+        <p className="optional small muted" style={{ margin: '6px 0 0', display: 'flex', alignItems: 'center', gap: 8 }}>
+          <span className="grow">{combo.optional.text}</span>
+          <button className="btn ghost small" aria-label={`Добавить: ${shortName(product(combo.optional.item.productId)!)}`}
+            onClick={() => onChange([...combo.items, combo.optional!.item])}>＋</button>
+        </p>
+      )}
       {onChange && items.length > 1 && <Hint id="swap" />}
       <ul className="reasons">{combo.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
       {combo.warnings.map((w) => <p key={w} className="note" style={{ marginTop: 8 }}>{w}</p>)}

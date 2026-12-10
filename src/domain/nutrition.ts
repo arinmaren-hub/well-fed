@@ -1,3 +1,4 @@
+import { naturalPortion } from './naturalUnits';
 import type { Nutrients, Product } from './types';
 
 export const round = (n: number, d = 0) => {
@@ -71,6 +72,9 @@ export function portionLabel(p: Product, grams: number): string {
   const amt = `${Math.round(grams)} ${u}`;
   const ratio = grams / p.packageWeight;
   const whole = p.venue ? 'порция' : 'упаковка';
+  // 1.20.0: естественные единицы — «1 яблоко», «около 7 помидоров черри», «1 котлета из упаковки»
+  const nat = naturalPortion(p, grams);
+  if (nat) return nat;
   // Обычные продукты без упаковки (огурцы, помидоры, банан) — штуками, а не «упаковка»
   const pc0 = p.store === 'generic' ? pieceOf(p) : null;
   if (pc0) { const n = Math.round((grams / pc0.grams) * 2) / 2; if (n > 0 && Math.abs(n * pc0.grams - grams) <= pc0.grams * 0.1) return `${piecesLabel(n, pc0.unit)}, ${amt}`; }

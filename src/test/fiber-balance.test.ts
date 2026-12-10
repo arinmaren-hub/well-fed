@@ -170,7 +170,7 @@ describe('Простые свежие овощи штуками', () => {
       const add = fresh!.items.filter((i) => i.productId !== id);
       expect(add.length).toBe(1);
       expect(find(add[0].productId).role).toBe('veg');
-      expect(portionLabel(find(add[0].productId), add[0].grams)).toMatch(/шт\./);
+      expect(portionLabel(find(add[0].productId), add[0].grams)).toMatch(/\d+ (огур|помидор|перц|мини)|шт\.|около \d+ помидор/);
       expect(fresh!.reasons.join(' ')).toMatch(/— просто, свежо/);
     }
   });
