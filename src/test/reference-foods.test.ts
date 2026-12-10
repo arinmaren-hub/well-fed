@@ -26,6 +26,7 @@ export function referenceErrors(f: ReferenceFood): string[] {
     if (s > 100.5) e.push(`Б+Ж+У = ${s.toFixed(1)} > 100,5 г`);
   }
   if (f.edibleShare != null && !(f.edibleShare > 0 && f.edibleShare <= 1)) e.push('edibleShare в (0, 1]');
+  if (f.edibleShare != null && !f.edibleShareSource?.trim()) e.push('edibleShare без edibleShareSource');
   if (!Array.isArray(f.units)) e.push('units — массив');
   else for (const u of f.units) {
     if (!u.id || !(u.grams > 0) || !Array.isArray(u.forms) || u.forms.length !== 3 || !u.source?.trim()) e.push(`мера ${u.id}: id, forms[3], grams > 0, source`);

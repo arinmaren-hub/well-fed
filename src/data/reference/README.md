@@ -11,7 +11,7 @@
 
 1. **Ничего не выдумываем.** Каждая запись — из конкретной записи источника (`source.dataset`, `source.version`, `source.recordId`, `source.name`). Нет источника — нет записи.
 2. **Неизвестно — не ноль.** Если в источнике нет значения (часто клетчатка), пишем `null`. Ноль — только если источник говорит ноль.
-3. **На 100 г съедобной части** (или 100 мл, если `unit: "ml"`). Доля съедобного от веса покупки — в `edibleShare` (кожура, косточки).
+3. **На 100 г съедобной части** (или 100 мл, если `unit: "ml"`). Доля съедобного от веса покупки — в `edibleShare` (кожура, косточки), откуда она — в `edibleShareSource`.
 4. **Разные варианты — разные записи:** сырое/варёное, сухое/готовое, свежее/сушёное, сладкое/несладкое, разная жирность. `state` и `variant` это различают; ID у каждой свой.
 5. **Меры только подходящие продукту** (`units`): хурме — штука и половинка, укропу — веточка/щепотка/пучок, маслу — ч. л./ст. л., хлебу — ломтик тонкий/обычный/толстый. У каждой меры свой вес и `source` (порция из USDA или явная оценка).
 6. **Синонимы** — в нижнем регистре, разговорные названия и частые формы («королёк», «кинза», «петрушка зелень»). Падежи поиск понимает сам.
@@ -22,6 +22,7 @@
 
 ## Поля
 
-См. `ReferenceFood` в `src/domain/types.ts`: `id`, `name`, `synonyms`, `group`, `state`, `variant?`, `per100 {kcal, protein, fat, carbs, fiber}`, `unit?`, `edibleShare?`, `units[] {id, forms, grams, source, default?}`, `source {dataset, version, recordId, name}`, `uncertainty`, `allergens?`, `allergensKnown?`, `note?`.
+См. `ReferenceFood` в `src/domain/types.ts`: `id`, `name`, `synonyms`, `group`, `state`, `variant?`, `per100 {kcal, protein, fat, carbs, fiber}`, `unit?`, `edibleShare?`, `edibleShareSource?`, `units[] {id, forms, grams, source, default?}`, `source {dataset, version, recordId, name}`, `uncertainty`, `allergens?`, `allergensKnown?`, `note?`.
 
 Углеводы — как на российских этикетках: **без пищевых волокон** (для USDA: carbohydrate by difference − fiber). Калорийность — из источника; проверка предупреждает, если она сильно расходится с БЖУ.
+- Сборка: `scripts/reference-foods/` (см. README там).
