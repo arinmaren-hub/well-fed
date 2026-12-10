@@ -52,11 +52,45 @@ export const SITUATIONS: { id: Situation | 'restaurant'; label: string }[] = [
 export type Tier = 'light' | 'balanced' | 'hearty';
 export const TIER_LABEL: Record<Tier, string> = { light: 'Лёгкий', balanced: 'Сбалансированный', hearty: 'Сытный' };
 /** Начало названия без бренда и уточнений: «Тартар из лосося», «Котлеты из говядины». */
+/** Что после вскрытия надо убрать в холодильник (свежие фрукты и овощи, сладости и снеки — нет) */
+const PERISHABLE_ROLES = new Set<string>(['main', 'meal', 'soup', 'salad', 'side', 'breakfast', 'sandwich', 'dairy']);
+const MAIN_LIKE = new Set<string>(['main', 'meal', 'soup', 'breakfast', 'sandwich', 'salad']);
+
+/**
+ * Какой вариант показать первым (остальные — по «Ещё варианты»): сбалансированный, при сильном голоде — сытный.
+ * 1.21.4: но если лучший по оценке вариант доедает то, что уже есть дома, а выбранный по уровню — нет, первым идёт домашний.
+ */
+export function firstShownIndex(variants: Combo[], situation: Situation | undefined, fridge: FridgeItem[], today: string): number {
+  if (!variants.length) return -1;
+  const want = situation === 'hungry' ? 'hearty' : 'balanced';
+  const byTier = Math.max(0, variants.findIndex((v) => (v as Variant).tier === want));
+  const home = fridgeMap(fridge, today);
+  const usesHome = (v: Combo) => v.items.some((i) => home.has(i.productId));
+  if (usesHome(variants[byTier])) return byTier;
+  const best = variants.reduce((b, v, k) => (usesHome(v) && (b < 0 || v.score > variants[b].score) ? k : b), -1);
+  return best >= 0 ? best : byTier;
+}
+
 export function nameStem(name: string): string {
   // «Тартар из лосося» и «Тартар из тунца» — одно семейство: после предлога дальше не смотрим
   const w = name.toLowerCase().replace(/ё/g, 'е').split(/[,«(]/)[0].trim().split(/\s+/);
   const cut = w.findIndex((x, i) => i > 0 && /^(из|с|со|в|на|по|под|для)$/.test(x));
   return w.slice(0, cut > 0 ? cut : 2).join(' ');
+}
+const famCache = new WeakMap<object, { key: string; s: Set<string> }>();
+/** Семейства основных блюд, съеденных вчера и сегодня. */
+function recentMainFamilies(diary: DiaryEntry[], today: string, idx: Map<string, Product>): Set<string> {
+  const c = famCache.get(diary);
+  if (c && c.key === today) return c.s;
+  const from = addDays(today, -1);
+  const s = new Set<string>();
+  for (const e of diary) {
+    if (e.date < from || e.date > today || !e.productId) continue;
+    const p = idx.get(e.productId);
+    if (p && MAIN_LIKE.has(p.role)) s.add(nameStem(p.name));
+  }
+  famCache.set(diary, { key: today, s });
+  return s;
 }
 const stemCache = new WeakMap<object, { key: string; m: Map<string, number> }>();
 /** Сколько раз за 7 дней ели продукты с тем же началом названия (по записям дневника). */
@@ -305,7 +339,8 @@ export function situationMeal(s: Situation, hour: number): MealType {
 }
 
 function templatesFor(s: Situation, meal: MealType): Template[] {
-  if (s === 'sweet') return [['dessert'], ['dessert', 'dairy'], ['breakfast'], ['dairy', 'fruit'], ['fruit']];
+  // 1.21.4: «Хочу сладкого» — настоящий десерт, выпечка или сладость; десерт сам по себе — полноценный перекус, творог и йогурт «для белка» не добавляем
+  if (s === 'sweet') return [['dessert'], ['treat'], ['dessert', 'fruit'], ['breakfast']];
   if (s === 'hungry' && meal !== 'snack') return [...TEMPLATES[meal], ['soup', 'main'], ['main', 'side', 'veg']];
   return TEMPLATES[meal];
 }
@@ -332,6 +367,8 @@ export interface ScoreInput {
   learned?: Map<string, number>;
   /** Что уже съедено сегодня и за неделю (1.19.0): клетчатка, растительные группы, типы блюд, источники белка */
   balance?: Balance;
+  /** 1.21.4: съесть сейчас вне дома — разогреть негде, убрать остаток некуда */
+  eatNow?: boolean;
 }
 
 export interface Balance {
@@ -429,19 +466,31 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   const proteinDayDone = bal ? bal.snap.today.protein / Math.max(1, bal.proteinDay) : 0;
   // 1.21.0: отдача убывает раньше — после ~70 % ориентира приёма белок почти ничего не добавляет. Не максимизируем белок:
   // половина упаковки котлет с гарниром не должна проигрывать целой упаковке только из-за лишних 20 г белка.
-  score += 27 * Math.min(pr, 0.7) + 10 * Math.max(0, Math.min(pr, 1) - 0.7) + 3 * Math.max(0, Math.min(pr, 1.3) - 1);
-  if (meal !== 'snack' && pr > 1.4) score -= Math.min(12, (pr - 1.4) * (proteinDayDone >= 0.6 ? 16 : 10));
+  // 1.21.4: просьба о сладком — не просьба о белке: белок не влияет на порядок десертов
+  const sweetAsk = input.situation === 'sweet';
+  score += sweetAsk ? 19 : 27 * Math.min(pr, 0.7) + 10 * Math.max(0, Math.min(pr, 1) - 0.7) + 3 * Math.max(0, Math.min(pr, 1.3) - 1);
+  if (!sweetAsk && meal !== 'snack' && pr > 1.4) score -= Math.min(12, (pr - 1.4) * (proteinDayDone >= 0.6 ? 16 : 10));
   // Реалистичная плотность: белок больше ~40 % калорий приёма — мягкий минус (не потолок), выбранное человеком не трогаем
   const protShare = (totals.protein * 4) / Math.max(1, totals.kcal);
   if (!fixed?.size && meal !== 'snack' && protShare > 0.4) score -= Math.min(8, (protShare - 0.4) * 40);
   // Достаточность белка важнее клетчатки: приём почти без белка (каша на завтрак в пост) не должен выигрывать за счёт крупы
   // 1.21.0: ориентир приёма теперь от нижней границы диапазона, поэтому «почти без белка» — заметнее (каша на 12 г белка)
-  if (meal !== 'snack' && pr < 0.6) score -= (0.6 - pr) * 34;
+  if (!sweetAsk && meal !== 'snack' && pr < 0.6) score -= (0.6 - pr) * 34;
+
+  // 1.21.4: кулинарная уместность — мягкие минусы к порядку, не запреты (разбор Арины к 1.21.2)
+  if (!fixed?.size) {
+    // Завтрак: тушёные или запечённые овощи большой порцией (рагу 250 г, овощи на пару) — непривычно для обычного завтрака
+    if (meal === 'breakfast') for (const [k, p] of products.entries()) if (p.role === 'veg' && !simpleFresh(p)) score -= p.meals.includes('breakfast') ? 5 + (items[k].grams > 150 ? 6 : 0) : 12 + (items[k].grams > 150 ? 8 : 0);
+    // Перекус: крупный сырой овощ целиком (перец 150 г) к закуске — реже; мелкие (черри, мини-огурцы, морковные палочки) — как обычно
+    if (meal === 'snack') for (const [k, p] of products.entries()) if (p.role === 'veg' && items[k].grams > 120) score -= 8;
+    // Два блюда из бобовых в одном приёме (суп из чечевицы + салат с фасолью) — однообразно
+    if (products.filter((p) => foodProfile(p).plants.includes('legume')).length >= 2) score -= 8;
+  }
 
   // 6. Сытость: белок, клетчатка (вероятная оценка), объём на калорию
   const grams = items.reduce((s, i) => s + i.grams, 0);
   const food = comboFood(products, items);
-  const satiety = (totals.protein * 4 + food.fiberLikely * 8 + grams * 0.3) / Math.max(1, totals.kcal);
+  const satiety = ((sweetAsk ? 0 : totals.protein * 4) + food.fiberLikely * 8 + grams * 0.3) / Math.max(1, totals.kcal);
   score += Math.min(satiety, 0.8) * 12;
 
   // 6б. Клетчатка, овощи и фрукты, растительное разнообразие (1.19.0). Это часть оценки приёма, а не «бонус за огурец»:
@@ -544,7 +593,6 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     const hasVeg = products.some((p) => p.role === 'veg' || p.category === 'Овощи' || p.category === 'Салаты');
     if (hasVeg && meal !== 'snack') { score += 3; fiberReason = 'Есть овощи: блюдо будет сытнее'; }
   }
-  if (pr >= 0.9 && meal !== 'snack' && proteinDayDone < 0.6) reasons.push(`${Math.round(totals.protein)} г белка, хорошая часть дневной нормы`);
 
   // Составные блюда: два гарнира, самостоятельное блюдо + ещё одно сложное, конкурирующие соусы — мягкий штраф.
   // Он сильнее бонуса «есть дома»: запасы не должны перевешивать кулинарную связность.
@@ -594,8 +642,15 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     // поэтому за «недавно было» штрафуем вдвое мягче
     const k = input.fridgeIds.get(p.id)?.opened ? 0.5 : 1;
     if (age === 0) score -= 18 * k;
+    // 1.21.4: то же основное блюдо, что вчера (не доедание открытой упаковки), — заметно ниже: «филе, опять филе»
+    else if (age === 1 && MAIN_LIKE.has(p.role)) score -= 14 * k;
     else if (age <= 2) score -= 9 * k;
     else if (age <= 4) score -= 4 * k;
+  }
+  // 1.21.4: то же блюдо под другим артикулом («Филе куриное, запечённое» и «…запеченное») вчера или сегодня — почти как тот же товар
+  {
+    const fams = recentMainFamilies(ctx.diary, ctx.today, idx);
+    for (const p of products) if (MAIN_LIKE.has(p.role) && recent.get(p.id) == null && !fixed?.has(p.id) && fams.has(nameStem(p.name))) score -= 10;
   }
   for (const p of products) score -= shownPenalty(ctx.prefs, p.id, ctx.today);
   // 1.21.0: семейство блюда за неделю (тартар из лосося трёх разных упаковок — одно и то же для человека).
@@ -677,9 +732,25 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   if (situation === 'sweet') score += products.some((p) => p.role === 'dessert' || p.category === 'Сырники') ? 10 : 0;
   if (situation === 'hungry') score += Math.min(10, grams / 60);
 
-  if (Math.abs(totals.kcal - kcalTarget) / kcalTarget <= 0.15) reasons.unshift(`Около ${Math.round(totals.kcal)} ккал, укладывается в план на этот приём`);
-  if (fiberReason) reasons.splice(Math.min(reasons[0]?.startsWith('Около') || reasons[0] === 'Твоё привычное сочетание' ? 1 : 0, reasons.length), 0, fiberReason);
-  if (hot) reasons.push('Горячее блюдо');
+  // 1.21.4: объяснения — практичные и проверяемые (готовое целиком, есть дома, половина упаковки, только разогреть,
+  // не то, что ели недавно), а не «N г белка, хорошая часть нормы» и не калории приёма
+  const practical: string[] = [];
+  if (products.length === 1 && (products[0].role === 'meal' || products[0].role === 'soup') && meal !== 'snack') practical.push('Готовое блюдо целиком, ничего добавлять не нужно');
+  // Остаток упаковки хранить негде (едим вне дома или дома нет холодильника): лучше упаковка, которая съедается целиком
+  const noStore = !!input.eatNow || ctx.profile.equipment?.fridge === false;
+  const partial = products.filter((p, k) => !p.venue && !fridgeIds.has(p.id) && PERISHABLE_ROLES.has(p.role) && p.portionable !== false && items[k].grams < p.packageWeight * 0.85);
+  if (noStore) score -= 8 * partial.length;
+  if (input.eatNow && products.some((p) => !p.venue && p.heating === 'required')) score -= 20;
+  const halfPack = products.find((p, k) => (p.role === 'main' || p.role === 'meal') && !p.venue && !fridgeIds.has(p.id) && items[k].grams < p.packageWeight * 0.7 && items[k].grams >= p.packageWeight * 0.3);
+  const wholePack = products.find((p, k) => MAIN_LIKE.has(p.role) && !p.venue && !fridgeIds.has(p.id) && items[k].grams >= p.packageWeight * 0.95);
+  if (halfPack && !noStore) practical.push('Часть упаковки, остальное останется на потом');
+  else if (wholePack && !(products.length === 1 && (wholePack.role === 'meal' || wholePack.role === 'soup'))) practical.push('Упаковка как раз на один раз');
+  if (!fromFridge.length && ctx.diary.some((e) => daysBetween(e.date, ctx.today) <= 7) && products.every((p) => recent.get(p.id) == null) && products.some((p) => p.role !== 'veg' && p.role !== 'fruit'))
+    practical.push('Не то, что было в последние дни');
+  reasons.push(...practical);
+  if (fiberReason) reasons.splice(Math.min(reasons[0] === 'Твоё привычное сочетание' ? 1 : 0, reasons.length), 0, fiberReason);
+  if (input.eatNow) { if (products.every((p) => p.venue || p.heating !== 'required')) reasons.push('Можно есть сразу, без разогрева'); }
+  else if (hot) reasons.push(products.every((p) => p.serve !== 'hot' || p.heating !== 'none') ? 'Только разогреть' : 'Горячее блюдо');
 
   return {
     key: items.map((i) => `${i.productId}:${i.grams}`).sort().join('|'),
@@ -724,6 +795,8 @@ export interface GenerateOptions {
   locked?: ComboItem[];
   /** Уже запланированные приёмы (рацион): учитываются в балансе дня и недели как съеденные */
   history?: HistoryEntry[];
+  /** 1.21.4: съесть сейчас вне дома (без холодильника и разогрева) */
+  eatNow?: boolean;
 }
 
 function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fridgeIds: Map<string, FridgeItem>): Product[] {
@@ -777,7 +850,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
   const usualCombos = new Set(comboHabits(ctx.diary, ctx.today).map((h) => comboKey(h.keys)));
   const learned = learnedPortions(ctx.diary, ctx.today);
   const balance = balanceFor(ctx, opts.history);
-  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos, learned, fixed: opts.locked ? new Set(opts.locked.map((l) => l.productId)) : undefined, balance };
+  const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos, learned, fixed: opts.locked ? new Set(opts.locked.map((l) => l.productId)) : undefined, balance, eatNow: opts.eatNow };
 
   const out: Combo[] = [];
   const seen = new Set<string>();
@@ -874,6 +947,9 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
   const variants: Variant[] = [];
   const usedProducts = new Set<string>();
   const usedBases = new Set<string>();
+  // 1.21.4: два варианта с одним и тем же блюдом в разных упаковках (котлеты 140 и 280 г) — для человека это не выбор
+  const usedFamilies = new Set<string>();
+  const famOf = (id: string) => { const p = productIndex(ctx.products).get(id); return p && MAIN_LIKE.has(p.role) ? nameStem(p.name) : null; };
   let note: string | null = null;
   const tiers: Tier[] = ['light', 'balanced', 'hearty'];
   for (const tier of tiers) {
@@ -888,7 +964,8 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
     const combos = generateCombos(ctx, { ...opts, meal, kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier] * fastingProteinFactor(ctx.profile), limit: 60 });
     // Лёгкий вариант всё равно должен быть приёмом пищи: не меньше половины обычного (кроме перекуса)
     const floor = meal === 'snack' ? 0 : mb.kcal * 0.5;
-    const fresh = (c: Combo) => c.kcal >= floor && !c.items.some((i) => usedProducts.has(i.productId)) && !variants.some((v) => Math.abs(v.kcal - c.kcal) < 60);
+    const freshLoose = (c: Combo) => c.kcal >= floor && !c.items.some((i) => usedProducts.has(i.productId)) && !variants.some((v) => Math.abs(v.kcal - c.kcal) < 60);
+    const fresh = (c: Combo) => freshLoose(c) && !c.items.some((i) => { const f = famOf(i.productId); return f != null && usedFamilies.has(f); });
     // На перекус молочное — одна «основа»: не три молочных варианта подряд (творог, йогурт, кефир), если есть другие
     const basesFor = (p: Product) => (meal === 'snack' && p.role === 'dairy' ? [...basesOf(p), '#snack-dairy'] : basesOf(p));
     const baseFree = (c: Combo) => !c.items.some((i) => { const p = productIndex(ctx.products).get(i.productId); return p && basesFor(p).some((b) => usedBases.has(b)); });
@@ -896,7 +973,7 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
     // Если среди лучших 60 нет варианта на другой основе, смотрим глубже, и только потом соглашаемся на повтор основы
     let pick = combos.find((c) => fresh(c) && baseFree(c))
       ?? generateCombos(ctx, { ...opts, meal, kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier] * fastingProteinFactor(ctx.profile), limit: 250 }).find((c) => fresh(c) && baseFree(c))
-      ?? combos.find(fresh);
+      ?? combos.find(fresh) ?? combos.find(freshLoose);
     // 1.21.2: лёгкий вариант обеда или ужина может быть готовым блюдом целиком, если оно почти так же хорошо
     // (раньше его всегда обгоняли наборы «белок + гарнир + овощи» на пару баллов белка)
     if (pick && tier === 'light' && (meal === 'lunch' || meal === 'dinner') && opts.situation !== 'hungry' && !opts.fridgeOnly && !opts.onlyStores && !opts.locked?.length && !opts.mustInclude?.length) {
@@ -910,7 +987,7 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
       if (whole && best.items.length > 1) pick = whole;
     }
     if (!pick) continue;
-    pick.items.forEach((i) => { usedProducts.add(i.productId); const p = productIndex(ctx.products).get(i.productId); if (p) basesFor(p).forEach((b) => usedBases.add(b)); });
+    pick.items.forEach((i) => { usedProducts.add(i.productId); const f = famOf(i.productId); if (f) usedFamilies.add(f); const p = productIndex(ctx.products).get(i.productId); if (p) basesFor(p).forEach((b) => usedBases.add(b)); });
     variants.push({ ...pick, tier });
   }
   // Сортируем по калорийности, чтобы названия уровней соответствовали содержанию
@@ -948,7 +1025,9 @@ function attachOptional(ctx: Ctx, variants: Variant[], meal: MealType, opts: Gen
   const savory = vp.some((p) => flavorOf(p) === 'savory');
   // Вид дополнения меняется по дням: фрукт, ягоды, свежий овощ
   const kinds: ('fruit' | 'berry' | 'veg')[] = meal === 'breakfast' ? ['berry', 'fruit'] : savory ? ['fruit', 'veg', 'berry'] : ['fruit', 'berry'];
-  const kind = kinds[(h >>> 3) % kinds.length];
+  const hasVeg = vp.some((p) => p.role === 'veg' || p.role === 'salad' || foodProfile(p).plants.includes('veg'));
+  const kindsOk = hasVeg ? kinds.filter((k) => k !== 'veg') : kinds; // 1.21.4: к блюду с овощами свежий овощ «для галочки» не предлагаем
+  const kind = kindsOk[(h >>> 3) % kindsOk.length];
   const ok = (p: Product) => {
     const u = produceUnit(p);
     if (!u || !p.piece && !u.approx) return false;
@@ -961,7 +1040,9 @@ function attachOptional(ctx: Ctx, variants: Variant[], meal: MealType, opts: Gen
   };
   const pool = ctx.products.filter(ok);
   if (!pool.length) return;
-  const pick = pool.find((p) => home.has(p.id)) ?? pool.sort((a, b) => pseudo(a.id, h) - pseudo(b.id, h))[0];
+  // 1.21.4: то же дополнение, что предлагали в последние дни, — в конец очереди (не одно и то же яблоко каждый день)
+  const recentOpt = (p: Product) => { const r = ctx.prefs.shown?.[p.id]; return r && daysBetween(r.d, ctx.today) <= 2 ? 1 : 0; };
+  const pick = pool.find((p) => home.has(p.id)) ?? pool.sort((a, b) => recentOpt(a) - recentOpt(b) || pseudo(a.id, h) - pseudo(b.id, h))[0];
   const u = produceUnit(pick)!;
   const grams = u.approx === 'handful' ? 50 : u.approx === 'several' ? 100 : pick.piece!.grams;
   // Дополнение не должно выводить заметно за остаток дня
