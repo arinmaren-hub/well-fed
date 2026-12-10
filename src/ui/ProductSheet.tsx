@@ -53,7 +53,7 @@ export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose:
   const av = allergyVerdict(p, data.profile?.allergies ?? []);
   const portionUsed = () => { if (!data.personal?.hints?.portion) update((d) => markHint(d, 'portion')); };
   // Пасхалка от Арины: только когда человек сам записал сладкое (редко, не чаще раза в 14 дней)
-  const sweetNote = () => { if (!isSweet(p)) return; const r = arinaNote(data); if (r) { update((d) => ({ ...d, personal: r.next.personal })); toast(r.text, () => undefined, 'Спасибо'); } };
+  const sweetNote = () => { if (!isSweet(p)) return; const r = arinaNote(data); if (r) { update((d) => ({ ...d, personal: r.next.personal })); } };
 
   return (
     <Sheet title={displayName(p)} onClose={onClose}>

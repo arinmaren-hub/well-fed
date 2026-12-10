@@ -48,7 +48,8 @@ export function markPhrase(d: AppData, id: PhraseId, now = new Date()): AppData 
 }
 
 // ——— Пасхалка от Арины ———
-// Только когда человек сам выбрал или записал сладкое. Не чаще раза в 14 дней, и даже тогда не каждый раз.
+// Только когда человек сам выбрал или записал сладкое. Не чаще раза в 10 дней, считая от нажатия «Спасибо».
+// Фраза висит, пока он сам не нажмёт «Спасибо» (переживает перезагрузку), без уведомлений.
 // Никогда не связана с весом, дефицитом калорий, пропусками записей или «соблюдением» плана.
 
 export const ARINA: readonly string[] = [
@@ -58,24 +59,36 @@ export const ARINA: readonly string[] = [
   'Арина на твоей стороне. Я, кстати, тоже.',
   'Арина передаёт: маленькая вредность иногда — это нормально и даже приятно.',
 ];
-export const ARINA_COOLDOWN_MS = 14 * 86400e3;
-/** Вероятность после окончания перерыва, на каждое подходящее действие. */
-export const ARINA_CHANCE = 0.25;
+export const ARINA_COOLDOWN_MS = 10 * 86400e3;
 
 export const isSweet = (p: Product | undefined) => !!p && (p.role === 'dessert' || p.role === 'treat' || SWEET_NAME.test(p.name));
 
+/** Фраза, которая сейчас ждёт «Спасибо», или null. */
+export function arinaPending(d: AppData): string | null {
+  const a = personal(d).arina;
+  return a?.pending && a.last !== undefined && ARINA[a.last] ? ARINA[a.last] : null;
+}
+
 /**
  * Подходящий момент (человек сам выбрал сладкое) → возможно, одна фраза.
- * Возвращает новые данные с отметкой времени и текст, или null. Ничего не меняет в питании.
+ * Возвращает новые данные с фразой, ждущей «Спасибо», и текст, или null. Ничего не меняет в питании.
  */
 export function arinaNote(d: AppData, now = new Date(), rnd: () => number = Math.random): { next: AppData; text: string } | null {
   const p = personal(d);
   const last = p.arina;
-  if (last?.at && now.getTime() - Date.parse(last.at) < ARINA_COOLDOWN_MS) return null;
-  if (rnd() >= ARINA_CHANCE) return null;
+  if (last?.pending) return null;
+  const since = last?.thanked ?? last?.at;
+  if (since && now.getTime() - Date.parse(since) < ARINA_COOLDOWN_MS) return null;
   const pool = ARINA.map((_, i) => i).filter((i) => i !== last?.last);
   const idx = pool[Math.min(pool.length - 1, Math.floor(rnd() * pool.length))];
-  return { next: { ...d, personal: { ...p, arina: { at: now.toISOString(), last: idx } } }, text: ARINA[idx] };
+  return { next: { ...d, personal: { ...p, arina: { at: now.toISOString(), last: idx, pending: true } } }, text: ARINA[idx] };
+}
+
+/** «Спасибо»: фраза убирается, следующие 10 дней считаются от этого момента. */
+export function thankArina(d: AppData, now = new Date()): AppData {
+  const p = personal(d);
+  if (!p.arina?.pending) return d;
+  return { ...d, personal: { ...p, arina: { ...p.arina, pending: false, thanked: now.toISOString() } } };
 }
 
 /** Повреждённое значение из старой копии не ломает загрузку. */
@@ -83,11 +96,11 @@ export function sanitizePersonal(v: unknown): Personal | undefined {
   if (!v || typeof v !== 'object') return undefined;
   const o = v as Record<string, unknown>;
   const strMap = (x: unknown) => (x && typeof x === 'object' ? Object.fromEntries(Object.entries(x as Record<string, unknown>).filter(([, t]) => typeof t === 'string')) as Record<string, string> : undefined);
-  const a = o.arina as { at?: unknown; last?: unknown } | undefined;
+  const a = o.arina as { at?: unknown; last?: unknown; pending?: unknown; thanked?: unknown } | undefined;
   return {
     hints: strMap(o.hints),
     said: strMap(o.said),
     seenAt: typeof o.seenAt === 'string' ? o.seenAt : undefined,
-    arina: a && typeof a === 'object' && typeof a.at === 'string' ? { at: a.at, last: typeof a.last === 'number' ? a.last : undefined } : undefined,
+    arina: a && typeof a === 'object' && typeof a.at === 'string' ? { at: a.at, last: typeof a.last === 'number' ? a.last : undefined, pending: a.pending === true ? true : undefined, thanked: typeof a.thanked === 'string' ? a.thanked : undefined } : undefined,
   };
 }
