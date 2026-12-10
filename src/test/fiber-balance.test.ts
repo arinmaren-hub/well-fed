@@ -111,7 +111,8 @@ describe('Подбор: клетчатка и разнообразие на ре
     const balanced = variants.find((v) => v.tier === 'balanced') ?? variants[0];
     expect(balanced.protein).toBeGreaterThanOrEqual(mb.protein * 0.8);
     expect(balanced.protein).toBeLessThanOrEqual(mb.protein * 1.8);
-    for (const v of variants) expect(v.fiberEstimate!.likely).toBeGreaterThanOrEqual(5);
+    // 1.21.2: лёгкий вариант может быть готовым блюдом целиком (с овощами или крупой внутри) — у него клетчатки меньше
+    for (const v of variants) expect(v.fiberEstimate!.likely).toBeGreaterThanOrEqual(v.tier === 'light' && v.items.length === 1 ? 1.5 : 5);
     // Не добираем клетчатку лишней едой: варианты в пределах обычного диапазона калорий, не больше трёх позиций
     for (const v of variants) { expect(v.items.length).toBeLessThanOrEqual(3); expect(v.kcal).toBeLessThanOrEqual(mb.kcal * 1.45); }
   });

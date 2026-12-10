@@ -109,6 +109,9 @@ export const CATALOG_INTEGRITY: Record<string, Overlay> = {
     shelfLife: { unopenedHours: 5 * 24, openedHours: 12, storage: COLD, source: 'site' },
     verification: { nutrition: [{ source: 'site', date: SITE, note: '200,8 ккал, Б 16,9, Ж 11,2, У 8,1 — совпадает с каталогом' }], shelfLife: [siteShelf('5 сут, после вскрытия 12 ч')] },
   },
+  'av-566069': { // Котлеты из мяса птицы паровые 140 г: калорийнее говяжьих на 100 г — за счёт жира, это данные карточки
+    verification: { nutrition: [{ source: 'site', date: SITE, note: '233,7 ккал, Б 19,5, Ж 16,5, У 1,8 — совпадает с каталогом; калории сходятся с БЖУ. Вопрос владельца: «не сходится» — разный вес упаковок (140 и 280 г)' }] },
+  },
   'av-548014': { // Винегрет: сторонние источники расходятся — официальные значения не меняем
     shelfLife: { unopenedHours: 5 * 24, storage: COLD, source: 'site' },
     verification: { nutrition: [{ source: 'site', date: SITE, note: '31,8 ккал, Б 1,6, Ж 0,2, У 5,9 — совпадает с каталогом' }, { source: 'conflict', date: APP, note: 'сторонний источник даёт другие КБЖУ и состав; не применяем до этикетки' }], shelfLife: [siteShelf('5 сут; «после вскрытия» на странице без значения')] },

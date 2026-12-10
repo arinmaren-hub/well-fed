@@ -297,6 +297,8 @@ export interface AppData {
   availability?: Availability;
   /** 1.21.1: сколько разных визитов подряд продукта не было (id → число, дата, визит). Не вкус: сбрасывается покупкой */
   missingHistory?: Record<string, { n: number; last: string; visit: string }>;
+  /** 1.21.2: когда спрашивали «Остальное дома?» по продукту (productId → дата), чтобы не спрашивать снова */
+  leftoverAsked?: Record<string, string>;
   /** Главный экран: «Скрыть» (время по ключу карточки) и ответы на «Сегодня уже была еда?» */
   home?: HomeState;
   /** Заведения: избранные и когда открывали последний раз (id → ISO-время) */

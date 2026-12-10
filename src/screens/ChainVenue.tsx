@@ -6,7 +6,7 @@ import { currentMeal, logEaten } from '../app/actions';
 import { useStore } from '../app/store';
 import { Sheet } from '../ui/Sheet';
 import { nowTime, todayISO, uid } from '../domain/dates';
-import { chosen } from '../domain/prefs';
+import { learnEaten } from '../domain/prefs';
 import { comboHabits, entryKey, habits } from '../recommend/habits';
 import { wordScore } from '../domain/search';
 import { MEAL_LABEL } from '../domain/targets';
@@ -138,7 +138,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
           id: uid(), date: todayISO(), time: nowTime(), meal, productId: p?.id ?? null,
           name: `${l.item.name}${l.variant.label ? `, ${l.variant.label}` : ''} (${venue.name})`, grams: l.variant.size,
           nutrients: { kcal: r0(l.kcal), protein: l.protein ?? 0, ...(l.protein == null ? { proteinUnknown: true } : {}), fat: l.fat, carbs: l.carbs, fiber: null },
-          approximate: true, source: 'restaurant' as const }], prefs: p ? chosen(next.prefs, [p.id]) : next.prefs };
+          approximate: true, source: 'restaurant' as const }], prefs: p ? learnEaten(next.prefs, [p.id], 'independent') : next.prefs };
       }
       if (clearDraft && next.mealDrafts?.[venue.id]) {
         const drafts = { ...next.mealDrafts };

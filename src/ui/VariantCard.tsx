@@ -3,7 +3,7 @@ import { addToShopping } from '../domain/shopping';
 import { logCombo } from '../app/actions';
 import { useStore } from '../app/store';
 import { nutrientsFor, portionLabel } from '../domain/nutrition';
-import { chosen, dislike, notToday, toggleFavorite } from '../domain/prefs';
+import { dislike, notToday, toggleFavorite } from '../domain/prefs';
 import { todayISO } from '../domain/dates';
 import type { ComboItem, MealType } from '../domain/types';
 import { TIER_LABEL, type Combo, type Tier } from '../recommend/engine';
@@ -47,12 +47,13 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
     // Тёплая фраза только по факту: всё из дома или всё из любимого. Каждая не чаще раза в 3 дня.
     const fromHome = items.length >= 2 && items.every(({ p }) => combo.fromFridge.includes(p.id));
     const phrase = fromHome && phraseReady(data, 'fromHome') ? 'fromHome' as const : allFav && phraseReady(data, 'loved') ? 'loved' as const : null;
-    update((d) => { const next = { ...d, prefs: chosen(d.prefs, ids) }; return phrase ? markPhrase(next, phrase) : next; });
-    commit((d) => logCombo(d, combo.items, meal, product), phrase ? `Записала. ${PHRASES[phrase]}` : undefined, `combo:${todayISO()}:${meal}:${combo.key}`);
+    // 1.21.3: съеденное по подсказке учится слабее, чем выбранное самим человеком (logCombo, источник 'accepted'), и один раз
+    if (phrase) update((d) => markPhrase(d, phrase));
+    commit((d) => logCombo(d, combo.items, meal, product, todayISO(), 'accepted'), phrase ? `Записала. ${PHRASES[phrase]}` : undefined, `combo:${todayISO()}:${meal}:${combo.key}`);
     // Пасхалка от Арины: только когда человек сам выбрал сладкое
     if (items.some(({ p }) => isSweet(p))) { const r = arinaNote(data); if (r) { update((d) => ({ ...d, personal: r.next.personal })); } }
   };
-  const toShopping = () => { update((d) => addToShopping({ ...d, prefs: chosen(d.prefs, ids) }, combo.items.filter((i) => !combo.fromFridge.includes(i.productId)))); toast('Добавлено в список покупок'); };
+  const toShopping = () => { update((d) => addToShopping(d, combo.items.filter((i) => !combo.fromFridge.includes(i.productId)))); toast('Добавлено в список покупок'); };
   const toggleFav = () => { update((d) => ({ ...d, prefs: ids.reduce((pr, id) => (allFav || !pr.favorites.includes(id) ? toggleFavorite(pr, id) : pr), d.prefs) })); toast(allFav ? 'Убрала из любимого' : 'Запомнила на будущее'); };
   const hot = items.filter((x) => x.p.heating !== 'none');
 

@@ -4,7 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { it } from 'vitest';
 import { catalogProducts } from '../../src/data/catalog';
-import { chosen, emptyPrefs, markShown, toggleFavorite } from '../../src/domain/prefs';
+import { emptyPrefs, markShown, toggleFavorite } from '../../src/domain/prefs';
 import { addToFridge } from '../../src/domain/fridge';
 import { nutrientsFor, portionLabel } from '../../src/domain/nutrition';
 import { fiberFor, fiberLikely, foodProfile } from '../../src/domain/foodGroups';
@@ -60,8 +60,8 @@ it('week P01', () => {
         const have = d.fridge.filter((f) => f.productId === p.id).reduce((s, f) => s + f.remainingGrams, 0);
         if (have < i.grams) { d = { ...d, fridge: addToFridge(d.fridge, p, Math.ceil((i.grams - have) / p.packageWeight), today) }; stats.purchases++; }
       }
-      d = logCombo(d, items, meal, (id) => byId.get(id), today);
-      d = { ...d, prefs: chosen(d.prefs, items.map((i) => i.productId), today) };
+      // 1.21.3: съедено по подсказке — обучение внутри logCombo (слабый сигнал, один раз за день)
+      d = logCombo(d, items, meal, (id) => byId.get(id), today, 'accepted');
       stats.meals++;
       if (items.length === 1 && ['meal', 'soup'].includes(byId.get(items[0].productId)!.role)) stats.standalone++;
       let kcal = 0, protein = 0, fiber = 0;
