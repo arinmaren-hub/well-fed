@@ -5,7 +5,8 @@ import type { AppData, Availability, ComboItem, MealType, Product, Role } from '
 import { nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { dayBudget, mealBudget } from '../domain/day';
 import { recentProductIds } from '../domain/day';
-import { compositionOf, courseOf, isFullMeal, servingOptions } from './courses';
+import { compositionOf, courseOf, flavorOf, isFullMeal, servingOptions } from './courses';
+import { foodProfile } from '../domain/foodGroups';
 import { balanceFor, fridgeMap, generateCombos, simpleFresh, productIndex, safety, scoreCombo, situationMeal, type Combo, type Ctx } from './engine';
 const isDrink = (p: Product) => p.role === 'drink';
 
@@ -147,7 +148,11 @@ export function completeMeal(ctx: Ctx, locked: ComboItem[], opts: CompleteOption
   // Человек сам выбрал напиток и выпечку или десерт (кофе с круассаном): это законченный выбор, ничего не добавляем
   const pastryLike = (p: Product) => ['Выпечка', 'Десерты'].includes(p.category) || ['dessert', 'treat'].includes(p.role);
   if (ps.some((p) => isDrink(p)) && ps.some((p) => !isDrink(p)) && ps.every((p) => isDrink(p) || pastryLike(p))) return none('Напиток с выпечкой: так и оставим, добавлять ничего не нужно.', true);
-  if (selectionSufficient(ctx, safe, meal, opts.hungry)) return none('Этого достаточно для приёма пищи, добавлять ничего не нужно.', true);
+  // Только мясо или рыба без гарнира (курица су-вид, язык, котлеты, яйца): к ним всегда предлагаем овощи (Арина, 1.19.3)
+  // (грибы или пара листьев в блюде не считаются гарниром: язык с лисичками — тоже «только мясо»)
+  const proteinOnly = ps.every((p) => { const f = foodProfile(p); return f.protein.length > 0 && f.starch == null && !f.plants.some((g) => g === 'wholegrain' || g === 'legume') && f.produceShare <= 0.2 && flavorOf(p) !== 'sweet' && !['dessert', 'drink', 'treat', 'dairy'].includes(p.role); });
+  const enough = selectionSufficient(ctx, safe, meal, opts.hungry);
+  if (enough && !proteinOnly) return none('Этого достаточно для приёма пищи, добавлять ничего не нужно.', true);
   const mains = ps.filter((p) => courseOf(p) === 'main');
   if (mains.length > 1) return none('Здесь несколько основных блюд: это на разные приёмы пищи. Удобнее разложить их в корзине через «Собрать трапезу».');
 
@@ -157,16 +162,39 @@ export function completeMeal(ctx: Ctx, locked: ComboItem[], opts: CompleteOption
   const ex = new Set([...(opts.exclude ?? []), ...(ctx.unavailable ?? [])]);
   const combos = generateCombos(ctx, { situation: meal, meal, templates, mustInclude: safe.map((i) => i.productId), locked: safe, excludeProducts: ex, excludeKeys: opts.excludeKeys, seed: opts.seed, limit: 300 })
     .filter((c) => safe.every((k) => c.items.some((i) => i.productId === k.productId && i.grams === k.grams)) && c.items.length > safe.length);
+  // Калорий уже хватает: только овощи (свежие или овощной салат), без гарнира и лишней еды
+  if (enough) {
+    const vegOnly = combos.filter((c) => c.items.every((i) => safe.some((k) => k.productId === i.productId) || idx.get(i.productId)?.role === 'veg'));
+    combos.splice(0, combos.length, ...vegOnly);
+    if (!combos.length) return none('Этого достаточно для приёма пищи, добавлять ничего не нужно.', true);
+  }
   if (!combos.length) return none('Подходящего дополнения не нашла с учётом ограничений и того, что есть.');
   // Сначала то, что уже есть дома: меньше докупать — лучше, при равенстве решает оценка движка
   const lockedIds = new Set(safe.map((i) => i.productId));
   const toBuy = (c: Combo) => c.toBuy.filter((id) => !lockedIds.has(id)).length;
   combos.sort((a, b) => toBuy(a) - toBuy(b) || b.score - a.score);
-  // Самое естественное дополнение — первым: к солёному белковому блюду просто свежие овощи штуками (язык + 2 огурца, яйца + 2 помидора).
-  // Вариант с крупой или бобовыми остаётся следующим.
-  const freshIdx = combos.findIndex((c) => c.items.every((i) => lockedIds.has(i.productId) || simpleFresh(idx.get(i.productId)!)) && c.reasons.some((r) => r.includes('просто, свежо')));
-  if (freshIdx > 0 && toBuy(combos[freshIdx]) <= toBuy(combos[0])) combos.unshift(...combos.splice(freshIdx, 1));
-  return { combos, sufficient: false, dropped, note: null };
+  // Только мясо или рыба без гарнира (курица су-вид, язык, котлеты, яйца): к ним — овощи, и разные.
+  // Первые варианты по очереди: простые свежие овощи штуками, готовый салат, тёплые овощи или гарнир с крупой.
+  // Какой вид первым — меняется по дням и по блюду, чтобы не было одного и того же огурца каждый раз.
+  if (proteinOnly) {
+    const kindOf = (c: Combo): 'fresh' | 'salad' | 'side' | null => {
+      const add = c.items.filter((i) => !lockedIds.has(i.productId)).map((i) => idx.get(i.productId)!);
+      if (!add.length || !add.every((p) => foodProfile(p).plants.length > 0)) return null;
+      if (add.every((p) => simpleFresh(p) && p.role === 'veg')) return 'fresh';
+      if (add.some((p) => p.role === 'fruit')) return null; // к мясу и яйцам — овощи, не банан
+      if (add.some((p) => p.role === 'salad')) return null; // салат с курицей или тунцом к мясу — это белок к белку, не овощи
+      if (add.some((p) => p.category === 'Салаты')) return 'salad';
+      return 'side';
+    };
+    const kinds: ('fresh' | 'salad' | 'side')[] = ['fresh', 'salad', 'side'];
+    const shift = [...`${ctx.today}:${[...lockedIds].sort().join()}`].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7) % 3;
+    const order = [...kinds.slice(shift), ...kinds.slice(0, shift)];
+    const head: Combo[] = [];
+    const minBuy = toBuy(combos[0]); // то, что уже есть дома, по-прежнему первым
+    for (const k of order) { const c = combos.find((x) => kindOf(x) === k && toBuy(x) <= minBuy && !head.includes(x)); if (c) head.push(c); }
+    if (head.length) combos.splice(0, combos.length, ...head, ...combos.filter((c) => !head.includes(c)));
+  }
+  return { combos, sufficient: enough, dropped, note: enough ? 'Этого хватит. Если хочется, к нему хорошо подойдут овощи.' : null };
 }
 
 /** Кулинарные шаблоны, которые содержат выбранные роли и добавляют хотя бы одну позицию. */
