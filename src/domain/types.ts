@@ -1,4 +1,5 @@
 // Центральные типы данных Well Fed.
+import type { BarcodeMapping } from './barcodes';
 
 export type Reliability = 'verified' | 'approximate' | 'user' | 'demo';
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'snack';
@@ -309,6 +310,8 @@ export interface AppData {
   recentTx?: Record<string, string>;
   /** Подсказки, тёплые фразы и пасхалка: что и когда уже показано. Только на устройстве. */
   personal?: Personal;
+  /** Штрихкоды, подтверждённые на этом устройстве или загруженные из CSV (src/domain/barcodes.ts). Только на устройстве и в резервной копии. */
+  barcodes?: BarcodeMapping[];
 }
 
 export interface Personal { hints?: Record<string, string>; said?: Record<string, string>; arina?: { at: string; last?: number; /** Висит до «Спасибо» */ pending?: boolean; thanked?: string }; /** День приложения, когда его последний раз открывали */ seenAt?: string }
