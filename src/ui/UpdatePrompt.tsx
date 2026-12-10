@@ -9,13 +9,30 @@ export function UpdatePrompt() {
   useEffect(() => {
     if (!('serviceWorker' in navigator) || import.meta.env.DEV) return;
     let cancelled = false;
+    let pending: (() => void) | null = null;
+    let registration: ServiceWorkerRegistration | undefined;
+    // Установленное на iPhone приложение месяцами «просыпается» из фона без перезагрузки: проверяем обновление
+    // при каждом возвращении, а готовую новую версию ставим, когда приложение уходит в фон (человек этого не видит).
+    // Данные в IndexedDB, корзина и состояние экранов (sessionStorage) при этом сохраняются.
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') { if (pending) pending(); }
+      else registration?.update().catch(() => undefined);
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     import('virtual:pwa-register').then(({ registerSW }) => {
       const updateSW = registerSW({
-        onNeedRefresh() { if (!cancelled) setUpdate(() => () => updateSW(true)); },
-        onRegisteredSW(_url, reg) { if (reg) setInterval(() => reg.update().catch(() => undefined), 60 * 60 * 1000); },
+        onNeedRefresh() {
+          if (cancelled) return;
+          pending = () => { pending = null; void updateSW(true); };
+          setUpdate(() => () => updateSW(true));
+        },
+        onRegisteredSW(_url, reg) {
+          registration = reg;
+          if (reg) setInterval(() => reg.update().catch(() => undefined), 60 * 60 * 1000);
+        },
       });
     }).catch(() => undefined);
-    return () => { cancelled = true; };
+    return () => { cancelled = true; document.removeEventListener('visibilitychange', onVisibility); };
   }, []);
   if (!update) return null;
   return (

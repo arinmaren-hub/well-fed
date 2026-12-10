@@ -1,6 +1,7 @@
 import { isVenueProduct } from '../data/catalog';
 import { useMemo, useState } from 'react';
 import { useScrollRestore, useSessionState } from '../ui/useSessionState';
+import { useSwipeBack } from '../ui/SwipeBack';
 import { buyAndEatNatural, buyNatural, currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
 import { uid } from '../domain/dates';
@@ -65,7 +66,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const [filter, setFilter] = useSessionState<Filter>('shop.filter', 'all');
   const [category, setCategory] = useSessionState('shop.category', '');
   const [dept, setDept] = useSessionState<string | null>('shop.dept', null);
-  useScrollRestore('shop:' + (dept ?? '') + ':' + category);
+  useScrollRestore('shop:' + (dept ?? '') + ':' + category + ':' + filter);
   const fromPlan = sub?.startsWith('cart-') ? (sub.slice(5) as CartScenario) : null;
   // По умолчанию это обычная покупка: без «съесть», порций и калорий. Приём пищи выбирают, только если нужно
   const [scenario, setScenario] = useState<CartScenario>(fromPlan ?? 'single');
@@ -130,9 +131,12 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   }, [filter, data.diary, meal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const home = !q && !dept && filter === 'all' && !category;
+  // Свайп вправо из отдела или подборки — назад к отделам (как стрелка «Назад»); поиск и корзина сохраняются
+  const toDepts = () => { setDept(null); setFilter('all'); setCategory(''); };
+  const swipeBack = useSwipeBack(dept || filter !== 'all' || category ? toDepts : null);
 
   return (
-    <div className="stack-l">
+    <div className="stack-l" {...swipeBack}>
       <div className="topbar"><span className="logo">Я в магазине</span>
         <div className="row" style={{ gap: 6 }}>
           <button className="btn ghost small" onClick={() => go('restaurant')}><Icon name="restaurant" />Я в кафе</button>
@@ -155,7 +159,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
         <>
           {!q && (
             <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-              <button className="icon-btn" aria-label="Назад к отделам" onClick={() => { setDept(null); setFilter('all'); setCategory(''); }}><Icon name="back" /></button>
+              <button className="icon-btn" aria-label="Назад к отделам" onClick={toDepts}><Icon name="back" /></button>
               <h2 style={{ margin: 0 }}>{dept ?? MINE.find((m) => m.id === filter)?.label ?? 'Все товары'}</h2>
             </div>
           )}

@@ -2,20 +2,14 @@
 // Вертикальная прокрутка не превращается в свайп (направление фиксируется по первым пикселям движения).
 // Без жеста: кнопка «Убрать» доступна с клавиатуры и экранному диктору, при фокусе строка открывается.
 import { useRef, useState, type ReactNode } from 'react';
+import { lockAxis } from './gestures';
+
+export { lockAxis, SLOP_PX } from './gestures';
 
 /** Ширина открытой кнопки «Убрать». */
 export const REVEAL_PX = 96;
-/** Пока палец сдвинулся меньше — направление ещё не ясно. */
-export const SLOP_PX = 10;
 /** Доля ширины строки, после которой свайп убирает сразу. */
 export const FULL_RATIO = 0.6;
-
-/** Чей это жест: горизонтальный свайп, прокрутка или ещё не ясно. */
-export function lockAxis(dx: number, dy: number): 'h' | 'v' | null {
-  if (Math.abs(dx) < SLOP_PX && Math.abs(dy) < SLOP_PX) return null;
-  // горизонталь только при явном перевесе: диагональ уходит прокрутке
-  return Math.abs(dx) > Math.abs(dy) * 1.5 ? 'h' : 'v';
-}
 
 /** Чем закончится свайп при отпускании. */
 export function releaseAction(offset: number, width: number): 'remove' | 'open' | 'close' {

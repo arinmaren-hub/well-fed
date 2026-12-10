@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSwipeBack } from '../ui/SwipeBack';
 import { currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
 import restaurant from '../data/restaurant.json';
@@ -86,6 +87,9 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
   const [customName, setCustomName] = useState('');
   const [customKcal, setCustomKcal] = useState('');
   const [customProtein, setCustomProtein] = useState('');
+  // Свайп вправо в меню заведения — назад к списку заведений (как «← Все заведения»)
+  const toVenues = () => { setVenueId(null); setDish(null); };
+  const swipeBack = useSwipeBack(venueId !== null ? toVenues : null);
   const openVenue = (id: string) => { setVenueId(id); update((d) => ({ ...d, venuePrefs: touchVenue(d.venuePrefs, id, new Date().toISOString()) })); };
   const toggleFavVenue = (id: string) => update((d) => ({ ...d, venuePrefs: toggleVenueFavorite(d.venuePrefs, id) }));
   const draftCount = (id: string) => data.mealDrafts?.[id]?.lines.length ?? 0;
@@ -126,7 +130,7 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
 
   return (
     <Sheet title="В кафе или ресторане" onClose={onClose}>
-      <div className="stack">
+      <div className="stack" {...swipeBack}>
         {/* Я в кафе → заведение → меню. Список заведений вертикальный; «Другое заведение» — оценка по типу блюда. */}
         {venueId === null ? (
           <>
@@ -155,7 +159,7 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
             )}
           </>
         ) : (
-          <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => { setVenueId(null); setDish(null); }}>← Все заведения</button>
+          <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={toVenues}>← Все заведения</button>
         )}
         {venueId === null ? null : chain ? <ChainMenu key={chain.id} venue={chain} onDone={onClose} /> : venue ? <VenueMenu key={venue.id} venue={venue} onDone={onClose} /> : (
         <>

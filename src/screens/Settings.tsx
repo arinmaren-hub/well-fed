@@ -1,4 +1,5 @@
 import { unitLabel } from '../domain/nutrition';
+import { useSwipeBack } from '../ui/SwipeBack';
 import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../app/store';
 import { THEME_LABEL } from '../app/theme';
@@ -74,8 +75,9 @@ export function Settings({ onBack }: { onBack: () => void }) {
 
   const scored = Object.entries(data.prefs.scores).filter(([, s]) => s !== 0).sort((a, b) => b[1] - a[1]);
 
+  const swipeBack = useSwipeBack(onBack);
   return (
-    <div className="stack-l">
+    <div className="stack-l" {...swipeBack}>
       <div className="topbar">
         <button className="icon-btn" onClick={onBack} aria-label="Назад"><Icon name="back" /></button>
         <span className="logo">Настройки</span>

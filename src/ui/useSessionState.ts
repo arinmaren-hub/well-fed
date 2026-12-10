@@ -20,16 +20,25 @@ export function useSessionState<T>(key: string, initial: T): [T, (v: T | ((prev:
 
 /** Запоминает прокрутку страницы для ключа и возвращает её при следующем открытии. */
 export function useScrollRestore(key: string, ready = true) {
-  const restored = useRef(false);
+  const restored = useRef<string | null>(null);
+  // Какой раздел сейчас на экране: обновляется сразу при смене (до событий прокрутки), чтобы «обрезанная»
+  // при смене раздела прокрутка не записалась в старый раздел
+  const shown = useRef(key);
+  useLayoutEffect(() => { shown.current = key; }, [key]);
   useLayoutEffect(() => {
-    if (!ready || restored.current) return;
-    restored.current = true;
+    if (!ready || restored.current === key) return;
+    // Первый показ — только если есть что восстановить; смена раздела (в отдел и назад, в том числе свайпом) —
+    // всегда на сохранённое место этого раздела или в начало
+    const first = restored.current === null;
+    restored.current = key;
     const y = read<number>('scroll:' + key, 0);
-    if (y > 0) requestAnimationFrame(() => window.scrollTo(0, y));
+    if (y > 0 || !first) requestAnimationFrame(() => window.scrollTo(0, y));
   }, [key, ready]);
   useEffect(() => {
-    const save = () => { try { sessionStorage.setItem(PREFIX + 'scroll:' + key, JSON.stringify(window.scrollY)); } catch { /* ignore */ } };
+    const save = () => { if (shown.current !== key) return; try { sessionStorage.setItem(PREFIX + 'scroll:' + key, JSON.stringify(window.scrollY)); } catch { /* ignore */ } };
     window.addEventListener('scroll', save, { passive: true });
-    return () => { save(); window.removeEventListener('scroll', save); };
+    // При уходе не сохраняем: к этому моменту на экране уже другой раздел, и браузер мог «обрезать» прокрутку
+    // под его высоту. Последнее положение уже записано обработчиком прокрутки.
+    return () => window.removeEventListener('scroll', save);
   }, [key]);
 }
