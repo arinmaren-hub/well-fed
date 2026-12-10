@@ -109,17 +109,14 @@ export function naturalPurchase(p: Product, edibleGrams: number): string | null 
   const m = produceModel(p);
   const u = produceUnit(p);
   // Настоящая упаковка (ягоды 300 г, яблоки 4 шт.) — считаем упаковками, как в магазине
-  if (!m || !m.loose) {
-    const piece = p.piece?.grams;
-    if (!u || !piece || u.approx || m) return null;
-    const n = Math.max(1, Math.ceil(edibleGrams / piece - 0.05));
-    return `${n} ${plural(n, u.forms)}, примерно ${Math.round((n * piece) / (u.edibleShare ?? 1) / 50) * 50 || 50} г`;
-  }
+  if (!m) return null;
   if (m.kind === 'piece' && m.unitGrams >= 40) {
     const n = Math.max(1, Math.ceil(edibleGrams / m.unitGrams - 0.05));
     const gross = (n * m.unitGrams) / (u?.edibleShare ?? 1);
     return `${n} ${plural(n, m.forms)}, примерно ${Math.round(gross / 50) * 50 || 50} г`;
   }
+  // Настоящая упаковка (ягоды 300 г, нарезанный арбуз) — считаем упаковками, как в магазине
+  if (!m.loose) return null;
   // Мелкое россыпью (черри, мини-огурцы, ягоды на развес): примерный вес покупки
   const gross = Math.max(100, Math.round(edibleGrams / (u?.edibleShare ?? 1) / 50) * 50);
   return `примерно ${gross} г`;

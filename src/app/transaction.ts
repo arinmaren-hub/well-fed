@@ -34,6 +34,8 @@ export function transaction(prev: AppData, next: AppData, txId: string): Tx {
 
   const draftChanged = next.mealDrafts !== prev.mealDrafts;
   const planChanged = next.plan !== prev.plan;
+  // «Куплено» и «Съедено сейчас» очищают корзину: отмена возвращает её как было
+  const cartChanged = next.cart !== prev.cart;
 
   const undo = (cur: AppData): AppData => {
     const out: AppData = { ...cur };
@@ -55,6 +57,7 @@ export function transaction(prev: AppData, next: AppData, txId: string): Tx {
     out.prefs = { ...cur.prefs, scores, scoreAt, hotPreference: hotChanged ? cur.prefs.hotPreference - hotDelta : cur.prefs.hotPreference };
     if (draftChanged) out.mealDrafts = prev.mealDrafts;
     if (planChanged) out.plan = prev.plan;
+    if (cartChanged) out.cart = prev.cart;
     return out;
   };
   return { next: tagged, undo };

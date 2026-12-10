@@ -1,16 +1,30 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 
 /** Сколько окон открыто: вложенное окно выше предыдущего, прокрутка страницы закрыта, пока открыто хоть одно. */
 let openSheets = 0;
 import { Icon } from './Icon';
 
-/** Модальное окно в виде нижнего листа. Закрывается по фону, крестику и Escape. */
-export function Sheet({ title, onClose, children }: { title?: string; onClose: () => void; children: ReactNode }) {
+/** Сколько нужно протянуть вниз, чтобы закрыть: четверть высоты окна, но не меньше 90 px. Или быстрый рывок. */
+export function shouldDismiss(dy: number, ms: number, height: number): boolean {
+  if (dy <= 0) return false;
+  const fast = ms > 0 && dy / ms > 0.6 && dy > 40;
+  return fast || dy > Math.max(90, height * 0.25);
+}
+
+/**
+ * Модальное окно в виде нижнего листа. Закрывается по фону, крестику, Escape и свайпом вниз
+ * за «ручку» или заголовок. Шапка закреплена, содержимое прокручивается отдельно, footer всегда виден внизу.
+ * Свайп начинается только с шапки: прокрутка списка внутри окна его никогда не закрывает.
+ */
+export function Sheet({ title, onClose, children, footer }: { title?: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [depth] = useState(() => openSheets);
   // onClose часто создаётся заново при каждой отрисовке: держим его в ref, чтобы фокус не прыгал при вводе текста
   const close = useRef(onClose);
   close.current = onClose;
+  const [dragY, setDragY] = useState(0);
+  const [phase, setPhase] = useState<'idle' | 'drag' | 'snap' | 'out'>('idle');
+  const drag = useRef<{ id: number; y0: number; t0: number; dy: number } | null>(null);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     ref.current?.focus();
@@ -25,16 +39,53 @@ export function Sheet({ title, onClose, children }: { title?: string; onClose: (
       prev?.focus?.();
     };
   }, []);
+
+  const onDown = (e: RPointerEvent<HTMLDivElement>) => {
+    if (phase === 'out' || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if ((e.target as HTMLElement).closest('button, a, input, select, textarea')) return;
+    drag.current = { id: e.pointerId, y0: e.clientY, t0: e.timeStamp, dy: 0 };
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    setPhase('drag');
+  };
+  const onMove = (e: RPointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    d.dy = Math.max(0, e.clientY - d.y0);
+    setDragY(d.dy);
+  };
+  const onUp = (e: RPointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    drag.current = null;
+    const h = ref.current?.getBoundingClientRect().height ?? 600;
+    if (e.type === 'pointerup' && shouldDismiss(d.dy, e.timeStamp - d.t0, h)) {
+      setPhase('out');
+      setDragY(h + 40);
+      window.setTimeout(() => close.current(), 200);
+    } else {
+      setPhase('snap');
+      setDragY(0);
+    }
+  };
+
+  const style: CSSProperties = {
+    ...(depth ? { zIndex: 41 + depth * 2 } : {}),
+    ...(phase !== 'idle' ? { transform: `translateY(${dragY}px)`, transition: phase === 'drag' ? 'none' : 'transform 200ms var(--wf-ease)', animation: 'none' } : {}),
+  };
   return (
     <>
-      <div className="scrim" style={depth ? { zIndex: 40 + depth * 2 } : undefined} onClick={onClose} />
-      <div className="sheet" style={depth ? { zIndex: 41 + depth * 2 } : undefined} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
-        <div className="grip" />
-        <div className="row between">
-          <h2 style={{ margin: '4px 0 8px' }}>{title}</h2>
-          <button className="icon-btn" onClick={onClose} aria-label="Закрыть"><Icon name="close" /></button>
+      <div className="scrim" style={{ ...(depth ? { zIndex: 40 + depth * 2 } : {}), ...(phase !== 'idle' ? { opacity: phase === 'out' ? 0 : 1 - Math.min(0.6, dragY / 600), transition: 'opacity 200ms' } : {}) }} onClick={onClose} />
+      <div className="sheet" style={style} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}
+        onTransitionEnd={() => { if (phase === 'snap') setPhase('idle'); }}>
+        <div className="sheet-head" data-testid="sheet-handle" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+          <div className="grip" aria-hidden="true" />
+          <div className="row between">
+            <h2 style={{ margin: '4px 0 8px' }}>{title}</h2>
+            <button className="icon-btn" onClick={onClose} aria-label="Закрыть"><Icon name="close" /></button>
+          </div>
         </div>
-        {children}
+        <div className="sheet-body">{children}</div>
+        {footer && <div className="sheet-foot">{footer}</div>}
       </div>
     </>
   );

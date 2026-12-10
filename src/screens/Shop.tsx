@@ -5,14 +5,15 @@ import { buyAndEatNatural, buyNatural, currentMeal } from '../app/actions';
 import { useStore } from '../app/store';
 import { uid } from '../domain/dates';
 import { nutrientsFor, portionLabel } from '../domain/nutrition';
-import { produceAmount, produceModel } from '../domain/naturalUnits';
+import { edibleFromGross, naturalPurchase, plural, produceAmount, produceModel } from '../domain/naturalUnits';
 import { searchProducts } from '../domain/search';
+import { sortByName } from '../domain/sort';
 import { MEAL_LABEL } from '../domain/targets';
 import type { CartLine, ComboItem, MealType, Product } from '../domain/types';
 import { mealsFromCart, newVisit, unavailableSet } from '../recommend/complete';
 import { analyzeCart, SCENARIO_LABEL, type CartScenario } from '../recommend/cart';
 import { canHeat, generateCombos } from '../recommend/engine';
-import { FiberLine, Macros, shortName } from '../ui/common';
+import { shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
 import { ProductRow, SearchBox } from '../ui/ProductSearch';
 import { ProductSheet } from '../ui/ProductSheet';
@@ -66,7 +67,8 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const [dept, setDept] = useSessionState<string | null>('shop.dept', null);
   useScrollRestore('shop:' + (dept ?? '') + ':' + category);
   const fromPlan = sub?.startsWith('cart-') ? (sub.slice(5) as CartScenario) : null;
-  const [scenario, setScenario] = useState<CartScenario>(fromPlan ?? 'meal');
+  // По умолчанию это обычная покупка: без «съесть», порций и калорий. Приём пищи выбирают, только если нужно
+  const [scenario, setScenario] = useState<CartScenario>(fromPlan ?? 'single');
   const [meal, setMeal] = useState<MealType>(currentMeal());
   const [days, setDays] = useState(3);
   const lines: Line[] = data.cart ?? [];
@@ -86,7 +88,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       if (ex) return ls.map((l) => (l.key === ex.key ? { ...l, packs: l.packs + 1, grams: l.grams + grams } : l));
       return [...ls, { key: uid(), productId: p.id, packs: 1, grams }];
     });
-    toast(`${shortName(p)} в корзине. Когда закончишь, открой корзину сверху`);
+    toast(`${shortName(p)} в корзине. Когда закончишь, открой корзину внизу`);
   };
 
   const list = useMemo(() => {
@@ -110,7 +112,9 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       case 'heat': base = base.filter((p) => p.heating !== 'none'); break;
       case 'hotmeal': base = base.filter((p) => p.serve === 'hot' && ['meal', 'main', 'soup'].includes(p.role)); break;
     }
-    return base;
+    // По умолчанию А–Я. При поиске — по релевантности; «Недавно купленные» и «Часто беру» — в своём порядке
+    if (q || filter === 'recent' || filter === 'frequent') return base;
+    return sortByName(base);
   }, [q, filter, category, dept, products, data.prefs, data.purchases, data.diary]);
 
   const pairs = useMemo(() => {
@@ -126,7 +130,6 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   }, [filter, data.diary, meal]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const home = !q && !dept && filter === 'all' && !category;
-  const cartKcal = lines.reduce((s, l) => s + nutrientsFor(product(l.productId)!, l.grams).kcal, 0);
 
   return (
     <div className="stack-l">
@@ -136,15 +139,9 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
           <button className="icon-btn" aria-label="Добавить свой продукт" onClick={() => setAddOpen(true)}><Icon name="plus" /></button>
         </div>
       </div>
-      {lines.length > 0 ? (
-        <button className="card tap row hero-card" style={{ border: 0, textAlign: 'left', width: '100%' }} onClick={() => setCartOpen(true)}>
-          <Icon name="cart" /><span className="grow"><b>В корзине {lines.reduce((s, l) => s + l.packs, 0)} шт. · {Math.round(cartKcal)} ккал</b><br /><span className="small">Нажми, когда закончишь: «Куплено, на потом»: всё уйдёт в холодильник, «Съедено сейчас»: запишу</span></span><Icon name="chevron" />
-        </button>
-      ) : (
-        <button className="card tap row" style={{ border: 0, textAlign: 'left', color: 'inherit', width: '100%' }} onClick={() => go('list')}>
-          <Icon name="cart" /><span className="grow"><b>Мой список покупок</b><br /><span className="small muted">{shopping.length ? (shoppingLeft ? `Осталось взять: ${shoppingLeft} из ${shopping.length}` : 'Всё отмечено') : 'Пока пуст'}</span></span><Icon name="chevron" />
-        </button>
-      )}
+      <button className="card tap row" style={{ border: 0, textAlign: 'left', color: 'inherit', width: '100%' }} onClick={() => go('list')}>
+        <Icon name="cart" /><span className="grow"><b>Мой список покупок</b><br /><span className="small muted">{shopping.length ? (shoppingLeft ? `Осталось взять: ${shoppingLeft} из ${shopping.length}` : 'Всё отмечено') : 'Пока пуст'}</span></span><Icon name="chevron" />
+      </button>
       <SearchBox value={q} onChange={setQ} placeholder="Сырники, лосось, лазанья…" />
       {(() => { const n = unavailableSet(data).size; return n > 0 && (
         <div className="row between small muted" style={{ gap: 8 }}>
@@ -167,7 +164,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
           )}
         </>
       )}
-      {lines.length === 0 && !home && <p className="small muted" style={{ margin: 0 }}>Нажми «+» у того, что берёшь. Потом открой корзину сверху и нажми «Куплено, на потом», и продукты попадут в холодильник.</p>}
+      {lines.length === 0 && !home && <p className="small muted" style={{ margin: 0 }}>Нажми «+» у того, что берёшь. Потом открой корзину внизу и нажми «Куплено, в холодильник».</p>}
       {home && (
         <div className="dept-grid">
           {DEPTS.map((d) => {
@@ -218,8 +215,8 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
 
       {lines.length > 0 && (
         <div style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
-          <button className="btn block" style={{ boxShadow: 'var(--wf-shadow)' }} onClick={() => setCartOpen(true)}>
-            <Icon name="cart" />Корзина: {lines.reduce((s, l) => s + l.packs, 0)} шт. · {Math.round(cartKcal)} ккал · разобрать
+          <button className="btn block" data-testid="basket-button" style={{ boxShadow: 'var(--wf-shadow)' }} onClick={() => setCartOpen(true)}>
+            <Icon name="cart" />Корзина · {lines.length} {plural(lines.length, ['товар', 'товара', 'товаров'])}
           </button>
         </div>
       )}
@@ -234,26 +231,72 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   );
 }
 
+/** Сколько всего в корзине: разные товары, упаковки, штуки свежих овощей и фруктов, примерная цена. */
+export function basketCounts(lines: Line[], product: (id: string) => Product | undefined) {
+  let packs = 0, cost = 0, unpriced = 0;
+  for (const l of lines) {
+    const p = product(l.productId);
+    packs += l.packs;
+    if (p?.price != null) cost += p.price * l.packs; else unpriced++;
+  }
+  return { distinct: lines.length, packs, cost: Math.round(cost), unpriced };
+}
+
+export function basketSummary(c: ReturnType<typeof basketCounts>): string {
+  const parts = [`${c.distinct} ${plural(c.distinct, ['товар', 'товара', 'товаров'])}`];
+  if (c.packs !== c.distinct) parts.push(`${c.packs} ${plural(c.packs, ['упаковка', 'упаковки', 'упаковок'])}`);
+  if (c.cost > 0) parts.push(`≈ ${c.cost.toLocaleString('ru-RU')} ₽${c.unpriced ? ` (без цены: ${c.unpriced})` : ''}`);
+  return parts.join(' · ');
+}
+
+/** Для покупки (не для приёма пищи) убираем из итогового текста суммарные калории и белок: купить ≠ съесть. */
+const withoutTotals = (text: string) => text.split(/(?<=[.!?])\s+/).filter((t) => !/ккал|белк/i.test(t)).join(' ');
+
 function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days, setDays, onClose, cook }: {
   lines: Line[]; setLines: (f: (l: Line[]) => Line[]) => void; scenario: CartScenario; setScenario: (s: CartScenario) => void;
   meal: MealType; setMeal: (m: MealType) => void; days: number; setDays: (n: number) => void; onClose: () => void; cook?: boolean;
 }) {
-  const { update, toast, ctx, product, data } = useStore();
+  const { update, commit, toast, ctx, product, data } = useStore();
+  const eating = scenario === 'meal';
   const analysisLines = lines.map((l) => ({ key: l.key, productId: l.productId, grams: scenario === 'meal' || scenario === 'single' ? l.grams : l.packs * product(l.productId)!.packageWeight }));
   const a = analyzeCart(ctx(), analysisLines, scenario, meal, days);
+  const summary = eating ? a.summary : withoutTotals(a.summary);
   const setLine = (key: string, f: (l: Line) => Line | null) => setLines((ls) => ls.map((l) => (l.key === key ? f(l) : l)).filter(Boolean) as Line[]);
-  const finish = (msg: string) => { setLines(() => []); onClose(); toast(msg); };
   const [cooking, setCooking] = useState(!!cook);
+  const counts = basketCounts(lines, product);
+  // Ключ корзины: повторное нажатие той же кнопки по той же корзине не запишет покупку дважды
+  const txKey = (kind: string) => `cart-${kind}:${lines.map((l) => `${l.productId}x${l.packs}`).join(',')}`;
+  const bought = () => {
+    const stocked = scenario === 'days' && phraseReady(data, 'stocked');
+    commit((d) => { const next = lines.reduce((acc, l) => buyNatural(acc, product(l.productId)!, l.grams, l.packs), d); return { ...(stocked ? markPhrase(next, 'stocked') : next), cart: [] }; },
+      stocked ? `Покупки в холодильнике. ${PHRASES.stocked}` : 'Покупки в холодильнике. В дневник ничего не записано', txKey('buy'));
+    onClose();
+  };
+  const eaten = () => {
+    commit((d) => ({ ...lines.reduce((acc, l) => buyAndEatNatural(acc, product(l.productId)!, l.grams, l.packs, Math.min(l.grams, l.packs * product(l.productId)!.packageWeight), meal), d), cart: [] }),
+      'Записала. Остальное в холодильнике', txKey('eat'));
+    onClose();
+  };
+
+  const footer = lines.length > 0 ? (
+    <div className="stack" style={{ gap: 8 }}>
+      <button className="btn block" data-testid="basket-bought" onClick={bought}><Icon name="check" />Куплено, в холодильник</button>
+      <button className="btn ghost small block" data-testid="basket-eaten" onClick={eaten}>
+        {eating ? 'Съедено сейчас: записать в дневник' : 'Съедено сейчас (записать в дневник)'}
+      </button>
+    </div>
+  ) : undefined;
 
   return (
-    <Sheet title="Корзина" onClose={onClose}>
+    <Sheet title="Корзина" onClose={onClose} footer={footer}>
       <div className="stack">
+        {lines.length > 0 && <p className="small" style={{ margin: 0 }} data-testid="basket-summary">{basketSummary(counts)}</p>}
         <div className="small muted">Для чего покупка?</div>
         <div className="chips">
           {(Object.keys(SCENARIO_LABEL) as CartScenario[]).map((s) => <button key={s} className="chip" aria-pressed={scenario === s} onClick={() => { setScenario(s); if (s === 'days') update((d) => markHint(d, 'days')); }}>{SCENARIO_LABEL[s]}</button>)}
         </div>
         {lines.length >= 3 && scenario !== 'days' && <Hint id="days" />}
-        {scenario === 'meal' && (
+        {eating && (
           <div className="segmented" role="group" aria-label="Приём пищи">
             {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <button key={m} aria-pressed={meal === m} onClick={() => setMeal(m)}>{MEAL_LABEL[m]}</button>)}
           </div>
@@ -270,11 +313,19 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
           const pm = produceModel(p);
           const loose = pm?.loose ? pm : null;
           const looseStep = loose ? (loose.kind === 'piece' ? loose.unitGrams : 100) : 0;
+          // В обычной покупке — сколько берём (упаковки, штуки, цена), без «съесть всю упаковку»
+          const pieces = naturalPurchase(p, edibleFromGross(p, l.packs * p.packageWeight));
+          const meta = eating
+            ? `Съесть: ${portionLabel(p, l.grams)} · ${Math.round(n.kcal)} ккал · ${Math.round(n.protein)} г белка`
+            : loose
+              // 1.21.0: свежее россыпью — без выдуманной упаковки, только примерный вес покупки
+              ? (naturalPurchase(p, l.grams) ?? '').replace(/^[^,]*, /, '')
+              : [`${l.packs} × ${p.packageWeight} ${p.unit === 'ml' ? 'мл' : 'г'}`, pieces ? `≈ ${pieces.split(',')[0]}` : '', p.price != null ? `≈ ${p.price * l.packs} ₽` : ''].filter(Boolean).join(' · ');
           return (
             <div key={l.key} className="product">
               <div className="grow">
                 <div className="name">{shortName(p)}</div>
-                <div className="meta">{scenario === 'meal' ? `Съесть: ${portionLabel(p, l.grams)} · ` : ''}{Math.round(n.kcal)} ккал · {Math.round(n.protein)} г белка</div>
+                <div className="meta">{meta}</div>
                 <div className="row wrap" style={{ marginTop: 8 }}>
                   {loose ? (
                     // 1.21.0: свежее россыпью — штуками (или примерно по 100 г), без выдуманных «упаковок»
@@ -290,7 +341,7 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
                     <button aria-label="Больше" onClick={() => setLine(l.key, (x) => ({ ...x, packs: x.packs + 1 }))}>+</button>
                   </div>
                   )}
-                  {scenario === 'meal' && !loose && (
+                  {eating && !loose && (
                     <div className="segmented" style={{ padding: 3 }}>
                       <button aria-pressed={!half} onClick={() => setLine(l.key, (x) => ({ ...x, grams: p.packageWeight * Math.max(1, Math.round(x.grams / p.packageWeight) || 1) }))}>Целиком</button>
                       <button aria-pressed={half} onClick={() => setLine(l.key, (x) => ({ ...x, grams: Math.round((x.packs * p.packageWeight) / 2) }))}>Половина</button>
@@ -305,9 +356,7 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
         {!lines.length && <p className="empty">Корзина пуста.</p>}
         {lines.length > 0 && (
           <>
-            <Macros n={a.totals} partial={{ fat: a.totals.fatPartial, carbs: a.totals.carbsPartial }} />
-            <FiberLine fiber={a.totals.fiber} partial={a.totals.fiberPartial} />
-            <p style={{ margin: 0 }}>{a.summary}</p>
+            {summary && <p style={{ margin: 0 }}>{summary}</p>}
             {a.warnings.map((w) => <p key={w} className="note" style={{ margin: 0 }}>{w}</p>)}
             {a.suggestions.length > 0 && <h3 style={{ marginTop: 6 }}>Что можно сделать</h3>}
             {a.suggestions.map((s) => (
@@ -328,19 +377,7 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
                   onAdd={(items) => { setLines((ls) => [...ls, ...items.filter((it) => !ls.some((l) => l.productId === it.productId)).map((it) => ({ key: uid(), productId: it.productId, packs: 1, grams: it.grams }))]); toast('Добавила недостающее в корзину'); }} />}
               </details>
             )}
-            <hr className="divider" />
-            <div className="grid2">
-              <button className="btn" onClick={() => {
-                update((d) => lines.reduce((acc, l) => buyAndEatNatural(acc, product(l.productId)!, l.grams, l.packs, Math.min(l.grams, l.packs * product(l.productId)!.packageWeight), meal), d));
-                finish('Записала. Остальное в холодильнике');
-              }}><Icon name="check" />Съедено сейчас</button>
-              <button className="btn secondary" onClick={() => {
-                const stocked = scenario === 'days' && phraseReady(data, 'stocked');
-                update((d) => { const next = lines.reduce((acc, l) => buyNatural(acc, product(l.productId)!, l.grams, l.packs), d); return stocked ? markPhrase(next, 'stocked') : next; });
-                finish(stocked ? `Покупки в холодильнике. ${PHRASES.stocked}` : 'Покупки в холодильнике. В дневник ничего не записано');
-              }}>Куплено, на потом</button>
-            </div>
-            <p className="tiny muted" style={{ margin: 0 }}>«Съедено сейчас» записывает в дневник столько, сколько выбрано («Целиком» или «Половина»), остальное уходит в холодильник. «Куплено, на потом» только кладёт продукты в холодильник. Доесть открытую упаковку можно в разделе «Холодильник».</p>
+            <p className="tiny muted" style={{ margin: 0 }}>«Куплено, в холодильник» только кладёт продукты в холодильник, в дневник ничего не записывается. «Съедено сейчас» записывает в дневник {eating ? 'выбранное («Целиком» или «Половина»)' : 'целые упаковки'}, остальное уходит в холодильник.</p>
           </>
         )}
       </div>
