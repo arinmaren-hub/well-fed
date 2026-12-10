@@ -7,6 +7,11 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.20.1',
+    date: '2026-12-10',
+    items: ['В «Магазине» товары по алфавиту (А–Я) в каждом отделе и в общем списке. При поиске — сначала самые подходящие'],
+  },
+  {
     version: '1.20.0',
     date: '2026-12-10',
     items: [

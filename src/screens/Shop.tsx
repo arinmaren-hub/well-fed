@@ -6,6 +6,7 @@ import { useStore } from '../app/store';
 import { uid } from '../domain/dates';
 import { nutrientsFor, portionLabel } from '../domain/nutrition';
 import { searchProducts } from '../domain/search';
+import { sortByName } from '../domain/sort';
 import { MEAL_LABEL } from '../domain/targets';
 import type { CartLine, ComboItem, MealType, Product } from '../domain/types';
 import { mealsFromCart, newVisit, unavailableSet } from '../recommend/complete';
@@ -109,7 +110,9 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       case 'heat': base = base.filter((p) => p.heating !== 'none'); break;
       case 'hotmeal': base = base.filter((p) => p.serve === 'hot' && ['meal', 'main', 'soup'].includes(p.role)); break;
     }
-    return base;
+    // По умолчанию А–Я. При поиске — по релевантности; «Недавно купленные» и «Часто беру» — в своём порядке
+    if (q || filter === 'recent' || filter === 'frequent') return base;
+    return sortByName(base);
   }, [q, filter, category, dept, products, data.prefs, data.purchases, data.diary]);
 
   const pairs = useMemo(() => {
