@@ -3,12 +3,12 @@ import { buy, currentMeal, logCombo } from '../app/actions';
 import { useStore } from '../app/store';
 import { expiryRef, todayISO } from '../domain/dates';
 import { addProduce } from '../domain/fridge';
-import { edibleFromGross, fmtCount, plural, produceAmount, produceUnit, type ProduceModel } from '../domain/naturalUnits';
+import { edibleFromGross, fmtCount, plural, produceAmount, produceModel, produceUnit, type ProduceModel } from '../domain/naturalUnits';
 import { displayName, nutrientsFor } from '../domain/nutrition';
 import { dislike, toggleFavorite } from '../domain/prefs';
 import { addToShopping } from '../domain/shopping';
 import { MEAL_LABEL } from '../domain/targets';
-import type { ComboItem, MealType, Product } from '../domain/types';
+import type { ComboItem, FridgeItem, MealType, Product } from '../domain/types';
 import { allergyVerdict, productAllergens } from '../domain/allergens';
 import { storeName } from '../data/catalog';
 import { CompleteSheet } from './CompleteSheet';
@@ -22,11 +22,15 @@ import { Sheet } from './Sheet';
  * Еда: название, сколько есть дома, порция (можно половинку), «Съедено». Остальное — в «Подробнее».
  * Взвешивать ничего не нужно: вес штуки справочный, небольшая разница в размере не важна.
  */
-export function ProduceSheet({ p, m, onClose, onAddToCart, mode: initialMode }: { p: Product; m: ProduceModel; onClose: () => void; onAddToCart?: (grams: number) => void; mode?: 'buy' | 'eat' }) {
-  const { data, update, commit, toast } = useStore();
+export function ProduceSheet({ p, m, onClose, onAddToCart, mode: initialMode, lots }: { p: Product; m: ProduceModel; onClose: () => void; onAddToCart?: (grams: number) => void; mode?: 'buy' | 'eat'; lots?: FridgeItem[] }) {
+  const { data, update, commit, toast, product } = useStore();
   const today = todayISO();
   const ref = expiryRef(today);
-  const home = data.fridge.filter((f) => f.productId === p.id && f.remainingGrams > 0 && !(f.expiresAt && f.expiresAt < ref)).reduce((s, f) => s + f.remainingGrams, 0);
+  // 1.21.7: из карточки холодильника — все её партии (в т. ч. другие варианты того же фрукта), в штуках этого продукта
+  const lotIds = lots?.map((f) => f.id);
+  const home = lots
+    ? lots.reduce((s, f) => { const fresh = data.fridge.find((x) => x.id === f.id); const lp = fresh && product(fresh.productId); const lm = lp && produceModel(lp); return fresh && !(fresh.expiresAt && fresh.expiresAt < ref) ? s + (lm ? (fresh.remainingGrams / lm.unitGrams) * m.unitGrams : fresh.remainingGrams) : s; }, 0)
+    : data.fridge.filter((f) => f.productId === p.id && f.remainingGrams > 0 && !(f.expiresAt && f.expiresAt < ref)).reduce((s, f) => s + f.remainingGrams, 0);
   // В магазине — сначала покупка; в остальных местах — запись съеденного
   const [mode, setMode] = useState<'buy' | 'eat'>(initialMode ?? (onAddToCart ? 'buy' : 'eat'));
   const last = [...data.diary].reverse().find((e) => e.productId === p.id && e.source !== 'skip' && (e.grams ?? 0) > 0)?.grams;
@@ -62,7 +66,7 @@ export function ProduceSheet({ p, m, onClose, onAddToCart, mode: initialMode }: 
   const n = nutrientsFor(p, eatGrams);
   const eaten = () => {
     // Что есть дома — списывается оттуда (по сроку), иначе просто запись
-    commit((d) => logCombo(d, [{ productId: p.id, grams: eatGrams }], meal, (id) => (id === p.id ? p : undefined)), `Записала: ${produceAmount(p, eatGrams, m) ?? `${eatGrams} г`}`, `eat:${p.id}:${eatGrams}:${meal}`);
+    commit((d) => logCombo(d, [{ productId: p.id, grams: eatGrams, ...(lotIds ? { lots: lotIds } : {}) }], meal, (id) => (id === p.id ? p : product(id))), `Записала: ${produceAmount(p, eatGrams, m) ?? `${eatGrams} г`}`, `eat:${p.id}:${eatGrams}:${meal}`);
     onClose();
   };
   const eatLabel = produceAmount(p, eatGrams, m) ?? `${eatGrams} г`;

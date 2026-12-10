@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
 import { addToShopping } from '../domain/shopping';
-import { currentMeal } from '../app/actions';
+import { currentMeal, logCombo } from '../app/actions';
 import { useStore } from '../app/store';
 import { humanDate, todayISO } from '../domain/dates';
-import { consumeFromFridge, expiryState, isExpired, needsExpiryCheck, removeExpired, removeFromFridge, setRemaining, sortFridge } from '../domain/fridge';
+import { expiryState, isExpired, needsExpiryCheck, removeExpired, removeFromFridge, setRemaining, sortFridge } from '../domain/fridge';
 import { SwipeRow } from '../ui/SwipeRow';
 import { nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
-import { produceAmount, produceModel } from '../domain/naturalUnits';
+import { fmtCount, isFreshProduce, produceAmount, produceModel } from '../domain/naturalUnits';
 import { ProduceSheet } from '../ui/ProduceSheet';
 import { MEAL_LABEL } from '../domain/targets';
 import type { ComboItem, FridgeItem, MealType } from '../domain/types';
@@ -23,7 +23,7 @@ import { Hint } from '../ui/Hint';
 import { SearchBox } from '../ui/ProductSearch';
 import { useScrollRestore, useSessionState } from '../ui/useSessionState';
 import { useSwipeBack } from '../ui/SwipeBack';
-import { fridgeCategories, fridgeCategoryOf, orderItems, searchFridge, showCategories } from '../domain/fridgeView';
+import { fridgeCategories, fridgeCategoryOf, groupStock, groupUnits, orderItems, searchFridge, showCategories, type StockGroup } from '../domain/fridgeView';
 import { MultiEatSheet } from '../ui/MultiEatSheet';
 import { plural } from '../domain/naturalUnits';
 import { markHint } from '../domain/personal';
@@ -31,15 +31,17 @@ import { markHint } from '../domain/personal';
 export function Fridge({ goShop }: { goShop: () => void }) {
   const { data, update, product, toast, ctx, commit } = useStore();
   const today = todayISO();
-  const [eat, setEat] = useState<FridgeItem | null>(null);
+  const [eat, setEat] = useState<StockGroup | null>(null);
   const [editItem, setEditItem] = useState<FridgeItem | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const items = sortFridge(data.fridge, today);
   // Поиск, категория и выбранное для одного приёма переживают переход на другую вкладку и окна продукта
   const [q, setQ] = useSessionState('fridge.q', '');
   const [cat, setCat] = useSessionState('fridge.cat', '');
-  const [selRaw, setSel] = useSessionState<string[]>('fridge.sel', []);
-  const sel = selRaw.filter((id) => data.fridge.some((f) => f.id === id));
+  // 1.21.7: выбираются карточки (ключи групп), а не отдельные партии
+  const [selRaw, setSel] = useSessionState<string[]>('fridge.selg', []);
+  const allGroups = groupStock(items.filter((f) => !isExpired(f, today)), product);
+  const sel = selRaw.filter((k) => allGroups.some((g) => g.key === k));
   const [multiOpen, setMultiOpen] = useState(false);
   const toggleSel = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const cats = fridgeCategories(items, product, today);
@@ -59,31 +61,43 @@ export function Fridge({ goShop }: { goShop: () => void }) {
   }, [data.fridge, data.diary]); // eslint-disable-line react-hooks/exhaustive-deps
 
 
-  const renderItem = (f: FridgeItem) => {
+  const renderGroup = (g: StockGroup) => {
+            const f = g.lead;
             const p = product(f.productId);
             const st = expiryState(f, today);
-            const check = needsExpiryCheck(f, today);
+            const check = g.items.some((x) => needsExpiryCheck(x, today));
             const label = p ? shortName(p) : f.name;
+            const many = g.items.length > 1;
+            const units = many ? groupUnits(g, product) : null;
+            const m = p ? produceModel(p) : null;
+            const amount = p && m
+              ? `Дома: ${units != null && m ? `${fmtCount(Math.round(units * 2) / 2)} ${plural(Math.round(units * 2) / 2, m.forms)}` : produceAmount(p, f.remainingGrams)}`
+              : many
+                ? `${g.items.length} ${plural(g.items.length, ['упаковка', 'упаковки', 'упаковок'])}${g.items.some((x) => x.opened) ? ', одна открыта' : ''} · всего ${Math.round(g.remainingGrams)} ${unitLabel(f)}`
+                : f.opened ? `Открыто, осталось ${Math.round(f.remainingGrams)} из ${f.packageWeight} ${unitLabel(f)}` : `${f.packageWeight} ${unitLabel(f)}`;
+            // Свежим фруктам и овощам значок «без разогрева» не нужен: и так понятно
+            const fresh = p ? isFreshProduce(p) : false;
             return (
-              <SwipeRow key={f.id} actionLabel={`Убрать «${label}»: этого уже нет дома`} onRemove={() => commit((d) => ({ ...d, fridge: removeFromFridge(d.fridge, f.id) }), `Убрала «${label}». В дневник не записано`)}>
-              <div className="product" style={st === 'expired' ? { opacity: 0.7 } : undefined}>
-                <input type="checkbox" checked={sel.includes(f.id)} onChange={() => toggleSel(f.id)} aria-label={`Выбрать «${label}» для одного приёма`} style={{ marginTop: 2 }} disabled={st === 'expired'} hidden={st === 'expired'} />
+              <SwipeRow key={g.key} actionLabel={`Убрать «${label}»: этого уже нет дома`} onRemove={() => commit((d) => ({ ...d, fridge: g.items.reduce((fr, x) => removeFromFridge(fr, x.id), d.fridge) }), `Убрала «${label}». В дневник не записано`)}>
+              <div className="product" style={st === 'expired' ? { opacity: 0.7 } : undefined} data-testid="fridge-card">
+                <input type="checkbox" checked={sel.includes(g.key)} onChange={() => toggleSel(g.key)} aria-label={`Выбрать «${label}» для одного приёма`} style={{ marginTop: 2 }} disabled={st === 'expired'} hidden={st === 'expired'} />
                 <div className="grow">
-                  <div className="name">{p ? shortName(p) : f.name}</div>
+                  <div className="name">{label}</div>
                   <div className="meta">
-                    {p && produceModel(p) ? `Дома: ${produceAmount(p, f.remainingGrams)}` : f.opened ? `Открыто, осталось ${Math.round(f.remainingGrams)} из ${f.packageWeight} ${unitLabel(f)}` : `${f.packageWeight} ${unitLabel(f)}`} · куплено {humanDate(f.purchasedAt, today)}
+                    {amount}{!many && <> · куплено {humanDate(f.purchasedAt, today)}</>}
                   </div>
                   <div className="row wrap" style={{ marginTop: 6, gap: 6 }}>
                     {st === 'ok' && <span className="badge">{f.expiresApprox ? 'примерно до' : 'годен до'} {humanDate(f.expiresAt!, today)}</span>}
                     {st === 'soon' && <span className="badge soon">съесть до {humanDate(f.expiresAt!, today)}{f.expiresApprox ? ' (примерно)' : ''}</span>}
                     {st === 'expired' && <span className="badge soon">{f.expiresApprox ? 'примерный срок прошёл, не рекомендую' : 'срок истёк, не рекомендую'}</span>}
                     {check && <span className="badge">Проверь срок годности</span>}
-                    {p?.heating === 'none' ? <span className="badge">без разогрева</span> : <span className="badge">лучше тёплым</span>}
+                    {!fresh && (p?.heating === 'none' ? <span className="badge">без разогрева</span> : <span className="badge">лучше тёплым</span>)}
                   </div>
                   <div className="row wrap" style={{ marginTop: 10, gap: 6 }}>
-                    {st !== 'expired' && <button className="btn small" onClick={() => setEat(f)}>Съедено</button>}
-                    <button className="btn ghost small" aria-label={`Ещё действия: ${p ? shortName(p) : f.name}`} onClick={() => setEditItem(f)}>Ещё…</button>
+                    {st !== 'expired' && <button className="btn small" onClick={() => setEat(g)}>Съедено</button>}
+                    {!many && <button className="btn ghost small" aria-label={`Ещё действия: ${label}`} onClick={() => setEditItem(f)}>Ещё…</button>}
                   </div>
+                  {many && <Lots g={g} onEdit={setEditItem} />}
                 </div>
               </div>
               </SwipeRow>
@@ -94,9 +108,11 @@ export function Fridge({ goShop }: { goShop: () => void }) {
   const active = items.filter((f) => !isExpired(f, today) && inCat(f));
   const expired = items.filter((f) => isExpired(f, today) && inCat(f));
   // «Все»: сладкое и чипсы отдельной свёрнутой группой, чтобы не мешали; в категории — всё подряд
-  const main = orderItems(activeCat ? active : active.filter((f) => !isTreat(f)), product, today);
-  const treats = activeCat ? [] : orderItems(active.filter(isTreat), product, today);
-  const found = q.trim() ? searchFridge(items, q, product) : null;
+  const main = groupStock(orderItems(activeCat ? active : active.filter((f) => !isTreat(f)), product, today), product);
+  const treats = activeCat ? [] : groupStock(orderItems(active.filter(isTreat), product, today), product);
+  const expiredGroups = groupStock(expired, product);
+  // Поиск: активные и просроченные карточки отдельно (просроченная партия не прячется в свежей карточке)
+  const found = q.trim() ? [...groupStock(searchFridge(items.filter((f) => !isExpired(f, today)), q, product), product), ...groupStock(searchFridge(items.filter((f) => isExpired(f, today)), q, product), product)] : null;
   const clearExpired = () => commit((d) => ({ ...d, fridge: removeExpired(d.fridge, todayISO()) }), `Убрала просроченное: ${expired.length}. В дневник не записано`);
   return (
     <div className="stack-l" {...swipeBack}>
@@ -115,20 +131,20 @@ export function Fridge({ goShop }: { goShop: () => void }) {
       {items.length > 0 && <SearchBox value={q} onChange={setQ} placeholder="Найти дома: йогурт, мандарин…" />}
       {!found && withCats && (
         <div className="chips" role="group" aria-label="Категории">
-          <button className="chip" aria-pressed={!activeCat} onClick={() => setCat('')}>Все · {items.filter((f) => !isExpired(f, today)).length}</button>
+          <button className="chip" aria-pressed={!activeCat} onClick={() => setCat('')}>Все · {allGroups.length}</button>
           {cats.map((c) => <button key={c.name} className="chip" aria-pressed={activeCat === c.name} onClick={() => setCat(activeCat === c.name ? '' : c.name)}>{c.name} · {c.count}</button>)}
         </div>
       )}
 
       {found ? (
         <section aria-label="Найдено дома">
-          {found.length ? found.map(renderItem) : <p className="empty">Дома такого нет. Если купил, добавь через «+» вверху.</p>}
+          {found.length ? found.map(renderGroup) : <p className="empty">Дома такого нет. Если купил, добавь через «+» вверху.</p>}
         </section>
       ) : (
       <>
-      {main.length > 0 && <section>{main.map(renderItem)}</section>}
+      {main.length > 0 && <section>{main.map(renderGroup)}</section>}
       {/* 1.21.1: пустые группы не показываем — пустой цифровой холодильник не значит, что дома ничего нет, а заголовки без продуктов только мешают */}
-      {treats.length > 0 && <FridgeGroup title="Чипсы и сладкое" hint="Отдельно, чтобы не мешали основным продуктам" items={treats} render={renderItem} />}
+      {treats.length > 0 && <FridgeGroup title="Чипсы и сладкое" hint="Отдельно, чтобы не мешали основным продуктам" items={treats} render={renderGroup} />}
       {expired.length > 0 && (
         <section className="stack" aria-label="Срок истёк">
           <div className="row between">
@@ -136,7 +152,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
             {expired.length > 1 && <button className="btn ghost small" onClick={clearExpired}>Убрать просроченное</button>}
           </div>
           <p className="small muted" style={{ margin: 0 }}>Это я не предлагаю. Убранное не считается съеденным. Лишнее можно смахнуть влево.</p>
-          <div>{expired.map(renderItem)}</div>
+          <div>{expiredGroups.map(renderGroup)}</div>
         </section>
       )}
       </>
@@ -175,46 +191,49 @@ export function Fridge({ goShop }: { goShop: () => void }) {
         </section>
       )}
 
-      {multiOpen && <MultiEatSheet itemIds={sel} onClose={() => setMultiOpen(false)} onDone={() => { setSel([]); setMultiOpen(false); }} onRemove={(id) => setSel((s) => s.filter((x) => x !== id))} />}
-      {eat && <EatFromFridge item={eat} onClose={() => setEat(null)} />}
+      {multiOpen && <MultiEatSheet groups={allGroups.filter((g) => sel.includes(g.key))} onClose={() => setMultiOpen(false)} onDone={() => { setSel([]); setMultiOpen(false); }} onRemove={(id) => setSel((s) => s.filter((x) => x !== id))} />}
+      {eat && <EatFromFridge group={eat} onClose={() => setEat(null)} />}
       {editItem && <StockSheet item={editItem} onClose={() => setEditItem(null)} />}
       {addOpen && <ProductSearchSheet title="Добавить в холодильник" mode="buy" onClose={() => setAddOpen(false)} extra={<p className="small muted" style={{ margin: 0 }}>Выбери продукт и нажми «Куплено».</p>} />}
     </div>
   );
 }
 
-function EatFromFridge({ item, onClose }: { item: FridgeItem; onClose: () => void }) {
+function EatFromFridge({ group, onClose }: { group: StockGroup; onClose: () => void }) {
   const { product } = useStore();
-  const p = product(item.productId);
-  // 1.21.0: свежее — тем же простым листом: штуки, половинки, горсти
+  const p = product(group.lead.productId);
+  // 1.21.0: свежее — тем же простым листом: штуки, половинки, горсти. 1.21.7: списание по всем партиям карточки
   const pm = p ? produceModel(p) : null;
-  if (p && pm) return <ProduceSheet p={p} m={pm} onClose={onClose} />;
-  return <EatPackage item={item} onClose={onClose} />;
+  if (p && pm) return <ProduceSheet p={p} m={pm} lots={group.items} onClose={onClose} />;
+  return <EatPackage group={group} onClose={onClose} />;
 }
 
-function EatPackage({ item, onClose }: { item: FridgeItem; onClose: () => void }) {
+function EatPackage({ group, onClose }: { group: StockGroup; onClose: () => void }) {
   const { product, commit } = useStore();
+  const item = group.lead;
   const p = product(item.productId);
+  const total = group.remainingGrams;
   const [grams, setGrams] = useState(String(Math.round(item.remainingGrams)));
   const [m, setM] = useState<MealType>(currentMeal());
   if (!p) return null;
-  const g = Math.min(item.remainingGrams, Math.max(1, Number(grams) || 0));
+  const g = Math.min(total, Math.max(1, Number(grams) || 0));
   const n = nutrientsFor(p, g);
   const half = Math.round(item.packageWeight / 2);
   const doEat = (gr: number) => {
+    // Списываем с партии с ближайшим сроком; если съедено больше, чем в ней осталось, — со следующих
     commit((d) => {
-      const r = consumeFromFridge(d.fridge, item.id, gr, p, todayISO(), m);
-      const next = { ...d, fridge: r.fridge, diary: [...d.diary, r.entry] };
+      const next = logCombo(d, [{ productId: p.id, grams: gr, lots: group.items.map((x) => x.id) }], m, product);
       return gr < item.remainingGrams ? markHint(next, 'split') : next;
-    }, `Записала: ${Math.round(nutrientsFor(p, gr).kcal)} ккал`);
+    }, `Записала: ${Math.round(nutrientsFor(p, gr).kcal)} ккал`, `eatlot:${group.key}:${gr}:${m}`);
     onClose();
   };
+  const many = group.items.length > 1;
   return (
     <Sheet title={shortName(p)} onClose={onClose}>
       <div className="stack">
-        <p className="small muted" style={{ margin: 0 }}>Осталось {Math.round(item.remainingGrams)} {unitLabel(p)}.</p>
+        <p className="small muted" style={{ margin: 0 }}>{many ? `Дома ${group.items.length} ${plural(group.items.length, ['упаковка', 'упаковки', 'упаковок'])}, всего ${Math.round(total)} ${unitLabel(p)}. Сначала спишу ту, у которой срок ближе.` : `Осталось ${Math.round(item.remainingGrams)} ${unitLabel(p)}.`}</p>
         <div className="grid2">
-          <button className="btn" onClick={() => doEat(item.remainingGrams)}>{item.opened ? 'Остаток съеден' : 'Съедено всё'}</button>
+          <button className="btn" onClick={() => doEat(item.remainingGrams)}>{item.opened ? 'Остаток съеден' : many ? 'Съедена упаковка' : 'Съедено всё'}</button>
           {item.remainingGrams > half + 5 && <button className="btn secondary" onClick={() => doEat(half)}>Съедена половина</button>}
         </div>
         {item.remainingGrams > half + 5 && <Hint id="split" />}
@@ -227,6 +246,36 @@ function EatPackage({ item, onClose }: { item: FridgeItem; onClose: () => void }
         <button className="btn ghost block" onClick={() => doEat(g)}>Записать {g} {unitLabel(p)} · {Math.round(n.kcal)} ккал</button>
       </div>
     </Sheet>
+  );
+}
+
+/** Партии внутри карточки — по запросу: дата покупки, остаток, срок, вскрытие; у каждой свои действия. */
+function Lots({ g, onEdit }: { g: StockGroup; onEdit: (f: FridgeItem) => void }) {
+  const { product } = useStore();
+  const today = todayISO();
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ marginTop: 8 }}>
+      <button className="link-btn" aria-expanded={open} onClick={() => setOpen((v) => !v)}>Покупки · {g.items.length}</button>
+      {open && (
+        <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: '8px 0 0', gap: 6 }} aria-label="Покупки этого продукта">
+          {g.items.map((f) => {
+            const p = product(f.productId);
+            const amount = p && produceModel(p) ? produceAmount(p, f.remainingGrams) : f.opened ? `открыто, осталось ${Math.round(f.remainingGrams)} ${unitLabel(f)}` : `${Math.round(f.remainingGrams)} ${unitLabel(f)}`;
+            return (
+              <li key={f.id} className="row between" data-testid="fridge-lot" style={{ gap: 8 }}>
+                <span className="small">
+                  {amount} · куплено {humanDate(f.purchasedAt, today)}
+                  {f.expiresAt ? ` · ${f.expiresApprox ? 'примерно до' : 'до'} ${humanDate(f.expiresAt, today)}` : ''}
+                  {p && g.items.some((x) => x.productId !== f.productId) ? <><br /><span className="tiny muted">{shortName(p)}</span></> : null}
+                </span>
+                <button className="btn ghost small" aria-label={`Изменить покупку от ${humanDate(f.purchasedAt, today)}`} onClick={() => onEdit(f)}>Ещё…</button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }
 
@@ -271,7 +320,7 @@ function StockSheet({ item, onClose }: { item: FridgeItem; onClose: () => void }
   );
 }
 
-function FridgeGroup({ title, hint, items, render }: { title: string; hint: string; items: FridgeItem[]; render: (f: FridgeItem) => React.ReactNode }) {
+function FridgeGroup({ title, hint, items, render }: { title: string; hint: string; items: StockGroup[]; render: (g: StockGroup) => React.ReactNode }) {
   const [open, setOpen] = useState(false);
   return (
     <section className="card" style={{ padding: 0 }}>

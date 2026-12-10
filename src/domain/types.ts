@@ -230,6 +230,8 @@ export interface Preferences {
 export interface ComboItem {
   productId: string;
   grams: number;
+  /** 1.21.7: из каких партий холодильника списывать (в этом порядке). Партии могут быть разными вариантами одного свежего продукта. */
+  lots?: string[];
 }
 
 export interface PlannedMeal {
