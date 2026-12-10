@@ -104,7 +104,10 @@ def load_fdc(key: str) -> dict[str, dict]:
             mu = (pr.get('measureUnit') or {}).get('name') or ''
             mu = '' if mu in ('undetermined', 'unknown') else mu
             amount = pr.get('amount') or pr.get('value') or 1
-            label = ' '.join(x for x in [str(amount).removesuffix('.0'), mu, pr.get('modifier') or pr.get('portionDescription') or ''] if x).strip()
+            if pr.get('portionDescription'):  # FNDDS: в modifier — код, подпись — в portionDescription
+                label = pr['portionDescription']
+            else:
+                label = ' '.join(x for x in [str(amount).removesuffix('.0'), mu, pr.get('modifier') or ''] if x).strip()
             if pr.get('gramWeight'):
                 portions.append((label, pr['gramWeight'] / (amount or 1), pr['gramWeight']))
         cat = f.get('foodCategory') or {}
