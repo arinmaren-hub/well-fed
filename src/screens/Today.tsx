@@ -1,6 +1,6 @@
 import { displayName } from '../domain/nutrition';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { currentMeal, logCombo, quickEstimate } from '../app/actions';
+import { logCombo } from '../app/actions';
 import { useStore } from '../app/store';
 import { AmountInput } from '../ui/AmountInput';
 import { nextTheme, THEME_LABEL } from '../app/theme';
@@ -9,15 +9,17 @@ import { addDays, daysBetween, dayHour, nowTime, todayISO, uid } from '../domain
 import { PHRASES } from '../domain/personal';
 import { backupDue, backupOutcomeText, backupSaved, isIOS, isStandalone, saveBackup } from '../domain/backup';
 import { fmtG, nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
-import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
-import type { DiaryEntry, HomeState, MealType } from '../domain/types';
+import { candidates } from '../domain/quickResolve';
+import { referenceProducts } from '../data/reference';
+import { diaryEntryFor } from '../domain/fridge';
+import { MEAL_LABEL } from '../domain/targets';
+import type { DiaryEntry, HomeState, MealType, Product } from '../domain/types';
 import { homeCard, hungryMeal, pruneDismissed } from '../recommend/homeCard';
 import { generateCombos, productIndex, safety, situationMeal, type Situation } from '../recommend/engine';
 import { todayInsights } from '../recommend/insights';
 import { Bar, shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
 import { Hint } from '../ui/Hint';
-import { ProductSearchSheet } from '../ui/ProductSearch';
 import { Sheet } from '../ui/Sheet';
 
 /** Винительный падеж для «Посмотреть …» */
@@ -26,8 +28,9 @@ const MEAL_ACC: Record<MealType, string> = { breakfast: 'завтрак', lunch:
 export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (tab: 'today' | 'shop' | 'fridge' | 'plan' | 'progress', sub?: string) => void }) {
   const { data, update, ctx, product, toast, commit } = useStore();
   const profile = data.profile!;
-  const [logOpen, setLogOpen] = useState(false);
   const [edit, setEdit] = useState<DiaryEntry | null>(null);
+  // 1.24.0: значки «изменить/удалить» — только в режиме «Исправить»; записывать новое — через «+» внизу
+  const [fixing, setFixing] = useState(false);
   const now = new Date();
   const today = todayISO(now);
   const c = ctx();
@@ -206,39 +209,25 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
       </nav>
 
       <section>
-        <div className="row between"><h2>Сегодня съедено</h2><button className="btn small" onClick={() => setLogOpen(true)}><Icon name="plus" />Отметить</button></div>
-        {!entries.length ? <p className="empty card">Пока ничего не записано. Отметить съеденное можно в два касания.</p> : (
+        <div className="row between"><h2>Сегодня съедено</h2>{entries.length > 0 && (fixing
+          ? <button className="btn small" onClick={() => setFixing(false)}><Icon name="check" />Готово</button>
+          : <button className="btn ghost small" onClick={() => setFixing(true)}><Icon name="edit" />Исправить</button>)}</div>
+        {!entries.length ? <p className="empty card">Пока ничего не записано. Нажми «+» внизу и напиши, что съедено.</p> : (
           <div className="card" style={{ padding: '4px 16px' }}>
             {(['breakfast', 'lunch', 'snack', 'dinner'] as MealType[]).flatMap((m) => entries.filter((e) => e.meal === m)).map((e) => (
               <div key={e.id} className="list-row">
                 <div className="grow">
                   <div style={{ fontWeight: 600, fontSize: 15 }}>{entryName(e)}</div>
-                  <div className="small muted">{MEAL_LABEL[e.meal]} · {e.grams ? `${Math.round(e.grams)} ${unitLabel(e)} · ` : ''}{Math.round(e.nutrients.kcal)} ккал · {e.nutrients.proteinUnknown ? 'белок неизвестен' : `${fmtG(e.nutrients.protein)} белка`}{e.approximate ? ' · примерно' : ''}</div>
+                  <div className="small muted">{MEAL_LABEL[e.meal]}{fixing && e.time ? ` · ${e.time}` : ''} · {e.grams ? `${Math.round(e.grams)} ${unitLabel(e)} · ` : ''}{e.nutrients.kcalUnknown ? 'калорийность неизвестна' : `${Math.round(e.nutrients.kcal)} ккал · ${e.nutrients.proteinUnknown ? 'белок неизвестен' : `${fmtG(e.nutrients.protein)} белка`}`}{e.approximate && !e.nutrients.kcalUnknown ? ' · примерно' : ''}</div>
                 </div>
-                <button className="icon-btn" aria-label="Изменить" onClick={() => setEdit(e)}><Icon name="edit" /></button>
-                <button className="icon-btn" aria-label="Удалить" onClick={() => removeEntry(e)}><Icon name="trash" /></button>
+                {fixing && <button className="icon-btn" aria-label="Изменить" onClick={() => setEdit(e)}><Icon name="edit" /></button>}
+                {fixing && <button className="icon-btn" aria-label="Удалить" onClick={() => removeEntry(e)}><Icon name="trash" /></button>}
               </div>
             ))}
           </div>
         )}
       </section>
 
-      {logOpen && (
-        <ProductSearchSheet title="Отметить съеденное" onClose={() => setLogOpen(false)} extra={
-          <div className="stack">
-            <button className="btn ghost block" onClick={() => { setLogOpen(false); go('today', 'restaurant'); }}><Icon name="restaurant" />Еда в ресторане</button>
-            <div className="small muted">Или отметь примерно:</div>
-            <div className="row wrap">
-              {[['Лёгкий', 0.7], ['Обычный', 1], ['Плотный', 1.4]].map(([l, k]) => (
-                <button key={l as string} className="chip" onClick={() => {
-                  const m = currentMeal();
-                  commit((d) => quickEstimate(d, m, Math.round(profile.calorieTarget * MEAL_SHARE[m] * (k as number)), `${l} ${MEAL_LABEL[m].toLowerCase()} (примерно)`), 'Записала примерно'); setLogOpen(false);
-                }}>{l as string}</button>
-              ))}
-            </div>
-          </div>
-        } />
-      )}
       {edit && <EditEntrySheet entry={edit} onClose={() => setEdit(null)} />}
     </div>
   );
@@ -246,7 +235,11 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
 
 /** Изменить запись: количество, приём пищи, дата (можно перенести на вчера) и время. Сохранение с точной отменой. */
 export function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose: () => void }) {
-  const { commit, product } = useStore();
+  const { commit, product, products } = useStore();
+  // 1.24.0: можно заменить продукт (записала «творог», а был другой): КБЖУ пересчитываются по новому продукту
+  const [swap, setSwap] = useState<Product | null>(null);
+  const [swapQ, setSwapQ] = useState<string | null>(null);
+  const swapList = useMemo(() => (swapQ && swapQ.trim() ? candidates(swapQ, { products, reference: referenceProducts(), data: { fridge: [], diary: [] } }).slice(0, 6) : []), [swapQ, products]);
   const [grams, setGrams] = useState(String(entry.grams ?? ''));
   const [kcal, setKcal] = useState(String(Math.round(entry.nutrients.kcal)));
   const [meal, setMeal] = useState<MealType>(entry.meal);
@@ -264,6 +257,11 @@ export function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose:
       diary: d.diary.map((e) => {
         if (e.id !== entry.id) return e;
         const base = { ...e, meal, date, time: time || e.time };
+        if (swap) {
+          const g = Number(grams) > 0 ? Number(grams) : swap.packageWeight;
+          const fresh = diaryEntryFor(swap, g, date, meal);
+          return { ...base, productId: swap.id, name: swap.name, grams: g, ...(fresh.unit ? { unit: fresh.unit } : { unit: undefined }), nutrients: fresh.nutrients, approximate: fresh.approximate, source: e.source === 'estimate' ? 'catalog' : e.source };
+        }
         if (entry.grams && Number(grams) > 0) {
           const f = Number(grams) / entry.grams;
           const sc = (x: number | null) => (x == null ? null : x * f);
@@ -277,9 +275,18 @@ export function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose:
   return (
     <Sheet title="Изменить запись" onClose={onClose}>
       <div className="stack">
-        <p style={{ margin: 0 }}>{entry.name}</p>
-        {entry.grams ? (
-          <AmountInput p={entry.productId ? product(entry.productId) : null} grams={grams} setGrams={setGrams} />
+        <div className="row between" style={{ gap: 8 }}>
+          <p style={{ margin: 0 }}>{swap ? displayName(swap) : entry.name}</p>
+          <button className="link-btn" onClick={() => setSwapQ(swapQ == null ? '' : null)}>Другой продукт</button>
+        </div>
+        {swapQ != null && (
+          <div className="stack">
+            <input className="input" autoComplete="off" type="search" aria-label="Найти продукт" placeholder="Найти продукт" value={swapQ} onChange={(e) => setSwapQ(e.target.value)} />
+            {swapList.map((p) => <button key={p.id} className="chip" style={{ textAlign: 'left', whiteSpace: 'normal', height: 'auto', padding: '8px 14px' }} onClick={() => { setSwap(p); setSwapQ(null); if (!(Number(grams) > 0)) setGrams(String(p.packageWeight)); }}>{displayName(p)}</button>)}
+          </div>
+        )}
+        {entry.grams || swap ? (
+          <AmountInput p={swap ?? (entry.productId ? product(entry.productId) : null)} grams={grams} setGrams={setGrams} />
         ) : (
           <label className="field">Калорийность, ккал<input autoComplete="off" className="input" inputMode="numeric" value={kcal} onChange={(e) => setKcal(e.target.value.replace(/\D/g, ''))} /></label>
         )}

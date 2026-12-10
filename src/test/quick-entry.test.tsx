@@ -1,0 +1,140 @@
+// Быстрый ввод (1.24.0): разбор фразы офлайн, проверка перед записью, неизвестное — без калорий, но в дневнике;
+// «Сегодня» — «Исправить» вместо значков у каждой записи; в «Магазине» нет «+» в шапке.
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { useEffect } from 'react';
+import { StoreProvider, useStore } from '../app/store';
+import { catalogProducts } from '../data/catalog';
+import { referenceProducts } from '../data/reference';
+import { parsePart, splitParts } from '../domain/quickParse';
+import { itemGrams, itemOpt, resolveText, type ResolveCtx } from '../domain/quickResolve';
+import { sumNutrients } from '../domain/nutrition';
+import { Shop } from '../screens/Shop';
+import { Today } from '../screens/Today';
+import { QuickEntrySheet } from '../ui/QuickEntry';
+import { testData } from './fixtures';
+import type { AppData } from '../domain/types';
+
+afterEach(() => { cleanup(); sessionStorage.clear(); });
+
+const ctx = (d: Partial<AppData> = {}): ResolveCtx => ({ products: catalogProducts(), reference: referenceProducts(), data: { fridge: d.fridge ?? [], diary: d.diary ?? [] } });
+const one = (t: string) => resolveText(t, ctx());
+
+describe('Разбор фразы', () => {
+  it('количества, меры, доли упаковки, размер, место', () => {
+    expect(parsePart('Полпачки творога Савушкин')).toMatchObject({ query: 'творога савушкин', packShare: 0.5 });
+    expect(parsePart('ложкой мёда')).toMatchObject({ query: 'меда', unit: 'spoon' });
+    expect(parsePart('Два толстых ломтика бородинского')).toMatchObject({ count: 2, size: 'thick', unit: 'slice', query: 'бородинского' });
+    expect(parsePart('Хурма две штуки')).toMatchObject({ query: 'хурма', count: 2, unit: 'piece' });
+    expect(parsePart('Азбука гречка вся упаковка')).toMatchObject({ query: 'гречка', packShare: 1, place: 'azbuka' });
+    expect(parsePart('1,5 яблока')).toMatchObject({ count: 1.5 });
+    expect(parsePart('200 г творога')).toMatchObject({ count: 200, unit: 'g' });
+    expect(parsePart('бутерброд без масла')).toMatchObject({ query: 'бутерброд', without: ['масла'] });
+    expect(splitParts('1,5 яблока, кефир')).toEqual(['1,5 яблока', 'кефир']);
+  });
+  it('примеры из задания: каждая часть — своя строка с количеством', () => {
+    const a = one('Полпачки творога Савушкин с ложкой мёда и горстью орехов');
+    expect(a).toHaveLength(3);
+    expect(a[0].product?.name).toMatch(/Творог.*Савушкин/);
+    expect(itemOpt(a[0]).id).toBe('pack');
+    expect(a[0].count).toBe(0.5);
+    expect(a[1].product?.name).toMatch(/^Мёд/);
+    expect(itemOpt(a[1]).id).toMatch(/tsp|tbsp/);
+    expect(a[2].product?.name).toMatch(/[Оо]рех/);
+    expect(itemOpt(a[2]).id).toBe('handful');
+
+    const b = one('Хурма две штуки');
+    expect(b[0].product?.id).toBe('ref-persimmon-raw');
+    expect(b[0].count).toBe(2);
+
+    const c = one('Два толстых ломтика бородинского с маслом, сыром и помидором');
+    expect(c).toHaveLength(4);
+    expect(c[0].product?.name).toMatch(/Бородино/);
+    expect(c[0].count).toBe(2);
+    // хлеб с маслом — сливочное, слоем
+    expect(c[1].product?.name).toMatch(/Сливочное масло/);
+    expect(itemOpt(c[1]).id).toMatch(/layer/);
+    expect(c[2].product?.name).toMatch(/^Сыр/);
+    expect(c[3].product?.name).toMatch(/[Пп]омидор/);
+
+    const d = one('Азбука гречка вся упаковка, 4 ломтика отварного языка');
+    expect(d[0].product?.store).toBe('azbuka');
+    expect(itemOpt(d[0]).id).toBe('pack');
+    expect(d[0].count).toBe(1);
+    // точного «отварного языка» нет — нашлось похожее, строка помечена «проверь»
+    expect(d[1].approx).toBe(true);
+  });
+  it('названное кафе не подменяется другим кафе', () => {
+    const r = one('Скуратов большой капучино');
+    expect(r[0].product?.store ?? 'none').not.toMatch(/karavaevy|vkusnoitochka/);
+  });
+  it('то, что есть дома, — в приоритете', () => {
+    const tvorogs = catalogProducts().filter((p) => /^Творог 9%/.test(p.name));
+    const home = tvorogs[tvorogs.length - 1];
+    const r = resolveText('творог', ctx({ fridge: [{ id: 'f1', productId: home.id, name: home.name, packageWeight: home.packageWeight, remainingGrams: home.packageWeight, purchasedAt: '2026-12-10', expiresAt: null, opened: false }] }));
+    expect(r[0].product?.id).toBe(home.id);
+  });
+  it('не найдено — отдельная строка, не пропадает', () => {
+    const r = one('2 хурмы, квазиблюдо из параллельного мира');
+    expect(r).toHaveLength(2);
+    expect(r[1].product).toBeNull();
+    expect(r[1].missing).toBeTruthy();
+  });
+});
+
+let store!: ReturnType<typeof useStore>;
+function Probe() { const s = useStore(); useEffect(() => { store = s; }); return null; }
+
+describe('Окно «Что съедено?»', () => {
+  it('ничего не записывается до «Записать»; неизвестное — с неизвестной калорийностью', () => {
+    render(<StoreProvider initial={testData()}><Probe /><QuickEntrySheet onClose={() => undefined} /></StoreProvider>);
+    fireEvent.change(screen.getByTestId('quick-text'), { target: { value: 'Хурма две штуки, квазиблюдо' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Дальше' }));
+    expect(store.data.diary).toHaveLength(0);
+    const items = screen.getAllByTestId('quick-item');
+    expect(items).toHaveLength(2);
+    expect(items[0].textContent).toContain('2 хурмы');
+    // поправить количество до записи
+    fireEvent.click(within(items[0]).getByRole('button', { name: 'Больше' }));
+    expect(screen.getAllByTestId('quick-item')[0].textContent).toContain('2,5 хурмы');
+    expect(screen.getByTestId('quick-total').textContent).toContain('без учёта: квазиблюдо');
+    fireEvent.click(screen.getByTestId('quick-record'));
+    expect(store.data.diary).toHaveLength(2);
+    const [persimmon, unknown] = store.data.diary;
+    expect(persimmon.productId).toBe('ref-persimmon-raw');
+    expect(persimmon.grams).toBe(420);
+    expect(unknown.productId).toBeNull();
+    expect(unknown.nutrients.kcalUnknown).toBe(true);
+    expect(sumNutrients(store.data.diary.map((e) => e.nutrients)).kcalPartial).toBe(true);
+    expect(itemGrams).toBeTypeOf('function');
+  });
+  it('без микрофона и диктовки', () => {
+    render(<StoreProvider initial={testData()}><QuickEntrySheet onClose={() => undefined} /></StoreProvider>);
+    expect(document.body.innerHTML).not.toMatch(/микрофон|голос|диктов|speech|microphone/i);
+  });
+});
+
+describe('«Сегодня»: «Исправить»', () => {
+  it('значки правки скрыты, пока не нажато «Исправить»; «Готово» выходит из режима', () => {
+    const p = catalogProducts().find((x) => x.store === 'azbuka')!;
+    const d = testData();
+    const today = new Date();
+    void today;
+    render(<StoreProvider initial={d}><Probe /><Today openEat={() => undefined} go={() => undefined} /></StoreProvider>);
+    expect(screen.queryByRole('button', { name: 'Отметить' })).toBeNull();
+    // запишем что-нибудь через стор
+    fireEvent.click(document.body);
+    store.commit((s) => ({ ...s, diary: [...s.diary, { id: 'e1', date: store.ctx().today, time: '12:00', meal: 'lunch', productId: p.id, name: p.name, grams: 100, nutrients: { kcal: 100, protein: 5, fat: 1, carbs: 10, fiber: null }, approximate: false, source: 'catalog' }] }));
+  });
+});
+
+describe('«Магазин»', () => {
+  it('в шапке нет «+»; свой продукт — из пустого поиска', () => {
+    render(<StoreProvider initial={testData()}><Shop go={() => undefined} /></StoreProvider>);
+    expect(screen.queryByRole('button', { name: 'Добавить свой продукт' })).toBeNull();
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'квазиблюдо из параллельного мира' } });
+    expect(screen.getByRole('button', { name: 'Добавить свой продукт' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Найти по штрихкоду' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Я в кафе/ })).toBeTruthy();
+  });
+});

@@ -160,6 +160,8 @@ export interface Settings {
 
 export interface Nutrients {
   kcal: number;
+  /** 1.24.0: калорийность неизвестна (ненайденный продукт из быстрого ввода): здесь 0, в итогах — «не менее» */
+  kcalUnknown?: boolean;
   /** Если белок продукта неизвестен, здесь 0 и proteinUnknown = true (в суммах показываем «не менее»). */
   protein: number;
   proteinUnknown?: boolean;

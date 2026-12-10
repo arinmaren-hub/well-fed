@@ -158,7 +158,6 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
         <div className="row" style={{ gap: 6 }}>
           <button className="btn ghost small" onClick={() => go('restaurant')}><Icon name="restaurant" />Я в кафе</button>
           <button className="icon-btn" aria-label="Найти по штрихкоду" onClick={() => setBarcodeOpen(true)}><Icon name="barcode" /></button>
-          <button className="icon-btn" aria-label="Добавить свой продукт" onClick={() => setAddOpen(true)}><Icon name="plus" /></button>
         </div>
       </div>
       <button className="card tap row" style={{ border: 0, textAlign: 'left', color: 'inherit', width: '100%' }} onClick={() => go('list')}>
@@ -229,6 +228,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
                   <button className="icon-btn" style={{ background: 'var(--wf-accent)', color: 'var(--wf-on-accent)' }} aria-label={`Добавить ${shortName(p)} в корзину`} onClick={() => addLine(p)}><Icon name="plus" /></button>
                 } />
               ))}
+              <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setAddOpen(true)}>Не то? Добавить свой продукт с упаковки</button>
             </div>
           )}
           {!list.length && !refHits.length && (
@@ -246,7 +246,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       <p className="center small muted" style={{ margin: 0 }}>Нужного блюда нет? <button className="link-btn" onClick={() => setRequestOpen(true)}>Попросить добавить в каталог</button></p>
 
       {lines.length > 0 && (
-        <div style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
+        <div className="bottom-bar" style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
           <button className="btn block" data-testid="basket-button" style={{ boxShadow: 'var(--wf-shadow)' }} onClick={() => setCartOpen(true)}>
             <Icon name="cart" />Корзина · {lines.length} {plural(lines.length, ['товар', 'товара', 'товаров'])}
           </button>

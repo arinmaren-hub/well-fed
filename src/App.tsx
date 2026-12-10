@@ -15,6 +15,7 @@ import { RestaurantSheet } from './screens/Restaurant';
 import { WhatToEat } from './screens/WhatToEat';
 import { Icon } from './ui/Icon';
 import { UpdatePrompt } from './ui/UpdatePrompt';
+import { QuickAddButton, QuickEntrySheet } from './ui/QuickEntry';
 import { arinaPending, thankArina } from './domain/personal';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -44,6 +45,7 @@ export function App() {
   useTheme(data.settings.theme);
   const [route, go] = useRoute();
   const [situation, setSituation] = useState<Situation | undefined>();
+  const [quickOpen, setQuickOpen] = useState(false);
   useClockTick();
 
   if (!data.settings.onboarded || !data.profile) return <><Onboarding /><Toasts /></>;
@@ -93,6 +95,8 @@ export function App() {
           ))}
         </ul>
       </nav>
+      <QuickAddButton onOpen={() => setQuickOpen(true)} />
+      {quickOpen && <QuickEntrySheet onClose={() => setQuickOpen(false)} />}
       <Toasts />
       <UpdatePrompt />
     </>

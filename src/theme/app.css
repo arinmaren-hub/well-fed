@@ -230,3 +230,13 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
    Горизонтальные ленты (отделы, фильтры) — сами прокручиваемые области, их touch-action не зависит от этого. */
 [data-swipe-back] { touch-action: pan-y pinch-zoom; }
 .chips { touch-action: pan-x pan-y pinch-zoom; }
+
+/* 1.24.0: быстрый ввод съеденного — одна круглая «+» слева внизу над навигацией (на всех пяти экранах).
+   Прячется при клавиатуре и открытом окне (.sheet-hide); над закреплённой кнопкой корзины/холодильника поднимается. */
+.quick-add { position: fixed; z-index: 19; left: max(16px, calc(50% - 280px + 16px)); bottom: calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 14px);
+  width: 52px; height: 52px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center;
+  background: var(--wf-accent); color: var(--wf-on-accent); box-shadow: var(--wf-shadow); cursor: pointer; }
+.quick-add svg { width: 26px; height: 26px; }
+body:has(.bottom-bar) .quick-add { bottom: calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 80px); }
+/* Последние строки страницы не уходят под «+» */
+.app:has(~ .quick-add) { padding-bottom: calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 80px); }

@@ -34,7 +34,9 @@ await page.getByRole('button', { name: 'Дальше' }).click();
 await page.getByRole('button', { name: 'Готово' }).click();
 await page.getByText('Что мне поесть?').first().waitFor();
 
-await page.getByRole('button', { name: 'Отметить', exact: true }).click();
+// 1.24.0: «Отметить» в «Сегодня» заменён общей «+» внизу; список — через «Выбрать из списка»
+await page.getByTestId('quick-add').click();
+await page.getByRole('button', { name: 'Выбрать из списка' }).click();
 const sheet = page.getByRole('dialog', { name: 'Отметить съеденное' });
 await sheet.waitFor();
 const input = sheet.getByRole('searchbox');

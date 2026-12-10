@@ -34,14 +34,15 @@ export function packageNutrients(p: Product): Nutrients {
 }
 
 /** Сумма. Если хотя бы у одного слагаемого значение неизвестно, сумма помечается как неполная (null для клетчатки). */
-export function sumNutrients(list: Nutrients[]): Nutrients & { proteinPartial: boolean; fatPartial: boolean; carbsPartial: boolean; fiberPartial: boolean } {
+export function sumNutrients(list: Nutrients[]): Nutrients & { kcalPartial: boolean; proteinPartial: boolean; fatPartial: boolean; carbsPartial: boolean; fiberPartial: boolean } {
   let kcal = 0, protein = 0, fat = 0, carbs = 0, fiber = 0;
-  let fatPartial = false, carbsPartial = false, fiberPartial = false, proteinPartial = false;
+  let fatPartial = false, carbsPartial = false, fiberPartial = false, proteinPartial = false, kcalPartial = false;
   let fatAny = false, carbsAny = false, fiberAny = false;
   for (const n of list) {
     kcal += n.kcal;
     protein += n.protein;
     if (n.proteinUnknown) proteinPartial = true;
+    if (n.kcalUnknown) kcalPartial = true;
     if (n.fat == null) fatPartial = true; else { fat += n.fat; fatAny = true; }
     if (n.carbs == null) carbsPartial = true; else { carbs += n.carbs; carbsAny = true; }
     if (n.fiber == null) fiberPartial = true; else { fiber += n.fiber; fiberAny = true; }
@@ -51,7 +52,7 @@ export function sumNutrients(list: Nutrients[]): Nutrients & { proteinPartial: b
     fat: fatAny ? fat : null,
     carbs: carbsAny ? carbs : null,
     fiber: fiberAny ? fiber : null,
-    proteinPartial, fatPartial, carbsPartial, fiberPartial,
+    kcalPartial, proteinPartial, fatPartial, carbsPartial, fiberPartial,
   };
 }
 
