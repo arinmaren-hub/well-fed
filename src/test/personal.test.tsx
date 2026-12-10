@@ -4,10 +4,12 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { createElement } from 'react';
 import { StoreProvider } from '../app/store';
 import { migrate } from '../domain/data';
-import { ARINA, ARINA_COOLDOWN_MS, arinaNote, hintDone, isSweet, markHint, markPhrase, phraseReady } from '../domain/personal';
+import { ARINA, ARINA_COOLDOWN_MS, arinaNote, arinaPending, thankArina, hintDone, isSweet, markHint, markPhrase, phraseReady } from '../domain/personal';
 import { catalogProducts } from '../data/catalog';
 import { pieceOf } from '../domain/nutrition';
 import { ProductSheet } from '../ui/ProductSheet';
+import { App } from '../App';
+import { useStore } from '../app/store';
 import { testData } from './fixtures';
 
 afterEach(() => cleanup());
@@ -15,30 +17,44 @@ const NOW = new Date('2026-03-10T14:00:00');
 const always = () => 0; // шанс выпал
 
 describe('Пасхалка от Арины', () => {
-  it('не чаще раза в 14 дней, даже если шанс выпадает каждый раз', () => {
+  it('раз в 10 дней, считая от «Спасибо»', () => {
+    expect(ARINA_COOLDOWN_MS).toBe(10 * 86400e3);
     const r1 = arinaNote(testData(), NOW, always)!;
     expect(r1).toBeTruthy();
-    expect(arinaNote(r1.next, new Date(NOW.getTime() + ARINA_COOLDOWN_MS - 60_000), always)).toBeNull();
-    expect(arinaNote(r1.next, new Date(NOW.getTime() + ARINA_COOLDOWN_MS + 60_000), always)).toBeTruthy();
+    const thanked = new Date(NOW.getTime() + 3 * 86400e3);
+    const d = thankArina(r1.next, thanked);
+    expect(arinaNote(d, new Date(thanked.getTime() + ARINA_COOLDOWN_MS - 60_000), always)).toBeNull();
+    expect(arinaNote(d, new Date(thanked.getTime() + ARINA_COOLDOWN_MS + 60_000), always)).toBeTruthy();
   });
-  it('после перерыва — не каждый раз, а с небольшой вероятностью', () => {
-    expect(arinaNote(testData(), NOW, () => 0.9)).toBeNull();
+  it('после перерыва показывается на первом же сладком', () => {
+    expect(arinaNote(testData(), NOW, () => 0.99)).toBeTruthy();
+  });
+  it('висит, пока не нажато «Спасибо»: новая не появляется, старая не исчезает', () => {
+    const r = arinaNote(testData(), NOW, always)!;
+    expect(arinaPending(r.next)).toBe(r.text);
+    const later = new Date(NOW.getTime() + 30 * 86400e3);
+    expect(arinaNote(r.next, later, always)).toBeNull();
+    expect(arinaPending(r.next)).toBe(r.text);
+    expect(arinaPending(thankArina(r.next, later))).toBeNull();
   });
   it('две одинаковые фразы подряд не повторяются', () => {
     let d = testData();
     let t = NOW.getTime();
     let prev: string | null = null;
     for (let i = 0; i < 30; i++) {
-      const r = arinaNote(d, new Date(t), () => (i % 7) / 7 * 0.2)!;
+      const r = arinaNote(d, new Date(t), () => (i % 7) / 7)!;
       expect(r.text).not.toBe(prev);
       expect(ARINA).toContain(r.text);
-      prev = r.text; d = r.next; t += ARINA_COOLDOWN_MS + 1;
+      prev = r.text; d = thankArina(r.next, new Date(t)); t += ARINA_COOLDOWN_MS + 1;
     }
   });
   it('отметка переживает перезагрузку и миграцию данных', () => {
     const r = arinaNote(testData(), NOW, always)!;
     const restored = migrate(JSON.parse(JSON.stringify(r.next)));
-    expect(arinaNote(restored, new Date(NOW.getTime() + 86400e3), always)).toBeNull();
+    expect(arinaPending(restored)).toBe(r.text);
+    const thanked = migrate(JSON.parse(JSON.stringify(thankArina(restored, NOW))));
+    expect(arinaPending(thanked)).toBeNull();
+    expect(arinaNote(thanked, new Date(NOW.getTime() + 86400e3), always)).toBeNull();
     expect(migrate({ ...testData(), personal: 'мусор' }).personal).toBeUndefined();
   });
   it('срабатывает только на сладкое; обычная еда не подходит', () => {
@@ -49,6 +65,21 @@ describe('Пасхалка от Арины', () => {
   });
   it('фразы не говорят о весе, дефиците, «заслуженной» еде или пропусках', () => {
     for (const t of ARINA) expect(t).not.toMatch(/вес|похуд|дефицит|заслуж|заработ|пропуст|меньше|калори/i);
+  });
+});
+
+describe('Пасхалка на экране', () => {
+  it('видна с кнопкой «Спасибо» и пропадает только после нажатия', () => {
+    const base = testData();
+    const r = arinaNote({ ...base, settings: { ...base.settings, theme: 'light' } }, NOW, always)!;
+    let latest = r.next;
+    function Spy() { latest = useStore().data; return null; }
+    render(createElement(StoreProvider, { initial: r.next, children: [createElement(App, { key: 'a' }), createElement(Spy, { key: 's' })] }));
+    expect(screen.getByText(r.text)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Спасибо' }));
+    expect(screen.queryByText(r.text)).toBeNull();
+    expect(latest.personal?.arina?.pending).toBe(false);
+    expect(latest.personal?.arina?.thanked).toBeTruthy();
   });
 });
 

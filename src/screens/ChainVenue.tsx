@@ -147,7 +147,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
       return usualOrder ? markHint(next, 'usual') : next;
     }, usualOrder ? PHRASES.usual : 'Записала как примерную оценку', `chain:${venue.id}:${meal}:${list.map((l) => l.item.id + '/' + l.item.variants.indexOf(l.variant)).sort().join(',')}`);
     // Пасхалка от Арины: только когда человек сам записал десерт
-    if (list.some((l) => isSweet(productFor(products, l.variant)) || SWEET_NAME.test(l.item.name))) { const r = arinaNote(data); if (r) { update((d) => ({ ...d, personal: r.next.personal })); toast(r.text, () => undefined, 'Спасибо'); } }
+    if (list.some((l) => isSweet(productFor(products, l.variant)) || SWEET_NAME.test(l.item.name))) { const r = arinaNote(data); if (r) { update((d) => ({ ...d, personal: r.next.personal })); } }
     onDone();
   };
 

@@ -15,6 +15,7 @@ import { RestaurantSheet } from './screens/Restaurant';
 import { WhatToEat } from './screens/WhatToEat';
 import { Icon } from './ui/Icon';
 import { UpdatePrompt } from './ui/UpdatePrompt';
+import { arinaPending, thankArina } from './domain/personal';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'today', label: 'Сегодня', icon: 'today' },
@@ -39,7 +40,7 @@ function useClockTick() {
 }
 
 export function App() {
-  const { data, toasts, dismiss, saveError, conflict, resolveConflict } = useStore();
+  const { data, update, toasts, dismiss, saveError, conflict, resolveConflict } = useStore();
   useTheme(data.settings.theme);
   const [route, go] = useRoute();
   const [situation, setSituation] = useState<Situation | undefined>();
@@ -98,8 +99,15 @@ export function App() {
   );
 
   function Toasts() {
+    const arina = arinaPending(data);
     return (
       <div className="toasts" aria-live="polite">
+        {arina && (
+          <div className="toast arina-note">
+            <span className="grow">{arina}</span>
+            <button onClick={() => update((d) => thankArina(d))}>Спасибо</button>
+          </div>
+        )}
         {toasts.map((t) => (
           <div key={t.id} className="toast">
             <span className="grow">{t.text}</span>
