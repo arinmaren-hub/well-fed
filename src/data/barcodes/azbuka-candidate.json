@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "store": "azbuka",
+  "source": "candidate",
+  "provenance": "Непроверенные подсказки (например, Open Food Facts). Никогда не срабатывают без подтверждения человеком.",
+  "generatedAt": null,
+  "mappings": []
+}

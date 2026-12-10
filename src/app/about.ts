@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.22.0',
+    date: '2026-12-10',
+    items: [
+      'Поиск по штрихкоду в «Магазине»: незнакомый код запоминается после выбора товара и дальше находится сразу, без интернета',
+      'Настройки → «Штрихкоды»: изменить, убрать, вернуть, выгрузить и загрузить CSV',
+    ],
+  },
+  {
     version: '1.21.8',
     date: '2026-12-10',
     items: [
