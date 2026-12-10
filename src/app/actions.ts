@@ -2,15 +2,15 @@
 import { addProduce, addToFridge, consumeFromFridge, diaryEntryFor } from '../domain/fridge';
 import { produceModel } from '../domain/naturalUnits';
 import { addDays, expiryRef, nowTime, todayISO, uid } from '../domain/dates';
-import { chosen, hotLearning } from '../domain/prefs';
+import { hotLearning, learnEaten, type LearnSource } from '../domain/prefs';
 import { mealByTime } from '../domain/targets';
 import type { AppData, ComboItem, DiaryEntry, MealType, Product } from '../domain/types';
 
 export const currentMeal = (): MealType => mealByTime(new Date().getHours());
 
-export function logEaten(d: AppData, p: Product, grams: number, meal: MealType, date = todayISO()): AppData {
+export function logEaten(d: AppData, p: Product, grams: number, meal: MealType, date = todayISO(), source: LearnSource = 'independent'): AppData {
   const entry = diaryEntryFor(p, grams, date, meal);
-  return { ...d, diary: [...d.diary, entry], prefs: hotLearning(chosen(d.prefs, [p.id], date), p.serve === 'hot') };
+  return { ...d, diary: [...d.diary, entry], prefs: hotLearning(learnEaten(d.prefs, [p.id], source, date), p.serve === 'hot') };
 }
 
 /** Партия для списания: непросроченная, с ближайшим сроком (FIFO по сроку годности). */
@@ -21,7 +21,8 @@ export function pickLot(fridge: AppData['fridge'], productId: string, today: str
     .sort((a, b) => (a.expiresAt ?? '9999').localeCompare(b.expiresAt ?? '9999') || a.purchasedAt.localeCompare(b.purchasedAt))[0];
 }
 
-export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (id: string) => Product | undefined, today = todayISO()): AppData {
+/** source: откуда выбор (сам выбрал / предложило приложение); доедание открытой упаковки учится слабее в любом случае */
+export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (id: string) => Product | undefined, today = todayISO(), source: LearnSource = 'independent'): AppData {
   let next = d;
   for (const i of items) {
     const p = find(i.productId);
@@ -32,10 +33,10 @@ export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (
       const f = pickLot(next.fridge, p.id, today);
       if (!f) break;
       const r = consumeFromFridge(next.fridge, f.id, rest, p, today, meal);
-      next = { ...next, fridge: r.fridge, diary: [...next.diary, r.entry], prefs: chosen(next.prefs, [p.id], today) };
+      next = { ...next, fridge: r.fridge, diary: [...next.diary, r.entry], prefs: learnEaten(next.prefs, [p.id], f.opened ? 'leftover' : source, today) };
       rest -= r.entry.grams ?? rest;
     }
-    if (rest > 1) next = logEaten(next, p, rest, meal, today);
+    if (rest > 1) next = logEaten(next, p, rest, meal, today, source);
   }
   return next;
 }

@@ -59,7 +59,10 @@ export function comboHabits(diary: DiaryEntry[], today: string, filter?: (e: Dia
     if (date >= x.lastDate) { x.last = es; x.lastDate = date; x.meal = es[0].meal; }
     by.set(ck, x);
   }
-  const out = [...by.values()].filter((x) => x.days.size >= minDays)
+  // 1.21.3: привычка — повтор в разные поводы. Три дня подряд одного набора (обычно одна покупка, доедание) ещё не привычка:
+  // нужен ещё один день или разброс дат шире трёх дней подряд
+  const spread = (days: Set<string>) => { const d = [...days].sort(); return daysBetween(d[0], d[d.length - 1]); };
+  const out = [...by.values()].filter((x) => x.days.size >= minDays + 1 || (x.days.size >= minDays && spread(x.days) >= minDays))
     .map((x) => ({ keys: x.keys, days: x.days.size, lastDate: x.lastDate, meal: x.meal, entries: x.last }))
     .sort((a, b) => b.days - a.days || (a.lastDate < b.lastDate ? 1 : -1));
   if (useCache) { const m = comboCache.get(diary) ?? new Map(); m.set(cacheKey, out); comboCache.set(diary, m); }

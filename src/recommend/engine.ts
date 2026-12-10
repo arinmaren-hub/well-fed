@@ -844,7 +844,8 @@ function baseRank(p: Product, input: ScoreInput): number {
   if (snap) for (const k of plantKeys(p)) r -= Math.min(8, 4 * (snap.today.plantKeys.get(k) ?? 0)) + Math.min(4, (snap.week.plantKeys.get(k) ?? 0) * 0.5);
   if (snap && prof.dish && (SAME_DAY_DISH_PENALTY[prof.dish] ?? 0) >= 8 && snap.today.dishes.has(prof.dish)) r -= 8;
   r -= shownPenalty(input.ctx.prefs, p.id, input.ctx.today);
-  r += prefScore(input.ctx.prefs, p.id, input.ctx.today) * 3;
+  // 1.21.3: выученный вкус помогает попасть в отбор, но не захватывает его (раньше +30 за оценку 10 — и подбор крутил одно и то же)
+  r += Math.max(-9, Math.min(6, prefScore(input.ctx.prefs, p.id, input.ctx.today) * 2));
   // 1.21.2: избранное должно доходить до перебора (раньше его отсекал отбор 14 лучших, и плюс за избранное не срабатывал)
   if (input.ctx.prefs.favorites.includes(p.id)) r += 12;
   if (input.fridgeIds.has(p.id)) r += 30;
@@ -904,7 +905,8 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
       const whole = generateCombos(ctx, { ...opts, meal, templates: [['meal']], kcalTarget: target, proteinTarget: mb.protein * TIER_FACTOR[tier] * fastingProteinFactor(ctx.profile), limit: 30 })
         .find((c) => idx.get(c.items[0].productId)?.role === 'meal' && fresh(c) && baseFree(c) && c.score >= best.score - STANDALONE_SLACK
           // клетчатка остаётся важной: блюдо без овощей и круп не заменяет набор с ними
-          && (c.fiberEstimate?.likely ?? 0) >= 5);
+          // и сам состоит не только из мяса и теста: в блюде есть овощи, крупа или бобовые. Сбалансированный и сытный варианты остаются с клетчаткой
+          && (c.fiberEstimate?.likely ?? 0) >= 1.5 && foodProfile(idx.get(c.items[0].productId)!).plants.length > 0);
       if (whole && best.items.length > 1) pick = whole;
     }
     if (!pick) continue;

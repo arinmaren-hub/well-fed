@@ -128,3 +128,20 @@ describe('Свежие продукты 1.21.2', () => {
     expect(produceModel(find('av-558334'))!.unitGrams).toBe(80); // пачка палочек — одна порция
   });
 });
+
+describe('Обучение вкусу без самоподкрепления (1.21.3)', () => {
+  it('один день — одно наблюдение; два дня подряд весят меньше, чем два отдельных повода; подсказка слабее своего выбора', async () => {
+    const { emptyPrefs, learnEaten, prefScore } = await import('../domain/prefs');
+    let p = learnEaten(emptyPrefs(), ['x'], 'independent', TODAY);
+    p = learnEaten(p, ['x'], 'independent', TODAY);
+    expect(prefScore(p, 'x', TODAY)).toBe(1);
+    const row = learnEaten(learnEaten(emptyPrefs(), ['x'], 'independent', addDays(TODAY, -1)), ['x'], 'independent', TODAY);
+    const apart = learnEaten(learnEaten(emptyPrefs(), ['x'], 'independent', addDays(TODAY, -7)), ['x'], 'independent', TODAY);
+    expect(prefScore(row, 'x', TODAY)).toBeLessThan(prefScore(apart, 'x', TODAY));
+    expect(prefScore(learnEaten(emptyPrefs(), ['x'], 'accepted', TODAY), 'x', TODAY)).toBeLessThan(0.5);
+    // убывающая отдача: десять отдельных поводов не дают потолка
+    let q = emptyPrefs();
+    for (let k = 70; k >= 0; k -= 7) q = learnEaten(q, ['x'], 'independent', addDays(TODAY, -k));
+    expect(prefScore(q, 'x', TODAY)).toBeLessThan(6);
+  });
+});

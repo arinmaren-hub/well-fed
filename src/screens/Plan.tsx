@@ -137,7 +137,7 @@ export function Plan({ goCart }: { goCart?: (scenario: CartScenario) => void }) 
                       <div className="row wrap" style={{ marginTop: 10 }}>
                         {day.date === today && (data.diary.some((e) => e.date === today && e.meal === m.meal)
                           ? <span className="small muted">Записано</span>
-                          : <button className="btn small" onClick={() => { commit((d) => (d.diary.some((e) => e.date === today && e.meal === m.meal) ? d : logCombo(d, m.items, m.meal, product))); }}>Съедено</button>)}
+                          : <button className="btn small" onClick={() => { commit((d) => (d.diary.some((e) => e.date === today && e.meal === m.meal) ? d : logCombo(d, m.items, m.meal, product, today, 'accepted'))); }}>Съедено</button>)}
                         {m.away ? (
                           <button className="btn ghost small" onClick={() => setPlan(toggleAway(plan, di, mi))}>Всё же поем дома</button>
                         ) : <>

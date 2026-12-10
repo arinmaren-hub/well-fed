@@ -6,7 +6,7 @@ import { catalogProducts } from '../../data/catalog';
 import { addToFridge, diaryEntryFor } from '../../domain/fridge';
 import { nutrientsFor, portionLabel } from '../../domain/nutrition';
 import { produceAmount } from '../../domain/naturalUnits';
-import { toggleFavorite } from '../../domain/prefs';
+import { emptyPrefs, learnEaten, markShown, prefScore, toggleFavorite } from '../../domain/prefs';
 import { addDays } from '../../domain/dates';
 import type { AppData, ComboItem, DiaryEntry, MealType, Product } from '../../domain/types';
 import { buyNatural, leftoverAsk, logCombo, markLeftoverAsked } from '../../app/actions';
@@ -25,10 +25,14 @@ const look = (id: string) => P(id);
 const kcalOf = (items: ComboItem[]) => items.reduce((s, i) => s + nutrientsFor(P(i.productId)!, i.grams).kcal, 0);
 const protOf = (items: ComboItem[]) => items.reduce((s, i) => s + nutrientsFor(P(i.productId)!, i.grams).protein, 0);
 const line = (items: ComboItem[]) => `${items.map((i) => { const p = P(i.productId)!; return `${p.name.split(',')[0]} — ${portionLabel(p, i.grams)}`; }).join(' + ')} · ${Math.round(kcalOf(items))} ккал, ${Math.round(protOf(items))} г белка`;
-const show = (vs: Variant[], n = 3) => vs.slice(0, n).map((v, i) => `${i + 1}. ${line(v.items)}${v.optional ? ` _(по желанию: ${v.optional.text})_` : ''}`);
+const TIER_RU: Record<string, string> = { light: 'лёгкий', balanced: 'сбалансированный', hearty: 'сытный' };
+const show = (vs: Variant[], n = 3) => vs.slice(0, n).map((v, i) => `${i + 1}. ${v.tier ? `(${TIER_RU[v.tier]}) ` : ''}${line(v.items)}${v.optional ? ` _(по желанию: ${v.optional.text})_` : ''}${v.reasons.length ? `\n   Почему: ${v.reasons.slice(0, 3).join('; ')}` : ''}`);
 const gen = (ctx: Ctx, o: GenerateOptions) => generateVariants(ctx, o).variants;
 const at = (d: AppData, hour: number, today = TODAY): Ctx => ({ ...testCtx(d, hour), today });
 const eaten = (p: Product, g: number, meal: MealType, time: string, date = TODAY): DiaryEntry => ({ ...diaryEntryFor(p, g, date, meal), time });
+const MAIN_ROLES = ['main', 'meal', 'soup', 'breakfast', 'sandwich'];
+const mainOf = (items: ComboItem[]) => items.find((i) => MAIN_ROLES.includes(P(i.productId)!.role))?.productId ?? items[0].productId;
+const short = (id: string) => P(id)!.name.split(',')[0];
 const COMMON_HUMAN = ['Кулинарно уместно?', 'Практично (без готовки, без лишних покупок)?', 'Порции обычные?', 'Понятно, что делать?'];
 
 export function goldenScenarios(): GoldenResult[] {
@@ -208,6 +212,72 @@ export function goldenScenarios(): GoldenResult[] {
     const again = leftoverAsk(d2, logCombo(d2, [{ productId: patties.id, grams: 140 }], 'dinner', look, TODAY), look, TODAY);
     add('G22', '«Остальное дома?»', 'Съели одну котлету из упаковки, которой не было в холодильнике', [ask ? `Вопрос: «Остальное дома? около ${ask.grams} г» · кнопка «Да, дома»` : 'Вопроса нет'],
       [['спрашиваем один раз', !!ask && !again], ['сами в холодильник не добавляем', d1.fridge.length === 0]], ['Вопрос уместен и не раздражает?']);
+  }
+
+  // ---------- 1.21.3: обучение без самоподкрепления (сценарии Арины 1–6; сравнение «с обучением» и «без») ----------
+  const noLearn = (d: AppData): AppData => ({ ...d, prefs: { ...emptyPrefs(), favorites: d.prefs.favorites, disliked: d.prefs.disliked } });
+  { // G23: одно и то же два дня подряд
+    const first = gen(at(testData(), 13), { situation: 'lunch', meal: 'lunch' });
+    const meal = first.find((v) => v.tier === 'balanced') ?? first[0];
+    let d = testData();
+    for (const k of [2, 1]) d = logCombo(d, meal.items, 'lunch', look, addDays(TODAY, -k), 'independent');
+    const ids = new Set(meal.items.map((i) => i.productId));
+    const overlap = (dd: AppData) => { let n = 0; for (let seed = 0; seed < 4; seed++) { const v = gen(at(dd, 13), { situation: 'lunch', meal: 'lunch', seed }); if (v.some((x) => ids.has(mainOf(x.items)))) n++; } return n; };
+    const on = overlap(d), off = overlap(noLearn(d));
+    const v = gen(at(d, 13), { situation: 'lunch', meal: 'lunch' });
+    add('G23', 'Два дня подряд одно и то же', `Позавчера и вчера на обед: ${line(meal.items)}`, [...show(v), `Основное блюдо тех дней среди вариантов: в ${on} из 4 подборов (без обучения — ${off} из 4)`],
+      [['основное блюдо тех дней не в первом варианте', !ids.has(mainOf(v[0].items))], ['обучение не хуже, чем без него', on <= off]], ['Варианты разнообразны?']);
+  }
+  { // G24: каждый день соглашается с подсказкой
+    const run = (learn: boolean) => {
+      let d = testData(); const mains: string[] = [];
+      for (let k = 0; k < 7; k++) {
+        const day = addDays(TODAY, k);
+        const dd = learn ? d : noLearn(d);
+        const v = gen(at(dd, 13, day), { situation: 'lunch', meal: 'lunch' });
+        const pick = v.find((x) => x.tier === 'balanced') ?? v[0];
+        mains.push(mainOf(pick.items));
+        d = { ...d, prefs: markShown(d.prefs, v.flatMap((x) => x.items.map((i) => i.productId)), day) };
+        d = logCombo(d, pick.items, 'lunch', look, day, 'accepted');
+      }
+      return mains;
+    };
+    const on = run(true), off = run(false);
+    add('G24', 'Неделя «соглашаюсь с подсказкой»', 'Семь дней подряд на обед съедено то, что предложило приложение', [`С обучением: ${on.map(short).join(' → ')}`, `Без обучения: ${off.map(short).join(' → ')}`, `Разных основных блюд: ${new Set(on).size} (без обучения ${new Set(off).size})`],
+      [['не меньше 4 разных основных блюд за неделю', new Set(on).size >= 4], ['обучение не сужает выбор сильнее, чем без него', new Set(on).size >= new Set(off).size - 1]], ['Неделя выглядит живой, а не по кругу?']);
+  }
+  { // G25: доедание открытой упаковки (продукт без короткого срока после вскрытия, чтобы упаковку можно было доедать три дня)
+    const big = products().find((p) => !p.venue && p.role === 'main' && p.packageWeight >= 400 && !p.shelfLife?.openedHours)!;
+    const part = Math.round(big.packageWeight / 3);
+    let d = testData({ fridge: addToFridge([], big, 1, addDays(TODAY, -3), addDays(TODAY, 3)) });
+    for (const k of [3, 2, 1]) d = logCombo(d, [{ productId: big.id, grams: part }], 'dinner', look, addDays(TODAY, -k), 'independent');
+    const sc = prefScore(d.prefs, big.id, TODAY);
+    let d2 = testData();
+    for (const k of [20, 12, 5]) d2 = logCombo(d2, [{ productId: big.id, grams: part }], 'dinner', look, addDays(TODAY, -k), 'independent');
+    const sc2 = prefScore(d2.prefs, big.id, TODAY);
+    add('G25', 'Доедание одной упаковки', `${short(big.id)}: одна упаковка за три вечера подряд против трёх отдельных покупок за 3 недели`, [`Оценка вкуса после доедания: ${sc.toFixed(2)}; после трёх отдельных раз: ${sc2.toFixed(2)}`],
+      [['доедание — слабый сигнал (< 1,5)', sc < 1.5], ['отдельные поводы весят больше', sc2 > sc]], ['—']);
+  }
+  { // G26: «А что ещё?» несколько раз подряд
+    let d = testData(); const mains: string[] = []; const keys = new Set<string>(); const out: string[] = [];
+    for (let seed = 0; seed < 4; seed++) {
+      const v = gen(at(d, 13), { situation: 'lunch', meal: 'lunch', seed, excludeKeys: keys });
+      const best = v.find((x) => x.tier === 'balanced') ?? v[0];
+      mains.push(mainOf(best.items)); out.push(`${seed + 1}. ${line(best.items)}`);
+      v.forEach((x) => keys.add(x.key));
+      d = { ...d, prefs: markShown(d.prefs, v.flatMap((x) => x.items.map((i) => i.productId)), TODAY) };
+    }
+    add('G26', '«А что ещё?» подряд', 'Четыре раза подряд попросить другой обед', out,
+      [['каждый раз другое основное блюдо (не меньше 3 из 4)', new Set(mains).size >= 3]], ['Варианты действительно разные?']);
+  }
+  { // G27: вкус поменялся
+    let p = testData().prefs;
+    const x = patties.id, y = soup.id;
+    for (const k of [30, 26, 22, 18]) p = learnEaten(p, [x], 'independent', addDays(TODAY, -k));
+    for (const k of [9, 6, 3, 1]) p = learnEaten(p, [y], 'independent', addDays(TODAY, -k));
+    const sx = prefScore(p, x, TODAY), sy = prefScore(p, y, TODAY);
+    add('G27', 'Вкус поменялся', `Месяц назад часто ${short(x)}, последние 10 дней — ${short(y)}`, [`Оценка сейчас: ${short(x)} ${sx.toFixed(2)}, ${short(y)} ${sy.toFixed(2)}`],
+      [['новое предпочтение уже выше старого без сброса обучения', sy > sx]], ['—']);
   }
   return R;
 }
