@@ -251,7 +251,7 @@ const TEMPLATES: Record<MealType, Template[]> = {
   breakfast: [['breakfast'], ['breakfast', 'fruit'], ['breakfast', 'veg'], ['dairy', 'fruit'], ['main', 'veg'], ['sandwich'], ['sandwich', 'dairy']],
   lunch: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['soup', 'sandwich'], ['soup', 'salad'], ['soup', 'veg'], ['sandwich', 'dairy'], ['salad', 'main']],
   dinner: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['soup', 'main'], ['soup', 'veg'], ['salad', 'main']],
-  snack: [['dairy'], ['fruit'], ['dairy', 'fruit'], ['snack'], ['dessert'], ['snack', 'fruit']],
+  snack: [['dairy'], ['fruit'], ['dairy', 'fruit'], ['snack'], ['dessert'], ['snack', 'fruit'], ['snack', 'veg']],
 };
 
 export function situationMeal(s: Situation, hour: number): MealType {
@@ -317,6 +317,10 @@ function fridgeExpiringSoon(f: FridgeItem, today: string) {
   return f.expiresAt != null && daysBetween(today, f.expiresAt) <= 2;
 }
 
+/** Простые свежие овощи и фрукты штуками (огурцы, помидоры, перец, черри): без упаковки и соусов. */
+export const simpleFresh = (p: Product) => (p.store === 'generic' && (p.role === 'fruit' || (p.role === 'veg' && /^(Огурц|Помидор|Томаты|Перец)/.test(p.name)))) || /^Помидоры черри/.test(p.name);
+const shortFresh = (p: Product) => p.name.split(/,|\(/)[0].trim();
+
 /** Клетчатка (диапазон), овощи и фрукты (г), растительные группы набора. */
 export function comboFood(products: Product[], items: ComboItem[]) {
   let fiberLow = 0, fiberHigh = 0, likely = 0, produce = 0;
@@ -355,7 +359,10 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   const d = Math.abs(totals.kcal - kcalTarget) / kcalTarget;
   // Аудит 02: штраф растёт и дальше (раньше упирался в −30 уже при +65 %, и огромный ужин мог победить за счёт прочих баллов).
   // Это не потолок: сытный вариант по-прежнему возможен, при «очень голоден» цель уже увеличена.
-  score += d <= 0.15 ? 30 : Math.max(-90, 30 - (d - 0.15) * 120);
+  // «А с чем сочетать?»: к выбранному человеком не добираем калории до «полного» приёма — простое дополнение лучше лишней еды
+  const under = totals.kcal < kcalTarget && !!fixed?.size && situation !== 'hungry';
+  const dEff = under ? d * 0.4 : d;
+  score += dEff <= 0.15 ? 30 : Math.max(-90, 30 - (dEff - 0.15) * 120);
 
   // 5. Белок — с убывающей отдачей (1.19.0): до ~90 % цели приёма каждый грамм важен, дальше почти ничего не добавляет,
   // а заметный перебор при уже закрытом дне — мягкий минус. Иначе «белок + белок» (салат с кальмарами + телятина, 74 г белка) всегда выигрывал.
@@ -446,6 +453,17 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // Он сильнее бонуса «есть дома»: запасы не должны перевешивать кулинарную связность.
   const coh = coherencePenalty(products, { fixed, hungry: situation === 'hungry' });
   score -= coh.penalty;
+
+  // Простое свежее дополнение (2 огурца, 2 помидора) к солёному белковому блюду: естественно и без лишних калорий
+  const savoryProtein = products.some((p) => (p.role === 'main' || p.role === 'snack' || p.role === 'salad') && flavorOf(p) !== 'sweet' && (p.per100.protein ?? 0) >= (p.role === 'main' ? 7 : 10) && !['Выпечка', 'Десерты', 'Орехи', 'Чипсы и снеки'].includes(p.category));
+  const fresh = added.filter(simpleFresh);
+  // Перекус с овощами — только солёный белковый продукт и простые свежие овощи (яйца + помидоры), не орехи + огурец и не винегрет
+  if (meal === 'snack' && products.some((p) => p.role === 'veg' && (!savoryProtein || !simpleFresh(p)))) return null;
+  if (fresh.length && savoryProtein && products.some((p) => p.role === 'veg' && simpleFresh(p))) {
+    score += (fixed?.size ? 8 : 3) + (fresh.some((p) => /^Огурц/.test(p.name)) ? 7 : fresh.some((p) => /^Помидоры свеж/.test(p.name)) ? 5 : 0); // огурцы и помидоры — самое привычное
+    const f = fresh[0];
+    fiberReason = `${shortFresh(f)} — просто, свежо и без лишних калорий`;
+  }
 
   // 7. Предпочтения
   let pref = 0;
@@ -633,7 +651,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
     const trimmed = pools.map((pool) =>
       [...pool]
         .sort((a, b) => baseRank(b, input) - baseRank(a, input))
-        .filter((p, k) => k < 14 || opts.mustInclude?.includes(p.id)), // обязательный продукт не отсекаем
+        .filter((p, k) => k < 14 || opts.mustInclude?.includes(p.id) || simpleFresh(p)), // обязательный продукт и простые свежие овощи (их мало) не отсекаем
     );
     const walk = (i: number, acc: ComboItem[], used: Set<string>) => {
       if (i === trimmed.length) {
@@ -668,6 +686,7 @@ function baseRank(p: Product, input: ScoreInput): number {
   // 1.19.0: в пул из 14 лучших по каждой роли должны попадать и гарниры с клетчаткой, и овощи — раньше их отсекала белковая плотность
   const prof = foodProfile(p);
   r += Math.min(8, fiberLikely(prof.fiber.low, prof.fiber.high) * 2) + prof.produceShare * 4;
+  if (simpleFresh(p)) r += 6;
   const snap = input.balance?.snap;
   if (snap && prof.dish && (SAME_DAY_DISH_PENALTY[prof.dish] ?? 0) >= 8 && snap.today.dishes.has(prof.dish)) r -= 8;
   r -= shownPenalty(input.ctx.prefs, p.id, input.ctx.today);

@@ -71,6 +71,9 @@ export function portionLabel(p: Product, grams: number): string {
   const amt = `${Math.round(grams)} ${u}`;
   const ratio = grams / p.packageWeight;
   const whole = p.venue ? 'порция' : 'упаковка';
+  // Обычные продукты без упаковки (огурцы, помидоры, банан) — штуками, а не «упаковка»
+  const pc0 = p.store === 'generic' ? pieceOf(p) : null;
+  if (pc0) { const n = Math.round((grams / pc0.grams) * 2) / 2; if (n > 0 && Math.abs(n * pc0.grams - grams) <= pc0.grams * 0.1) return `${piecesLabel(n, pc0.unit)}, ${amt}`; }
   if (Math.abs(ratio - 1) < 0.02) return `${whole}, ${p.packageWeight} ${u}`;
   if (Math.abs(ratio - 0.5) < 0.02) return `${p.venue ? 'половина порции' : 'половина упаковки'}, ${amt}`;
   if (Math.abs(ratio - 2) < 0.02) return `${p.venue ? '2 порции' : '2 упаковки'}, ${amt}`;

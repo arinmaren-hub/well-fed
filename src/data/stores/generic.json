@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026.12.08",
+  "catalogVersion": "2026.12.10",
   "store": {
     "id": "generic",
     "name": "Обычные продукты",
@@ -84,14 +84,15 @@
     {
       "id": "gen-cucumber",
       "store": "generic",
-      "name": "Огурцы свежие (нарезать)",
+      "name": "Огурцы свежие",
       "manufacturer": null,
       "category": "Овощи",
       "role": "veg",
       "meals": [
         "breakfast",
         "lunch",
-        "dinner"
+        "dinner",
+        "snack"
       ],
       "cuisine": null,
       "serve": "cold",
@@ -228,6 +229,123 @@
       "piece": {
         "unit": "шт",
         "grams": 12
+      }
+    },
+    {
+      "id": "gen-tomato",
+      "store": "generic",
+      "name": "Помидоры свежие",
+      "manufacturer": null,
+      "category": "Овощи",
+      "role": "veg",
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 300,
+      "per100": {
+        "kcal": 18,
+        "protein": 0.9,
+        "fat": 0.2,
+        "carbs": 3.9,
+        "fiber": 1.2
+      },
+      "price": null,
+      "url": null,
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "USDA FoodData Central, SR Legacy (сырой продукт). Не данные «Азбуки вкуса».",
+      "checkedAt": "2026-12-10",
+      "reliability": "approximate",
+      "piece": {
+        "unit": "шт",
+        "grams": 150
+      }
+    },
+    {
+      "id": "gen-pepper",
+      "store": "generic",
+      "name": "Перец сладкий красный",
+      "manufacturer": null,
+      "category": "Овощи",
+      "role": "veg",
+      "meals": [
+        "breakfast",
+        "lunch",
+        "dinner",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 150,
+      "per100": {
+        "kcal": 31,
+        "protein": 1.0,
+        "fat": 0.3,
+        "carbs": 6.0,
+        "fiber": 2.1
+      },
+      "price": null,
+      "url": null,
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "USDA FoodData Central, SR Legacy (сырой продукт). Не данные «Азбуки вкуса».",
+      "checkedAt": "2026-12-10",
+      "reliability": "approximate",
+      "piece": {
+        "unit": "шт",
+        "grams": 150
+      }
+    },
+    {
+      "id": "gen-egg",
+      "store": "generic",
+      "name": "Яйца куриные варёные",
+      "manufacturer": null,
+      "category": "Закуски",
+      "role": "snack",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": null,
+      "serve": "cold",
+      "packageWeight": 100,
+      "per100": {
+        "kcal": 155,
+        "protein": 12.6,
+        "fat": 10.6,
+        "carbs": 1.1,
+        "fiber": 0
+      },
+      "price": null,
+      "url": null,
+      "allergens": [
+        "яйцо"
+      ],
+      "allergensKnown": true,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "USDA FoodData Central, SR Legacy: яйцо куриное, сваренное вкрутую. Не данные «Азбуки вкуса».",
+      "checkedAt": "2026-12-10",
+      "reliability": "approximate",
+      "piece": {
+        "unit": "шт",
+        "grams": 50
       }
     }
   ]
