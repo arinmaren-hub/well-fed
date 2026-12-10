@@ -7,7 +7,7 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
-    version: '1.19.1',
+    version: '1.19.2',
     date: '2026-12-10',
     items: [
       '«А с чем сочетать?»: к языку, котлетам и другим белковым блюдам первым предлагаются просто свежие огурцы или помидоры штуками',
