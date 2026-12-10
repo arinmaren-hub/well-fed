@@ -20,6 +20,12 @@ import { Sheet } from '../ui/Sheet';
 import { VariantCard } from '../ui/VariantCard';
 import { AmountInput } from '../ui/AmountInput';
 import { Hint } from '../ui/Hint';
+import { SearchBox } from '../ui/ProductSearch';
+import { useScrollRestore, useSessionState } from '../ui/useSessionState';
+import { useSwipeBack } from '../ui/SwipeBack';
+import { fridgeCategories, fridgeCategoryOf, orderItems, searchFridge, showCategories } from '../domain/fridgeView';
+import { MultiEatSheet } from '../ui/MultiEatSheet';
+import { plural } from '../domain/naturalUnits';
 import { markHint } from '../domain/personal';
 
 export function Fridge({ goShop }: { goShop: () => void }) {
@@ -29,6 +35,19 @@ export function Fridge({ goShop }: { goShop: () => void }) {
   const [editItem, setEditItem] = useState<FridgeItem | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const items = sortFridge(data.fridge, today);
+  // Поиск, категория и выбранное для одного приёма переживают переход на другую вкладку и окна продукта
+  const [q, setQ] = useSessionState('fridge.q', '');
+  const [cat, setCat] = useSessionState('fridge.cat', '');
+  const [selRaw, setSel] = useSessionState<string[]>('fridge.sel', []);
+  const sel = selRaw.filter((id) => data.fridge.some((f) => f.id === id));
+  const [multiOpen, setMultiOpen] = useState(false);
+  const toggleSel = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
+  const cats = fridgeCategories(items, product, today);
+  const withCats = showCategories(items, product, today);
+  const activeCat = withCats && cats.some((c) => c.name === cat) ? cat : '';
+  // Свайп вправо из категории — ко всему холодильнику (поиск и выбранное сохраняются)
+  const swipeBack = useSwipeBack(activeCat && !q ? () => setCat('') : null);
+  useScrollRestore('fridge:' + activeCat);
   const meal = situationMeal('surprise', new Date().getHours());
 
   const ideas = useMemo(() => {
@@ -48,6 +67,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
             return (
               <SwipeRow key={f.id} actionLabel={`Убрать «${label}»: этого уже нет дома`} onRemove={() => commit((d) => ({ ...d, fridge: removeFromFridge(d.fridge, f.id) }), `Убрала «${label}». В дневник не записано`)}>
               <div className="product" style={st === 'expired' ? { opacity: 0.7 } : undefined}>
+                <input type="checkbox" checked={sel.includes(f.id)} onChange={() => toggleSel(f.id)} aria-label={`Выбрать «${label}» для одного приёма`} style={{ marginTop: 2 }} disabled={st === 'expired'} hidden={st === 'expired'} />
                 <div className="grow">
                   <div className="name">{p ? shortName(p) : f.name}</div>
                   <div className="meta">
@@ -69,18 +89,17 @@ export function Fridge({ goShop }: { goShop: () => void }) {
               </SwipeRow>
             );
   };
-  const kindOf = (f: FridgeItem): 'main' | 'snacks' | 'treats' => {
-    const r = product(f.productId)?.role;
-    if (r === 'treat' || r === 'dessert') return 'treats';
-    if (r === 'fruit' || r === 'snack') return 'snacks';
-    return 'main';
-  };
-  const active = items.filter((f) => !isExpired(f, today));
-  const expired = items.filter((f) => isExpired(f, today));
-  const groups = { main: active.filter((f) => kindOf(f) === 'main'), snacks: active.filter((f) => kindOf(f) === 'snacks'), treats: active.filter((f) => kindOf(f) === 'treats') };
+  const isTreat = (f: FridgeItem) => { const r = product(f.productId)?.role; return r === 'treat' || r === 'dessert'; };
+  const inCat = (f: FridgeItem) => !activeCat || fridgeCategoryOf(product(f.productId)) === activeCat;
+  const active = items.filter((f) => !isExpired(f, today) && inCat(f));
+  const expired = items.filter((f) => isExpired(f, today) && inCat(f));
+  // «Все»: сладкое и чипсы отдельной свёрнутой группой, чтобы не мешали; в категории — всё подряд
+  const main = orderItems(activeCat ? active : active.filter((f) => !isTreat(f)), product, today);
+  const treats = activeCat ? [] : orderItems(active.filter(isTreat), product, today);
+  const found = q.trim() ? searchFridge(items, q, product) : null;
   const clearExpired = () => commit((d) => ({ ...d, fridge: removeExpired(d.fridge, todayISO()) }), `Убрала просроченное: ${expired.length}. В дневник не записано`);
   return (
-    <div className="stack-l">
+    <div className="stack-l" {...swipeBack}>
       <div className="topbar"><span className="logo">Что есть дома</span>
         <button className="icon-btn" aria-label="Добавить продукт в холодильник" onClick={() => setAddOpen(true)}><Icon name="plus" /></button>
       </div>
@@ -93,10 +112,23 @@ export function Fridge({ goShop }: { goShop: () => void }) {
       )}
 
 
-      {groups.main.length > 0 && <section>{groups.main.map(renderItem)}</section>}
+      {items.length > 0 && <SearchBox value={q} onChange={setQ} placeholder="Найти дома: йогурт, мандарин…" />}
+      {!found && withCats && (
+        <div className="chips" role="group" aria-label="Категории">
+          <button className="chip" aria-pressed={!activeCat} onClick={() => setCat('')}>Все · {items.filter((f) => !isExpired(f, today)).length}</button>
+          {cats.map((c) => <button key={c.name} className="chip" aria-pressed={activeCat === c.name} onClick={() => setCat(activeCat === c.name ? '' : c.name)}>{c.name} · {c.count}</button>)}
+        </div>
+      )}
+
+      {found ? (
+        <section aria-label="Найдено дома">
+          {found.length ? found.map(renderItem) : <p className="empty">Дома такого нет. Если купил, добавь через «+» вверху.</p>}
+        </section>
+      ) : (
+      <>
+      {main.length > 0 && <section>{main.map(renderItem)}</section>}
       {/* 1.21.1: пустые группы не показываем — пустой цифровой холодильник не значит, что дома ничего нет, а заголовки без продуктов только мешают */}
-      {groups.snacks.length > 0 && <FridgeGroup title="Перекусы" hint="Фрукты, орехи, батончики, хумус" items={groups.snacks} render={renderItem} />}
-      {groups.treats.length > 0 && <FridgeGroup title="Чипсы и сладкое" hint="Отдельно, чтобы не мешали основным продуктам" items={groups.treats} render={renderItem} />}
+      {treats.length > 0 && <FridgeGroup title="Чипсы и сладкое" hint="Отдельно, чтобы не мешали основным продуктам" items={treats} render={renderItem} />}
       {expired.length > 0 && (
         <section className="stack" aria-label="Срок истёк">
           <div className="row between">
@@ -106,6 +138,16 @@ export function Fridge({ goShop }: { goShop: () => void }) {
           <p className="small muted" style={{ margin: 0 }}>Это я не предлагаю. Убранное не считается съеденным. Лишнее можно смахнуть влево.</p>
           <div>{expired.map(renderItem)}</div>
         </section>
+      )}
+      </>
+      )}
+
+      {sel.length > 0 && (
+        <div style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
+          <button className="btn block" data-testid="multi-eat-button" style={{ boxShadow: 'var(--wf-shadow)' }} onClick={() => setMultiOpen(true)}>
+            <Icon name="check" />Выбрано {sel.length} {plural(sel.length, ['продукт', 'продукта', 'продуктов'])} · записать вместе
+          </button>
+        </div>
       )}
 
       {ideas.full.length > 0 && (
@@ -133,6 +175,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
         </section>
       )}
 
+      {multiOpen && <MultiEatSheet itemIds={sel} onClose={() => setMultiOpen(false)} onDone={() => { setSel([]); setMultiOpen(false); }} onRemove={(id) => setSel((s) => s.filter((x) => x !== id))} />}
       {eat && <EatFromFridge item={eat} onClose={() => setEat(null)} />}
       {editItem && <StockSheet item={editItem} onClose={() => setEditItem(null)} />}
       {addOpen && <ProductSearchSheet title="Добавить в холодильник" onClose={() => setAddOpen(false)} extra={<p className="small muted" style={{ margin: 0 }}>Выбери продукт и нажми «Куплено, на потом».</p>} />}
