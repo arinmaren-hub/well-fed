@@ -75,6 +75,11 @@ function candidates(ctx: Ctx, roles: string[], meal: MealType, exclude: Set<stri
   );
 }
 
+function mainValue(ctx: Ctx, p: Product, g: number) {
+  const f = fiberFor(p, g);
+  return (protOf(p, g) + fiberLikely(f.low, f.high) * 1.5) / Math.max(1, kcalOf(p, g)) + prefBoost(ctx, p) * 0.02;
+}
+
 function prefBoost(ctx: Ctx, p: Product) {
   return prefScore(ctx.prefs, p.id, ctx.today) + (ctx.prefs.favorites.includes(p.id) ? 3 : 0);
 }
@@ -137,7 +142,8 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
       const mainPool = candidates(ctx, ['meal', 'main', 'salad'], 'lunch', inCart)
         .map((p) => ({ p, g: p.packageWeight }))
         .filter(({ p, g }) => kcalOf(p, g) <= need * 0.7 + 150)
-        .sort((a, b) => protOf(b.p, b.g) / kcalOf(b.p, b.g) + prefBoost(ctx, b.p) * 0.02 - (protOf(a.p, a.g) / kcalOf(a.p, a.g) + prefBoost(ctx, a.p) * 0.02))
+        // Белок на калорию, но с учётом клетчатки (1.19.5): блюдо с овощами или бобовыми не проигрывает «чистому мясу»
+        .sort((a, b) => mainValue(ctx, b.p, b.g) - mainValue(ctx, a.p, a.g))
         .slice(0, stock.items && stockPct >= 0.6 ? 1 : 3);
       for (const { p, g } of mainPool)
         suggestions.push({ id: `add-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `+${Math.round(kcalOf(p, g))} ккал и ${Math.round(protOf(p, g))} г белка: закроет ещё один приём пищи.`, add: [{ productId: p.id, grams: g }] });
@@ -152,6 +158,24 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
         .slice(0, 1);
       for (const p of pool)
         suggestions.push({ id: `prot-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `+${Math.round(protOf(p, p.packageWeight))} г белка за ${Math.round(kcalOf(p, p.packageWeight))} ккал.`, add: [{ productId: p.id, grams: p.packageWeight }] });
+    }
+    // 1.19.5: калорий и белка хватает — ещё не значит, что набор сбалансирован. Если в корзине и дома почти нет овощей,
+    // фруктов, цельных круп и бобовых, предлагаем одну позицию (без предупреждений и без счёта граммов). При достаточных запасах — ничего.
+    if (!enough && kcalPct >= 0.75 && lines.length) {
+      const home = fridgeMap(ctx.fridge, ctx.today);
+      const all = [...lines.map((l) => ({ p: byId(ctx, l.productId), g: l.grams })), ...[...home.values()].map((f) => ({ p: productIndex(ctx.products).get(f.productId), g: f.remainingGrams }))]
+        .filter((x): x is { p: Product; g: number } => !!x.p);
+      const produce = all.reduce((sum, x) => sum + x.g * foodProfile(x.p).produceShare, 0) / n;
+      const plantStarch = all.some((x) => foodProfile(x.p).plants.some((g) => g === 'wholegrain' || g === 'legume'));
+      if (produce < 150 && !plantStarch) {
+        const veg = candidates(ctx, ['veg', 'side'], 'lunch', inCart)
+          .filter((p) => { const pr = foodProfile(p); return pr.produceShare >= 0.5 || pr.plants.includes('legume') || pr.plants.includes('wholegrain'); })
+          .map((p) => ({ p, g: p.packageWeight, f: fiberFor(p, p.packageWeight) }))
+          .sort((a, b) => (fiberLikely(b.f.low, b.f.high) / Math.max(40, kcalOf(b.p, b.g)) + prefBoost(ctx, b.p) * 0.02) - (fiberLikely(a.f.low, a.f.high) / Math.max(40, kcalOf(a.p, a.g)) + prefBoost(ctx, a.p) * 0.02))
+          .slice(0, 1);
+        for (const { p, g } of veg)
+          suggestions.push({ id: `veg-${p.id}`, kind: 'add', title: `Добавить ${short(p)}`, reason: `К этому хорошо подойдут овощи: сытнее и больше клетчатки. +${Math.round(kcalOf(p, g))} ккал.`, add: [{ productId: p.id, grams: g }] });
+      }
     }
     if (scenario === 'days')
       warnings.push('У готовой еды обычно короткий срок годности. Проверь даты на упаковках и укажи их в холодильнике: тогда Well Fed подскажет, что съесть первым.');

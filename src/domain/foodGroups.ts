@@ -35,6 +35,9 @@ export interface FoodProfile {
   protein: ProteinSource[];
   dish: DishType | null;
   fiber: FiberInfo;
+  /** Качественные признаки по названию (в каталоге нет насыщенных жиров и натрия — числа не выдумываем):
+   *  processed — колбасы, копчёности; salty — солёное, маринованное; rich — сливочное, жареное, во фритюре */
+  quality: { processed: boolean; salty: boolean; rich: boolean };
 }
 
 const lc = (s: string) => s.toLowerCase().replace(/ё/g, 'е');
@@ -48,6 +51,11 @@ const FRUIT = /яблок|груш|банан|мандарин|апельсин|
 const BERRY = /голубик|черник|малин|клубник|ежевик|смородин|брусник|клюкв|вишн|черешн|крыжовник|ягод/;
 const NUTS = /орех|миндал|фундук|кешью|фисташ|пекан|семечк|семена|семен(?:ами|ем)|кунжут|чиа|лен(?:ом|а)|урбеч|тахини/;
 const VEG = /овощ|капуст|брокол|цветн|кабач|цукини|баклажан|перец|перц|помидор|томат|черри|огур|морков|свекл|свекольн|тыкв|шпинат|спарж|сельдер|салатн|рукол|айсберг|романо|лист|лук-порей|горошек|фасоль стручк|стручков|грибы|гриб|шампиньон|лисичк|вешенк|опят|масля|рагу|гаспачо|ратату|винегрет|коул-слоу|кольраби|редис|водоросл|папоротник|авокадо|батат|зелен|щи(?![а-яё])|борщ|минестрон/;
+
+// ---------- качественные признаки (1.19.5) ----------
+const PROCESSED = /колбас|сосис|сардел|бекон|ветчин|салями|копчен|вялен|сыровял|карбонад|буженин|пастром|хамон|прошутто|грудинк|паштет/;
+const SALTY = /соленн?ы|малосол|маринов|сельд|икр[аыо]|чипс|крекер|сухарик|соевом соусе|квашен/;
+const RICH = /сливочн|в сливк|сырн(?:ом|ым) соус|майонез|в кляре|кляр|фритюр|(?<![а-яё])фри(?![а-яё])|жарен|наггетс|бургер|карбонар|четыре сыра|фондю|чизкейк/;
 
 // ---------- белок ----------
 const SRC: [ProteinSource, RegExp][] = [
@@ -163,7 +171,8 @@ function buildProfile(n: string, p: Product | null): FoodProfile {
     fiber = r ? { per100: null, low: r[0], high: r[1], provenance: 'group' } : { per100: null, low: RANGE.unknown[0], high: RANGE.unknown[1], provenance: 'unknown' };
     if (sweet) fiber = { per100: null, low: 0, high: 1.5, provenance: 'unknown' };
   }
-  return { plants: [...plants], produceShare, starch, protein: [...protein], dish, fiber };
+  const quality = { processed: PROCESSED.test(n), salty: SALTY.test(n), rich: RICH.test(n) };
+  return { plants: [...plants], produceShare, starch, protein: [...protein], dish, fiber, quality };
 }
 
 /** Клетчатка порции: точное число (если есть), диапазон для ранжирования и происхождение. */
@@ -183,8 +192,8 @@ export interface BalanceSnapshot {
   loggedDays: number;
   /** Средняя «вероятная» клетчатка в день с записями (оценка, г) */
   avgFiber: number | null;
-  today: { protein: number; kcal: number; fiberLow: number; fiberLikely: number; produce: number; plants: Set<PlantGroup>; dishes: Map<DishType, number>; sources: Map<ProteinSource, number>; meals: number };
-  week: { plants: Map<PlantGroup, number>; dishes: Map<DishType, number>; sources: Map<ProteinSource, number>; meals: number };
+  today: { protein: number; kcal: number; fiberLow: number; fiberLikely: number; produce: number; plants: Set<PlantGroup>; dishes: Map<DishType, number>; sources: Map<ProteinSource, number>; meals: number; processed: number; rich: number };
+  week: { plants: Map<PlantGroup, number>; dishes: Map<DishType, number>; sources: Map<ProteinSource, number>; meals: number; processed: number };
   /** Выбрано самим человеком (продукт не предлагали в тот день): сигнал предпочтения, а не правило */
   selfChosen: { dishes: Map<DishType, number>; plants: Map<PlantGroup, number> };
 }
@@ -210,8 +219,8 @@ export function balanceSnapshot(entries: HistoryEntry[], today: string, find: (i
   const from = addDaysISO(today, -7);
   const snap: BalanceSnapshot = {
     loggedDays: 0, avgFiber: null,
-    today: { protein: 0, kcal: 0, fiberLow: 0, fiberLikely: 0, produce: 0, plants: new Set(), dishes: new Map(), sources: new Map(), meals: 0 },
-    week: { plants: new Map(), dishes: new Map(), sources: new Map(), meals: 0 },
+    today: { protein: 0, kcal: 0, fiberLow: 0, fiberLikely: 0, produce: 0, plants: new Set(), dishes: new Map(), sources: new Map(), meals: 0, processed: 0, rich: 0 },
+    week: { plants: new Map(), dishes: new Map(), sources: new Map(), meals: 0, processed: 0 },
     selfChosen: { dishes: new Map(), plants: new Map() },
   };
   const dayFiber = new Map<string, number>();
@@ -230,6 +239,8 @@ export function balanceSnapshot(entries: HistoryEntry[], today: string, find: (i
       prof.plants.forEach((x) => snap.today.plants.add(x));
       if (prof.dish) inc(snap.today.dishes, prof.dish);
       prof.protein.forEach((s) => inc(snap.today.sources, s));
+      if (prof.quality.processed) snap.today.processed++;
+      if (prof.quality.rich) snap.today.rich++;
       mealKeys.add(e.meal);
     } else {
       dayFiber.set(e.date, (dayFiber.get(e.date) ?? 0) + fLikely);
@@ -237,6 +248,7 @@ export function balanceSnapshot(entries: HistoryEntry[], today: string, find: (i
     prof.plants.forEach((x) => inc(snap.week.plants, x));
     if (prof.dish) inc(snap.week.dishes, prof.dish);
     prof.protein.forEach((s) => inc(snap.week.sources, s));
+    if (prof.quality.processed) snap.week.processed++;
     weekMealKeys.add(`${e.date}:${e.meal}`);
     // Сам выбрал то, что не предлагали (свежие дни: показанное храним 3 дня)
     if (!e.virtual && e.productId && shownOn && addDaysISO(today, -2) <= e.date && !shownOn(e.productId, e.date)) {
