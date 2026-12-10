@@ -303,7 +303,18 @@ export interface Balance {
 }
 
 /** Сводка баланса для подбора: дневник + (для рациона) уже запланированные приёмы. */
+const balanceCache = new WeakMap<DiaryEntry[], Map<string, Balance>>();
 export function balanceFor(ctx: Ctx, extra: HistoryEntry[] = []): Balance {
+  // Один и тот же дневник в одном подборе считается один раз (generateVariants вызывает подбор до 6 раз)
+  if (!extra.length) {
+    let m = balanceCache.get(ctx.diary); if (!m) { m = new Map(); balanceCache.set(ctx.diary, m); }
+    const key = `${ctx.today}|${ctx.profile.fiberTarget}|${ctx.profile.calorieTarget}|${ctx.profile.proteinMin}|${ctx.profile.proteinMax}|${JSON.stringify(ctx.prefs.shown ?? {})}`;
+    let b = m.get(key); if (!b) { b = balanceRaw(ctx, extra); m.set(key, b); }
+    return b;
+  }
+  return balanceRaw(ctx, extra);
+}
+function balanceRaw(ctx: Ctx, extra: HistoryEntry[]): Balance {
   const idx = productIndex(ctx.products);
   const hist = [...ctx.diary.filter((e) => e.source !== 'skip').map(toHistory), ...extra];
   const snap = balanceSnapshot(hist, ctx.today, (id) => idx.get(id), (id, date) => ctx.prefs.shown?.[id]?.d === date);
@@ -435,7 +446,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     // Объяснение — по-человечески и только правдивое
     if (meal !== 'snack') {
       const anchor = products.some((p) => p.role === 'main' || p.role === 'meal' || p.role === 'salad' || p.role === 'soup');
-      const side = added.find((p) => (p.role === 'side' || p.role === 'veg') && plantSideName(p) && (foodProfile(p).plants.includes('wholegrain') || foodProfile(p).plants.includes('legume')));
+      const side = added.find((p) => (p.role === 'side' || p.role === 'veg') && (foodProfile(p).plants.includes('wholegrain') || foodProfile(p).plants.includes('legume')) && plantSideName(p));
       const leafy = food.plants.has('veg') && food.produce >= 120;
       if (side && anchor) fiberReason = `Добавила ${plantSideName(side)} для сытости и клетчатки`;
       else if (proteinDayDone >= 0.6 && (leafy || food.plants.has('wholegrain') || food.plants.has('legume')))
@@ -455,10 +466,12 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   score -= coh.penalty;
 
   // Простое свежее дополнение (2 огурца, 2 помидора) к солёному белковому блюду: естественно и без лишних калорий
-  const savoryProtein = products.some((p) => (p.role === 'main' || p.role === 'snack' || p.role === 'salad') && flavorOf(p) !== 'sweet' && (p.per100.protein ?? 0) >= (p.role === 'main' ? 7 : 10) && !['Выпечка', 'Десерты', 'Орехи', 'Чипсы и снеки'].includes(p.category));
   const fresh = added.filter(simpleFresh);
+  const hasVegRole = products.some((p) => p.role === 'veg');
+  // Проверка «солёный белковый продукт» дорогая (регулярные выражения вкуса), поэтому только когда нужна
+  const savoryProtein = (fresh.length || (meal === 'snack' && hasVegRole)) && products.some((p) => (p.role === 'main' || p.role === 'snack' || p.role === 'salad') && (p.per100.protein ?? 0) >= (p.role === 'main' ? 7 : 10) && !['Выпечка', 'Десерты', 'Орехи', 'Чипсы и снеки'].includes(p.category) && flavorOf(p) !== 'sweet');
   // Перекус с овощами — только солёный белковый продукт и простые свежие овощи (яйца + помидоры), не орехи + огурец и не винегрет
-  if (meal === 'snack' && products.some((p) => p.role === 'veg' && (!savoryProtein || !simpleFresh(p)))) return null;
+  if (meal === 'snack' && hasVegRole && products.some((p) => p.role === 'veg' && (!savoryProtein || !simpleFresh(p)))) return null;
   if (fresh.length && savoryProtein && products.some((p) => p.role === 'veg' && simpleFresh(p))) {
     score += (fixed?.size ? 8 : 3) + (fresh.some((p) => /^Огурц/.test(p.name)) ? 7 : fresh.some((p) => /^Помидоры свеж/.test(p.name)) ? 5 : 0); // огурцы и помидоры — самое привычное
     const f = fresh[0];
@@ -597,6 +610,7 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
     // Выбранное человеком не отсеиваем по приёму пищи и намерению, только по безопасности
     if (opts.locked?.some((l) => l.productId === p.id)) return safety(p, ctx.profile, ctx.prefs).ok;
     if (opts.onlyStores && !opts.onlyStores.includes(p.store)) return false;
+    if (meal === 'snack' && role === 'veg' && !simpleFresh(p)) return false; // на перекус — только простые свежие овощи
     if (opts.excludeProducts?.has(p.id)) return false;
     if (ctx.unavailable?.has(p.id)) return false; // «нет в магазине» на этот визит
     // Порция заведения «на компанию» (наггетсы 18 шт., двойной картофель) — только по просьбе или при сильном голоде
@@ -649,9 +663,10 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
     if (pools.some((p) => p.length === 0)) continue;
     // Ограничиваем перебор: в каждом пуле берём до 14 лучших по базовому признаку
     const trimmed = pools.map((pool) =>
-      [...pool]
-        .sort((a, b) => baseRank(b, input) - baseRank(a, input))
-        .filter((p, k) => k < 14 || opts.mustInclude?.includes(p.id) || simpleFresh(p)), // обязательный продукт и простые свежие овощи (их мало) не отсекаем
+      pool.map((p) => ({ p, r: baseRank(p, input) }))
+        .sort((a, b) => b.r - a.r)
+        .map((x) => x.p)
+        .filter((p, k) => k < 14 || opts.mustInclude?.includes(p.id) || (p.role === 'veg' && simpleFresh(p))), // обязательный продукт и простые свежие овощи (их мало) не отсекаем
     );
     const walk = (i: number, acc: ComboItem[], used: Set<string>) => {
       if (i === trimmed.length) {

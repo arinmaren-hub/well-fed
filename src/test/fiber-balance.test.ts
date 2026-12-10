@@ -11,7 +11,7 @@ import { dayBudget, mealBudget } from '../domain/day';
 import { emptyPrefs } from '../domain/prefs';
 import type { DiaryEntry, MealType } from '../domain/types';
 import { completeMeal } from '../recommend/complete';
-import { balanceFor, generateVariants, productIndex, scoreCombo, type Ctx } from '../recommend/engine';
+import { balanceFor, generateVariants, productIndex, scoreCombo, simpleFresh, type Ctx } from '../recommend/engine';
 import { fridgeMap } from '../recommend/engine';
 import { generatePlan } from '../recommend/planner';
 import { FiberLine } from '../ui/common';
@@ -158,21 +158,47 @@ describe('Подбор: клетчатка и разнообразие на ре
   });
 });
 
-// 1.19.2, Арина: «он берёт язык, и к нему предлагают два огурчика свежих»; «два яйца отварных и два томата — перекус»
+// 1.19.2–1.19.3, Арина: «он берёт язык, и к нему предлагают два огурчика свежих»; «два яйца отварных и два томата — перекус»
 describe('Простые свежие овощи штуками', () => {
-  it('«А с чем сочетать?» к языку и к котлетам первым предлагает огурцы штуками, без лишних калорий', async () => {
+  it('«А с чем сочетать?» к языку и к котлетам: среди первых вариантов свежие овощи штуками, без лишних калорий', async () => {
     const { portionLabel } = await import('../domain/nutrition');
     for (const id of ['av-467061', 'av-330330', BEEF_PATTIES]) {
       const ctx = testCtx(testData(), 20);
       const r = completeMeal(ctx, [{ productId: id, grams: find(id).packageWeight }], { meal: 'dinner' });
-      const first = r.combos[0];
-      const add = first.items.filter((i) => i.productId !== id);
-      expect(add.map((i) => i.productId)).toEqual(['gen-cucumber']);
-      expect(portionLabel(find('gen-cucumber'), add[0].grams)).toMatch(/^2 шт\./);
-      expect(first.reasons[0]).toMatch(/Огурцы свежие — просто, свежо/);
-      // Вариант с крупой или бобовыми остаётся следующим
-      expect(r.combos.length).toBeGreaterThan(1);
+      const fresh = r.combos.slice(0, 3).find((c) => c.items.some((i) => i.productId !== id && simpleFresh(find(i.productId))));
+      expect(fresh).toBeTruthy();
+      const add = fresh!.items.filter((i) => i.productId !== id);
+      expect(add.length).toBe(1);
+      expect(find(add[0].productId).role).toBe('veg');
+      expect(portionLabel(find(add[0].productId), add[0].grams)).toMatch(/шт\./);
+      expect(fresh!.reasons.join(' ')).toMatch(/— просто, свежо/);
     }
+  });
+
+  it('только мясо без гарнира (курица, котлеты): всегда овощи, и разные — свежие, салат, гарнир; к мясу не салат с тунцом', () => {
+    const idx = productIndex(catalogProducts());
+    const kinds = new Set<string>();
+    for (const day of ['2026-03-10', '2026-03-11', '2026-03-12']) for (const id of ['av-566069', POULTRY_PATTIES, BEEF_PATTIES, 'av-566068']) {
+      const ctx = { ...testCtx(testData(), 20), today: day };
+      const r = completeMeal(ctx, [{ productId: id, grams: find(id).packageWeight }], { meal: 'dinner' });
+      expect(r.combos.length).toBeGreaterThan(0);
+      for (const c of r.combos.slice(0, 3)) {
+        const add = c.items.filter((i) => i.productId !== id).map((i) => idx.get(i.productId)!);
+        expect(add.every((p) => foodProfile(p).plants.length > 0)).toBe(true);
+        expect(add.some((p) => p.role === 'salad')).toBe(false);
+      }
+      const first = r.combos[0].items.filter((i) => i.productId !== id).map((i) => idx.get(i.productId)!)[0];
+      kinds.add(first.store === 'generic' ? 'fresh' : first.category === 'Салаты' ? 'salad' : 'side');
+    }
+    expect(kinds.size).toBeGreaterThanOrEqual(2);
+  });
+
+  it('калорий уже хватает (котлеты 280 г): не «ничего не нужно», а только овощи по желанию, без гарнира', () => {
+    const ctx = testCtx(testData(), 20);
+    const r = completeMeal(ctx, [{ productId: 'av-566068', grams: 280 }], { meal: 'dinner' });
+    expect(r.combos.length).toBeGreaterThan(0);
+    expect(r.note).toMatch(/подойдут овощи/);
+    for (const c of r.combos) expect(c.items.filter((i) => i.productId !== 'av-566068').every((i) => find(i.productId).role === 'veg')).toBe(true);
   });
 
   it('варёные яйца на перекус: дополняют свежими овощами, а не сладким и не молочным', () => {

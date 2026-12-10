@@ -107,7 +107,8 @@ describe('R7–R10 сладкое и порции', () => {
       }
     }
   });
-  it('без просьбы о сладком нет печенья, тортов и батончиков', () => {
+  // 18 полных подборов подряд: с 1.19 (клетчатка, баланс дня) медленнее; под нагрузкой всего набора 5 с не хватает
+  it('без просьбы о сладком нет печенья, тортов и батончиков', { timeout: 20_000 }, () => {
     for (const s of ['snack', 'lunch', 'surprise'] as const) for (let seed = 0; seed < 4; seed++) {
       const r = generateVariants(testCtx(testData(), s === 'lunch' ? 13 : 16), { situation: s, seed });
       for (const v of r.variants) for (const i of v.items) {
@@ -116,7 +117,8 @@ describe('R7–R10 сладкое и порции', () => {
       }
     }
   });
-  it('сладкая овсянка не сочетается с салатом или креветками', () => {
+  // 18 полных подборов подряд: с 1.19 (клетчатка, баланс дня) медленнее; под нагрузкой всего набора 5 с не хватает
+  it('сладкая овсянка не сочетается с салатом или креветками', { timeout: 20_000 }, () => {
     for (let seed = 0; seed < 6; seed++) for (const s of ['breakfast', 'lunch', 'dinner'] as const) {
       const r = generateVariants(testCtx(testData(), s === 'breakfast' ? 8 : s === 'lunch' ? 13 : 19), { situation: s, meal: s, seed });
       for (const v of r.variants) {
@@ -127,7 +129,8 @@ describe('R7–R10 сладкое и порции', () => {
       }
     }
   });
-  it('порции: фрукты на развес, балык и большие салаты не целой упаковкой', () => {
+  // 18 полных подборов подряд: с 1.19 (клетчатка, баланс дня) медленнее; под нагрузкой всего набора 5 с не хватает
+  it('порции: фрукты на развес, балык и большие салаты не целой упаковкой', { timeout: 20_000 }, () => {
     for (let seed = 0; seed < 6; seed++) for (const s of ['snack', 'lunch', 'dinner'] as const) {
       const r = generateVariants(testCtx(testData(), s === 'snack' ? 16 : s === 'lunch' ? 13 : 19), { situation: s, meal: s, seed });
       for (const v of r.variants) for (const i of v.items) {

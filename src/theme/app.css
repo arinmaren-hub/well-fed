@@ -79,7 +79,7 @@ h3 { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
 .chip[aria-pressed='true'] { background: var(--wf-accent); color: var(--wf-on-accent); }
 .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--wf-surface-2); color: var(--wf-text); white-space: nowrap; }
 .badge.verified { background: var(--wf-accent-2); color: var(--wf-on-accent-2); }
-.badge.approximate { background: var(--wf-sand); color: #2E2618; }
+.badge.approximate { background: var(--wf-sand); color: #120D05; } /* 1.19.3: контраст ≥ 4,5 и в тёмной теме (песочный #8C7A5C) */
 .badge.user { background: var(--wf-surface-2); }
 .badge.home { background: var(--wf-accent); color: var(--wf-on-accent); }
 .badge.soon { background: var(--wf-note-bg); color: var(--wf-note-text); }
