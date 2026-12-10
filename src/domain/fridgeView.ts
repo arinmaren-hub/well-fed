@@ -1,5 +1,6 @@
 // «Что есть дома»: категории как в магазине, поиск по тому, что лежит дома, порядок внутри категории.
 import { expiryState, isExpired } from './fridge';
+import { produceModel, produceUnit } from './naturalUnits';
 import { searchProducts } from './search';
 import { sortByName } from './sort';
 import type { FridgeItem, Product } from './types';
@@ -52,9 +53,9 @@ export function orderItems(items: FridgeItem[], find: Find, today: string): Frid
 /** Категории с тем, что реально лежит дома (без просроченного), и сколько в каждой. Пустых нет. */
 export function fridgeCategories(items: FridgeItem[], find: Find, today: string): { name: string; count: number }[] {
   const counts = new Map<string, number>();
-  for (const f of items) {
-    if (isExpired(f, today)) continue;
-    const c = fridgeCategoryOf(find(f.productId));
+  // Считаем карточки (одинаковые продукты разных покупок — одна карточка), а не партии
+  for (const g of groupStock(items.filter((f) => !isExpired(f, today)), find)) {
+    const c = fridgeCategoryOf(find(g.lead.productId));
     counts.set(c, (counts.get(c) ?? 0) + 1);
   }
   const order = [...FRIDGE_CATEGORIES.map((c) => c.name), OTHER_CATEGORY];
@@ -63,7 +64,7 @@ export function fridgeCategories(items: FridgeItem[], find: Find, today: string)
 
 /** Показывать ли выбор категорий: достаточно продуктов и хотя бы две категории. */
 export function showCategories(items: FridgeItem[], find: Find, today: string): boolean {
-  const active = items.filter((f) => !isExpired(f, today));
+  const active = groupStock(items.filter((f) => !isExpired(f, today)), find);
   return active.length >= MIN_ITEMS_FOR_CATEGORIES && fridgeCategories(items, find, today).length >= 2;
 }
 
@@ -82,4 +83,61 @@ export function searchFridge(items: FridgeItem[], q: string, find: Find): Fridge
   const ranked = searchProducts([...asProduct.values()], q).map((p) => p.id);
   const rank = new Map(ranked.map((id, i) => [id, i]));
   return items.filter((f) => rank.has(f.productId)).sort((a, b) => rank.get(a.productId)! - rank.get(b.productId)! || (a.expiresAt ?? '9').localeCompare(b.expiresAt ?? '9'));
+}
+
+// ---- 1.21.7: одна карточка на продукт, партии внутри
+
+/** Карточка холодильника: несколько партий (покупок) одного продукта. Партии не сливаются, у каждой свои дата, срок, вскрытие. */
+export interface StockGroup {
+  key: string;
+  /** Партии в порядке списания: сначала с ближайшим сроком, потом более ранние покупки */
+  items: FridgeItem[];
+  /** Первая партия к списанию: по ней название, единицы и ближайший срок */
+  lead: FridgeItem;
+  remainingGrams: number;
+}
+
+/**
+ * Ключ объединения. Обычно — тот же товар каталога. Простые свежие фрукты и овощи, которые считаются штуками или горстями
+ * («Мандарины, 500 г» и «Мандарины отборные в сетке»), объединяются по виду продукта. Рецепты, готовая еда, разные творожки
+ * и любые другие варианты с похожими названиями — нет: у них разный состав и КБЖУ.
+ */
+export function stockKey(f: FridgeItem, find: Find): string {
+  const p = find(f.productId);
+  if (p) {
+    const u = produceUnit(p);
+    const m = produceModel(p);
+    if (u && m && (m.kind === 'piece' || m.kind === 'handful') && !/смес|микс|(^|\s)и\s/i.test(p.name)) return `produce:${u.forms[0]}:${m.kind}`;
+  }
+  return `p:${f.productId}`;
+}
+
+/** Порядок списания внутри карточки: ближайший срок, без срока — в конце; при равенстве — раньше купленное. */
+export const lotOrder = (a: FridgeItem, b: FridgeItem) =>
+  (a.expiresAt ?? '9999').localeCompare(b.expiresAt ?? '9999') || a.purchasedAt.localeCompare(b.purchasedAt);
+
+/** Группирует партии в карточки, сохраняя порядок первой встречи (то есть порядок списка). */
+export function groupStock(items: FridgeItem[], find: Find): StockGroup[] {
+  const map = new Map<string, FridgeItem[]>();
+  for (const f of items) {
+    const k = stockKey(f, find);
+    const arr = map.get(k);
+    if (arr) arr.push(f); else map.set(k, [f]);
+  }
+  return [...map.entries()].map(([key, arr]) => {
+    const sorted = [...arr].sort(lotOrder);
+    return { key, items: sorted, lead: sorted[0], remainingGrams: sorted.reduce((s, f) => s + f.remainingGrams, 0) };
+  });
+}
+
+/** Сколько всего штук (горстей) в карточке свежего продукта: у вариантов может быть разный справочный вес штуки. */
+export function groupUnits(g: StockGroup, find: Find): number | null {
+  let units = 0;
+  for (const f of g.items) {
+    const p = find(f.productId);
+    const m = p && produceModel(p);
+    if (!m) return null;
+    units += f.remainingGrams / m.unitGrams;
+  }
+  return units;
 }

@@ -29,6 +29,19 @@ export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (
     if (!p) continue;
     // Если продукт есть дома — списываем из холодильника, начиная с партии с ближайшим сроком
     let rest = i.grams;
+    // 1.21.7: объединённая карточка холодильника — списываем по её партиям (по сроку), каждая со своим продуктом
+    if (i.lots?.length) {
+      const ref = expiryRef(today);
+      for (const lotId of i.lots) {
+        if (rest <= 1) break;
+        const f = next.fridge.find((x) => x.id === lotId);
+        const lp = f && find(f.productId);
+        if (!f || !lp || f.remainingGrams <= 0 || (f.expiresAt && f.expiresAt < ref)) continue;
+        const r = consumeFromFridge(next.fridge, f.id, rest, lp, today, meal);
+        next = { ...next, fridge: r.fridge, diary: [...next.diary, r.entry], prefs: learnEaten(next.prefs, [lp.id], f.opened ? 'leftover' : source, today) };
+        rest -= r.entry.grams ?? rest;
+      }
+    }
     for (let guard = 0; rest > 1 && guard < 20; guard++) {
       const f = pickLot(next.fridge, p.id, today);
       if (!f) break;
