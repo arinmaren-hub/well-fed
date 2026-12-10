@@ -55,6 +55,7 @@ UNIT_FORMS = {
     'head': ('кочан', 'кочана', 'кочанов'),
     'bag': ('пакетик', 'пакетика', 'пакетиков'),
     'package': ('упаковка', 'упаковки', 'упаковок'),
+    'can': ('банка', 'банки', 'банок'),
 }
 ALLERGENS = {'глютен', 'молоко', 'яйцо', 'рыба', 'ракообразные', 'моллюски', 'орехи', 'арахис', 'соя', 'кунжут', 'горчица', 'сельдерей'}
 GROUPS = set('vegetable mushroom legume fruit berry herb greens nut seed oil butter spread sauce condiment spice bread bakery grain cereal pasta dairy cheese egg meat poultry offal sausage fish seafood sweet sweetener drink prepared'.split())
@@ -235,6 +236,8 @@ def parse_units(spec: str, portions, src_label: str):
                 raise Err(f'мера {uid}: у оценки нужна причина')
             source = f'оценка: {why.strip()}'
         u = {'id': uid, 'forms': list(forms), 'grams': round(grams, 1), 'source': source}
+        if u['grams'] <= 0:
+            raise SystemExit(f'{uid}: вес меры округлился до 0')
         if m['star']:
             u['default'] = True
         out.append(u)
