@@ -18,6 +18,8 @@ import { ProduceSheet } from './ProduceSheet';
 import { plural, produceModel } from '../domain/naturalUnits';
 import { addToShopping } from '../domain/shopping';
 import { arinaNote, isSweet, markHint } from '../domain/personal';
+import { baseUnits, householdGrams, householdUnits } from '../domain/householdUnits';
+import { HouseholdPicker } from './HouseholdPicker';
 
 export function HeatingInfo({ p }: { p: Product }) {
   if (p.heating === 'none') return <p className="small muted">Можно есть сразу, без разогрева.</p>;
@@ -64,8 +66,12 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
   const [custom, setCustom] = useState(String(last ? Math.round(last) : piece ? piece.grams : p.packageWeight));
   const [meal, setMeal] = useState<MealType>(currentMeal());
   const [pair, setPair] = useState<ComboItem[] | null>(null);
+  // Мёд, масло, орехи, соусы, хлеб и сыр ломтиками — бытовыми мерами (ложка, горсть, ломтик), а не долей упаковки
+  const hu = householdUnits(p);
+  const [hAmount, setHAmount] = useState<{ unitId: string; count: number } | null>(hu.length ? { unitId: hu[0].id, count: 1 } : null);
+  const hUnit = hAmount ? hu.find((x) => x.id === hAmount.unitId) : undefined;
   const frac = FRACTIONS.find((f) => f.id === portion);
-  const grams = frac ? Math.max(1, Math.round(p.packageWeight * frac.k)) : Math.max(1, Number(custom) || 0);
+  const grams = hUnit && hAmount ? householdGrams(hUnit, hAmount.count) : frac ? Math.max(1, Math.round(p.packageWeight * frac.k)) : Math.max(1, Number(custom) || 0);
   const n = nutrientsFor(p, grams);
   const fav = data.prefs.favorites.includes(p.id);
   const al = productAllergens(p);
@@ -122,14 +128,19 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
               <span className="small muted">{homeGrams > 0 ? `Дома: ${home.length > 1 ? `${home.length} ${packWord(home.length)}, ` : ''}${Math.round(homeGrams)} ${unit}` : `${p.venue ? 'Порция' : 'Упаковка'} ${p.packageWeight} ${unit}`}</span>
               <button className={`fav-btn${fav ? ' on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Убрать из любимого' : 'В любимое'} onClick={() => update((d) => ({ ...d, prefs: toggleFavorite(d.prefs, p.id) }))}><Icon name="heart" filled={fav} /></button>
             </div>
+            {hUnit && hAmount ? (
+              <HouseholdPicker units={hu} value={hAmount} onChange={setHAmount} onOther={() => setHAmount(null)} />
+            ) : (
             <div className="chips wrap" role="group" aria-label="Порция">
+              {hu.length > 0 && <button className="chip" onClick={() => setHAmount({ unitId: hu[0].id, count: 1 })}>{`Мерой: ${baseUnits(hu)[0].forms[0].replace(/ \(.*\)$/, '')}`}</button>}
               {piece && <button className="chip" aria-pressed={portion === 'custom'} onClick={() => { setPortion('custom'); setCustom(String(piece.grams)); portionUsed(); }}>{piece.unit === 'горсть' ? 'Горстями' : 'Штуками'}</button>}
               {FRACTIONS.map((f) => <button key={f.id} className="chip" aria-pressed={portion === f.id} onClick={() => { setPortion(f.id); portionUsed(); }}>{f.label}</button>)}
             </div>
+            )}
             {p.packageWeight >= 150 && <Hint id="portion" />}
             {portion === 'custom' && piece && <AmountInput p={p} grams={custom} setGrams={setCustom} />}
-            <p className="small muted" style={{ margin: 0 }}>{grams} {unit} · ≈ {Math.round(n.kcal)} ккал · {Math.round(n.protein)} г белка</p>
-            <button className="btn block" onClick={eaten}><Icon name="check" />{drink ? 'Выпито' : 'Съедено'}{frac?.suffix ?? ''}</button>
+            <p className="small muted" style={{ margin: 0 }}>{hUnit ? '≈ ' : ''}{grams} {unit} · ≈ {Math.round(n.kcal)} ккал · {Math.round(n.protein)} г белка{hUnit ? ' · вес меры примерный' : ''}</p>
+            <button className="btn block" onClick={eaten}><Icon name="check" />{drink ? 'Выпито' : 'Съедено'}{hUnit ? '' : frac?.suffix ?? ''}</button>
             <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setMode('buy')}>Купить</button>
           </>
         )}
