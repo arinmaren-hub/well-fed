@@ -16,6 +16,7 @@ import { WhatToEat } from './screens/WhatToEat';
 import { Icon } from './ui/Icon';
 import { UpdatePrompt } from './ui/UpdatePrompt';
 import { QuickAddButton, QuickEntrySheet } from './ui/QuickEntry';
+import { useKeyboardLayout } from './ui/keyboard';
 import { arinaPending, thankArina } from './domain/personal';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -47,6 +48,7 @@ export function App() {
   const [situation, setSituation] = useState<Situation | undefined>();
   const [quickOpen, setQuickOpen] = useState(false);
   useClockTick();
+  useKeyboardLayout();
 
   if (!data.settings.onboarded || !data.profile) return <><Onboarding /><Toasts /></>;
 

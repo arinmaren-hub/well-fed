@@ -133,6 +133,15 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; 
 .nav button svg { width: 24px; height: 24px; }
 .nav button[aria-current='page'] { color: var(--wf-accent); font-weight: 600; }
 
+/* Идёт ввод с экранной клавиатуры (<html data-kb>, ui/keyboard.ts): общее меню, кнопка корзины и другие
+   плавающие кнопки (.kb-hide) скрыты и не оставляют пустого места — всё место под поле и результаты.
+   Модальные окна (Sheet) остаются и встают над клавиатурой. Без клавиатуры всё возвращается сразу. */
+html[data-kb] .nav, html[data-kb] .kb-hide, html[data-kb] .sheet-hide { display: none; }
+/* Открыто окно (<html data-sheet>, ui/Sheet.tsx): плавающие кнопки поверх экрана (.sheet-hide) скрыты */
+html[data-sheet] .sheet-hide { display: none; }
+html[data-kb] .app { padding-bottom: 16px; }
+html[data-kb] .toasts { bottom: 12px; }
+
 /* Модальное окно (нижний лист) */
 .scrim { position: fixed; inset: 0; background: var(--wf-scrim); z-index: 40; touch-action: none; animation: wf-fade var(--wf-dur) var(--wf-ease); }
 .sheet { position: fixed; left: 0; right: 0; bottom: var(--wf-kb, 0px); z-index: 41; max-height: 92vh; max-height: min(92dvh, calc(var(--wf-vvh, 100dvh) * 0.92)); display: flex; flex-direction: column; overflow: hidden; background: var(--wf-bg); color: var(--wf-text);
@@ -147,9 +156,9 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; 
 .sheet-foot { flex: none; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--wf-divider); background: var(--wf-bg); }
 /* Клавиатура открыта (Sheet ставит data-kb): окно занимает всю видимую область над клавиатурой и не меняет высоту при вводе,
    «домашняя полоска» скрыта клавиатурой — отступ под неё не нужен */
-.sheet[data-kb] { height: calc(var(--wf-vvh) - 12px); max-height: calc(var(--wf-vvh) - 12px); }
-.sheet[data-kb] .sheet-body { padding-bottom: 16px; }
-.sheet[data-kb] .sheet-foot { padding-bottom: 10px; }
+.sheet[data-kb], html[data-kb] .sheet { height: calc(var(--wf-vvh, 100dvh) - 12px); max-height: calc(var(--wf-vvh, 100dvh) - 12px); }
+.sheet[data-kb] .sheet-body, html[data-kb] .sheet .sheet-body { padding-bottom: 16px; }
+.sheet[data-kb] .sheet-foot, html[data-kb] .sheet .sheet-foot { padding-bottom: 10px; }
 /* Поле поиска в окне закреплено над результатами: остаётся на месте при прокрутке списка */
 .sheet-sticky { position: sticky; top: 0; z-index: 1; background: var(--wf-bg); padding: 2px 0 8px; margin-bottom: -8px; }
 .sheet .grip { width: 40px; height: 5px; border-radius: 3px; background: var(--wf-divider); margin: 0 auto 8px; }
@@ -231,7 +240,14 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
 [data-swipe-back] { touch-action: pan-y pinch-zoom; }
 .chips { touch-action: pan-x pan-y pinch-zoom; }
 
-/* 1.24.0: быстрый ввод съеденного — одна круглая «+» слева внизу над навигацией (на всех пяти экранах).
+/* Сканер штрихкода (1.24.0): компактное окно камеры с рамкой. Видео не сохраняется. */
+.scanner { position: relative; height: 220px; border-radius: 16px; overflow: hidden; background: #0d1411; }
+.scanner-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scanner-frame { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); pointer-events: none; }
+.scanner-hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.scanner-torch { position: absolute; top: 8px; right: 8px; background: rgba(0, 0, 0, 0.45); color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+@media (max-height: 560px) { .scanner { height: 160px; } }
+/* 1.25.0: быстрый ввод съеденного — одна круглая «+» слева внизу над навигацией (на всех пяти экранах).
    Прячется при клавиатуре и открытом окне (.sheet-hide); над закреплённой кнопкой корзины/холодильника поднимается. */
 .quick-add { position: fixed; z-index: 19; left: max(16px, calc(50% - 280px + 16px)); bottom: calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 14px);
   width: 52px; height: 52px; border-radius: 50%; border: 0; display: flex; align-items: center; justify-content: center;

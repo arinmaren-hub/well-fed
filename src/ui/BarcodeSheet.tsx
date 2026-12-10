@@ -9,10 +9,11 @@ import type { Product } from '../domain/types';
 import { shortName } from './common';
 import { ProductRow, SearchBox } from './ProductSearch';
 import { Sheet } from './Sheet';
+import { BarcodeScanner, cameraAvailable, PROBLEM_TEXT, type ScanProblem } from './scanner/BarcodeScanner';
 
 /**
- * Найти товар по штрихкоду. Пока без камеры: код вводят цифрами (это запасной путь и инструмент мейнтейнера,
- * следующим шагом будет сканер). Незнакомый код связывается с товаром только после явного выбора товара
+ * Найти товар по штрихкоду. По умолчанию открывается задняя камера (1.24.0); ввод цифр — запасной путь
+ * и инструмент мейнтейнера. Незнакомый код связывается с товаром только после явного выбора товара
  * и подтверждения веса упаковки. Дальше этот код находится сразу и без интернета.
  */
 export function BarcodeSheet({ onClose, onAddToCart, initialCode = '' }: { onClose: () => void; onAddToCart?: (p: Product) => void; initialCode?: string }) {
@@ -20,6 +21,10 @@ export function BarcodeSheet({ onClose, onAddToCart, initialCode = '' }: { onClo
   const [input, setInput] = useState(initialCode);
   const [code, setCode] = useState<string | null>(() => { const c = checkCode(initialCode); return c.ok ? c.code : null; });
   const [error, setError] = useState('');
+  // Камера включается только здесь, после открытия окна; при вводе цифр, найденном коде и закрытии окна выключена
+  const [mode, setMode] = useState<'camera' | 'manual'>(() => (!initialCode && cameraAvailable() ? 'camera' : 'manual'));
+  const [problem, setProblem] = useState<ScanProblem>(null);
+  const [lastScanned, setLastScanned] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
   const [q, setQ] = useState('');
   const [chosen, setChosen] = useState<Product | null>(null);
@@ -35,6 +40,10 @@ export function BarcodeSheet({ onClose, onAddToCart, initialCode = '' }: { onClo
     if (!c.ok) { setError(c.error); setCode(null); return; }
     setError(''); setCode(c.code);
   };
+  const detected = (c: string) => { setInput(c); setError(''); setPicking(false); setChosen(null); setQ(''); setCode(c); };
+  const scanAgain = () => { setLastScanned(code); setCode(null); setInput(''); setError(''); setPicking(false); setChosen(null); setQ(''); setProblem(null); setMode('camera'); };
+  const toManual = () => { setMode('manual'); };
+  const scanning = mode === 'camera' && !code && !problem;
   const save = (p: Product, toCart: boolean) => {
     if (!code) return;
     commit((d) => confirmMapping(d, code, p, new Date().toISOString()), `Запомнила: этот код — ${shortName(p)}`, `barcode:${code}:${p.id}`);
@@ -48,13 +57,21 @@ export function BarcodeSheet({ onClose, onAddToCart, initialCode = '' }: { onClo
   return (
     <Sheet title="Найти по штрихкоду" onClose={onClose}>
       <div className="stack">
-        <form className="row" style={{ gap: 8, alignItems: 'flex-end' }} onSubmit={(e) => { e.preventDefault(); lookup(); }}>
-          <label className="field grow">Цифры под штрихкодом
-            <input autoComplete="off" className="input" inputMode="numeric" enterKeyHint="search" value={input} onChange={(e) => setInput(e.target.value)} placeholder="4600000000000" aria-describedby="barcode-help" />
-          </label>
-          <button className="btn" type="submit">Найти</button>
-        </form>
-        {!code && !error && <p id="barcode-help" className="small muted" style={{ margin: 0 }}>Обычно 13 цифр. Если код незнакомый, выбери товар один раз, и дальше он будет находиться сразу, даже без интернета.</p>}
+        {scanning && <BarcodeScanner ignore={lastScanned} onDetected={detected} onProblem={(p) => { setProblem(p); setMode('manual'); }} />}
+        {scanning && <button type="button" className="link-btn small" style={{ alignSelf: 'center' }} onClick={toManual}>Ввести цифры вручную</button>}
+        {problem && <p className="note" role="status" style={{ margin: 0 }}>{PROBLEM_TEXT[problem]}</p>}
+        {(mode === 'manual' || code) && (
+          <form className="row" style={{ gap: 8, alignItems: 'flex-end' }} onSubmit={(e) => { e.preventDefault(); lookup(); }}>
+            <label className="field grow">Цифры под штрихкодом
+              <input autoComplete="off" className="input" inputMode="numeric" enterKeyHint="search" value={input} onChange={(e) => setInput(e.target.value)} placeholder="4600000000000" aria-describedby="barcode-help" />
+            </label>
+            <button className="btn" type="submit">Найти</button>
+          </form>
+        )}
+        {mode === 'manual' && !code && cameraAvailable() && problem !== 'denied' && problem !== 'unsupported' && (
+          <button type="button" className="link-btn small" style={{ alignSelf: 'center' }} onClick={scanAgain}>Сканировать камерой</button>
+        )}
+        {mode === 'manual' && !code && !error && <p id="barcode-help" className="small muted" style={{ margin: 0 }}>Обычно 13 цифр. Если код незнакомый, выбери товар один раз, и дальше он будет находиться сразу, даже без интернета.</p>}
         {error && <p className="note" role="alert" style={{ margin: 0 }}>{error}</p>}
         {restricted && <p className="small muted" style={{ margin: 0 }}>Это внутренний код магазина. Запомню именно этот код. Если в нём зашит вес, у другой упаковки код будет другим.</p>}
 
@@ -101,6 +118,9 @@ export function BarcodeSheet({ onClose, onAddToCart, initialCode = '' }: { onClo
               <button className="btn ghost" onClick={() => setChosen(null)}>Назад</button>
             </div>
           </div>
+        )}
+        {code && cameraAvailable() && problem !== 'denied' && problem !== 'unsupported' && (
+          <button type="button" className="link-btn small" style={{ alignSelf: 'center' }} onClick={scanAgain}>Сканировать другой код</button>
         )}
       </div>
     </Sheet>

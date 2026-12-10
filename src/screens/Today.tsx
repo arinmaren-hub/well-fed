@@ -29,7 +29,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
   const { data, update, ctx, product, toast, commit } = useStore();
   const profile = data.profile!;
   const [edit, setEdit] = useState<DiaryEntry | null>(null);
-  // 1.24.0: значки «изменить/удалить» — только в режиме «Исправить»; записывать новое — через «+» внизу
+  // 1.25.0: значки «изменить/удалить» — только в режиме «Исправить»; записывать новое — через «+» внизу
   const [fixing, setFixing] = useState(false);
   const now = new Date();
   const today = todayISO(now);
@@ -236,7 +236,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
 /** Изменить запись: количество, приём пищи, дата (можно перенести на вчера) и время. Сохранение с точной отменой. */
 export function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose: () => void }) {
   const { commit, product, products } = useStore();
-  // 1.24.0: можно заменить продукт (записала «творог», а был другой): КБЖУ пересчитываются по новому продукту
+  // 1.25.0: можно заменить продукт (записала «творог», а был другой): КБЖУ пересчитываются по новому продукту
   const [swap, setSwap] = useState<Product | null>(null);
   const [swapQ, setSwapQ] = useState<string | null>(null);
   const swapList = useMemo(() => (swapQ && swapQ.trim() ? candidates(swapQ, { products, reference: referenceProducts(), data: { fridge: [], diary: [] } }).slice(0, 6) : []), [swapQ, products]);

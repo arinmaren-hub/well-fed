@@ -161,7 +161,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
       )}
 
       {sel.length > 0 && (
-        <div className="bottom-bar" style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
+        <div className="bottom-bar kb-hide" style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
           <button className="btn block" data-testid="multi-eat-button" style={{ boxShadow: 'var(--wf-shadow)' }} onClick={() => setMultiOpen(true)}>
             <Icon name="check" />Выбрано {sel.length} {plural(sel.length, ['продукт', 'продукта', 'продуктов'])} · записать вместе
           </button>
