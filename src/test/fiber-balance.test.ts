@@ -157,3 +157,41 @@ describe('Подбор: клетчатка и разнообразие на ре
     }
   });
 });
+
+// 1.19.1, Арина: «он берёт язык, и к нему предлагают два огурчика свежих»; «два яйца отварных и два томата — перекус»
+describe('Простые свежие овощи штуками', () => {
+  it('«А с чем сочетать?» к языку и к котлетам первым предлагает огурцы штуками, без лишних калорий', async () => {
+    const { portionLabel } = await import('../domain/nutrition');
+    for (const id of ['av-467061', 'av-330330', BEEF_PATTIES]) {
+      const ctx = testCtx(testData(), 20);
+      const r = completeMeal(ctx, [{ productId: id, grams: find(id).packageWeight }], { meal: 'dinner' });
+      const first = r.combos[0];
+      const add = first.items.filter((i) => i.productId !== id);
+      expect(add.map((i) => i.productId)).toEqual(['gen-cucumber']);
+      expect(portionLabel(find('gen-cucumber'), add[0].grams)).toMatch(/^2 шт\./);
+      expect(first.reasons[0]).toMatch(/Огурцы свежие — просто, свежо/);
+      // Вариант с крупой или бобовыми остаётся следующим
+      expect(r.combos.length).toBeGreaterThan(1);
+    }
+  });
+
+  it('варёные яйца на перекус: дополняют свежими овощами, а не сладким и не молочным', () => {
+    const ctx = testCtx(testData(), 17);
+    const r = completeMeal(ctx, [{ productId: 'gen-egg', grams: 100 }], { meal: 'snack' });
+    const added = r.combos.slice(0, 3).flatMap((c) => c.items.filter((i) => i.productId !== 'gen-egg').map((i) => find(i.productId)));
+    expect(added.length).toBeGreaterThan(0);
+    for (const p of added) expect(p.role).toBe('veg');
+  });
+
+  it('на перекус овощи только к солёному белковому продукту и только простые (не орехи + огурец, не винегрет)', () => {
+    const ctx = testCtx(testData(), 17);
+    const idx = productIndex(ctx.products);
+    const { variants } = generateVariants(ctx, { situation: 'snack' });
+    for (const v of variants) {
+      const ps = v.items.map((i) => idx.get(i.productId)!);
+      if (!ps.some((p) => p.role === 'veg')) continue;
+      expect(ps.filter((p) => p.role === 'veg').every((p) => /^(Огурц|Помидор|Томаты|Перец)/.test(p.name))).toBe(true);
+      expect(ps.some((p) => (p.per100.protein ?? 0) >= 7 && p.role !== 'veg')).toBe(true);
+    }
+  });
+});
