@@ -209,3 +209,5 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
 .swipe-row.dragging .swipe-content { transition: none; user-select: none; -webkit-user-select: none; }
 @media (prefers-reduced-motion: reduce) { .swipe-content { transition: none; } }
 .planned-missing { color: var(--wf-note-text); }
+/* Пасхалка от Арины: висит до «Спасибо», кнопка заметнее обычной отмены */
+.toast.arina-note button { text-decoration: none; background: var(--wf-bg); color: var(--wf-text); border-radius: 10px; padding: 6px 12px; }

@@ -50,7 +50,7 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
     update((d) => { const next = { ...d, prefs: chosen(d.prefs, ids) }; return phrase ? markPhrase(next, phrase) : next; });
     commit((d) => logCombo(d, combo.items, meal, product), phrase ? `Записала. ${PHRASES[phrase]}` : undefined, `combo:${todayISO()}:${meal}:${combo.key}`);
     // Пасхалка от Арины: только когда человек сам выбрал сладкое
-    if (items.some(({ p }) => isSweet(p))) { const r = arinaNote(data); if (r) { update((d) => ({ ...d, personal: r.next.personal })); toast(r.text, () => undefined, 'Спасибо'); } }
+    if (items.some(({ p }) => isSweet(p))) { const r = arinaNote(data); if (r) { update((d) => ({ ...d, personal: r.next.personal })); } }
   };
   const toShopping = () => { update((d) => addToShopping({ ...d, prefs: chosen(d.prefs, ids) }, combo.items.filter((i) => !combo.fromFridge.includes(i.productId)))); toast('Добавлено в список покупок'); };
   const toggleFav = () => { update((d) => ({ ...d, prefs: ids.reduce((pr, id) => (allFav || !pr.favorites.includes(id) ? toggleFavorite(pr, id) : pr), d.prefs) })); toast(allFav ? 'Убрала из любимого' : 'Запомнила на будущее'); };
