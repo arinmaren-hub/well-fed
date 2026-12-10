@@ -91,17 +91,19 @@ await page.getByRole('searchbox').fill('сэндвич лосос');
 await page.getByRole('button', { name: /Добавить .* в корзину/ }).first().click();
 await page.getByRole('button', { name: 'Холодильник', exact: true }).click();
 await page.getByRole('button', { name: 'Магазин', exact: true }).click();
-const kept = await page.getByText(/В корзине \d+ шт/).first().waitFor({ timeout: 4000 }).then(() => 1, () => 0);
+const kept = await page.getByTestId('basket-button').waitFor({ timeout: 4000 }).then(() => 1, () => 0);
 log('Корзина сохранилась после перехода в холодильник:', kept > 0);
 if (!kept) errors.push('корзина пропала после перехода между экранами');
 await page.getByRole('searchbox').fill('сэндвич лосос');
-await page.getByRole('button', { name: /Корзина:/ }).click();
+await page.getByTestId('basket-button').click();
+// по умолчанию корзина — обычная покупка; подсказки к приёму пищи — в режиме «На один приём пищи»
+await page.getByRole('button', { name: 'На один приём пищи' }).click();
 await page.getByText('Что можно сделать').waitFor();
 await shot('04-cart-analysis-dark');
 const sugg = await page.locator('.sheet .card b').allTextContents();
 log('Подсказки к сэндвичу:', sugg.join(' | '));
 await page.locator('.sheet .card button').first().click();
-await page.getByRole('button', { name: 'Куплено, на потом', exact: true }).click();
+await page.getByRole('button', { name: 'Куплено, в холодильник', exact: true }).click();
 log('Корзина отмечена как купленная');
 
 await page.getByRole('button', { name: 'Холодильник' }).click();
