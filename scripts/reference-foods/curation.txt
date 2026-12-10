@@ -302,7 +302,7 @@ ref-mustard-seed-ground | Горчичный порошок | горчица с�
 ref-garlic-powder | Чеснок сушёный молотый | чесночный порошок,сухой чеснок | spice | dry | | sr:171325 | pinch*=e:0.3:щепотка ≈ 0,3 г;tsp=p:tsp | | low | ! |
 ref-onion-powder | Лук сушёный молотый | луковый порошок,сухой лук | spice | dry | | sr:171327 | pinch*=e:0.3:щепотка ≈ 0,3 г;tsp=p:tsp | | low | ! |
 ref-bay-leaf | Лавровый лист | лавровый,лаврушка,лавр | spice | dry | | sr:170917 | leaf*=e:0.2:сухой лавровый лист ≈ 0,2 г | | low | ! | обычно не съедается — вклад в питание ничтожный
-ref-saffron | Шафран | шафран нити | spice | dry | | sr:170934 | pinch*=e:0.03:щепотка нитей ≈ 0,03 г | | low | ! |
+ref-saffron | Шафран | шафран нити | spice | dry | | sr:170934 | | | low | ! |
 ref-vanilla-extract | Ванильный экстракт | экстракт ванили,ваниль жидкая | spice | ready | со спиртом | sr:173471 | tsp*=p:tsp | | low | ! |
 ref-poppy-seed | Мак | маковые зёрна,мак пищевой | seed | dry | | sr:171330 | tsp=p:tsp;tbsp*=p:tbsp | | low | ! |
 ref-dill-dried | Укроп сушёный | сушёный укроп,укроп сухой | herb | dried | | sr:171322 | pinch=e:0.2:щепотка ≈ 0,2 г;tsp*=p:tsp | | low | ! |

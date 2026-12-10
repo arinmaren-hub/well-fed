@@ -236,6 +236,8 @@ def parse_units(spec: str, portions, src_label: str):
                 raise Err(f'мера {uid}: у оценки нужна причина')
             source = f'оценка: {why.strip()}'
         u = {'id': uid, 'forms': list(forms), 'grams': round(grams, 1), 'source': source}
+        if u['grams'] <= 0:
+            raise SystemExit(f'{uid}: вес меры округлился до 0')
         if m['star']:
             u['default'] = True
         out.append(u)
