@@ -278,3 +278,115 @@ ref-vinegar-apple | Яблочный уксус | уксус яблочный | 
 ref-vinegar-wine | Винный уксус | уксус винный,уксус красный винный | condiment | ready | | sr:172240 | tsp*=p:tsp;tbsp=p:tbsp | | low | ! |
 ref-vinegar-balsamic | Бальзамический уксус | бальзамик,уксус бальзамический | condiment | ready | | sr:172241 | tsp*=p:tsp;tbsp=p:tbsp | | low | ! |
 ref-salsa-verde | Сальса верде | зелёная сальса | sauce | ready | | sr:171824 | tbsp*=p:2 Tbsp/2 | | medium | ! |
+
+# --- Специи и сушёные травы ---
+ref-salt | Соль | соль поваренная,соль пищевая,соль морская | spice | ready | | sr:173468 | pinch*=p:dash;tsp=p:tsp | | low | ! | калорий нет; щепотка ≈ «dash» USDA
+ref-black-pepper | Перец чёрный молотый | чёрный перец,перец молотый,перец горошком | spice | dry | | sr:170931 | pinch*=p:dash;tsp=p:tsp, ground | | low | ! |
+ref-white-pepper | Перец белый молотый | белый перец | spice | dry | | sr:170933 | pinch*=e:0.1:щепотка ≈ 0,1 г (как у чёрного по USDA);tsp=p:tsp, ground | | low | ! |
+ref-cayenne | Перец кайенский | красный перец молотый,кайенский перец,перец чили молотый | spice | dry | | sr:170932 | pinch*=e:0.1:щепотка ≈ 0,1 г;tsp=p:tsp | | low | ! |
+ref-chili-powder | Чили (приправа) | приправа чили,смесь чили | spice | dry | | sr:171319 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp | | medium | ! |
+ref-paprika | Паприка молотая | паприка,сладкая паприка,копчёная паприка | spice | dry | | sr:171329 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp;tbsp=p:tbsp | | low | ! |
+ref-cinnamon | Корица молотая | корица | spice | dry | | sr:171320 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp | | low | ! |
+ref-turmeric | Куркума | куркума молотая | spice | dry | | sr:172231 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp | | low | ! |
+ref-curry-powder | Карри (порошок) | карри,приправа карри | spice | dry | | sr:170924 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp | | medium | | состав смесей различается; иногда содержит горчицу или сельдерей
+ref-ginger-ground | Имбирь молотый | молотый имбирь | spice | dry | | sr:170926 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp | | low | ! |
+ref-nutmeg | Мускатный орех молотый | мускат,мускатный орех | spice | dry | | sr:171326 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp | | low | ! |
+ref-cloves | Гвоздика молотая | гвоздика пряность | spice | dry | | sr:171321 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp | | low | ! |
+ref-cardamom | Кардамон молотый | кардамон | spice | dry | | sr:170919 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp, ground | | low | ! |
+ref-allspice | Перец душистый молотый | душистый перец,ямайский перец | spice | dry | | sr:171315 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp | | low | ! |
+ref-coriander-seed | Кориандр (семена) | кориандр молотый,семена кориандра | spice | dry | | sr:170922 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp | | low | ! |
+ref-cumin | Зира | кумин,зира семена,тмин римский | spice | dry | | sr:170923 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp, whole | | low | ! |
+ref-caraway | Тмин | семена тмина | spice | dry | | sr:170918 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp | | low | ! |
+ref-fennel-seed | Фенхель (семена) | семена фенхеля | spice | dry | | sr:171323 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp, whole | | low | ! |
+ref-mustard-seed-ground | Горчичный порошок | горчица сухая,горчица порошок | spice | dry | | sr:170929 | pinch*=e:0.2:щепотка ≈ 0,2 г;tsp=p:tsp | | low | горчица! |
+ref-garlic-powder | Чеснок сушёный молотый | чесночный порошок,сухой чеснок | spice | dry | | sr:171325 | pinch*=e:0.3:щепотка ≈ 0,3 г;tsp=p:tsp | | low | ! |
+ref-onion-powder | Лук сушёный молотый | луковый порошок,сухой лук | spice | dry | | sr:171327 | pinch*=e:0.3:щепотка ≈ 0,3 г;tsp=p:tsp | | low | ! |
+ref-bay-leaf | Лавровый лист | лавровый,лаврушка,лавр | spice | dry | | sr:170917 | leaf*=e:0.2:сухой лавровый лист ≈ 0,2 г | | low | ! | обычно не съедается — вклад в питание ничтожный
+ref-saffron | Шафран | шафран нити | spice | dry | | sr:170934 | pinch*=e:0.03:щепотка нитей ≈ 0,03 г | | low | ! |
+ref-vanilla-extract | Ванильный экстракт | экстракт ванили,ваниль жидкая | spice | ready | со спиртом | sr:173471 | tsp*=p:tsp | | low | ! |
+ref-poppy-seed | Мак | маковые зёрна,мак пищевой | seed | dry | | sr:171330 | tsp=p:tsp;tbsp*=p:tbsp | | low | ! |
+ref-dill-dried | Укроп сушёный | сушёный укроп,укроп сухой | herb | dried | | sr:171322 | pinch=e:0.2:щепотка ≈ 0,2 г;tsp*=p:tsp | | low | ! |
+ref-parsley-dried | Петрушка сушёная | сушёная петрушка | herb | dried | | sr:170930 | pinch=e:0.1:щепотка ≈ 0,1 г;tsp*=p:tsp | | low | ! |
+ref-basil-dried | Базилик сушёный | сушёный базилик | herb | dried | | sr:171317 | pinch=e:0.1:щепотка ≈ 0,1 г;tsp*=p:tsp, leaves | | low | ! |
+ref-oregano-dried | Орегано сушёный | орегано,душица | herb | dried | | sr:171328 | pinch=e:0.1:щепотка ≈ 0,1 г;tsp*=p:tsp, leaves | | low | ! |
+ref-thyme-dried | Тимьян сушёный | тимьян,чабрец | herb | dried | | sr:170938 | pinch=e:0.1:щепотка ≈ 0,1 г;tsp*=p:tsp, leaves | | low | ! |
+ref-rosemary-dried | Розмарин сушёный | розмарин | herb | dried | | sr:171333 | pinch=e:0.1:щепотка ≈ 0,1 г;tsp*=p:tsp | | low | ! |
+ref-marjoram-dried | Майоран сушёный | майоран | herb | dried | | sr:170928 | pinch=e:0.1:щепотка ≈ 0,1 г;tsp*=p:tsp | | low | ! |
+ref-tarragon-dried | Эстрагон сушёный | эстрагон,тархун сушёный | herb | dried | | sr:170937 | pinch=e:0.1:щепотка ≈ 0,1 г;tsp*=p:tsp, leaves | | low | ! |
+ref-coriander-leaf-dried | Кинза сушёная | сушёная кинза,кориандр зелень сушёный | herb | dried | | sr:170921 | pinch=e:0.1:щепотка ≈ 0,1 г;tsp*=p:tsp | | low | ! |
+ref-sage-dried | Шалфей сушёный | шалфей | herb | dried | | sr:170935 | pinch=e:0.1:щепотка ≈ 0,1 г;tsp*=p:tsp | | low | ! |
+
+# --- Сладкое и подсластители ---
+ref-sugar | Сахар | сахар белый,сахарный песок,рафинад | sweetener | ready | | sr:169655 | tsp*=p:tsp;piece(кубик/кубика/кубиков)=p:cube;tbsp=p:cup/16 | | low | ! |
+ref-sugar-brown | Сахар коричневый | тростниковый сахар,коричневый сахар | sweetener | ready | | sr:168833 | tsp*=p:tsp unpacked;tbsp=p:cup unpacked/16 | | low | ! |
+ref-sugar-powdered | Сахарная пудра | пудра сахарная | sweetener | ready | | sr:169656 | tsp*=p:tsp;tbsp=p:tbsp unsifted | | low | ! |
+ref-maple-syrup | Кленовый сироп | сироп кленовый | sweetener | ready | | sr:169661 | tsp=p:tbsp/3;tbsp*=p:tbsp | | low | ! |
+ref-pancake-syrup | Сироп для блинов | сироп топпинг,сироп для панкейков | sweetener | ready | | sr:169578 | tsp=p:tbsp/3;tbsp*=p:tbsp | | medium | ! |
+ref-molasses | Патока (меласса) | меласса,чёрная патока | sweetener | ready | | sr:168820 | tsp=p:serving 1 tbsp/3;tbsp*=p:serving 1 tbsp | | low | ! |
+ref-jam | Варенье и джем | варенье,джем,конфитюр,повидло | sweet | ready | | sr:169641 | tsp*=p:tbsp/3;tbsp=p:tbsp | | medium | ! | средние цифры по ягодам и фруктам; домашнее варенье бывает слаще
+ref-jam-apricot | Джем абрикосовый | абрикосовое варенье,конфитюр абрикосовый | sweet | ready | | sr:170645 | tsp*=p:tbsp/3;tbsp=p:tbsp | | medium | ! |
+ref-marmalade-orange | Апельсиновый джем (мармелад) | апельсиновый конфитюр,джем апельсиновый | sweet | ready | | sr:168819 | tsp*=p:tbsp/3;tbsp=p:tbsp | | medium | ! | английский «marmalade» — джем, не жевательный мармелад
+ref-jelly-fruit | Желе фруктовое (джем-желе) | фруктовое желе,джем-желе | sweet | ready | | sr:169642 | tsp*=p:serving 1 tbsp/3;tbsp=p:serving 1 tbsp | | medium | ! |
+ref-chocolate-milk | Шоколад молочный | молочный шоколад | sweet | ready | | sr:167587 | slice*(долька/дольки/долек)=e:5:долька плитки ≈ 5 г;portion(плитка 44 г/плитки 44 г/плиток 44 г)=p:bar (1.55 oz) | | medium | молоко | у плитки 90–100 г обычно 15–24 дольки
+ref-chocolate-dark-50 | Шоколад тёмный 45–59% | тёмный шоколад,горький шоколад 50%,шоколад полугорький | sweet | ready | 45–59% какао | sr:170271 | slice*(долька/дольки/долек)=e:5:долька плитки ≈ 5 г;portion=p:oz | | medium | |
+ref-chocolate-dark-65 | Шоколад горький 60–69% | горький шоколад,шоколад 65%,шоколад 60% | sweet | ready | 60–69% какао | sr:170272 | slice*(долька/дольки/долек)=e:5:долька плитки ≈ 5 г;portion=p:oz | | medium | |
+ref-chocolate-dark-75 | Шоколад горький 70–85% | горький шоколад 70%,шоколад 72%,шоколад 85% | sweet | ready | 70–85% какао | sr:170273 | slice*(долька/дольки/долек)=e:5:долька плитки ≈ 5 г;portion=p:oz | | medium | |
+ref-cocoa-powder | Какао-порошок | какао,какао порошок | sweet | dry | без сахара | sr:169593 | tsp=p:tbsp/3;tbsp*=p:tbsp | | low | ! |
+ref-hazelnut-spread | Шоколадно-ореховая паста | нутелла,паста шоколадная,ореховая паста с какао | spread | ready | | sr:168000 | tsp*=p:serving 2 TBSP/6;tbsp=p:serving 2 TBSP/2 | | medium | орехи,молоко |
+ref-halva | Халва кунжутная | халва,тахинная халва | sweet | ready | | sr:167996 | portion*=p:oz;slice(кусочек/кусочка/кусочков)=e:15:кусочек ≈ 15 г | | medium | кунжут | подсолнечная халва по составу другая
+ref-hard-candy | Леденцы | леденец,карамель леденцовая,монпансье | sweet | ready | | sr:167990 | piece*(леденец/леденца/леденцов)=p:piece | | low | ! |
+ref-caramel-candy | Ириски | ириска,тянучка,карамель сливочная | sweet | ready | | sr:167974 | piece*(ириска/ириски/ирисок)=p:piece | | medium | молоко |
+ref-marshmallow | Маршмеллоу | маршмэллоу,зефирки маршмеллоу | sweet | ready | | sr:167995 | piece*(штука/штуки/штук)=p:regular;handful=p:cup of miniature/2 | | low | | не наш зефир: зефир на яблочном пюре по составу другой
+ref-cookie-butter | Печенье сливочное | печенье песочное,печенье масляное | sweet | ready | | sr:174950 | piece*(печенье/печенья/печений)=p:cookie;portion=p:oz | | medium | глютен,молоко,яйцо |
+ref-cookie-oatmeal | Печенье овсяное | овсяное печенье | sweet | ready | | sr:172725 | piece*(печенье/печенья/печений)=e:15:печенье ≈ 15 г;portion=p:oz | | medium | глютен |
+ref-cookie-choc-chip | Печенье с шоколадной крошкой | кукис,печенье шоколадное | sweet | ready | | sr:172820 | piece*(печенье/печенья/печений)=e:15:печенье ≈ 15 г;portion=e:30:порция ≈ 2 штуки | | medium | глютен |
+ref-crackers-saltine | Крекеры солёные | крекер,крекеры | bakery | ready | | sr:172746 | piece*(крекер/крекера/крекеров)=p:cracker square;portion=e:30:горсть ≈ 30 г | | medium | глютен |
+ref-crackers-wheat | Крекеры пшеничные | крекеры цельнозерновые | bakery | ready | | sr:174985 | piece*(крекер/крекера/крекеров)=p:2 crackers/2;portion=p:16 crackers | | medium | глютен |
+
+# --- Молоко и кисломолочное ---
+ref-milk-3 | Молоко 3,2% | молоко,молоко цельное,молоко 3.2,молоко 3,5% | dairy | ready | 3,25% | sr:171265 | glass*=p:cup;tbsp=p:tbsp;portion(порция в кофе/порции в кофе/порций в кофе)=p:fl oz | | low | молоко! | стакан = 1 чашка USDA (≈ 240 мл)
+ref-milk-2 | Молоко 2% | молоко 2,5%,молоко 1,5% | dairy | ready | 2% | sr:171267 | glass*=p:cup;tbsp=p:cup/16;portion(порция в кофе/порции в кофе/порций в кофе)=p:fl oz | | low | молоко! | ближайшая запись к 1,5–2,5%
+ref-milk-1 | Молоко 1% | молоко нежирное,молоко 0,5% | dairy | ready | 1% | sr:170872 | glass*=p:cup;tbsp=p:cup/16;portion(порция в кофе/порции в кофе/порций в кофе)=p:fl oz | | low | молоко! |
+ref-milk-skim | Молоко обезжиренное | молоко 0%,обезжиренное молоко | dairy | ready | 0,1% | sr:171269 | glass*=p:cup;tbsp=p:cup/16;portion(порция в кофе/порции в кофе/порций в кофе)=p:fl oz | | low | молоко! |
+ref-milk-goat | Молоко козье | козье молоко | dairy | ready | | sr:171278 | glass*=p:cup;tbsp=p:cup/16 | | low | молоко! |
+ref-milk-condensed | Сгущёнка | сгущённое молоко,сгущенка,молоко сгущённое с сахаром | dairy | ready | с сахаром | sr:171275 | tsp*=p:fl oz/6;tbsp=p:fl oz/2 | | low | молоко! |
+ref-milk-powder | Сухое молоко | молоко сухое цельное | dairy | dry | цельное | sr:170876 | tbsp*=p:cup/16;tsp=p:cup/48 | | low | молоко! |
+ref-milk-chocolate | Молоко шоколадное | шоколадное молоко,какао молочный напиток | drink | ready | | sr:170879 | glass*=p:cup | | medium | молоко |
+ref-kefir-1 | Кефир 1% | кефир,кефир нежирный | dairy | ready | ≈ 1% | sr:170904 | glass*=p:cup | | low | молоко! | запись USDA для кефира 1% (Lifeway); у кефира 2,5–3,2% жира и калорий больше
+ref-buttermilk | Пахта | пахта нежирная,баттермилк | dairy | ready | ≈ 1% | fnd:2259792 | glass*=e:245:стакан ≈ 245 г (как у кефира по USDA) | | low | молоко! |
+ref-yogurt-plain | Йогурт натуральный | йогурт без добавок,йогурт классический,йогурт 3% | dairy | ready | цельное молоко, без сахара | sr:171284 | portion*(баночка 150 г/баночки 150 г/баночек 150 г)=e:150:обычная баночка 150 г;tbsp=p:cup (8 fl oz)/16;glass=p:cup (8 fl oz) | | low | молоко! |
+ref-yogurt-lowfat | Йогурт натуральный нежирный | йогурт 1,5%,нежирный йогурт | dairy | ready | ≈ 1,5%, без сахара | sr:170886 | portion*(баночка 150 г/баночки 150 г/баночек 150 г)=e:150:обычная баночка 150 г;tbsp=p:cup (8 fl oz)/16;glass=p:cup (8 fl oz) | | low | молоко! |
+ref-yogurt-greek | Греческий йогурт | йогурт греческий,греческий йогурт 5% | dairy | ready | цельное молоко, без сахара | sr:171304 | portion*(баночка 150 г/баночки 150 г/баночек 150 г)=e:150:обычная баночка 150 г;tbsp=e:15:ст. л. ≈ 15 г | | low | молоко! |
+ref-yogurt-greek-0 | Греческий йогурт обезжиренный | греческий йогурт 0%,йогурт греческий нежирный | dairy | ready | 0%, без сахара | sr:170894 | portion*(баночка/баночки/баночек)=p:container;tbsp=e:15:ст. л. ≈ 15 г | | low | молоко! |
+ref-yogurt-fruit | Йогурт фруктовый | йогурт с фруктами,йогурт с наполнителем,питьевой йогурт | dairy | ready | с сахаром | sr:171285 | portion*(баночка/баночки/баночек)=p:container (6 oz) | | high | молоко | сахар и жирность у разных йогуртов сильно различаются
+ref-cottage-cheese-4 | Творог зернёный 4–5% | творог зернёный,зерненый творог,коттедж чиз,творог с сливками | dairy | ready | ≈ 4% | sr:172179 | portion*=p:4 oz;tbsp=p:cup, small curd/16 | | low | молоко! | это «cottage cheese»; классический российский творог плотнее и белковее
+ref-cottage-cheese-2 | Творог зернёный 2% | творог зернёный нежирный,коттедж 2% | dairy | ready | ≈ 2% | sr:172182 | portion*=p:4 oz;tbsp=p:cup/16 | | low | молоко! |
+ref-ice-cream-vanilla | Мороженое ванильное | пломбир,мороженое сливочное,мороженое | sweet | ready | | sr:167575 | portion*(шарик/шарика/шариков)=p:serving 1/2 cup;tbsp=p:serving 1/2 cup/8 | | medium | молоко | у пломбира 12–15% жира калорийность выше
+ref-ice-cream-chocolate | Мороженое шоколадное | шоколадный пломбир | sweet | ready | | sr:168809 | portion*(шарик/шарика/шариков)=p:0.5 cup | | medium | молоко |
+ref-frozen-yogurt | Замороженный йогурт | фрозен йогурт,frozen yogurt | sweet | ready | | sr:168105 | portion*=p:cup/2 | | medium | молоко |
+ref-whipped-cream | Взбитые сливки из баллончика | сливки взбитые,взбитые сливки | dairy | ready | | sr:170860 | tbsp*=p:tbsp;portion=p:cup/4 | | medium | молоко! |
+ref-egg-white | Яичный белок | белок яичный,белки | egg | raw | | sr:172183 | piece*(белок/белка/белков)=p:large | | low | яйцо! |
+ref-egg-yolk | Яичный желток | желток,желтки | egg | raw | | sr:172184 | piece*(желток/желтка/желтков)=p:large | | low | яйцо! |
+ref-egg-quail | Яйцо перепелиное | перепелиные яйца,перепелиное яйцо | egg | raw | | sr:172191 | piece*(яйцо/яйца/яиц)=p:egg | | low | яйцо! |
+ref-egg-poached | Яйцо пашот | пашот,яйцо в мешочек | egg | boiled | | sr:172186 | piece*(яйцо/яйца/яиц)=p:large | | low | яйцо! |
+ref-egg-scrambled | Яичница-болтунья | скрэмбл,болтунья,скрембл | egg | fried | с молоком и маслом | sr:172187 | portion*(порция из 2 яиц/порции из 2 яиц/порций из 2 яиц)=p:large*2;tbsp=p:tbsp | | medium | яйцо,молоко |
+ref-omelet | Омлет | омлет из яиц | egg | fried | | sr:172185 | portion*(порция из 2 яиц/порции из 2 яиц/порций из 2 яиц)=p:large*2 | | medium | яйцо | без начинки; молоко и масло меняют цифры
+
+# --- Сыры (ещё) ---
+ref-cheddar | Чеддер | сыр чеддер | cheese | ready | | sr:173414 | slice*=p:slice (1 oz)*0.6;cube=p:cubic inch;grated=p:cup, shredded/16 | | low | молоко! | ломтик нарезки ≈ 17 г (USDA Foundation 328637: 1 slice = 17 г)
+ref-edam | Эдам | сыр эдам,эдамер | cheese | ready | | sr:173419 | slice*=e:18:магазинная нарезка ≈ 18 г;small_piece=p:oz | | low | молоко! |
+ref-emmental | Эмменталь | швейцарский сыр,сыр эмменталь,маасдам | cheese | ready | | sr:171251 | slice*=p:slice (1 oz)*0.75;cube=p:cubic inch;small_piece=p:oz | | low | молоко! | ломтик нарезки ≈ 21 г (USDA 746767: regular slice 21,9 г)
+ref-gruyere | Грюйер | сыр грюйер | cheese | ready | | sr:171242 | slice*=p:slice (1 oz)*0.75;cube=p:cubic inch;grated=p:cup, shredded/16 | | low | молоко! |
+ref-provolone | Проволоне | сыр проволоне | cheese | ready | | sr:170850 | slice*=p:slice (1 oz)*0.75;cube=p:cubic inch | | low | молоко! |
+ref-brie | Бри | сыр бри | cheese | ready | | sr:172177 | small_piece*=p:oz;cube=p:cubic inch | | low | молоко! |
+ref-camembert | Камамбер | сыр камамбер | cheese | ready | | sr:172178 | small_piece*=p:oz;portion(сектор/сектора/секторов)=p:wedge | | low | молоко! |
+ref-blue-cheese | Сыр с голубой плесенью | дорблю,горгонзола,рокфор,блю чиз | cheese | ready | | sr:172175 | small_piece*=p:oz;cube=p:cubic inch;tbsp=p:cup, crumbled, not packed/16 | | medium | молоко! |
+ref-goat-cheese-soft | Козий сыр мягкий | козий сыр,шевр | cheese | ready | мягкий | sr:173435 | small_piece*=p:oz;tbsp=e:15:ст. л. ≈ 15 г | | low | молоко! |
+ref-goat-cheese-semisoft | Козий сыр полутвёрдый | козий сыр твёрдый | cheese | ready | полутвёрдый | sr:173433 | small_piece*=p:oz;slice=e:18:ломтик ≈ 18 г | | low | молоко! |
+ref-ricotta | Рикотта | сыр рикотта | cheese | ready | цельное молоко | sr:170851 | tbsp*=p:cup/16;portion=p:0.5 cup | | low | молоко! |
+ref-cream-cheese | Сливочный сыр | творожный сыр,крем-чиз,филадельфия,сыр сливочный мягкий | cheese | ready | | sr:173418 | tsp=p:tbsp/3;tbsp*=p:tbsp;layer=p:tbsp | | low | молоко! | слой на хлеб ≈ 1 ст. л. (оценка)
+ref-neufchatel | Сливочный сыр облегчённый | творожный сыр лёгкий,крем-чиз лайт | cheese | ready | ≈ 23% жира | sr:171246 | tbsp*=e:15:ст. л. ≈ 15 г (как у сливочного сыра по USDA);portion=p:oz | | low | молоко! |
+ref-processed-cheese | Плавленый сыр | сыр плавленый,сырок плавленый,сыр для тостов | cheese | ready | | cofid:12-527 | slice*=e:20:ломтик для тостов ≈ 20 г;portion(сырок/сырка/сырков)=e:90:плавленый сырок 90 г (масса нетто);tbsp=e:15:ст. л. пасты ≈ 15 г | | medium | молоко | состав сильно зависит от марки
+ref-paneer | Панир | сыр панир,панир индийский | cheese | ready | | fndds:2705740 | portion*=p:Quantity not specified;cube=e:15:кубик ≈ 15 г | | medium | молоко! |
+ref-mozzarella-low-moisture | Моцарелла для пиццы | моцарелла тёртая,моцарелла брусок | cheese | ready | низкой влажности | sr:170846 | grated*=e:7:ст. л. тёртой ≈ 7 г (1 cup shredded 112 г ÷ 16);cube=p:cubic inch;small_piece=p:oz | | low | молоко! |
+ref-romano | Пекорино романо | пекорино,романо | cheese | ready | твёрдый | sr:171249 | grated*=e:5:ст. л. тёртого ≈ 5 г (как пармезан по USDA);small_piece=p:oz | | low | молоко! |
