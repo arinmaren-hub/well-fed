@@ -62,7 +62,9 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
     let rep = 0, reuse = 0, twin = 0;
     for (const i of c.items) {
       const lo = leftovers?.get(i.productId);
-      if (lo && lo.grams >= i.grams * 0.8 && day - lo.day <= 2) reuse++;
+      // 1.22.1: доедание — плюс только там, где это блюдо обычно едят (овощи на пару к обеду и ужину, а не к завтраку)
+      const fits = (pp?: Product) => !pp?.meals?.length || pp.meals.includes(meal);
+      if (lo && lo.grams >= i.grams * 0.8 && day - lo.day <= 2) { if (fits(idx.get(i.productId))) reuse++; }
       else {
         rep += usedCount.get(i.productId) ?? 0;
         // Дома уже есть открытая упаковка того же семейства — новый почти такой же товар не покупаем без нужды

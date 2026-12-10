@@ -4,7 +4,7 @@ import { useStore } from '../app/store';
 import { markShown, rejected } from '../domain/prefs';
 import { MEAL_LABEL } from '../domain/targets';
 import type { ComboItem } from '../domain/types';
-import { generateVariants, scoreCombo, situationMeal, SITUATIONS, type Situation, type Variant } from '../recommend/engine';
+import { firstShownIndex, generateVariants, scoreCombo, situationMeal, SITUATIONS, type Situation, type Variant } from '../recommend/engine';
 import { isFasting } from '../recommend/engine';
 import { fridgeMap } from '../recommend/engine';
 import { recentProductIds, dayBudget, mealBudget } from '../domain/day';
@@ -37,14 +37,14 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [situation, source, seed, data.prefs.disliked.length]);
 
-  // Сначала один лучший вариант, остальные по просьбе. Голодному лучший — сытный, иначе сбалансированный.
+  // Сначала один лучший вариант, остальные по просьбе. Голодному лучший — сытный, иначе сбалансированный; то, что уже дома, — раньше.
   const ordered = useMemo(() => {
     if (!result) return [];
     const vs = result.variants.map((v, idx) => ({ v, idx }));
-    const want = situation === 'hungry' ? 'hearty' : 'balanced';
-    const best = vs.findIndex((x) => x.v.tier === want);
+    const best = firstShownIndex(result.variants, situation ?? undefined, data.fridge, ctx().today);
     if (best > 0) vs.unshift(...vs.splice(best, 1));
     return vs;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result, situation]);
   const visible = showAll ? ordered : ordered.slice(0, 1);
   const chooseSource = (s: Source) => {
@@ -56,7 +56,7 @@ export function WhatToEat({ initial, onRestaurant, onBack }: { initial?: Situati
   // Запоминаем показанное — в следующий раз подбор предложит что-то другое
   useEffect(() => {
     if (!result?.variants.length) return;
-    const ids = result.variants.flatMap((v) => v.items.map((i) => i.productId));
+    const ids = result.variants.flatMap((v) => [...v.items.map((i) => i.productId), ...(v.optional ? [v.optional.item.productId] : [])]);
     update((d) => ({ ...d, prefs: markShown(d.prefs, ids, ctx().today) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result]);

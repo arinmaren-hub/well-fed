@@ -88,7 +88,7 @@ export interface Product {
 export type SaleStatus = 'active' | 'temporarily_unavailable' | 'unknown' | 'discontinued';
 /** label — физическая этикетка; app — официальное приложение магазина; site — официальный сайт (app и site, вероятно, одна база); secondary — сторонний источник */
 export type VerificationSource = 'label' | 'app' | 'site' | 'secondary' | 'estimate' | 'unknown' | 'conflict';
-export type VerificationField = 'nutrition' | 'ingredients' | 'package' | 'edible' | 'shelfLife' | 'availability';
+export type VerificationField = 'nutrition' | 'ingredients' | 'allergens' | 'package' | 'edible' | 'shelfLife' | 'availability';
 export interface VerificationRecord { source: VerificationSource; date: string; note?: string }
 
 export interface StoreCatalog {
