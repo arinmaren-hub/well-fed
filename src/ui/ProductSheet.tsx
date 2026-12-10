@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { buy, buyAndEat, currentMeal, logCombo, logEaten } from '../app/actions';
+import { buy, buyAndEat, buyNatural, currentMeal, logCombo, logEaten } from '../app/actions';
 import { useStore } from '../app/store';
 import { allergyVerdict, productAllergens } from '../domain/allergens';
 import { displayName, nutrientsFor, pieceOf, unitLabel } from '../domain/nutrition';
@@ -59,11 +59,14 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
   const piece = pieceOf(p);
   const [mode, setMode] = useState<SheetMode>(initialMode ?? (onAddToCart ? 'buy' : 'eat'));
   const [packs, setPacks] = useState(1);
+  // Общий справочник без штук (мёд, фета, укроп): упаковки нет — покупку отмечаем примерным весом
+  const ref = !!p.refUnits;
+  const [refGrams, setRefGrams] = useState(100);
   // Порция по умолчанию: последняя, которую человек сам записал для этого продукта
   const last = [...data.diary].reverse().find((e) => e.productId === p.id && e.source !== 'skip' && (e.grams ?? 0) > 0)?.grams;
   const lastFrac = last ? FRACTIONS.find((f) => Math.abs(Math.round(p.packageWeight * f.k) - last) <= 1) : undefined;
   const [portion, setPortion] = useState<Portion>(lastFrac ? lastFrac.id : last ? 'custom' : piece ? 'custom' : 'full');
-  const [custom, setCustom] = useState(String(last ? Math.round(last) : piece ? piece.grams : p.packageWeight));
+  const [custom, setCustom] = useState(String(last ? Math.round(last) : piece ? piece.grams : ref ? 100 : p.packageWeight));
   const [meal, setMeal] = useState<MealType>(currentMeal());
   const [pair, setPair] = useState<ComboItem[] | null>(null);
   // Мёд, масло, орехи, соусы, хлеб и сыр ломтиками — бытовыми мерами (ложка, горсть, ломтик), а не долей упаковки
@@ -71,7 +74,7 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
   const [hAmount, setHAmount] = useState<{ unitId: string; count: number } | null>(hu.length ? { unitId: hu[0].id, count: 1 } : null);
   const hUnit = hAmount ? hu.find((x) => x.id === hAmount.unitId) : undefined;
   const frac = FRACTIONS.find((f) => f.id === portion);
-  const grams = hUnit && hAmount ? householdGrams(hUnit, hAmount.count) : frac ? Math.max(1, Math.round(p.packageWeight * frac.k)) : Math.max(1, Number(custom) || 0);
+  const grams = hUnit && hAmount ? householdGrams(hUnit, hAmount.count) : ref ? Math.max(1, Number(custom) || 0) : frac ? Math.max(1, Math.round(p.packageWeight * frac.k)) : Math.max(1, Number(custom) || 0);
   const n = nutrientsFor(p, grams);
   const fav = data.prefs.favorites.includes(p.id);
   const al = productAllergens(p);
@@ -91,6 +94,7 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
     sweetNote();
     onClose();
   };
+  const boughtRef = () => { commit((d) => buyNatural(d, p, refGrams, 1), `В холодильнике: ≈ ${refGrams} ${unit}. В дневник ничего не записано`, `buy:${p.id}:${refGrams}`); onClose(); };
   const bought = () => { commit((d) => buy(d, p, packs), `В холодильнике: ${packs} ${packWord(packs)}. В дневник ничего не записано`, `buy:${p.id}:${packs}`); onClose(); };
 
   return (
@@ -98,7 +102,24 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
       <div className="stack">
         {(av.verdict === 'contains' || av.verdict === 'likely') && <p className="note" role="alert" style={{ margin: 0 }}>{av.verdict === 'contains' ? 'Содержит' : 'Судя по названию, вероятно содержит'}: {av.hits.join(', ')}: не подходит при твоей аллергии.</p>}
         {av.verdict === 'safe-unknown' && <p className="note" style={{ margin: 0 }}>Состав не подтверждён: при аллергии ({data.profile!.allergies.join(', ')}) безопасность не гарантирована: проверь упаковку.</p>}
-        {mode === 'buy' ? (
+        {mode === 'buy' && ref ? (
+          <>
+            <div className="row between">
+              <div className="qty" aria-label="Сколько примерно">
+                <button aria-label="Меньше" onClick={() => setRefGrams((x) => Math.max(50, x - 50))}>−</button>
+                <span>≈ {refGrams} {unit}</span>
+                <button aria-label="Больше" onClick={() => setRefGrams((x) => Math.min(5000, x + 50))}>+</button>
+              </div>
+              <button className={`fav-btn${fav ? ' on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Убрать из любимого' : 'В любимое'} onClick={() => update((d) => ({ ...d, prefs: toggleFavorite(d.prefs, p.id) }))}><Icon name="heart" filled={fav} /></button>
+            </div>
+            <p className="small muted" style={{ margin: 0 }} data-testid="buy-note">Из общего справочника: не товар магазина, без цены и наличия. Вес примерный{homeGrams > 0 ? ` · дома уже ≈ ${Math.round(homeGrams)} ${unit}` : ''}</p>
+            <div className="grid2">
+              {onAddToCart && <button className="btn" onClick={() => { onAddToCart(refGrams, 1); onClose(); }}><Icon name="cart" />В корзину</button>}
+              <button className={onAddToCart ? 'btn secondary' : 'btn'} onClick={boughtRef}><Icon name="check" />Куплено</button>
+            </div>
+            <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setMode('eat')}>Уже съедено? Записать</button>
+          </>
+        ) : mode === 'buy' ? (
           <>
             <div className="row between">
               <div className="qty" aria-label="Сколько упаковок">
@@ -125,11 +146,16 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
         ) : (
           <>
             <div className="row between">
-              <span className="small muted">{homeGrams > 0 ? `Дома: ${home.length > 1 ? `${home.length} ${packWord(home.length)}, ` : ''}${Math.round(homeGrams)} ${unit}` : `${p.venue ? 'Порция' : 'Упаковка'} ${p.packageWeight} ${unit}`}</span>
+              <span className="small muted">{homeGrams > 0 ? `Дома: ${home.length > 1 && !ref ? `${home.length} ${packWord(home.length)}, ` : ''}${ref ? '≈ ' : ''}${Math.round(homeGrams)} ${unit}` : ref ? 'Из общего справочника, цифры усреднённые' : `${p.venue ? 'Порция' : 'Упаковка'} ${p.packageWeight} ${unit}`}</span>
               <button className={`fav-btn${fav ? ' on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Убрать из любимого' : 'В любимое'} onClick={() => update((d) => ({ ...d, prefs: toggleFavorite(d.prefs, p.id) }))}><Icon name="heart" filled={fav} /></button>
             </div>
             {hUnit && hAmount ? (
-              <HouseholdPicker units={hu} value={hAmount} onChange={setHAmount} onOther={() => setHAmount(null)} />
+              <HouseholdPicker units={hu} value={hAmount} onChange={setHAmount} onOther={() => setHAmount(null)} otherLabel={ref ? 'Граммами' : undefined} />
+            ) : ref ? (
+              <>
+                {hu.length > 0 && <button className="chip" style={{ alignSelf: 'flex-start' }} onClick={() => setHAmount({ unitId: hu[0].id, count: 1 })}>{`Мерой: ${baseUnits(hu)[0].forms[0].replace(/ \(.*\)$/, '')}`}</button>}
+                <AmountInput p={p} grams={custom} setGrams={setCustom} />
+              </>
             ) : (
             <div className="chips wrap" role="group" aria-label="Порция">
               {hu.length > 0 && <button className="chip" onClick={() => setHAmount({ unitId: hu[0].id, count: 1 })}>{`Мерой: ${baseUnits(hu)[0].forms[0].replace(/ \(.*\)$/, '')}`}</button>}
@@ -138,9 +164,9 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
             </div>
             )}
             {p.packageWeight >= 150 && <Hint id="portion" />}
-            {portion === 'custom' && piece && <AmountInput p={p} grams={custom} setGrams={setCustom} />}
+            {!ref && portion === 'custom' && piece && <AmountInput p={p} grams={custom} setGrams={setCustom} />}
             <p className="small muted" style={{ margin: 0 }}>{hUnit ? '≈ ' : ''}{grams} {unit} · ≈ {Math.round(n.kcal)} ккал · {Math.round(n.protein)} г белка{hUnit ? ' · вес меры примерный' : ''}</p>
-            <button className="btn block" onClick={eaten}><Icon name="check" />{drink ? 'Выпито' : 'Съедено'}{hUnit ? '' : frac?.suffix ?? ''}</button>
+            <button className="btn block" onClick={eaten}><Icon name="check" />{drink ? 'Выпито' : 'Съедено'}{hUnit || ref ? '' : frac?.suffix ?? ''}</button>
             <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setMode('buy')}>Купить</button>
           </>
         )}

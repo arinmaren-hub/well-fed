@@ -7,7 +7,8 @@ import { useStore } from '../app/store';
 import { uid } from '../domain/dates';
 import { nutrientsFor, portionLabel } from '../domain/nutrition';
 import { edibleFromGross, naturalPurchase, plural, produceAmount, produceModel } from '../domain/naturalUnits';
-import { searchProducts } from '../domain/search';
+import { norm, searchProducts, wordScore } from '../domain/search';
+import { referenceProducts } from '../data/reference';
 import { sortByName } from '../domain/sort';
 import { MEAL_LABEL } from '../domain/targets';
 import type { CartLine, ComboItem, MealType, Product } from '../domain/types';
@@ -30,6 +31,8 @@ import { ShoppingList, useShoppingList } from '../ui/ShoppingList';
 export type Line = CartLine;
 
 type Filter = 'all' | 'fav' | 'recent' | 'frequent' | 'pairs' | 'now' | 'togo' | 'heat' | 'hotmeal';
+/** Шаг покупки продуктов общего справочника без штук (мёд, фета, укроп): упаковки нет, отмечаем примерный вес */
+const REF_STEP = 50;
 const MINE: { id: Filter; label: string }[] = [
   { id: 'fav', label: 'Любимое' },
   { id: 'frequent', label: 'Часто беру' },
@@ -85,7 +88,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const shopping = useShoppingList().filter((l) => l.packs > 0);
   const shoppingLeft = shopping.filter((l) => !data.shoppingChecked.includes(l.productId)).length;
 
-  const addLine = (p: Product, grams = p.packageWeight, packs = 1) => {
+  const addLine = (p: Product, grams = p.refUnits ? REF_STEP * 2 : p.packageWeight, packs = 1) => {
     setLines((ls) => {
       const ex = ls.find((l) => l.productId === p.id);
       if (ex) return ls.map((l) => (l.key === ex.key ? { ...l, packs: l.packs + packs, grams: l.grams + grams } : l));
@@ -119,6 +122,18 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
     if (q || filter === 'recent' || filter === 'frequent') return base;
     return sortByName(base);
   }, [q, filter, category, dept, products, data.prefs, data.purchases, data.diary]);
+
+  // Общий справочник — только запасной вариант поиска: если у магазина нет подходящего товара (нет совпадения по началу названия)
+  const refHits = useMemo(() => {
+    if (!q || filter !== 'all' || category) return [];
+    const w = norm(q).split(' ')[0] ?? '';
+    const exact = list.some((p) => norm(p.name).startsWith(w));
+    if (exact) return [];
+    // Только по названию и синонимам: слово «мёд» в названии отдела не должно находить оливковое масло
+    const words = norm(q).split(' ').filter(Boolean);
+    const named = (p: Product) => { const hay = norm(`${p.name} ${p.synonyms?.join(' ') ?? ''}`); const tokens = hay.split(' '); return words.every((x) => wordScore(x, hay, tokens) > 0); };
+    return searchProducts(referenceProducts(), q).filter(named).slice(0, list.length ? 2 : 4);
+  }, [q, filter, category, list]);
 
   const pairs = useMemo(() => {
     if (filter !== 'pairs') return [];
@@ -206,7 +221,17 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
               <button className="icon-btn" style={{ background: 'var(--wf-accent)', color: 'var(--wf-on-accent)' }} aria-label={`Добавить ${shortName(p)} в корзину`} onClick={() => addLine(p)}><Icon name="plus" /></button>
             } />
           ))}
-          {!list.length && (
+          {refHits.length > 0 && (
+            <div className="stack" data-testid="reference-fallback" style={{ marginTop: list.length ? 12 : 0 }}>
+              <div className="small muted">Из общего справочника · не товар магазина: без цены и наличия, цифры усреднённые</div>
+              {refHits.map((p) => (
+                <ProductRow key={p.id} p={p} onOpen={() => setOpen(p)} right={
+                  <button className="icon-btn" style={{ background: 'var(--wf-accent)', color: 'var(--wf-on-accent)' }} aria-label={`Добавить ${shortName(p)} в корзину`} onClick={() => addLine(p)}><Icon name="plus" /></button>
+                } />
+              ))}
+            </div>
+          )}
+          {!list.length && !refHits.length && (
             <div className="empty">
               {filter === 'fav' ? 'В любимом пока пусто. Нажми сердечко в карточке продукта.' : filter === 'recent' ? 'Покупок пока не было.' : filter === 'frequent' ? 'Пока мало истории: список появится со временем.' : 'Ничего не нашлось.'}
               <div className="row wrap" style={{ marginTop: 12, justifyContent: 'center' }}>
@@ -244,7 +269,8 @@ export function basketCounts(lines: Line[], product: (id: string) => Product | u
   let packs = 0, cost = 0, unpriced = 0;
   for (const l of lines) {
     const p = product(l.productId);
-    packs += l.packs;
+    // Россыпью и из общего справочника упаковок нет: считаем одну позицию
+    packs += p && (p.refUnits || produceModel(p)?.loose) ? 1 : l.packs;
     if (p?.price != null) cost += p.price * l.packs; else unpriced++;
   }
   return { distinct: lines.length, packs, cost: Math.round(cost), unpriced };
@@ -322,9 +348,14 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
           const looseStep = loose ? (loose.kind === 'piece' ? loose.unitGrams : 100) : 0;
           // В обычной покупке — сколько берём (упаковки, штуки, цена), без «съесть всю упаковку»
           const pieces = naturalPurchase(p, edibleFromGross(p, l.packs * p.packageWeight));
+          const byWeight = !!p.refUnits;
+          const u = p.unit === 'ml' ? 'мл' : 'г';
           const meta = eating
-            ? `Съесть: ${portionLabel(p, l.grams)} · ${Math.round(n.kcal)} ккал · ${Math.round(n.protein)} г белка`
-            : loose
+            ? `Съесть: ${byWeight ? `≈ ${l.grams} ${u}` : portionLabel(p, l.grams)} · ${Math.round(n.kcal)} ккал · ${Math.round(n.protein)} г белка`
+            : byWeight
+              // Общий справочник без штук: упаковки нет, только примерный вес покупки
+              ? 'Из общего справочника · примерный вес'
+              : loose
               // 1.21.0: свежее россыпью — без выдуманной упаковки, только примерный вес покупки
               ? (naturalPurchase(p, l.grams) ?? '').replace(/^[^,]*, /, '')
               : [`${l.packs} × ${p.packageWeight} ${p.unit === 'ml' ? 'мл' : 'г'}`, pieces ? `≈ ${pieces.split(',')[0]}` : ''].filter(Boolean).join(' · ');
@@ -334,7 +365,13 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
                 <div className="name">{shortName(p)}</div>
                 <div className="meta">{meta}</div>
                 <div className="row wrap" style={{ marginTop: 8 }}>
-                  {loose ? (
+                  {byWeight ? (
+                    <div className="qty" aria-label="Количество">
+                      <button aria-label="Меньше" onClick={() => setLine(l.key, (x) => (x.grams <= REF_STEP ? null : { ...x, grams: x.grams - REF_STEP, packs: 1 }))}>−</button>
+                      <span>≈ {l.grams} {u}</span>
+                      <button aria-label="Больше" onClick={() => setLine(l.key, (x) => ({ ...x, grams: x.grams + REF_STEP, packs: 1 }))}>+</button>
+                    </div>
+                  ) : loose ? (
                     // 1.21.0: свежее россыпью — штуками (или примерно по 100 г), без выдуманных «упаковок»
                     <div className="qty" aria-label="Количество">
                       <button aria-label="Меньше" onClick={() => setLine(l.key, (x) => { const g = x.grams - looseStep; return g < looseStep * 0.5 ? null : { ...x, grams: g, packs: Math.max(1, Math.ceil(g / p.packageWeight)) }; })}>−</button>
@@ -348,7 +385,7 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
                     <button aria-label="Больше" onClick={() => setLine(l.key, (x) => ({ ...x, packs: x.packs + 1 }))}>+</button>
                   </div>
                   )}
-                  {eating && !loose && (
+                  {eating && !loose && !byWeight && (
                     <div className="segmented" style={{ padding: 3 }}>
                       <button aria-pressed={!half} onClick={() => setLine(l.key, (x) => ({ ...x, grams: p.packageWeight * Math.max(1, Math.round(x.grams / p.packageWeight) || 1) }))}>Целиком</button>
                       <button aria-pressed={half} onClick={() => setLine(l.key, (x) => ({ ...x, grams: Math.round((x.packs * p.packageWeight) / 2) }))}>Половина</button>

@@ -72,6 +72,8 @@ export function buy(d: AppData, p: Product, packs: number): AppData {
  * Остальное — упаковками, как раньше.
  */
 export function buyNatural(d: AppData, p: Product, edibleGrams: number, packs: number): AppData {
+  // Общий справочник (мёд, фета, укроп): упаковки нет — дома лежит столько, сколько отметили при покупке
+  if (p.refUnits) return recordPurchase({ ...d, fridge: addToFridge(d.fridge, p, 1, todayISO(), null, Math.max(1, Math.round(edibleGrams))) }, p, 1);
   const m = produceModel(p);
   if (!m || !m.loose) return buy(d, p, packs);
   const amount = m.kind === 'piece' ? { pieces: Math.max(1, Math.ceil(edibleGrams / m.unitGrams - 0.05)) } : { grossGrams: Math.max(50, Math.round(edibleGrams / 50) * 50) };
@@ -81,6 +83,7 @@ export function buyNatural(d: AppData, p: Product, edibleGrams: number, packs: n
 /** Купил и съел часть сейчас — с учётом свежих продуктов россыпью. */
 export function buyAndEatNatural(d: AppData, p: Product, edibleGrams: number, packs: number, eatGrams: number, meal: MealType): AppData {
   const m = produceModel(p);
+  if (p.refUnits) return logCombo(buyNatural(d, p, Math.max(edibleGrams, eatGrams), packs), [{ productId: p.id, grams: eatGrams }], meal, (id) => (id === p.id ? p : undefined));
   if (!m || !m.loose) return buyAndEat(d, p, packs, eatGrams, meal);
   return logCombo(buyNatural(d, p, Math.max(edibleGrams, eatGrams), packs), [{ productId: p.id, grams: eatGrams }], meal, (id) => (id === p.id ? p : undefined));
 }

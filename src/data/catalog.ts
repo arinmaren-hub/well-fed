@@ -29,6 +29,7 @@ export function catalogProducts(): Product[] {
 
 export function storeName(id: string): string {
   if (id === 'user') return 'Мои продукты';
+  if (id === 'reference') return 'Общий справочник';
   return allStores().find((s) => s.store.id === id)?.store.name ?? id;
 }
 

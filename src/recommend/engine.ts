@@ -1,4 +1,5 @@
 import { purchasable } from '../data/catalogIntegrity';
+import { referenceProducts } from '../data/reference';
 import { produceUnit } from '../domain/naturalUnits';
 import { comboHabits, comboKey } from './habits';
 import { coherencePenalty, flavorOf, learnedPortions, mealCompatibility, servingOptions, venueOversized, wholeFishPiece } from './courses';
@@ -298,7 +299,8 @@ export function basesOf(p: Product): string[] {
 const indexCache = new WeakMap<Product[], Map<string, Product>>();
 export function productIndex(products: Product[]): Map<string, Product> {
   let m = indexCache.get(products);
-  if (!m) { m = new Map(products.map((p) => [p.id, p])); indexCache.set(products, m); }
+  // Общий справочник находится по ID (то, что уже дома или в корзине), но в подбор сам не попадает: пулы — ctx.products
+  if (!m) { m = new Map([...referenceProducts(), ...products].map((p) => [p.id, p])); indexCache.set(products, m); }
   return m;
 }
 export function compatible(products: Product[]): boolean {

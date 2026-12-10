@@ -52,7 +52,7 @@ export function searchProducts(products: Product[], q: string): Product[] {
   if (!words.length) return products;
   const scored: { p: Product; s: number }[] = [];
   for (const p of products) {
-    const hay = norm(`${p.name} ${p.category} ${p.manufacturer ?? ''} ${p.brand ?? ''}`);
+    const hay = norm(`${p.name} ${p.category} ${p.manufacturer ?? ''} ${p.brand ?? ''} ${p.synonyms?.join(' ') ?? ''}`);
     const tokens = hay.split(' ');
     let s = 0;
     let ok = true;
