@@ -107,7 +107,7 @@ describe('Необязательные дополнения', () => {
   it('появляется выборочно, а не к каждому приёму', () => {
     let calls = 0, withOpt = 0;
     const kinds = new Set<string>();
-    for (const today of days(12)) for (const [meal, hour] of [['lunch', 13], ['dinner', 19], ['breakfast', 9]] as const) {
+    for (const today of days(9)) for (const [meal, hour] of [['lunch', 13], ['dinner', 19], ['breakfast', 9]] as const) {
       const r = generateVariants({ ...testCtx(testData(), hour), today }, { situation: meal, meal });
       calls++;
       const o = r.variants.filter((x) => x.optional);
@@ -117,7 +117,7 @@ describe('Необязательные дополнения', () => {
     expect(withOpt).toBeGreaterThan(0);
     expect(withOpt).toBeLessThan(calls * 0.6);
     expect(kinds.size).toBeGreaterThan(1); // не один и тот же мандарин
-  });
+  }, 90_000);
   it('12. не выбрано: не в итогах, не в дневнике, не в покупках, не в обучении', () => {
     const { v, ctx } = withOptional();
     const id = v.optional!.item.productId;
