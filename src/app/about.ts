@@ -7,6 +7,14 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.21.4',
+    date: '2026-12-10',
+    items: [
+      'Карточка товара короче: при покупке — упаковки, вес, «В корзину» и «Куплено»; при еде — порция и «Съедено»',
+      'Калории, аллергены, разогрев, свой вес и редкие действия — под «Подробнее»',
+    ],
+  },
+  {
     version: '1.21.3',
     date: '2026-12-10',
     items: [
