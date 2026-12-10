@@ -1,0 +1,66 @@
+# Общий справочник продуктов — ручная привязка к записям источников.
+# Формат (разделитель |, пустые колонки допустимы):
+#   id | Русское название | синонимы через запятую | группа | состояние | вариант | источник | меры | съедобная часть | неопределённость | аллергены | примечание
+# источник:  sr:<FDC ID> (SR Legacy) · fnd:<FDC ID> (Foundation) · fndds:<FDC ID> (FNDDS) · cofid:<код> (UK CoFID 2021)
+# меры:      id[*][(форма1/форма2/форма5)]=p:<порция источника>[*множитель]  или  id=e:<граммы>:<почему такая оценка>
+#            * — мера по умолчанию; p: ищет порцию в записи источника (сначала точное совпадение, потом подстрока);
+#            множитель помечается в справочнике как оценка. Формы по умолчанию — в build.py (UNIT_FORMS).
+# съедобная часть: cofid:<код> — доля из таблицы Factors (Edible proportion); пусто — не указываем.
+# аллергены: список через запятую; «!» в конце — состав аллергенов известен (однокомпонентный продукт); «!» один — аллергенов нет.
+# Ничего не выдумываем: цифры питательности только из источника; нет записи — нет продукта.
+
+# --- Фрукты ---
+ref-persimmon-raw | Хурма | королёк,шарон,хурма королёк | fruit | raw | | sr:169941 | piece*(хурма/хурмы/хурм)=p:fruit;half=p:fruit*0.5 | cofid:14-259 | low | ! |
+ref-avocado-raw | Авокадо | авокадо хасс | fruit | raw | | sr:171706 | piece*=p:fruit, without skin and seed;half=p:fruit, without skin and seed*0.5 | cofid:14-387 | low | ! | сорт хасс (California) — самый частый в магазинах
+ref-banana-raw | Банан | бананы | fruit | raw | | sr:173944 | piece*(банан/банана/бананов)=p:medium;half=p:medium*0.5 | cofid:14-347 | low | ! |
+ref-apple-raw | Яблоко | яблоки | fruit | raw | с кожурой | sr:171688 | piece*(яблоко/яблока/яблок)=p:medium;half=p:medium*0.5;quarter=p:medium*0.25 | cofid:14-346 | low | ! |
+ref-lemon-raw | Лимон | лимоны | fruit | raw | без кожуры | sr:167746 | slice(долька/дольки/долек)=p:wedge or slice;piece*(лимон/лимона/лимонов)=p:fruit (2-1/8" dia);half=p:fruit (2-1/8" dia)*0.5 | cofid:14-130 | low | ! |
+
+# --- Овощи ---
+ref-tomato-raw | Помидор | томат,томаты,помидоры | vegetable | raw | | sr:170457 | piece*(помидор/помидора/помидоров)=p:medium whole;slice(кружок/кружка/кружков)=p:slice, medium;half=p:medium whole*0.5 | | low | ! |
+ref-cucumber-raw | Огурец | огурцы,огурчик | vegetable | raw | с кожурой | sr:168409 | piece*(огурец/огурца/огурцов)=e:120:средний гладкий огурец ≈ 120 г (длинный огурец по USDA 168409 — 301 г);slice(кружок/кружка/кружков)=p:0.5 cup slices*0.1 | cofid:13-523 | low | ! |
+ref-onion-raw | Лук репчатый | лук,луковица | vegetable | raw | | sr:170000 | piece*(луковица/луковицы/луковиц)=p:medium (2-1/2;tbsp=p:tbsp chopped;slice(кольцо/кольца/колец)=p:10 rings/10 | cofid:13-499 | low | ! |
+ref-garlic-raw | Чеснок | чесночок | vegetable | raw | | sr:169230 | clove*=p:clove | cofid:13-244 | low | ! |
+ref-carrot-raw | Морковь | морковка | vegetable | raw | | sr:170393 | piece*(морковка/морковки/морковок)=p:medium;grated=p:cup grated/16 | cofid:13-496 | low | ! |
+ref-peas-green-frozen | Зелёный горошек замороженный | горошек,зелёный горошек,горошек мороженый | vegetable | frozen | | sr:170016 | tbsp*=p:cup/16;portion=p:cup*0.5 | | low | ! |
+ref-peas-green-canned | Зелёный горошек консервированный | горошек,зелёный горошек,горошек в банке | vegetable | canned | без жидкости | sr:170013 | tbsp*=p:cup/16;portion=p:cup*0.5 | | low | ! |
+
+# --- Зелень и листья ---
+ref-dill-fresh | Укроп | укропчик,зелень укропа | herb | fresh | | sr:172233 | sprig*=p:5 sprigs/5;bunch=e:30:небольшой магазинный пучок ≈ 30 г | | low | ! |
+ref-parsley-fresh | Петрушка | петрушка зелень,зелень петрушки | herb | fresh | | sr:170416 | sprig*=p:10 sprigs/10;tbsp=p:tbsp;bunch=e:30:небольшой магазинный пучок ≈ 30 г | cofid:13-844 | low | ! |
+ref-basil-fresh | Базилик | базилик свежий,базилик зелёный,базилик фиолетовый | herb | fresh | | sr:172232 | leaf*=p:5 leaves/5;tbsp=p:2 tbsp, chopped/2;bunch=e:25:небольшой пучок ≈ 25 г | | low | ! |
+ref-cilantro-fresh | Кинза | кориандр,кориандр зелень,кинза свежая | herb | fresh | | sr:169997 | sprig*=p:9 sprigs/9;bunch=e:30:небольшой магазинный пучок ≈ 30 г | cofid:13-888 | low | ! |
+ref-arugula-raw | Руккола | рукола,рукколла,эрука | greens | raw | | sr:169387 | handful*=p:0.5 cup*2;leaf=p:leaf | | low | ! | горсть ≈ 1 чашка листьев (USDA ½ cup = 10 г)
+ref-spinach-raw | Шпинат | шпинат свежий,листья шпината | greens | raw | | sr:168462 | handful*=p:cup;leaf=p:leaf | | low | ! | горсть ≈ 1 чашка листьев (USDA 1 cup = 30 г)
+
+# --- Орехи ---
+ref-walnut | Грецкие орехи | грецкий орех,орехи грецкие | nut | dry | очищенные | sr:170187 | piece(ядро/ядра/ядер)=p:oz (14 halves)*0.142857;handful*=p:oz (14 halves);half_handful=p:oz (14 halves)*0.5 | | low | орехи! | горсть ≈ 1 унция (28 г, 14 половинок) — порция USDA
+
+# --- Масла ---
+ref-olive-oil | Оливковое масло | масло оливковое,olive oil,оливка масло | oil | ready | | sr:171413 | tsp=p:tsp;tbsp*=p:tablespoon | | low | ! |
+ref-butter-unsalted | Сливочное масло | масло сливочное,масло,сливочное | butter | ready | 82% | sr:173430 | layer_thin=p:pat;layer*=p:pat*2;layer_generous=p:pat*3;tsp=p:tbsp/3;tbsp=p:tbsp | | low | молоко! | слой на ломтик хлеба: тонкий ≈ 1 кусочек «pat» USDA (5 г), обычный ×2, щедрый ×3
+
+# --- Соусы и приправы ---
+ref-mustard-smooth | Горчица | горчица русская,горчица столовая,горчица острая | condiment | ready | | cofid:17-364 | tsp*=e:5:ч. л. горчицы ≈ 5 г (как у USDA 172234);tbsp=e:15:ст. л. ≈ 3 ч. л. | | medium | горчица | ближе всего к острой столовой горчице; цифры зависят от рецепта
+ref-mustard-wholegrain | Горчица зернистая | зернистая горчица,французская горчица | condiment | ready | | cofid:17-365 | tsp*=e:5:ч. л. горчицы ≈ 5 г (как у USDA 172234);tbsp=e:15:ст. л. ≈ 3 ч. л. | | medium | горчица |
+ref-mustard-yellow | Горчица жёлтая (американская) | горчица для хот-догов,жёлтая горчица | condiment | ready | | sr:172234 | tsp*=p:tsp or 1 packet;tbsp=p:tsp or 1 packet*3 | | medium | горчица |
+ref-soy-sauce | Соевый соус | соевый,соус соевый,шою | sauce | ready | | sr:174277 | tsp=p:tsp;tbsp*=p:tbsp | | medium | соя,глютен |
+ref-mayonnaise | Майонез | майонез классический,провансаль | sauce | ready | ≈ 75% жира | cofid:17-654 | tsp=e:5:ч. л. ≈ 5 г;tbsp*=e:15:ст. л. ≈ 15 г (USDA 171443: 1 tbsp = 15 г) | | medium | яйцо |
+ref-honey | Мёд | мед,медок | sweetener | ready | | sr:169640 | tsp*=p:tbsp/3;tbsp=p:tbsp | | low | ! |
+
+# --- Хлеб ---
+ref-croutons-plain | Сухарики | гренки,крутоны,сухарики для салата | bread | dry | несолёные | sr:172751 | handful*=p:0.5 oz;portion=p:cup | | medium | глютен |
+ref-croutons-seasoned | Сухарики с приправами | гренки со вкусом,сухарики со специями | bread | dry | с маслом и специями | sr:172752 | handful*=p:0.5 oz;portion=p:cup | | high | глютен |
+ref-bread-rye | Хлеб ржаной | ржаной хлеб,чёрный хлеб | bread | ready | | sr:172684 | slice*=p:slice, regular;slice_thin=p:slice, thin;slice_thick=p:slice, regular*1.5 | | medium | глютен | не бородинский: в бородинском другой рецепт и калорийность
+ref-bread-white | Хлеб белый | батон,белый хлеб,тостовый хлеб,хлеб для тостов | bread | ready | | sr:174924 | slice*=p:slice;slice_thin=p:slice, thin;slice_thick=p:slice*1.5 | | medium | глютен |
+
+# --- Молочное и сыры ---
+ref-feta | Фета | сыр фета,брынза греческая | cheese | ready | | sr:173420 | cube*=p:cubic inch;small_piece=p:oz;tbsp=p:cup, crumbled/16 | | low | молоко! |
+ref-parmesan | Пармезан | сыр пармезан,пармиджано,пармиджано реджано,грана падано | cheese | ready | твёрдый | sr:170848 | grated*=e:5:ст. л. тёртого ≈ 5 г (USDA 171247 тёртый: 1 tbsp = 5 г);cube=p:cubic inch;small_piece=p:oz | | low | молоко! |
+ref-cheese-gouda | Сыр полутвёрдый (гауда) | сыр,гауда,сыр гауда,сыр российский,сыр голландский | cheese | ready | | sr:171241 | slice*=e:18:магазинная нарезка ≈ 18 г (150 г ÷ 8 ломтиков);slice_thin=e:11:тонкий ломтик ≈ 11 г (USDA 746767 швейцарский: thin 10,9 г);slice_thick=e:25:толстый ломтик с ножа ≈ 25 г;cube=e:15:кубик ≈ 15 г (USDA cubic inch сыров 15–17 г) | | medium | молоко! | у полутвёрдых сыров (российский, голландский, эдам) цифры близки, но не одинаковы
+ref-mozzarella | Моцарелла | сыр моцарелла,моцарелла в рассоле | cheese | ready | цельное молоко | sr:170845 | piece*(шарик/шарика/шариков)=e:125:шарик в рассоле обычно 125 г (масса нетто);slice=p:6 slices/6;small_piece=p:oz | | low | молоко! |
+
+# --- Яйца ---
+ref-egg-raw | Яйцо куриное | яйцо,яйца,куриное яйцо | egg | raw | | sr:171287 | piece*(яйцо/яйца/яиц)=p:large | cofid:12-937 | low | яйцо! | штука — крупное яйцо без скорлупы (≈ категория С0–С1)
+ref-egg-boiled | Яйцо варёное | яйцо вкрутую,варёное яйцо,яйца варёные | egg | boiled | вкрутую | sr:173424 | piece*(яйцо/яйца/яиц)=p:large | | low | яйцо! |
+ref-egg-fried | Яичница | глазунья,жареное яйцо | egg | fried | | sr:173423 | piece*(яйцо/яйца/яиц)=p:large | | medium | яйцо! | жарка на масле: калорийность зависит от количества масла
