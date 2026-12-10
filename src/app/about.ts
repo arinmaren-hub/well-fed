@@ -17,6 +17,11 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: '1.18.3',
+    date: '2026-12-09',
+    items: ['В каталог добавлен греческий йогурт Teos 2%, 250 г'],
+  },
+  {
     version: '1.18.2',
     date: '2026-12-09',
     items: [

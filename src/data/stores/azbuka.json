@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026-12-09.1",
+  "catalogVersion": "2026-12-09.2",
   "store": {
     "id": "azbuka",
     "name": "Азбука вкуса",
@@ -4738,6 +4738,40 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
+      "reliability": "verified",
+      "brand": "Teos"
+    },
+    {
+      "id": "av-521137",
+      "store": "azbuka",
+      "name": "Йогурт греческий 2%, Teos, 250 г",
+      "manufacturer": "ОАО «Савушкин продукт»",
+      "category": "Молочные продукты",
+      "role": "dairy",
+      "meals": [
+        "breakfast",
+        "snack"
+      ],
+      "cuisine": "mediterranean",
+      "serve": "cold",
+      "packageWeight": 250,
+      "per100": {
+        "kcal": 66.8,
+        "protein": 8,
+        "fat": 2,
+        "carbs": 4.2,
+        "fiber": null
+      },
+      "price": 108,
+      "url": "https://av.ru/i/521137/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru",
+      "checkedAt": "2026-12-09",
       "reliability": "verified",
       "brand": "Teos"
     },
