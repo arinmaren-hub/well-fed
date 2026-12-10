@@ -82,11 +82,15 @@ describe('Рацион на главной', () => {
 
 describe('Привычные сочетания', () => {
   it('сочетание из 3 разных дней находится целиком, а не по продуктам', () => {
-    const diary = [1, 2, 3].flatMap((k) => [e('a', addDays(TODAY, -k), 'lunch', 'p1'), e('b', addDays(TODAY, -k), 'lunch', 'p2')]);
+    const diary = [1, 3, 5].flatMap((k) => [e('a', addDays(TODAY, -k), 'lunch', 'p1'), e('b', addDays(TODAY, -k), 'lunch', 'p2')]);
     const h = comboHabits(diary, TODAY);
     expect(h).toHaveLength(1);
     expect(h[0].keys).toEqual(['p1', 'p2']);
     expect(comboHabits(diary.slice(0, 4), TODAY)).toHaveLength(0);
+    // 1.21.3: три дня подряд (обычно одна покупка) — ещё не привычка; четвёртый день — уже да
+    const row = (ks: number[]) => ks.flatMap((k) => [e('a', addDays(TODAY, -k), 'lunch', 'p1'), e('b', addDays(TODAY, -k), 'lunch', 'p2')]);
+    expect(comboHabits(row([1, 2, 3]), TODAY)).toHaveLength(0);
+    expect(comboHabits(row([1, 2, 3, 4]), TODAY)).toHaveLength(1);
   });
   it('подбор поднимает привычное сочетание и объясняет почему', () => {
     const d0 = testData();

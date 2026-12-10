@@ -29,6 +29,36 @@ export function bump(p: Preferences, ids: string[], delta: number, today = today
   return { ...p, scores, scoreAt };
 }
 
+/**
+ * 1.21.3: откуда известно, что человек это съел. Сам выбрал (магазин, поиск, меню кафе) — сильный сигнал вкуса;
+ * съел предложенное приложением — слабее (иначе подбор раскручивает сам себя); доедал открытую упаковку — почти не сигнал.
+ */
+export type LearnSource = 'independent' | 'accepted' | 'leftover';
+const SOURCE_WEIGHT: Record<LearnSource, number> = { independent: 1, accepted: 0.4, leftover: 0.15 };
+
+/**
+ * Съедено: обучение вкусу с убывающей отдачей. Один день — одно наблюдение (несколько записей за день не складываются),
+ * два дня подряд — почти одно и то же (одна покупка), и чем выше уже оценка, тем меньше добавляет каждый новый раз.
+ * Избранное — отдельный явный сигнал, здесь не трогается.
+ */
+export function learnEaten(p: Preferences, ids: string[], source: LearnSource, today = todayISO()): Preferences {
+  const scores = { ...p.scores };
+  const scoreAt = { ...(p.scoreAt ?? {}) };
+  let changed = false;
+  for (const id of new Set(ids)) {
+    const last = p.scoreAt?.[id];
+    if (last === today && (p.scores[id] ?? 0) > 0) continue;
+    const cur = Math.round(prefScore(p, id, today) * 100) / 100;
+    let w = SOURCE_WEIGHT[source];
+    if (last === addDays(today, -1)) w *= 0.5;
+    if (cur > 0) w /= 1 + cur / 2;
+    scores[id] = clamp(Math.round((cur + w) * 100) / 100);
+    scoreAt[id] = today;
+    changed = true;
+  }
+  return changed ? { ...p, scores, scoreAt } : p;
+}
+
 /** Выбор варианта или съеденное: +1; повторные отказы: −1. Явное «не люблю» — исключение. */
 export const chosen = (p: Preferences, ids: string[], today?: string) => bump(p, ids, 1, today);
 export const rejected = (p: Preferences, ids: string[], today?: string) => bump(p, ids, -0.5, today);

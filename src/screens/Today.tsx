@@ -96,8 +96,8 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
   const HomeCardView = () => {
     if (!card) return null;
     const title = (t: string) => <p style={{ margin: 0, fontSize: 18, fontFamily: 'var(--wf-font-display)' }}>{t}</p>;
-    const logCombo1 = () => { if (nextCombo) commit((d) => (d.diary.some((e) => e.date === todayISO() && e.meal === nextMeal) ? d : logCombo(d, nextCombo.items, nextMeal, product)), undefined, `home-meal:${today}:${nextMeal}`); };
-    const logHungry = () => { if (hungryCombo) commit((d) => logCombo(d, hungryCombo.items, hMeal, product), undefined, `home-hungry:${today}:${hMeal}`); };
+    const logCombo1 = () => { if (nextCombo) commit((d) => (d.diary.some((e) => e.date === todayISO() && e.meal === nextMeal) ? d : logCombo(d, nextCombo.items, nextMeal, product, todayISO(), 'accepted')), undefined, `home-meal:${today}:${nextMeal}`); };
+    const logHungry = () => { if (hungryCombo) commit((d) => logCombo(d, hungryCombo.items, hMeal, product, todayISO(), 'accepted'), undefined, `home-hungry:${today}:${hMeal}`); };
     let body: ReactNode = null;
     switch (card.kind) {
       case 'hungry':
@@ -117,7 +117,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
           </ul>
           <p className="small muted" style={{ margin: 0 }}>≈ {Math.round(kcal)} ккал</p>
           <div className="row wrap" style={{ marginTop: 12 }}>
-            <button className="btn light small" onClick={() => commit((d) => (d.diary.some((e) => e.date === todayISO() && e.meal === nextMeal && e.source !== 'skip') ? d : logCombo(d, planned.items, nextMeal, product)), undefined, `planned:${today}:${nextMeal}`)}>Съедено</button>
+            <button className="btn light small" onClick={() => commit((d) => (d.diary.some((e) => e.date === todayISO() && e.meal === nextMeal && e.source !== 'skip') ? d : logCombo(d, planned.items, nextMeal, product, todayISO(), 'accepted')), undefined, `planned:${today}:${nextMeal}`)}>Съедено</button>
             <button className="btn light small" onClick={() => openEat(nextMeal)}>{plannedUnavailable ? 'Найти замену' : 'Хочу другое'}</button>
             <button className="btn light small" onClick={() => go('plan')}>Посмотреть {MEAL_ACC[nextMeal]}</button>
             <Hide />
