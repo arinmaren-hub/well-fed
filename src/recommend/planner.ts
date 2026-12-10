@@ -5,6 +5,17 @@ import { displayName, nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { MEAL_SHARE, mealSlots } from '../domain/targets';
 import type { ComboItem, FridgeItem, MealType, Plan, PlanDay, PlannedMeal, Product } from '../domain/types';
 import { fastingProteinFactor, generateCombos, type Ctx } from './engine';
+import type { HistoryEntry } from '../domain/foodGroups';
+
+/** Запланированные приёмы как «уже съеденное» для баланса дня и недели (клетчатка, типы блюд, источники белка). */
+function planHistory(ctx: Ctx, date: string, meals: PlannedMeal[]): HistoryEntry[] {
+  const idx = productIndex(ctx.products);
+  return meals.filter((m) => !m.away).flatMap((m) => m.items.map((i) => {
+    const p = idx.get(i.productId);
+    const n = p ? nutrientsFor(p, i.grams) : null;
+    return { date, meal: m.meal, productId: i.productId, name: p?.name ?? '', grams: i.grams, fiber: n?.fiber ?? null, protein: n?.protein ?? 0, kcal: n?.kcal ?? 0, virtual: true };
+  }));
+}
 
 export interface PlanOptions {
   startDate: string;
@@ -20,8 +31,9 @@ function mealsTotals(ctx: Ctx, meals: PlannedMeal[]) {
 }
 
 /** Строит один приём пищи с учётом уже использованных в плане продуктов. */
-function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, usedCount: Map<string, number>, exclude: Set<string>, seed: number): PlannedMeal | null {
+function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, usedCount: Map<string, number>, exclude: Set<string>, seed: number, history?: HistoryEntry[]): PlannedMeal | null {
   const combos = generateCombos(ctx, {
+    history,
     situation: meal,
     meal,
     kcalTarget: kcal,
@@ -49,6 +61,8 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
   const usedCount = new Map<string, number>();
   const problems: string[] = [];
   const days: PlanDay[] = [];
+  /** Уже запланированное в этом рационе: следующий приём дополняет его, а не повторяет */
+  let history: HistoryEntry[] = [];
   for (let d = 0; d < opts.days; d++) {
     const date = addDays(opts.startDate, d);
     const dayCtx: Ctx = { ...ctx, today: date, hour: d === 0 && opts.respectEaten ? ctx.hour : 7, diary: d === 0 && opts.respectEaten ? ctx.diary : ctx.diary.filter((e) => e.date < opts.startDate) };
@@ -68,9 +82,10 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
       const shareSum = rest.reduce((s, x) => s + MEAL_SHARE[x], 0);
       const kcal = Math.max(ctx.profile.calorieTarget * MEAL_SHARE[m] * 0.65, kcalLeft * (MEAL_SHARE[m] / shareSum));
       const prot = Math.max(m === 'snack' ? 8 : 20, protLeft * (MEAL_SHARE[m] / shareSum));
-      const pm = buildMeal(dayCtx, m, kcal, prot, usedCount, new Set(), d * 31 + k + 1);
+      const pm = buildMeal(dayCtx, m, kcal, prot, usedCount, new Set(), d * 31 + k + 1, history);
       if (!pm) { problems.push(`Не удалось подобрать ${m === 'snack' ? 'перекус' : 'приём пищи'} на ${date} с учётом ограничений.`); continue; }
       meals.push(pm);
+      history = [...history, ...planHistory(ctx, date, [pm])];
       for (const i of pm.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
       const t = mealsTotals(ctx, [pm]);
       kcalLeft -= t.kcal;
@@ -83,11 +98,12 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
       let t = mealsTotals(ctx, meals);
       for (let tries = 0; tries < 3 && (t.kcal < target * 0.9 || t.protein < protMin); tries++) {
         const used = new Set(meals.flatMap((m) => m.items.map((i) => i.productId)));
-        const extra = buildMeal(dayCtx, 'snack', Math.max(120, target - t.kcal), Math.max(8, protMin - t.protein), usedCount, used, d * 31 + 17 + tries);
+        const extra = buildMeal(dayCtx, 'snack', Math.max(120, target - t.kcal), Math.max(8, protMin - t.protein), usedCount, used, d * 31 + 17 + tries, history);
         if (!extra) break;
         const et = mealsTotals(ctx, [extra]);
         if (t.kcal + et.kcal > target * 1.12) break;
         meals.push(extra);
+        history = [...history, ...planHistory(ctx, date, [extra])];
         for (const i of extra.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
         t = mealsTotals(ctx, meals);
       }
@@ -98,11 +114,12 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
           .filter(({ m }) => m.meal !== 'snack' && !m.locked)
           .sort((a, b) => a.t.protein / Math.max(1, a.t.kcal) - b.t.protein / Math.max(1, b.t.kcal))[0];
         if (!cand) break;
-        const better = buildMeal(dayCtx, cand.m.meal, cand.t.kcal, cand.t.protein + (protMin - t.protein), usedCount, new Set(cand.m.items.map((i) => i.productId)), d * 31 + 41 + tries);
+        const better = buildMeal(dayCtx, cand.m.meal, cand.t.kcal, cand.t.protein + (protMin - t.protein), usedCount, new Set(cand.m.items.map((i) => i.productId)), d * 31 + 41 + tries, history.filter((h) => !(h.date === date && h.meal === cand.m.meal)));
         if (!better) break;
         const bt = mealsTotals(ctx, [better]);
         if (bt.protein <= cand.t.protein || t.kcal - cand.t.kcal + bt.kcal > target * 1.12) break;
         meals[cand.k] = better;
+        history = [...history.filter((h) => !(h.date === date && h.meal === cand.m.meal)), ...planHistory(ctx, date, [better])];
         for (const i of better.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
         t = mealsTotals(ctx, meals);
       }
@@ -130,10 +147,16 @@ export function replaceMeal(ctx: Ctx, plan: Plan, dayIndex: number, mealIndex: n
   const newMeals = [...before];
   const old = day.meals[mealIndex];
   const dayCtx: Ctx = { ...ctx, today: day.date, hour: 7 };
+  // Баланс: предыдущие дни рациона и приёмы этого дня до заменяемого
+  let history: HistoryEntry[] = [
+    ...plan.days.slice(Math.max(0, dayIndex - 6), dayIndex).flatMap((d) => planHistory(ctx, d.date, d.meals)),
+    ...planHistory(ctx, day.date, before),
+  ];
   for (let k = mealIndex; k < day.meals.length; k++) {
     const m = day.meals[k];
     if (k > mealIndex && m.locked) {
       newMeals.push(m);
+      history = [...history, ...planHistory(ctx, day.date, [m])];
       const mt = mealsTotals(ctx, [m]);
       kcalLeft -= mt.kcal; protLeft = Math.max(0, protLeft - mt.protein);
       continue;
@@ -143,8 +166,9 @@ export function replaceMeal(ctx: Ctx, plan: Plan, dayIndex: number, mealIndex: n
     const kcal = Math.max(ctx.profile.calorieTarget * MEAL_SHARE[m.meal] * 0.65, kcalLeft * (MEAL_SHARE[m.meal] / shareSum));
     const prot = Math.max(m.meal === 'snack' ? 8 : 20, protLeft * (MEAL_SHARE[m.meal] / shareSum));
     const exclude = k === mealIndex && forceChange ? new Set(old.items.map((i) => i.productId)) : new Set<string>();
-    const pm = buildMeal(dayCtx, m.meal, kcal, prot, usedCount, exclude, seed + k) ?? m;
+    const pm = buildMeal(dayCtx, m.meal, kcal, prot, usedCount, exclude, seed + k, history) ?? m;
     newMeals.push(pm);
+    history = [...history, ...planHistory(ctx, day.date, [pm])];
     pm.items.forEach((i) => usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1));
     const mt = mealsTotals(ctx, [pm]);
     kcalLeft -= mt.kcal; protLeft = Math.max(0, protLeft - mt.protein);

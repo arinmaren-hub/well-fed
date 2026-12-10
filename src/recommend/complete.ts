@@ -6,7 +6,7 @@ import { nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { dayBudget, mealBudget } from '../domain/day';
 import { recentProductIds } from '../domain/day';
 import { compositionOf, courseOf, isFullMeal, servingOptions } from './courses';
-import { fridgeMap, generateCombos, productIndex, safety, scoreCombo, situationMeal, type Combo, type Ctx } from './engine';
+import { balanceFor, fridgeMap, generateCombos, productIndex, safety, scoreCombo, situationMeal, type Combo, type Ctx } from './engine';
 const isDrink = (p: Product) => p.role === 'drink';
 
 // ---------- временная недоступность (на визит) ----------
@@ -75,7 +75,7 @@ export function replaceComponent(ctx: Ctx, items: ComboItem[], index: number, me
 export function rescore(ctx: Ctx, items: ComboItem[], meal: MealType): Combo | null {
   const b = dayBudget(ctx.profile, ctx.diary, ctx.today, ctx.hour);
   const mb = mealBudget(ctx.profile, b, meal);
-  return scoreCombo(items, { ctx, meal, situation: meal, kcalTarget: mb.kcal, proteinTarget: mb.protein, recent: recentProductIds(ctx.diary, ctx.today, 5), fridgeIds: fridgeMap(ctx.fridge, ctx.today), userEdited: true });
+  return scoreCombo(items, { ctx, meal, situation: meal, kcalTarget: mb.kcal, proteinTarget: mb.protein, recent: recentProductIds(ctx.diary, ctx.today, 5), fridgeIds: fridgeMap(ctx.fridge, ctx.today), userEdited: true, balance: balanceFor(ctx) });
 }
 
 /** Варианты порции для «Изменить порцию»: обычная порция, половина, вся упаковка. */

@@ -91,7 +91,9 @@ describe('«Что мне поесть?»: источник и один лучш
     const { StoreProvider } = await import('../app/store');
     const { WhatToEat } = await import('../screens/WhatToEat');
     const { catalogProducts } = await import('../data/catalog');
-    const venueNames = new Set(catalogProducts().filter((p) => p.venue).map((p) => p.name));
+    // Названия, которые есть и в магазине («Картофель по-деревенски» в «Азбуке» и во «Вкусно — и точка»), по тексту не различить
+    const storeFirst = new Set(catalogProducts().filter((p) => !p.venue).map((p) => p.name.split(',')[0]));
+    const venueNames = new Set(catalogProducts().filter((p) => p.venue && !storeFirst.has(p.name.split(',')[0])).map((p) => p.name));
     render(createElement(StoreProvider, { initial: testData(), children: createElement(WhatToEat, { onRestaurant: () => undefined, onBack: () => undefined }) }));
     expect(screen.getByRole('group', { name: 'Откуда еда' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Куплю в магазине' }));

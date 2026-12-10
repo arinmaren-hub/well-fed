@@ -9,6 +9,10 @@ import { addDays } from '../domain/dates';
 import { expiryState } from '../domain/fridge';
 import { prefScore } from '../domain/prefs';
 import { completeMeal } from './complete';
+import { fiberFor, fiberLikely, foodProfile } from '../domain/foodGroups';
+
+/** В предложенном гарнире есть цельная крупа или бобовые (гречка, чечевица, перловка). */
+const fiberSide = (ctx: Ctx, items: ComboItem[]) => items.some((i) => { const p = productIndex(ctx.products).get(i.productId); return !!p && foodProfile(p).plants.some((g) => g === 'wholegrain' || g === 'legume'); });
 
 export type CartScenario = 'day' | 'tomorrow' | 'days' | 'meal' | 'single';
 export const SCENARIO_LABEL: Record<CartScenario, string> = {
@@ -188,11 +192,13 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
       for (const g of s.packageWeight >= 300 ? [s.packageWeight, s.packageWeight / 2] : [s.packageWeight]) {
         const base = { productId: s.id, grams: Math.round(g) };
         const k = kcalOf(s, g);
-        combos.push({ items: [base], kcal: k, prot: protOf(s, g), score: -Math.abs(k - room) + prefBoost(ctx, s) * 20, label: short(s) });
+        // 1.19.0: гарнир с клетчаткой (гречка, чечевица, перловка, овощи) предпочтительнее при близкой калорийности
+        const fib = (p: Product, gr: number) => { const f = fiberFor(p, gr); return fiberLikely(f.low, f.high) * 12; };
+        combos.push({ items: [base], kcal: k, prot: protOf(s, g), score: -Math.abs(k - room) + prefBoost(ctx, s) * 20 + fib(s, g), label: short(s) });
         for (const v of vegs.slice(0, 6)) {
           const vg = v.packageWeight >= 300 ? v.packageWeight / 2 : v.packageWeight;
           const kk = k + kcalOf(v, vg);
-          combos.push({ items: [base, { productId: v.id, grams: Math.round(vg) }], kcal: kk, prot: protOf(s, g) + protOf(v, vg), score: -Math.abs(kk - room) + 40 + prefBoost(ctx, s) * 20 + prefBoost(ctx, v) * 20, label: `${short(s)} и ${short(v).toLowerCase()}` });
+          combos.push({ items: [base, { productId: v.id, grams: Math.round(vg) }], kcal: kk, prot: protOf(s, g) + protOf(v, vg), score: -Math.abs(kk - room) + 40 + prefBoost(ctx, s) * 20 + prefBoost(ctx, v) * 20 + fib(s, g) + fib(v, vg), label: `${short(s)} и ${short(v).toLowerCase()}` });
         }
       }
     }
@@ -201,7 +207,7 @@ export function analyzeCart(ctx: Ctx, lines: CartLine[], scenario: CartScenario,
     for (const c of combos) {
       if (seenSide.has(c.items[0].productId)) continue;
       seenSide.add(c.items[0].productId);
-      suggestions.push({ id: `side-${c.items.map((i) => i.productId).join('-')}`, kind: 'side', title: c.label, reason: `Гарнир к основному блюду: +${Math.round(c.kcal)} ккал. Вместе получится полноценный ${MEAL_LABEL[meal].toLowerCase()}.`, add: c.items });
+      suggestions.push({ id: `side-${c.items.map((i) => i.productId).join('-')}`, kind: 'side', title: c.label, reason: `${fiberSide(ctx, c.items) ? 'Гарнир с клетчаткой' : 'Гарнир к основному блюду'}: +${Math.round(c.kcal)} ккал. Вместе получится полноценный ${MEAL_LABEL[meal].toLowerCase()}.`, add: c.items });
       if (seenSide.size >= 3) break;
     }
   }

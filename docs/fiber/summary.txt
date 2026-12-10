@@ -1,0 +1,22 @@
+days                                       42 | 42
+meals                                      105 | 105
+kcal/day                                   1613.8 | 1583.9
+protein/day                                132.6 | 114.7
+fiber/day known (ref only)                 1.0 | 2.1
+fiber/day low..likely..high                5.2 .. 9.7 .. 20.1 | 10.2 .. 15.6 .. 28.1
+days fiber likely >=25 %                   0 | 0
+days fiber low >=20 %                      0 | 0
+produce g/day                              301.6 | 385.9
+days produce >=400 %                       29 | 43
+plant groups/day                           1.7 | 3.2
+meals with wholegrain %                    10 | 42
+meals with legume %                        4 | 23
+meals with >=100 g veg/fruit %             58 | 77
+high-protein low-fiber meals %             19 | 1
+same dish type twice a day (meals) %       17 | 1
+same protein source twice a day (meals) %  21 | 0
+items/meal                                 2.15 | 2.25
+meals with 3+ items %                      15 | 25
+distinct dishes                            89 | 96
+dish types                                 {'salad': 83, 'piece': 46, 'soup': 26, 'patty': 11, 'sausage': 11, 'stew': 8, 'pancake': 2, 'casserole': 2} | {'salad': 68, 'piece': 31, 'soup': 20, 'patty': 20, 'stew': 15, 'sausage': 12, 'casserole': 5, 'pancake': 3}
+sources                                    {'fish': 39, 'poultry': 34, 'seafood': 23, 'beef': 16, 'dairy': 14, 'pork': 11, 'meat': 9, 'egg': 5} | {'poultry': 30, 'beef': 28, 'legume': 24, 'fish': 23, 'dairy': 18, 'pork': 12, 'meat': 10, 'seafood': 6}
