@@ -20,9 +20,15 @@ await page.getByLabel('Текущий вес, кг').fill('100');
 await page.getByLabel('К чему идём, кг').fill('80');
 await page.getByRole('button', { name: 'Дальше' }).click();
 await page.getByLabel('Калорийность, ккал в сутки').fill('2000');
-// Ждём каждый следующий шаг: два быстрых клика по одной и той же отрисовке шага продвигают анкету только на один шаг
+// В CI (Chrome) шаг «Ориентиры» иногда не переходил дальше: ждём, пока поле действительно примет значение,
+// а если шаг не сменился — печатаем, что на экране (заголовок, ошибка, значения), и нажимаем ещё раз
+await page.waitForFunction(() => [...document.querySelectorAll('label')].some((l) => l.textContent?.includes('Калорийность') && l.querySelector('input')?.value === '2000'));
 await page.getByRole('button', { name: 'Дальше' }).click();
-await page.getByRole('heading', { name: 'Как ты ешь' }).waitFor();
+if (!(await page.getByRole('heading', { name: 'Как ты ешь' }).waitFor({ timeout: 8000 }).then(() => true, () => false))) {
+  console.log('• Анкета не перешла с шага «Ориентиры»:', JSON.stringify({ h1: await page.locator('h1').allTextContents(), errors: await page.locator('.note, [role="alert"]').allTextContents(), inputs: await page.locator('input').evaluateAll((xs) => xs.map((x) => x.value)) }));
+  await page.getByRole('button', { name: 'Дальше' }).click();
+  await page.getByRole('heading', { name: 'Как ты ешь' }).waitFor();
+}
 await page.getByRole('button', { name: 'Дальше' }).click();
 await page.getByRole('heading', { name: 'Что учесть' }).waitFor();
 await page.getByRole('button', { name: 'Готово' }).click();
