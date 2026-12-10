@@ -20,14 +20,16 @@ await page.getByLabel('Текущий вес, кг').fill('100');
 await page.getByLabel('К чему идём, кг').fill('80');
 await page.getByRole('button', { name: 'Дальше' }).click();
 await page.getByLabel('Калорийность, ккал в сутки').fill('2000');
-// В CI (Chrome) шаг «Ориентиры» иногда не переходил дальше: ждём, пока поле действительно примет значение,
-// а если шаг не сменился — печатаем, что на экране (заголовок, ошибка, значения), и нажимаем ещё раз
+// В CI (Chrome) анкета на шаге «Ориентиры» не шла дальше. Вероятная причина: после ввода над полем появляется
+// «Вернуть рекомендованные», вёрстка сдвигается, и нажатие попадает не туда (например, в «Назад»).
+// Ждём, пока поле примет значение и вёрстка успокоится; если шаг не сменился — печатаем экран и идём вперёд до нужного шага.
 await page.waitForFunction(() => [...document.querySelectorAll('label')].some((l) => l.textContent?.includes('Калорийность') && l.querySelector('input')?.value === '2000'));
-await page.getByRole('button', { name: 'Дальше' }).click();
-if (!(await page.getByRole('heading', { name: 'Как ты ешь' }).waitFor({ timeout: 8000 }).then(() => true, () => false))) {
-  console.log('• Анкета не перешла с шага «Ориентиры»:', JSON.stringify({ h1: await page.locator('h1').allTextContents(), errors: await page.locator('.note, [role="alert"]').allTextContents(), inputs: await page.locator('input').evaluateAll((xs) => xs.map((x) => x.value)) }));
+await page.waitForTimeout(400);
+for (let i = 0; i < 4; i++) {
   await page.getByRole('button', { name: 'Дальше' }).click();
-  await page.getByRole('heading', { name: 'Как ты ешь' }).waitFor();
+  if (await page.getByRole('heading', { name: 'Как ты ешь' }).waitFor({ timeout: 5000 }).then(() => true, () => false)) break;
+  console.log('• Анкета не перешла на шаг «Как ты ешь»:', JSON.stringify({ h1: await page.locator('h1').allTextContents(), errors: await page.locator('.note, [role="alert"]').allTextContents(), inputs: await page.locator('input').evaluateAll((xs) => xs.map((x) => x.value)) }));
+  if (i === 3) errors.push('анкета: не удалось пройти шаг «Ориентиры»');
 }
 await page.getByRole('button', { name: 'Дальше' }).click();
 await page.getByRole('heading', { name: 'Что учесть' }).waitFor();
