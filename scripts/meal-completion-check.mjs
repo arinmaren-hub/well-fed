@@ -8,8 +8,10 @@ const log = (...a) => console.log('•', ...a);
 const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ timezoneId: 'Europe/Moscow', viewport: { width: 390, height: 844 }, locale: 'ru-RU', hasTouch: true, isMobile: true });
 const page = await ctx.newPage();
-// Ориентир на приём зависит от часа (сколько приёмов осталось), поэтому время фиксировано: 13:00 по Москве
-await page.clock.install({ time: new Date(process.env.T ?? '2026-12-09T10:00:00Z') });
+// Ориентир на приём зависит от часа (сколько приёмов осталось), поэтому время фиксировано: 13:00 по Москве.
+// Только дата и время (setFixedTime), без подмены таймеров: с clock.install в CI (Chrome) анкета не проходила
+// шаг «Ориентиры» (публикации 1.21.4, 1.21.6, 1.21.8), а у smoke-test и offline-check без подмены всё проходило.
+await page.clock.setFixedTime(new Date(process.env.T ?? '2026-12-09T10:00:00Z'));
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 
 await page.goto(URL);
@@ -19,12 +21,18 @@ await page.getByLabel('Рост, см').fill('178');
 await page.getByLabel('Текущий вес, кг').fill('100');
 await page.getByLabel('К чему идём, кг').fill('80');
 await page.getByRole('button', { name: 'Дальше' }).click();
-await page.getByLabel('Калорийность, ккал в сутки').fill('2000');
-// В CI (Chrome) анкета на шаге «Ориентиры» не шла дальше. Вероятная причина: после ввода над полем появляется
-// «Вернуть рекомендованные», вёрстка сдвигается, и нажатие попадает не туда (например, в «Назад»).
-// Ждём, пока поле примет значение и вёрстка успокоится; если шаг не сменился — печатаем экран и идём вперёд до нужного шага.
-await page.waitForFunction(() => [...document.querySelectorAll('label')].some((l) => l.textContent?.includes('Калорийность') && l.querySelector('input')?.value === '2000'));
-await page.waitForTimeout(400);
+// Шаг «Ориентиры» сам подставляет рассчитанную калорийность (эффект после показа шага). В CI (Chrome) он иногда
+// срабатывал уже после ввода и затирал «2000» (публикации 1.21.4, 1.21.6, 1.21.8). Поэтому, как в smoke-test:
+// ждём, пока значение подставится, и только потом вводим своё; проверяем, что поле его приняло.
+const kcalInput = page.getByLabel('Калорийность, ккал в сутки');
+await page.waitForFunction(() => [...document.querySelectorAll('label')].some((l) => l.textContent?.includes('Калорийность') && l.querySelector('input')?.value), null, { timeout: 10000 }).catch(() => {});
+for (let i = 0; i < 3; i++) {
+  await kcalInput.fill('2000');
+  await page.waitForTimeout(300);
+  const v = await kcalInput.inputValue();
+  if (v === '2000') break;
+  console.log('• Поле калорийности не приняло ввод, сейчас:', v);
+}
 for (let i = 0; i < 4; i++) {
   await page.getByRole('button', { name: 'Дальше' }).click();
   if (await page.getByRole('heading', { name: 'Как ты ешь' }).waitFor({ timeout: 5000 }).then(() => true, () => false)) break;
@@ -34,6 +42,7 @@ for (let i = 0; i < 4; i++) {
 await page.getByRole('button', { name: 'Дальше' }).click();
 await page.getByRole('heading', { name: 'Что учесть' }).waitFor();
 await page.getByRole('button', { name: 'Готово' }).click();
+await page.getByRole('button', { name: 'Что мне поесть?' }).waitFor();
 
 // 1. «Нет в магазине»: меняется один продукт
 await page.getByRole('button', { name: 'Что мне поесть?' }).click();
