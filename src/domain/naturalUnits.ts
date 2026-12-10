@@ -75,6 +75,12 @@ const approxG = (g: number) => `≈${g >= 100 ? Math.round(g / 10) * 10 : Math.r
  * Блюда с известным числом штук: «1 котлета из упаковки».
  */
 export function naturalPortion(p: Product, grams: number): string | null {
+  // 1.21.0: все свежие овощи, фрукты, ягоды и зелень — одной логикой (штуки, половинки, горсти, порции)
+  const pm = produceModel(p);
+  if (pm) {
+    const a = produceAmount(p, grams, pm);
+    if (a) return `${pm.kind === 'piece' && produceUnit(p)?.approx === 'several' && !/^половина/.test(a) ? 'около ' : ''}${a}, ${approxG(grams)}`;
+  }
   const u = produceUnit(p);
   const piece = p.piece?.grams;
   if (u && piece) {
@@ -100,16 +106,108 @@ export function naturalPortion(p: Product, grams: number): string | null {
 
 /** Покупка свежих фруктов и овощей: «3 яблока, примерно 600 г» (вес покупки, с кожурой). */
 export function naturalPurchase(p: Product, edibleGrams: number): string | null {
+  const m = produceModel(p);
   const u = produceUnit(p);
-  const piece = p.piece?.grams;
-  if (!u || !piece || u.approx) return null;
-  const n = Math.max(1, Math.ceil(edibleGrams / piece - 0.05));
-  const gross = (n * piece) / (u.edibleShare ?? 1);
-  return `${n} ${plural(n, u.forms)}, примерно ${Math.round(gross / 50) * 50 || 50} г`;
+  // Настоящая упаковка (ягоды 300 г, яблоки 4 шт.) — считаем упаковками, как в магазине
+  if (!m) return null;
+  if (m.kind === 'piece' && m.unitGrams >= 40) {
+    const n = Math.max(1, Math.ceil(edibleGrams / m.unitGrams - 0.05));
+    const gross = (n * m.unitGrams) / (u?.edibleShare ?? 1);
+    return `${n} ${plural(n, m.forms)}, примерно ${Math.round(gross / 50) * 50 || 50} г`;
+  }
+  // Настоящая упаковка (ягоды 300 г, нарезанный арбуз) — считаем упаковками, как в магазине
+  if (!m.loose) return null;
+  // Мелкое россыпью (черри, мини-огурцы, ягоды на развес): примерный вес покупки
+  const gross = Math.max(100, Math.round(edibleGrams / (u?.edibleShare ?? 1) / 50) * 50);
+  return `примерно ${gross} г`;
 }
 
 /** Вес покупки (с кожурой и сердцевиной) → съедобная часть. Перевод применяется один раз: введённые съедобные граммы не пересчитываются. */
 export function edibleFromGross(p: Product, grossGrams: number): number {
   const s = produceUnit(p)?.edibleShare;
   return s ? Math.round(grossGrams * s) : grossGrams;
+}
+
+// ---------- 1.21.0: простой учёт свежих овощей, фруктов, ягод и зелени во всех экранах ----------
+
+/**
+ * Как удобнее считать свежий продукт:
+ * - piece — штуками (яблоко, банан, мандарин, огурец, помидор, перец), в том числе половинками;
+ * - handful — горстями при еде (ягоды, виноград), упаковкой или весом при покупке;
+ * - portion — порциями от упаковки (нарезанный арбуз, салатные листья, зелень).
+ */
+export type ProduceKind = 'piece' | 'handful' | 'portion';
+
+export interface ProduceModel {
+  kind: ProduceKind;
+  /** Формы слова для единицы при еде */
+  forms: Forms;
+  /** Съедобные граммы на единицу (штука, горсть или порция) — справочная оценка */
+  unitGrams: number;
+  /** Россыпью, без настоящей упаковки (общие продукты и весовой товар): покупка штуками, а не «упаковками» */
+  loose: boolean;
+  /** Сколько штук в настоящей упаковке, если это известно («Яблоки Гала, 4 шт.») */
+  packPieces?: number;
+  /** Шаг при записи съеденного, в единицах */
+  step: number;
+}
+
+const FRESH_CATS = new Set(['Фрукты и ягоды', 'Овощи', 'Зелень']);
+// Приготовленное, с маслом, соусом, сыром и т. п. — это уже блюдо: считаем упаковкой и порцией, как раньше
+const PROCESSED = /масл|соус|заправк|сыр(?!ая|ой|ые|ых)|сливк|жарен|гриль|запеч|маринов|по-корейски|салат(?!ный микс|ные листья)|рагу|пюре|суш[её]н|вялен|цукат|чипс|на пару|туш[её]н|бланшир|фарширов|кревет|с косточк|консерв|квашен|солён|солен/i;
+const COOKED_BRAND = /уже готово|бренд-шеф|считаем калории/i;
+const HANDFUL = /голубик|черник|малин|ежевик|смородин|виноград|брусник|клюкв|крыжовник/i;
+const GREENS = /зелень|укроп|петрушк|кинз|базилик|шпинат|рукол|салатный микс|листья салата|айсберг|романо|микрозелен/i;
+
+/** Простые свежие овощи, фрукты, ягоды и зелень. Классификация по роли, категории и обработке, а не по списку названий. */
+export function isFreshProduce(p: Product): boolean {
+  if (p.venue || p.unit === 'ml') return false;
+  if (p.role !== 'fruit' && p.role !== 'veg' && !FRESH_CATS.has(p.category)) return false;
+  if (!FRESH_CATS.has(p.category) && p.store !== 'generic') return false;
+  if (PROCESSED.test(p.name)) return false;
+  if (p.role === 'veg' && COOKED_BRAND.test(p.name)) return false;
+  return true;
+}
+
+/** Модель счёта для свежего продукта или null, если продукт не из этой группы. */
+export function produceModel(p: Product): ProduceModel | null {
+  if (!isFreshProduce(p)) return null;
+  const loose = p.store === 'generic' || p.weightBasis === 'variable';
+  const u = PRODUCE.find(([re]) => re.test(p.name))?.[1];
+  const kp = knownPieces(p);
+  const piece = p.piece?.grams ?? kp?.grams;
+  if (HANDFUL.test(p.name) || u?.approx === 'handful') {
+    const forms: Forms = u?.forms ?? ['горсть', 'горсти', 'горстей'];
+    return { kind: 'handful', forms, unitGrams: 50, loose, step: 1 };
+  }
+  if (piece && !GREENS.test(p.name)) {
+    const forms: Forms = u?.forms ?? ['шт.', 'шт.', 'шт.'];
+    // Черри и мини-морковь — мелкие: шаг в одну штуку; крупные — половинками
+    const step = piece < 40 ? 1 : 0.5;
+    return { kind: 'piece', forms, unitGrams: piece, loose, packPieces: kp?.count ?? (loose ? undefined : Math.round(p.packageWeight / piece) || undefined), step };
+  }
+  if (u?.approx === 'several') return { kind: 'piece', forms: u.forms, unitGrams: 15, loose, packPieces: loose ? undefined : Math.round(p.packageWeight / 15), step: 1 };
+  // Без веса штуки (нарезанный арбуз, салатные листья, зелень): порция = четверть упаковки, но не больше 150 г
+  return { kind: 'portion', forms: ['порция', 'порции', 'порций'], unitGrams: Math.min(150, Math.max(20, Math.round(p.packageWeight / 4))), loose, step: 1 };
+}
+
+/** «2,5» вместо 2.5; целые без дробной части. */
+export const fmtCount = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10).replace('.', ','));
+
+/** Количество свежего продукта словами: «2,5 яблока», «половина яблока», «2 горсти голубики», «около 7 помидоров черри», «1 порция». */
+export function produceAmount(p: Product, grams: number, m = produceModel(p)): string | null {
+  if (!m || grams <= 0) return null;
+  const n = grams / m.unitGrams;
+  const k = Math.max(m.step, Math.round(n / m.step) * m.step);
+  if (m.kind === 'piece') {
+    if (k === 0.5) return `половина: ${m.forms[0]}`;
+    // Дробное число штук — родительный падеж единственного числа: «1,5 яблока», «2,5 мандарина»
+    return Number.isInteger(k) ? `${k} ${plural(k, m.forms)}` : `${fmtCount(k)} ${m.forms[1]}`;
+  }
+  if (m.kind === 'handful') { const h = Math.max(1, Math.round(n)); return `${h} ${plural(h, m.forms)}`; }
+  const share = grams / p.packageWeight;
+  if (!m.loose && Math.abs(share - 1) < 0.05) return 'упаковка';
+  if (!m.loose && Math.abs(share - 0.5) < 0.05) return 'половина упаковки';
+  const r = Math.max(1, Math.round(n));
+  return `${r} ${plural(r, m.forms)}`;
 }

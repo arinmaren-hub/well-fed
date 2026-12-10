@@ -7,7 +7,7 @@ import { nextTheme, THEME_LABEL } from '../app/theme';
 import { dayBudget, entriesFor } from '../domain/day';
 import { addDays, daysBetween, dayHour, nowTime, todayISO, uid } from '../domain/dates';
 import { PHRASES } from '../domain/personal';
-import { backupDue, downloadBackup } from '../domain/backup';
+import { backupDue, backupOutcomeText, backupSaved, isIOS, isStandalone, saveBackup } from '../domain/backup';
 import { fmtG, nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
 import type { DiaryEntry, HomeState, MealType } from '../domain/types';
@@ -16,6 +16,7 @@ import { generateCombos, productIndex, safety, situationMeal, type Situation } f
 import { todayInsights } from '../recommend/insights';
 import { Bar, shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
+import { Hint } from '../ui/Hint';
 import { ProductSearchSheet } from '../ui/ProductSearch';
 import { Sheet } from '../ui/Sheet';
 
@@ -168,17 +169,16 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
       </div>
 
       {HomeCardView()}
+      {/* 1.21.0: один раз, только на iPhone во вкладке Safari (не в установленном приложении) */}
+      <Hint id="install" show={isIOS() && !isStandalone()} />
 
       <section className="card">
         <div className="row between">
           {b.eaten.kcal > profile.calorieTarget
             ? <div className="stat"><b>+{Math.round(b.eaten.kcal - profile.calorieTarget)}</b><span>ккал сверх плана {profile.calorieTarget}</span></div>
             : <div className="stat"><b>{Math.round(b.kcalLeft)}</b><span>ккал осталось из {profile.calorieTarget}</span></div>}
-          {b.eaten.protein > profile.proteinMax
-            ? <div className="stat" style={{ textAlign: 'right' }}><b>+{Math.round(b.eaten.protein - profile.proteinMax)} г</b><span>белка сверх {profile.proteinMax} г</span></div>
-            : b.eaten.protein >= profile.proteinMin
-              ? <div className="stat" style={{ textAlign: 'right' }}><b>✓</b><span>белок в норме</span></div>
-              : <div className="stat" style={{ textAlign: 'right' }}><b>{Math.round(b.proteinLeft)} г</b><span>белка ещё нужно</span></div>}
+          {/* 1.21.0: белок — нейтрально, без «ещё нужно» и без «сверх»: сколько записано и примерный ориентир */}
+          <div className="stat" style={{ textAlign: 'right' }}><b>{b.eaten.proteinPartial ? 'от ' : ''}{Math.round(b.eaten.protein)} г</b><span>белок сегодня, ориентир ~{Math.round(proteinMid)} г</span></div>
         </div>
         <div className="stack" style={{ marginTop: 10, gap: 6 }}>
           <div className="bar-row"><span className="tiny muted">Калории</span><Bar value={b.eaten.kcal} max={profile.calorieTarget} label="Калорийность за день" /><span className="tiny muted">{Math.round(b.eaten.kcal)} / {profile.calorieTarget}</span></div>
@@ -189,11 +189,11 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
 
       {showBackup && (
         <section className="card alt">
-          <p style={{ margin: '0 0 4px' }}><b>Пора сохранить резервную копию</b></p>
-          <p className="small muted" style={{ margin: '0 0 10px' }}>Все записи хранятся только в этом телефоне. Копия займёт пару секунд и спасёт историю, если что-то случится с браузером.</p>
+          <p style={{ margin: '0 0 4px' }}><b>Можно сохранить копию в файл</b></p>
+          <p className="small muted" style={{ margin: '0 0 10px' }}>Раз в месяц, на всякий случай. Автокопии на телефоне делаются сами, а файл пригодится, если что-то случится с самим телефоном или браузером.</p>
           <div className="row wrap">
-            <button className="btn small" onClick={() => { downloadBackup(data, today); update((d) => ({ ...d, settings: { ...d.settings, lastBackupAt: today } })); toast('Копия сохранена в «Файлы»'); }}>Сохранить копию</button>
-            <button className="btn ghost small" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, backupSnoozedAt: today } }))}>Позже</button>
+            <button className="btn small" onClick={() => void saveBackup(data, today).then((o) => { if (backupSaved(o)) update((d) => ({ ...d, settings: { ...d.settings, lastBackupAt: today } })); if (o === 'cancelled') update((d) => ({ ...d, settings: { ...d.settings, backupSnoozedAt: today } })); toast(backupOutcomeText(o)); })}>Сохранить</button>
+            <button className="btn ghost small" onClick={() => update((d) => ({ ...d, settings: { ...d.settings, backupSnoozedAt: today } }))}>Не сейчас</button>
           </div>
         </section>
       )}

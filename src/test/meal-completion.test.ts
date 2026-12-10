@@ -64,7 +64,8 @@ describe('«А с чем сочетать?»', () => {
   it('4. подходящий гарнир уже дома → докупать не предлагает', () => {
     const m = meat();
     const side = firstOf('side', (p) => !/сладк|яблок/i.test(p.name) && p.packageWeight <= 300);
-    const r = completeMeal(testCtx(testData({ fridge: [fridgeOf(side)] }), 13), [{ productId: m.id, grams: m.packageWeight }], { meal: 'lunch' });
+    // 1.21.0: обычная порция котлет (половина упаковки), а не вся пачка — к ней гарнир из дома естественен
+    const r = completeMeal(testCtx(testData({ fridge: [fridgeOf(side)] }), 13), [{ productId: m.id, grams: Math.round(m.packageWeight / 2) }], { meal: 'lunch' });
     const best = r.combos[0];
     const added = best.items.filter((i) => i.productId !== m.id);
     expect(added.every((i) => best.fromFridge.includes(i.productId))).toBe(true);

@@ -92,9 +92,13 @@ describe('Подбор: клетчатка и разнообразие на ре
       const profs = v.items.map((i) => foodProfile(idx.get(i.productId)!));
       expect(profs.some((p) => p.dish === 'patty')).toBe(false);
       expect(profs.some((p) => p.plants.some((g) => g === 'veg' || g === 'legume' || g === 'wholegrain'))).toBe(true);
-      expect(v.fiberEstimate!.likely).toBeGreaterThanOrEqual(4);
       expect(v.reasons.join(' ')).not.toMatch(GUILT);
     }
+    // 1.21.0: клетчатка считается по дню, а не жёстко в каждом варианте: самостоятельное блюдо может быть скромнее,
+    // но в среднем варианты ужина после такого обеда дают заметную клетчатку
+    const avg = variants.reduce((s, v) => s + v.fiberEstimate!.likely, 0) / variants.length;
+    expect(avg).toBeGreaterThanOrEqual(4);
+    expect(Math.min(...variants.map((v) => v.fiberEstimate!.likely))).toBeGreaterThanOrEqual(2.5);
   });
 
   it('обед с нуля: белок достаточный, но не максимальный; клетчатка заметно выше «белок + белок»', () => {
@@ -170,7 +174,7 @@ describe('Простые свежие овощи штуками', () => {
       const add = fresh!.items.filter((i) => i.productId !== id);
       expect(add.length).toBe(1);
       expect(find(add[0].productId).role).toBe('veg');
-      expect(portionLabel(find(add[0].productId), add[0].grams)).toMatch(/\d+ (огур|помидор|перц|мини)|шт\.|около \d+ помидор/);
+      expect(portionLabel(find(add[0].productId), add[0].grams)).toMatch(/\d+ (огур|помидор|перц|перец|мини)|шт\.|около \d+ помидор/);
       expect(fresh!.reasons.join(' ')).toMatch(/— просто, свежо/);
     }
   });

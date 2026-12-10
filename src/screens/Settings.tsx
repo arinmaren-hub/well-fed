@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useStore } from '../app/store';
 import { THEME_LABEL } from '../app/theme';
 import { allStores, catalogVersion } from '../data/catalog';
-import { downloadBackup, MAX_BACKUP_BYTES, parseBackup } from '../domain/backup';
+import { backupOutcomeText, backupSaved, MAX_BACKUP_BYTES, parseBackup, saveBackup } from '../domain/backup';
 import { emptyData, rebaseDayStart } from '../domain/data';
 import { DAY_START_OPTIONS, DEFAULT_DAY_START, todayISO } from '../domain/dates';
 import { resetLearning, undislike } from '../domain/prefs';
@@ -38,7 +38,9 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const [pendingImport, setPendingImport] = useState<{ d: AppData; from: string; skipped: string[] } | null>(null);
   const [snaps, setSnaps] = useState<string[]>([]);
   useEffect(() => { listSnapshots().then(setSnaps).catch(() => setSnaps([])); }, [data.settings.onboarded]);
-  const snapLabel = (k: string) => k === 'before-import' ? 'До последнего восстановления из файла' : new Date(k.slice(5) + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+  const snapLabel = (k: string) => k === 'before-import' ? 'До последнего восстановления из файла'
+    : k.startsWith('week-') ? `Недельная, ${new Date(k.slice(5) + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}`
+    : new Date(k.slice(5) + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
   const openSnap = async (k: string) => {
     const d = await loadSnapshot(k).catch(() => null);
     if (d) setPendingImport({ d, from: snapLabel(k), skipped: [] }); else toast('Не получилось открыть автокопию');
@@ -56,10 +58,10 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const [install, setInstall] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
 
-  const exportBackup = () => {
-    downloadBackup(data, todayISO());
-    update((d) => ({ ...d, settings: { ...d.settings, lastBackupAt: todayISO() } }));
-    toast('Резервная копия сохранена');
+  const exportBackup = async () => {
+    const o = await saveBackup(data, todayISO());
+    if (backupSaved(o)) update((d) => ({ ...d, settings: { ...d.settings, lastBackupAt: todayISO() } }));
+    toast(backupOutcomeText(o));
   };
 
   const importBackup = async (f: File) => {
@@ -150,14 +152,14 @@ export function Settings({ onBack }: { onBack: () => void }) {
 
       <section className="card stack">
         <h3>Резервная копия</h3>
-        <p className="small muted" style={{ margin: 0 }}>Все данные хранятся только на этом устройстве.{data.settings.lastBackupAt ? ` Последняя копия: ${new Date(data.settings.lastBackupAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}.` : ' Копию ещё не сохраняли.'} При очистке данных браузера, удалении приложения или потере телефона история может быть утрачена: сохраняй копию, например, раз в неделю.</p>
+        <p className="small muted" style={{ margin: 0 }}>Все данные хранятся только на этом устройстве.{data.settings.lastBackupAt ? ` Последняя копия: ${new Date(data.settings.lastBackupAt).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}.` : ' Копию ещё не сохраняли.'} При очистке данных браузера, удалении приложения или потере телефона история может быть утрачена: копию в файл можно сохранить здесь в любой момент, раз в месяц я тихо предложу это на главной.</p>
         <div className="grid2">
-          <button className="btn secondary" onClick={exportBackup}><Icon name="download" />Сохранить</button>
+          <button className="btn secondary" onClick={() => void exportBackup()}><Icon name="download" />Сохранить</button>
           <button className="btn ghost" onClick={() => fileRef.current?.click()}><Icon name="upload" />Восстановить</button>
         </div>
         {snaps.length > 0 && (
           <details><summary className="small">Автокопии на этом телефоне ({snaps.length})</summary>
-            <p className="tiny muted" style={{ margin: '6px 0' }}>Приложение само сохраняет копию раз в день (последние 3 дня). Они не заменяют копию в файле: при удалении приложения пропадут вместе с ним.</p>
+            <p className="tiny muted" style={{ margin: '6px 0' }}>Приложение само сохраняет копию раз в день (последние 3 дня) и раз в неделю (последние 4 недели). Они не заменяют копию в файле: при удалении приложения пропадут вместе с ним.</p>
             {snaps.map((k) => (
               <div key={k} className="list-row"><span className="grow small">{snapLabel(k)}</span><button className="btn ghost small" onClick={() => void openSnap(k)}>Вернуть</button></div>
             ))}
@@ -246,6 +248,7 @@ export function InstallSheet({ onClose }: { onClose: () => void }) {
           </ol>
         </div>
         <p className="muted">После первой загрузки основные функции работают без интернета.</p>
+        <p className="muted">Важно: на iPhone данные во вкладке Safari и в приложении на экране «Домой» могут храниться отдельно. Перед переходом сохрани резервную копию (Настройки → Резервная копия → Сохранить), а в установленном приложении нажми «Восстановить» и выбери этот файл. Установка не гарантирует сохранность данных, копия надёжнее.</p>
       </div>
     </Sheet>
   );

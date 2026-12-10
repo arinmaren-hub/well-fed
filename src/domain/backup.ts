@@ -94,8 +94,8 @@ export function parseBackup(text: string): { ok: true; data: AppData; skipped: s
   return { ok: true, data, skipped };
 }
 
-/** Пора ли напомнить о резервной копии: раз в 10 дней с последней копии (или с начала пользования). */
-export function backupDue(d: AppData, today: string, every = 10): boolean {
+/** Пора ли ненавязчиво предложить копию в файл: раз в месяц (1.21.0, Арина: «не навязывать», было раз в 10 дней). Автокопии на устройстве делаются сами раз в день и раз в неделю. */
+export function backupDue(d: AppData, today: string, every = 30): boolean {
   const s = d.settings;
   const starts = [s.lastBackupAt, s.backupSnoozedAt, s.startedAt, d.diary[0]?.date].filter(Boolean) as string[];
   if (!starts.length) return false;
@@ -113,4 +113,64 @@ export function downloadBackup(d: AppData, today: string) {
   a.download = `well-fed-backup-${today}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+/** Чем закончилось сохранение копии: передана в «Поделиться», скачана, отменена человеком или не получилась. */
+export type BackupOutcome = 'shared' | 'downloaded' | 'cancelled' | 'failed';
+
+/**
+ * 1.21.0: на iPhone копию удобнее сохранить через системное меню «Поделиться» («Сохранить в Файлы», AirDrop, заметки).
+ * Файл никуда не отправляется сам: человек выбирает, куда его сохранить. Отмена — не ошибка и не сохранённая копия.
+ * Где «Поделиться» с файлами нет (компьютер, старые браузеры), остаётся обычное скачивание.
+ */
+export async function saveBackup(d: AppData, today: string, nav: Navigator | undefined = typeof navigator !== 'undefined' ? navigator : undefined): Promise<BackupOutcome> {
+  const name = `well-fed-backup-${today}.json`;
+  const json = JSON.stringify(makeBackup(d), null, 1);
+  let file: File | null = null;
+  try { file = new File([json], name, { type: 'application/json' }); } catch { file = null; }
+  if (file && nav && typeof nav.canShare === 'function' && typeof nav.share === 'function') {
+    let can = false;
+    try { can = nav.canShare({ files: [file] }); } catch { can = false; }
+    if (can) {
+      try {
+        await nav.share({ files: [file], title: 'Резервная копия Well Fed' });
+        return 'shared';
+      } catch (e) {
+        if ((e as { name?: string })?.name === 'AbortError') return 'cancelled';
+        // «Поделиться» не сработало (например, нет разрешения) — пробуем обычное скачивание
+      }
+    }
+  }
+  try {
+    downloadBackup(d, today);
+    return 'downloaded';
+  } catch {
+    return 'failed';
+  }
+}
+
+/** Текст для человека по итогу сохранения. Отмена — без упрёка и без «сохранено». */
+export function backupOutcomeText(o: BackupOutcome): string {
+  switch (o) {
+    case 'shared': return 'Копия передана. Если выбрано «Сохранить в Файлы», она там';
+    case 'downloaded': return 'Копия скачана в «Загрузки»';
+    case 'cancelled': return 'Копию не сохранили. Можно сделать это позже в настройках';
+    default: return 'Не получилось сохранить копию. Попробуй ещё раз';
+  }
+}
+
+/** Сохранение считаем состоявшимся только если файл передан или скачан. */
+export const backupSaved = (o: BackupOutcome) => o === 'shared' || o === 'downloaded';
+
+/** Открыто как установленное приложение (с экрана «Домой»), а не во вкладке браузера. */
+export function isStandalone(w: (Window & { navigator: Navigator & { standalone?: boolean } }) | undefined = typeof window !== 'undefined' ? (window as never) : undefined): boolean {
+  if (!w) return false;
+  if (w.navigator?.standalone === true) return true;
+  try { return !!w.matchMedia?.('(display-mode: standalone)').matches || !!w.matchMedia?.('(display-mode: fullscreen)').matches; } catch { return false; }
+}
+
+/** iPhone или iPad (в том числе iPad, который представляется компьютером Mac с сенсорным экраном). */
+export function isIOS(nav: Navigator | undefined = typeof navigator !== 'undefined' ? navigator : undefined): boolean {
+  if (!nav) return false;
+  return /iPhone|iPad|iPod/.test(nav.userAgent) || (/Macintosh/.test(nav.userAgent) && (nav.maxTouchPoints ?? 0) > 1);
 }

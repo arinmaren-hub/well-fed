@@ -1,4 +1,4 @@
-import { buy } from '../app/actions';
+import { buyNatural } from '../app/actions';
 import { useStore } from '../app/store';
 import { todayISO } from '../domain/dates';
 import { shoppingList, type ShoppingLine } from '../recommend/planner';
@@ -76,7 +76,7 @@ export function ShoppingList() {
           <button className="btn" disabled={!checkedCount} onClick={() => {
             update((d) => {
               let nd = d;
-              for (const l of toBuy) if (d.shoppingChecked.includes(l.productId)) nd = buy(nd, product(l.productId)!, l.packs);
+              for (const l of toBuy) if (d.shoppingChecked.includes(l.productId)) nd = buyNatural(nd, product(l.productId)!, Math.max(1, l.neededGrams - l.haveGrams), l.packs);
               return { ...nd, shoppingChecked: [], shoppingExtra: nd.shoppingExtra.filter((x) => !d.shoppingChecked.includes(x.productId)) };
             });
             toast('Отмеченные покупки в холодильнике');

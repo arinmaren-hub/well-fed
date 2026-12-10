@@ -82,8 +82,12 @@ describe('Заведения: подбор и подсказки', () => {
     const text = tips.map((t) => t.text).join('\n');
     expect(text).toMatch(/Больше плана/);
     expect(text).toMatch(/будет на \d+ ккал меньше/);
-    expect(text).toMatch(/без сахара/);
-    expect(text).toMatch(/ещё салат/);
+    // 1.21.0: одна подсказка за раз — при переборе не советуем одновременно добавить салат или поменять напиток
+    expect(text).not.toMatch(/ещё салат/);
+    expect(tips.filter((t) => t.add?.length || /^Больше плана/.test(t.text)).length).toBe(1);
+    // Без перебора — следующая по важности подсказка (напиток без сахара)
+    const light = comboTips(vit, [lineInfo(vit, { itemId: cola.id, v: 0 })!, lineInfo(vit, { itemId: burger.id, v: 0 })!] as LineInfo[], 5000, mb.protein, 'lunch');
+    expect(light.map((t) => t.text).join('\n')).toMatch(/без сахара/);
     for (const t of tips) for (const a of t.add ?? []) expect(lineInfo(vit, a)?.known).toBe(true);
     expect(totals(lines).kmin).toBeGreaterThan(mb.kcal);
   });

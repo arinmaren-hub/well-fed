@@ -1,5 +1,6 @@
 // Общие действия с данными: съел, купил, оставил на потом и т. д.
-import { addToFridge, consumeFromFridge, diaryEntryFor } from '../domain/fridge';
+import { addProduce, addToFridge, consumeFromFridge, diaryEntryFor } from '../domain/fridge';
+import { produceModel } from '../domain/naturalUnits';
 import { expiryRef, nowTime, todayISO, uid } from '../domain/dates';
 import { chosen, hotLearning } from '../domain/prefs';
 import { mealByTime } from '../domain/targets';
@@ -46,6 +47,25 @@ export function recordPurchase(d: AppData, p: Product, packs: number): AppData {
 /** Купил: в холодильник, в дневник ничего не пишем. */
 export function buy(d: AppData, p: Product, packs: number): AppData {
   return recordPurchase({ ...d, fridge: addToFridge(d.fridge, p, packs, todayISO()) }, p, packs);
+}
+
+/**
+ * 1.21.0: покупка в естественных единицах. Свежие овощи и фрукты россыпью (общие продукты, весовой товар) — штуками
+ * или примерным весом, без выдуманной «упаковки»: 4 мандарина и съеденный один дают около 3 мандаринов дома, а не остаток пачки.
+ * Остальное — упаковками, как раньше.
+ */
+export function buyNatural(d: AppData, p: Product, edibleGrams: number, packs: number): AppData {
+  const m = produceModel(p);
+  if (!m || !m.loose) return buy(d, p, packs);
+  const amount = m.kind === 'piece' ? { pieces: Math.max(1, Math.ceil(edibleGrams / m.unitGrams - 0.05)) } : { grossGrams: Math.max(50, Math.round(edibleGrams / 50) * 50) };
+  return recordPurchase({ ...d, fridge: addProduce(d.fridge, p, todayISO(), amount) }, p, 1);
+}
+
+/** Купил и съел часть сейчас — с учётом свежих продуктов россыпью. */
+export function buyAndEatNatural(d: AppData, p: Product, edibleGrams: number, packs: number, eatGrams: number, meal: MealType): AppData {
+  const m = produceModel(p);
+  if (!m || !m.loose) return buyAndEat(d, p, packs, eatGrams, meal);
+  return logCombo(buyNatural(d, p, Math.max(edibleGrams, eatGrams), packs), [{ productId: p.id, grams: eatGrams }], meal, (id) => (id === p.id ? p : undefined));
 }
 
 /**

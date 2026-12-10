@@ -6,6 +6,8 @@ import { humanDate, todayISO } from '../domain/dates';
 import { consumeFromFridge, expiryState, isExpired, needsExpiryCheck, removeExpired, removeFromFridge, setRemaining, sortFridge } from '../domain/fridge';
 import { SwipeRow } from '../ui/SwipeRow';
 import { nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
+import { produceAmount, produceModel } from '../domain/naturalUnits';
+import { ProduceSheet } from '../ui/ProduceSheet';
 import { MEAL_LABEL } from '../domain/targets';
 import type { ComboItem, FridgeItem, MealType } from '../domain/types';
 import { portionChoices } from '../recommend/complete';
@@ -49,7 +51,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
                 <div className="grow">
                   <div className="name">{p ? shortName(p) : f.name}</div>
                   <div className="meta">
-                    {f.opened ? `Открыто, осталось ${Math.round(f.remainingGrams)} из ${f.packageWeight} ${unitLabel(f)}` : `${f.packageWeight} ${unitLabel(f)}`} · куплено {humanDate(f.purchasedAt, today)}
+                    {p && produceModel(p) ? `Дома: ${produceAmount(p, f.remainingGrams)}` : f.opened ? `Открыто, осталось ${Math.round(f.remainingGrams)} из ${f.packageWeight} ${unitLabel(f)}` : `${f.packageWeight} ${unitLabel(f)}`} · куплено {humanDate(f.purchasedAt, today)}
                   </div>
                   <div className="row wrap" style={{ marginTop: 6, gap: 6 }}>
                     {st === 'ok' && <span className="badge">{f.expiresApprox ? 'примерно до' : 'годен до'} {humanDate(f.expiresAt!, today)}</span>}
@@ -138,6 +140,15 @@ export function Fridge({ goShop }: { goShop: () => void }) {
 }
 
 function EatFromFridge({ item, onClose }: { item: FridgeItem; onClose: () => void }) {
+  const { product } = useStore();
+  const p = product(item.productId);
+  // 1.21.0: свежее — тем же простым листом: штуки, половинки, горсти
+  const pm = p ? produceModel(p) : null;
+  if (p && pm) return <ProduceSheet p={p} m={pm} onClose={onClose} />;
+  return <EatPackage item={item} onClose={onClose} />;
+}
+
+function EatPackage({ item, onClose }: { item: FridgeItem; onClose: () => void }) {
   const { product, commit } = useStore();
   const p = product(item.productId);
   const [grams, setGrams] = useState(String(Math.round(item.remainingGrams)));

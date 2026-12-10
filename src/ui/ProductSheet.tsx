@@ -14,6 +14,8 @@ import { FiberLine, Macros, ReliabilityBadge } from './common';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import { Hint } from './Hint';
+import { ProduceSheet } from './ProduceSheet';
+import { produceModel } from '../domain/naturalUnits';
 import { arinaNote, isSweet, markHint } from '../domain/personal';
 
 export function HeatingInfo({ p }: { p: Product }) {
@@ -35,7 +37,14 @@ export const FRACTIONS: { id: Exclude<Portion, 'custom'>; label: string; k: numb
   { id: 'full', label: 'Всё', k: 1, suffix: '' },
 ];
 
-export function ProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose: () => void; onAddToCart?: (grams: number) => void }) {
+export function ProductSheet(props: { p: Product; onClose: () => void; onAddToCart?: (grams: number) => void }) {
+  // 1.21.0: свежие овощи, фрукты, ягоды и зелень — простой лист со штуками и горстями
+  const pm = produceModel(props.p);
+  if (pm) return <ProduceSheet {...props} m={pm} />;
+  return <PackagedProductSheet {...props} />;
+}
+
+function PackagedProductSheet({ p, onClose, onAddToCart }: { p: Product; onClose: () => void; onAddToCart?: (grams: number) => void }) {
   const { data, update, toast, commit } = useStore();
   const piece = pieceOf(p);
   // Порция по умолчанию: последняя, которую человек сам записал для этого продукта

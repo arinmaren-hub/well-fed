@@ -32,7 +32,7 @@ it('week P01', () => {
   const fav = products.find((p) => /^Гречка с овощами/.test(p.name));
   if (fav) d = { ...d, prefs: toggleFavorite(d.prefs ?? emptyPrefs(), fav.id) };
   const md: string[] = [];
-  const stats = { meals: 0, items: 0, fullPackage: 0, freshTomCuc: 0, optionalShown: 0, optionalTaken: 0, purchases: 0, leftoverG: 0, standalone: 0 };
+  const stats = { meals: 0, items: 0, fullPackage: 0, freshTomCuc: 0, optionalShown: 0, optionalTaken: 0, purchases: 0, leftoverG: 0, standalone: 0, standaloneShown: 0 };
   const plantKeysSeen: Record<string, number> = {}; const dishSeen: Record<string, number> = {};
   const totals: { kcal: number; protein: number; fiber: number }[] = [];
   for (const [di, today] of start.entries()) {
@@ -50,6 +50,7 @@ it('week P01', () => {
       const opt = (pick as Variant & { optional?: { item: { productId: string; grams: number }; text: string } }).optional;
       const shownOpt = r.variants.map((v) => (v as typeof pick & { optional?: { text: string } }).optional).find(Boolean);
       if (shownOpt) stats.optionalShown++;
+      if (r.variants.some((v) => v.items.length === 1 && ['meal', 'soup'].includes(byId.get(v.items[0].productId)!.role))) stats.standaloneShown++;
       const takeOpt = !!opt && di % 2 === 0; // в чётные дни человек берёт дополнение
       const items = takeOpt ? [...pick.items, opt!.item] : pick.items;
       if (takeOpt) stats.optionalTaken++;

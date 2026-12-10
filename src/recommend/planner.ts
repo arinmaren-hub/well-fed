@@ -58,7 +58,6 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
 
 export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problems: string[] } {
   const slots = mealSlots(opts.mealsPerDay ?? ctx.profile.mealsPerDay, opts.snacks ?? ctx.profile.snacks);
-  const proteinMid = (ctx.profile.proteinMin + ctx.profile.proteinMax) / 2;
   const usedCount = new Map<string, number>();
   const problems: string[] = [];
   const days: PlanDay[] = [];
@@ -68,7 +67,8 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
     const date = addDays(opts.startDate, d);
     const dayCtx: Ctx = { ...ctx, today: date, hour: d === 0 && opts.respectEaten ? ctx.hour : 7, diary: d === 0 && opts.respectEaten ? ctx.diary : ctx.diary.filter((e) => e.date < opts.startDate) };
     let kcalLeft = ctx.profile.calorieTarget;
-    let protLeft = proteinMid;
+    // 1.21.0: белок в плане — от нижней границы настроенного диапазона (сама цель не меняется): не максимизируем белок
+    let protLeft = ctx.profile.proteinMin;
     let daySlots = slots;
     if (d === 0 && opts.respectEaten) {
       const eaten = sumNutrients(ctx.diary.filter((e) => e.date === date).map((e) => e.nutrients));
@@ -102,7 +102,7 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
         const extra = buildMeal(dayCtx, 'snack', Math.max(120, target - t.kcal), Math.max(8, protMin - t.protein), usedCount, used, d * 31 + 17 + tries, history);
         if (!extra) break;
         const et = mealsTotals(ctx, [extra]);
-        if (t.kcal + et.kcal > target * 1.12) break;
+        if (t.kcal + et.kcal > target * 1.08) break;
         meals.push(extra);
         history = [...history, ...planHistory(ctx, date, [extra])];
         for (const i of extra.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
@@ -135,7 +135,7 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
 /** Заменить приём пищи и перестроить следующие незакреплённые приёмы этого дня. */
 export function replaceMeal(ctx: Ctx, plan: Plan, dayIndex: number, mealIndex: number, seed: number, forceChange = true): Plan {
   const day = plan.days[dayIndex];
-  const proteinMid = (ctx.profile.proteinMin + ctx.profile.proteinMax) / 2;
+  const proteinMid = ctx.profile.proteinMin; // 1.21.0: от нижней границы, как в generatePlan
   const usedCount = new Map<string, number>();
   plan.days.forEach((d, di) => d.meals.forEach((m, mi) => {
     if (di === dayIndex && mi >= mealIndex) return;
