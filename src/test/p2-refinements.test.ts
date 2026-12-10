@@ -145,3 +145,26 @@ describe('Обучение вкусу без самоподкрепления (1
     expect(prefScore(q, 'x', TODAY)).toBeLessThan(6);
   });
 });
+
+describe('Обновление сохраняет данные (1.21.2)', () => {
+  it('данные прошлой версии после migrate(): дневник, вес, холодильник, покупки, избранное, обучение, личное и пасхалка — без потерь', async () => {
+    const { migrate } = await import('../domain/data');
+    const { learnEaten } = await import('../domain/prefs');
+    const apple = find('gen-apple');
+    let d = logCombo(testData(), [{ productId: apple.id, grams: 180 }], 'snack', (id) => catalogProducts().find((p) => p.id === id), TODAY);
+    d = {
+      ...d,
+      weights: [{ date: TODAY, kg: 99.5 } as never],
+      fridge: addToFridge([], find('av-304562'), 1, TODAY),
+      shoppingExtra: [{ productId: apple.id, grams: 180 }], shoppingChecked: [apple.id], shoppingRemoved: ['x'],
+      prefs: { ...learnEaten(d.prefs, ['av-304562'], 'independent', TODAY), favorites: ['av-304562'] },
+      missingHistory: { p1: { n: 2, last: TODAY, visit: TODAY } },
+      personal: { hints: { install: TODAY }, said: { loved: TODAY }, arina: { at: TODAY, last: 1, pending: true } },
+    };
+    const back = migrate(JSON.parse(JSON.stringify(d)));
+    for (const k of ['diary', 'weights', 'fridge', 'shoppingExtra', 'shoppingChecked', 'shoppingRemoved', 'missingHistory', 'personal'] as const) expect(back[k], k).toEqual(d[k]);
+    expect(back.prefs.favorites).toEqual(['av-304562']);
+    expect(back.prefs.scores).toEqual(d.prefs.scores);
+    expect(back.leftoverAsked).toBeUndefined(); // новое поле необязательное: старые копии открываются без него
+  });
+});
