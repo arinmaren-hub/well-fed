@@ -57,6 +57,24 @@ const PROCESSED = /колбас|сосис|сардел|бекон|ветчин|
 const SALTY = /соленн?ы|малосол|маринов|сельд|икр[аыо]|чипс|крекер|сухарик|соевом соусе|квашен/;
 const RICH = /сливочн|в сливк|сырн(?:ом|ым) соус|майонез|в кляре|кляр|фритюр|(?<![а-яё])фри(?![а-яё])|жарен|наггетс|бургер|карбонар|четыре сыра|фондю|чизкейк/;
 
+// ---------- конкретный растительный продукт (1.19.6) ----------
+// Разные упаковки одного овоща (черри красные, медовые, «Томаты черри») — один источник: повтор считается по нему
+const PLANT_KEYS: [string, RegExp][] = [
+  ['tomato', /томат|помидор|черри/], ['cucumber', /огурц|огурец|огурч/], ['pepper', /перец сладк|перец рамиро|перцы/], ['cabbage', /капуст/],
+  ['carrot', /морков/], ['beet', /свекл|винегрет/], ['eggplant', /баклажан/], ['zucchini', /кабач|цукини/], ['broccoli', /брокол|цветн/],
+  ['greens', /рукол|салатн|шпинат|романо|айсберг|микс салат/], ['mushroom', /гриб|шампиньон|лисичк|вешенк|опят|масля/], ['pumpkin', /тыкв/],
+  ['lentil', /чечевиц/], ['chickpea', /нут(?![а-яё])|хумус|фалафел/], ['bean', /фасол|маш(?![а-яё])|эдамам/], ['pea', /горох|горошек/],
+  ['buckwheat', /греч/], ['barley', /перлов|ячмен|ячнев/], ['quinoa', /киноа|кинва/], ['bulgur', /булгур/], ['brownrice', /бурый рис|коричнев/], ['oat', /овсян|мюсли|гранол/], ['spelt', /полб|спельт/],
+  ['banana', /банан/], ['citrus', /мандарин|апельсин|грейпфрут/], ['apple', /яблок/], ['pear', /груш/], ['blueberry', /голубик|черник/], ['berry', /малин|клубник|ежевик|смородин/],
+  ['nuts', /орех|миндал|фундук|кешью|фисташ|пекан/], ['seeds', /семечк|семена|кунжут|чиа/],
+];
+export function plantKeys(p: Product): string[] {
+  const prof = foodProfile(p);
+  if (!prof.plants.length) return [];
+  const n = lc(p.name);
+  return PLANT_KEYS.filter(([, re]) => re.test(n)).map(([k]) => k);
+}
+
 // ---------- белок ----------
 const SRC: [ProteinSource, RegExp][] = [
   ['beef', /говяд|говяж|телят|бефстроган|ростбиф|болоньез|бифштекс|щечк|оленин|кролик|баран|ягнят/],
@@ -195,8 +213,8 @@ export interface BalanceSnapshot {
   loggedDays: number;
   /** Средняя «вероятная» клетчатка в день с записями (оценка, г) */
   avgFiber: number | null;
-  today: { protein: number; kcal: number; fiberLow: number; fiberLikely: number; produce: number; plants: Set<PlantGroup>; dishes: Map<DishType, number>; sources: Map<ProteinSource, number>; meals: number; processed: number; rich: number };
-  week: { plants: Map<PlantGroup, number>; dishes: Map<DishType, number>; sources: Map<ProteinSource, number>; meals: number; processed: number };
+  today: { protein: number; kcal: number; fiberLow: number; fiberLikely: number; produce: number; plants: Set<PlantGroup>; dishes: Map<DishType, number>; sources: Map<ProteinSource, number>; meals: number; processed: number; rich: number; plantKeys: Map<string, number> };
+  week: { plants: Map<PlantGroup, number>; dishes: Map<DishType, number>; sources: Map<ProteinSource, number>; meals: number; processed: number; plantKeys: Map<string, number> };
   /** Выбрано самим человеком (продукт не предлагали в тот день): сигнал предпочтения, а не правило */
   selfChosen: { dishes: Map<DishType, number>; plants: Map<PlantGroup, number> };
 }
@@ -222,8 +240,8 @@ export function balanceSnapshot(entries: HistoryEntry[], today: string, find: (i
   const from = addDaysISO(today, -7);
   const snap: BalanceSnapshot = {
     loggedDays: 0, avgFiber: null,
-    today: { protein: 0, kcal: 0, fiberLow: 0, fiberLikely: 0, produce: 0, plants: new Set(), dishes: new Map(), sources: new Map(), meals: 0, processed: 0, rich: 0 },
-    week: { plants: new Map(), dishes: new Map(), sources: new Map(), meals: 0, processed: 0 },
+    today: { protein: 0, kcal: 0, fiberLow: 0, fiberLikely: 0, produce: 0, plants: new Set(), dishes: new Map(), sources: new Map(), meals: 0, processed: 0, rich: 0, plantKeys: new Map() },
+    week: { plants: new Map(), dishes: new Map(), sources: new Map(), meals: 0, processed: 0, plantKeys: new Map() },
     selfChosen: { dishes: new Map(), plants: new Map() },
   };
   const dayFiber = new Map<string, number>();
@@ -232,6 +250,8 @@ export function balanceSnapshot(entries: HistoryEntry[], today: string, find: (i
   for (const e of entries) {
     if (e.date > today || e.date < from) continue;
     const { prof, grams } = entryProfile(e, find);
+    const prod = e.productId ? find(e.productId) : undefined;
+    const keys = prod ? plantKeys(prod) : [];
     const g = grams ?? 0;
     const fLow = e.fiber != null ? e.fiber : prof.fiber.low * g / 100;
     const fLikely = e.fiber != null ? e.fiber : fiberLikely(prof.fiber.low, prof.fiber.high) * g / 100;
@@ -244,6 +264,7 @@ export function balanceSnapshot(entries: HistoryEntry[], today: string, find: (i
       prof.protein.forEach((s) => inc(snap.today.sources, s));
       if (prof.quality.processed) snap.today.processed++;
       if (prof.quality.rich) snap.today.rich++;
+      keys.forEach((k) => inc(snap.today.plantKeys, k));
       mealKeys.add(e.meal);
     } else {
       dayFiber.set(e.date, (dayFiber.get(e.date) ?? 0) + fLikely);
@@ -252,6 +273,7 @@ export function balanceSnapshot(entries: HistoryEntry[], today: string, find: (i
     if (prof.dish) inc(snap.week.dishes, prof.dish);
     prof.protein.forEach((s) => inc(snap.week.sources, s));
     if (prof.quality.processed) snap.week.processed++;
+    keys.forEach((k) => inc(snap.week.plantKeys, k));
     weekMealKeys.add(`${e.date}:${e.meal}`);
     // Сам выбрал то, что не предлагали (свежие дни: показанное храним 3 дня)
     if (!e.virtual && e.productId && shownOn && addDaysISO(today, -2) <= e.date && !shownOn(e.productId, e.date)) {

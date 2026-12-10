@@ -1,4 +1,5 @@
 import { purchasable } from '../data/catalogIntegrity';
+import { produceUnit } from '../domain/naturalUnits';
 import { comboHabits, comboKey } from './habits';
 import { coherencePenalty, flavorOf, learnedPortions, mealCompatibility, servingOptions, venueOversized } from './courses';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
@@ -11,7 +12,7 @@ import { allergyVerdict, compositionKnown, productAllergens } from '../domain/al
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
 import { daysBetween, expiryRef, isLateNight } from '../domain/dates';
 import { prefScore } from '../domain/prefs';
-import { balanceSnapshot, fiberFor, fiberGoalToday, fiberLikely, foodProfile, plantSideName, PRODUCE_GOAL_G, toHistory, type BalanceSnapshot, type HistoryEntry, type PlantGroup } from '../domain/foodGroups';
+import { balanceSnapshot, fiberFor, fiberGoalToday, fiberLikely, foodProfile, plantKeys, plantSideName, PRODUCE_GOAL_G, toHistory, type BalanceSnapshot, type HistoryEntry, type PlantGroup } from '../domain/foodGroups';
 import { displayName, nutrientsFor, plausibleNutrition, round, sumNutrients } from '../domain/nutrition';
 import type { ComboItem, DiaryEntry, FridgeItem, MealType, Preferences, Product, Profile, Role } from '../domain/types';
 
@@ -66,6 +67,9 @@ export interface Combo {
   fromFridge: string[];
   toBuy: string[];
   approximate: boolean;
+  /** 1.20.0: необязательное дополнение («если захочется, на десерт можно мандарин»). Не входит в items, итоги,
+   *  покупки, запасы и дневник, пока человек сам его не добавит. */
+  optional?: { item: ComboItem; text: string };
 }
 
 export interface Variant extends Combo {
@@ -419,6 +423,25 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
       if (!(bal.snap.week.plants.get(g) ?? 0)) div += 1.5;
     }
     score += Math.min(meal === 'snack' ? 3 : 9, div);
+    // 1.19.6: убывающая отдача по конкретному растительному продукту. Черри разных упаковок — один источник:
+    // второй раз за день и часто за неделю он стоит меньше, а две позиции одного овоща в приёме — лишнее.
+    const keysHere = new Map<string, number>();
+    for (const p of added) for (const k of plantKeys(p)) {
+      const t = bal.snap.today.plantKeys.get(k) ?? 0;
+      const w = bal.snap.week.plantKeys.get(k) ?? 0;
+      score -= Math.min(10, 5 * t) + (w >= 3 ? Math.min(6, 1.5 * (w - 2)) : 0);
+      if (keysHere.has(k)) score -= 6;
+      keysHere.set(k, 1);
+    }
+    // Овощи «для галочки»: если клетчатку и овощи уже дают гарнир или составное блюдо, свежие овощи сверху — механическое
+    // добавление, а не замена. Не трогаем выбранное человеком блюдо «только мясо» (там овощи и нужны).
+    const raw = added.filter((p) => p.role === 'veg' && simpleFresh(p));
+    if (raw.length && !fixed?.size) {
+      const restIdx = products.map((_, k) => k).filter((k) => !raw.includes(products[k]));
+      const rest = comboFood(restIdx.map((k) => products[k]), restIdx.map((k) => items[k]));
+      if (meal === 'snack') score -= 2;
+      else if (rest.fiberLikely >= mealFiber * 0.6 || rest.produce >= mealProduce * 0.5) score -= 6;
+    }
     // Цельные крупы и бобовые — полезные углеводы; уместны только в обед и ужин в составе гарнира или основного блюда
     if (meal !== 'snack' && (food.plants.has('wholegrain') || food.plants.has('legume'))) score += 4;
     // Белковый приём почти без клетчатки и овощей: не должен раз за разом выигрывать
@@ -479,6 +502,14 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // Он сильнее бонуса «есть дома»: запасы не должны перевешивать кулинарную связность.
   const coh = coherencePenalty(products, { fixed, hungry: situation === 'hungry' });
   score -= coh.penalty;
+
+  // 1.20.0: одно готовое самостоятельное блюдо (горячее с гарниром, боул) — проще всего: ничего не нужно докупать и сочетать
+  // Удобство выше оптимизации отдельных чисел (приоритет «практичность»), но только для сбалансированного блюда:
+  // в нём есть белок (хотя бы ~45% ориентира на приём) и растительная часть или гарнир. Недобор за день добирается в других приёмах.
+  if (!fixed?.size && products.length === 1 && products[0].role === 'meal' && meal !== 'snack' && meal !== 'breakfast') {
+    const prof = foodProfile(products[0]);
+    if (pr >= 0.45 && (prof.plants.length > 0 || prof.starch)) score += 12;
+  }
 
   // Простое свежее дополнение (2 огурца, 2 помидора) к солёному белковому блюду: естественно и без лишних калорий
   const fresh = added.filter(simpleFresh);
@@ -739,6 +770,8 @@ function baseRank(p: Product, input: ScoreInput): number {
   r += Math.min(8, fiberLikely(prof.fiber.low, prof.fiber.high) * 2) + prof.produceShare * 4;
   if (simpleFresh(p)) r += 2;
   const snap = input.balance?.snap;
+  // 1.19.6: тот же растительный продукт уже был сегодня — ниже в отборе (черри разных упаковок не занимают все места)
+  if (snap) for (const k of plantKeys(p)) r -= Math.min(8, 4 * (snap.today.plantKeys.get(k) ?? 0)) + Math.min(4, (snap.week.plantKeys.get(k) ?? 0) * 0.5);
   if (snap && prof.dish && (SAME_DAY_DISH_PENALTY[prof.dish] ?? 0) >= 8 && snap.today.dishes.has(prof.dish)) r -= 8;
   r -= shownPenalty(input.ctx.prefs, p.id, input.ctx.today);
   r += prefScore(input.ctx.prefs, p.id, input.ctx.today) * 3;
@@ -796,10 +829,61 @@ export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: V
   variants.sort((a, b) => a.kcal - b.kcal);
   const names: Tier[] = variants.length === 3 ? ['light', 'balanced', 'hearty'] : variants.length === 2 ? ['light', 'balanced'] : ['balanced'];
   variants.forEach((v, i) => (v.tier = names[i]));
+  attachOptional(ctx, variants, meal, opts, budget.kcalLeft);
   if (!variants.length) note = ctx.profile.allergies.length
     ? 'Не нашла подходящих блюд с подтверждённым составом. При аллергии блюда с неизвестным составом не предлагаю: их можно выбрать вручную, проверив упаковку.'
     : 'Не получилось подобрать подходящую комбинацию с учётом ограничений. Попробуй другую ситуацию или добавь свои продукты в каталог.';
   return { variants, note };
+}
+
+/**
+ * Необязательное дополнение к одному из вариантов — не всегда и не к каждому: фрукт или ягоды на десерт, свежий овощ к солёному.
+ * Сначала то, что уже есть дома. Не к перекусу, не на «очень голоден» (там основной приём и так сытный), не к напиткам и сладкому,
+ * не если в варианте уже есть фрукт, овощи или десерт. Тот же овощ или фрукт, что уже был сегодня, не предлагаем.
+ */
+function attachOptional(ctx: Ctx, variants: Variant[], meal: MealType, opts: GenerateOptions, kcalLeft: number) {
+  if (meal === 'snack' || opts.situation === 'hungry' || opts.situation === 'sweet' || opts.onlyStores || opts.fridgeOnly) return;
+  const intent = opts.intent ?? situationIntent(opts.situation);
+  if (intent === 'beverage_only' || intent === 'dessert') return;
+  if (!variants.length) return;
+  const h = [...`${ctx.today}:${meal}`].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 11);
+  // Примерно в двух случаях из трёх — ничего: дополнение не должно появляться всегда
+  if (h % 3 !== 0) return;
+  const idx = productIndex(ctx.products);
+  const v = variants[h % variants.length];
+  const vp = v.items.map((i) => idx.get(i.productId)).filter((p): p is Product => !!p);
+  if (vp.some((p) => p.role === 'fruit' || p.role === 'dessert' || p.role === 'treat' || p.role === 'drink' || (p.role === 'veg' && simpleFresh(p)))) return;
+  const used = new Set<string>();
+  for (const e of ctx.diary) if (e.date === ctx.today && e.productId) { const p = idx.get(e.productId); if (p) plantKeys(p).forEach((k) => used.add(k)); }
+  vp.forEach((p) => plantKeys(p).forEach((k) => used.add(k)));
+  const home = fridgeMap(ctx.fridge, ctx.today);
+  const savory = vp.some((p) => flavorOf(p) === 'savory');
+  // Вид дополнения меняется по дням: фрукт, ягоды, свежий овощ
+  const kinds: ('fruit' | 'berry' | 'veg')[] = meal === 'breakfast' ? ['berry', 'fruit'] : savory ? ['fruit', 'veg', 'berry'] : ['fruit', 'berry'];
+  const kind = kinds[(h >>> 3) % kinds.length];
+  const ok = (p: Product) => {
+    const u = produceUnit(p);
+    if (!u || !p.piece && !u.approx) return false;
+    if (plantKeys(p).some((k) => used.has(k))) return false;
+    if (!safety(p, ctx.profile, ctx.prefs).ok || ctx.prefs.notToday?.[p.id] === ctx.today || ctx.unavailable?.has(p.id) || !purchasable(p)) return false;
+    const berry = u.approx === 'handful' || /клубник/i.test(p.name);
+    if (kind === 'berry') return berry;
+    if (kind === 'fruit') return p.role === 'fruit' && !berry;
+    return p.role === 'veg';
+  };
+  const pool = ctx.products.filter(ok);
+  if (!pool.length) return;
+  const pick = pool.find((p) => home.has(p.id)) ?? pool.sort((a, b) => pseudo(a.id, h) - pseudo(b.id, h))[0];
+  const u = produceUnit(pick)!;
+  const grams = u.approx === 'handful' ? 50 : u.approx === 'several' ? 100 : pick.piece!.grams;
+  // Дополнение не должно выводить заметно за остаток дня
+  if (nutrientsFor(pick, grams).kcal > Math.max(0, kcalLeft - v.kcal) + 60) return;
+  const atHome = home.has(pick.id);
+  const text = pick.role === 'veg'
+    ? `Если хочется чего-нибудь свежего, можно добавить ${u.acc}`
+    : meal === 'breakfast' ? `К завтраку можно взять ${u.acc}${atHome ? ', есть дома' : ''}`
+      : atHome ? `Если захочется сладкого, дома есть ${u.forms[2]}` : `Если захочется, на десерт можно ${u.acc}`;
+  v.optional = { item: { productId: pick.id, grams }, text };
 }
 
 export function comboTitle(c: Combo, products: Product[]): string {

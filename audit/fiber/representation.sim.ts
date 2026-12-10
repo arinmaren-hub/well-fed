@@ -23,6 +23,7 @@ it('representation & quality', () => {
   mkdirSync(OUT, { recursive: true });
   const products = catalogProducts();
   const byId = new Map(products.map((p) => [p.id, p]));
+  const shownProd: Record<string, number> = {}; const pickedProd: Record<string, number> = {}; const menus: string[] = [];
   const shownCat: Record<string, number> = {}; const pickedCat: Record<string, number> = {};
   const distinct: Record<string, Set<string>> = {}; const pickedDistinct = new Set<string>();
   const days: { kcal: number; protein: number; fiber: number; produce: number; fatKcalShare: number; processed: number; salty: number; creamy: number; refined: number; whole: number; legume: number; plants: number }[] = [];
@@ -39,14 +40,15 @@ it('representation & quality', () => {
         if (!r.variants.length) continue;
         for (const v of r.variants) {
           variants++; if (v.items.length >= 3) threeItem++;
-          for (const i of v.items) { const p = byId.get(i.productId)!; shownCat[p.category] = (shownCat[p.category] ?? 0) + 1; (distinct[p.category] ??= new Set()).add(p.id); }
+          for (const i of v.items) { const p = byId.get(i.productId)!; shownProd[p.name] = (shownProd[p.name] ?? 0) + 1; shownCat[p.category] = (shownCat[p.category] ?? 0) + 1; (distinct[p.category] ??= new Set()).add(p.id); }
         }
         prefs = markShown(prefs, r.variants.flatMap((v) => v.items.map((i) => i.productId)), today);
         const pick = r.variants[(d * 7 + k * 3 + persona.id.charCodeAt(2)) % r.variants.length];
         prefs = chosen(prefs, pick.items.map((i) => i.productId), today);
+        if (persona.id.startsWith('P01')) menus.push(`${today} ${s}: ` + pick.items.map((i) => `${byId.get(i.productId)!.name.split(',')[0]} ${i.grams} г`).join(' + ') + ` (${Math.round(pick.kcal)} ккал, ${Math.round(pick.protein)} г белка)`);
         for (const i of pick.items) {
           const p: Product = byId.get(i.productId)!;
-          pickedCat[p.category] = (pickedCat[p.category] ?? 0) + 1; pickedDistinct.add(p.id);
+          pickedCat[p.category] = (pickedCat[p.category] ?? 0) + 1; pickedProd[p.name] = (pickedProd[p.name] ?? 0) + 1; pickedDistinct.add(p.id);
           const n = nutrientsFor(p, i.grams); const prof = foodProfile(p); const f = fiberFor(p, i.grams);
           day.kcal += n.kcal; day.protein += n.protein; day.fat += n.fat * 9; day.fiber += fiberLikely(f.low, f.high); day.produce += i.grams * prof.produceShare;
           if (PROCESSED.test(p.name)) day.processed++;
@@ -66,6 +68,7 @@ it('representation & quality', () => {
   const catalog: Record<string, number> = {};
   for (const p of products) if (!p.venue) catalog[p.category] = (catalog[p.category] ?? 0) + 1;
   writeFileSync(`${OUT}/representation.json`, JSON.stringify({
+    topShown: Object.entries(shownProd).sort((a, b) => b[1] - a[1]).slice(0, 25), topPicked: Object.entries(pickedProd).sort((a, b) => b[1] - a[1]).slice(0, 25), menusP01: menus,
     variants, threeItemShare: Math.round((threeItem / variants) * 100) / 100,
     shownCat, pickedCat, distinct: Object.fromEntries(Object.entries(distinct).map(([k, v]) => [k, v.size])), distinctTotal: Object.values(distinct).reduce((s, v) => s + v.size, 0), pickedDistinct: pickedDistinct.size, catalog,
     perDay: { kcal: avg((x) => x.kcal), protein: avg((x) => x.protein), fiberLikely: avg((x) => x.fiber), produceG: avg((x) => x.produce), fatKcalShare: avg((x) => x.fatKcalShare), processedItems: avg((x) => x.processed), saltyItems: avg((x) => x.salty), creamyFriedItems: avg((x) => x.creamy), refinedStarch: avg((x) => x.refined), wholegrain: avg((x) => x.whole), legume: avg((x) => x.legume), plantGroups: avg((x) => x.plants) },

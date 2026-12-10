@@ -160,7 +160,11 @@ export function completeMeal(ctx: Ctx, locked: ComboItem[], opts: CompleteOption
   const templates = completionTemplates(roles, meal);
   if (!templates.length) return none('Не знаю, чем это разумно дополнить. Можно записать как есть.');
   const ex = new Set([...(opts.exclude ?? []), ...(ctx.unavailable ?? [])]);
-  const combos = generateCombos(ctx, { situation: meal, meal, templates, mustInclude: safe.map((i) => i.productId), locked: safe, excludeProducts: ex, excludeKeys: opts.excludeKeys, seed: opts.seed, limit: 300 })
+  // Всё, что составлено только из выбранного и того, что уже есть дома, не должно выпасть из-за лимита по оценке
+  const all = generateCombos(ctx, { situation: meal, meal, templates, mustInclude: safe.map((i) => i.productId), locked: safe, excludeProducts: ex, excludeKeys: opts.excludeKeys, seed: opts.seed, limit: 5000 });
+  const homeIds = fridgeMap(ctx.fridge, ctx.today);
+  const homeOnly = all.filter((c) => c.items.every((i) => safe.some((k) => k.productId === i.productId) || homeIds.has(i.productId)));
+  const combos = [...all.slice(0, 300), ...homeOnly.filter((c) => !all.slice(0, 300).includes(c))]
     .filter((c) => safe.every((k) => c.items.some((i) => i.productId === k.productId && i.grams === k.grams)) && c.items.length > safe.length);
   // Калорий уже хватает: только овощи (свежие или овощной салат), без гарнира и лишней еды
   if (enough) {

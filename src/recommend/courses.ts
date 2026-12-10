@@ -2,6 +2,7 @@
 // Порция определяется продуктом и приёмом пищи, а не весом упаковки; калорийных «потолков» здесь нет.
 import type { DiaryEntry, MealType, Product } from '../domain/types';
 import { SWEET_NAME } from './intent';
+import { knownPieces, produceUnit } from '../domain/naturalUnits';
 
 export type Course = 'main' | 'side' | 'starter' | 'salad' | 'soup' | 'breakfast' | 'snack' | 'dessert' | 'drink' | 'fruit' | 'dairy' | 'bread' | 'sandwich';
 export type Flavor = 'sweet' | 'savory' | 'neutral';
@@ -210,6 +211,8 @@ const RAW_STARTER = /тартар|карпаччо|севиче/i;
 export function servingOptions(p: Product, learned?: number, hungry = false, snack = false): number[] {
   const base = servingOptionsMeal(p, learned, hungry);
   if (!snack || hungry || p.venue) return base;
+  // На перекус свежие овощи и фрукты — 1–2 штуки или около 100 г
+  if (produceUnit(p) && !learned) return p.piece && !produceUnit(p)!.approx ? base : [Math.min(...base)];
   const k100 = p.per100.kcal ?? 0;
   const kcalOf = (g: number) => (k100 * g) / 100;
   // Сырые закуски (тартар, карпаччо, севиче) вне обеда и ужина — не больше 120 г за раз
@@ -241,6 +244,24 @@ function servingOptionsMeal(p: Product, learned?: number, hungry = false): numbe
   const fish = wholeFishPiece(p);
   if (fish) return [fish];
   const out: number[] = [];
+  // 1.19.6–1.20.0: свежие овощи и фрукты — порция к еде, а не вся упаковка: 1–2 штуки, горсть ягод, несколько черри
+  const pu = produceUnit(p);
+  if (pu) {
+    if (learned && learned > 0 && learned <= w) return [Math.round(learned)];
+    const piece = p.piece?.grams;
+    const opts = pu.approx === 'handful' ? [50, 100] : pu.approx === 'several' || !piece ? [100, 150] : [piece, piece * 2].filter((g, k) => k === 0 || g <= 250);
+    return [...new Set(opts.map((g) => Math.min(g, w)))];
+  }
+  // Блюда штуками (котлеты, сырники, пирожки), если число штук в упаковке известно: 1, 2, 3… штуки, а не только вся упаковка
+  const kp = knownPieces(p);
+  if (kp && !wholeFishPiece(p) && ['main', 'breakfast', 'snack', 'side'].includes(courseOf(p))) {
+    if (learned && learned > 0 && learned <= w) return [Math.round(learned)];
+    const range = servingRange(p);
+    const cap = hungry ? w : Math.max(kp.grams, range ? range[1] * 1.1 : w);
+    const opts: number[] = [];
+    for (let k = 1; k <= kp.count; k++) if (kp.grams * k <= cap + 1) opts.push(Math.round(kp.grams * k));
+    return opts.length ? opts : [w];
+  }
   const t = typicalServing(p);
   const range = servingRange(p);
   // Выученная порция — сколько человек обычно ест; но не больше разумного для такого продукта

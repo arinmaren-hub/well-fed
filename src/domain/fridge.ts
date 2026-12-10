@@ -1,6 +1,7 @@
 import { addDays, daysBetween, expiryRef, nowTime, uid } from './dates';
 import { nutrientsFor, unitOf } from './nutrition';
 import type { DiaryEntry, FridgeItem, MealType, Product } from './types';
+import { edibleFromGross } from './naturalUnits';
 
 /** Купил: продукты попадают в холодильник, но не в дневник. */
 export function addToFridge(fridge: FridgeItem[], p: Product, packs: number, date: string, expiresAt: string | null = null, grams?: number): FridgeItem[] {
@@ -11,6 +12,16 @@ export function addToFridge(fridge: FridgeItem[], p: Product, packs: number, dat
       ? { id: uid(), productId: p.id, name: p.name, packageWeight: grams, remainingGrams: grams, purchasedAt: date, expiresAt, opened: false }
       : { id: uid(), productId: p.id, name: p.name, packageWeight: p.packageWeight, remainingGrams: grams ?? p.packageWeight, purchasedAt: date, expiresAt, opened: grams != null && grams < p.packageWeight });
   return [...fridge, ...(expiresAt ? items : withApproxExpiry(items, p))];
+}
+
+/**
+ * 1.20.0: купил свежие фрукты или овощи. Штуками («4 мандарина») — остаток считается штуками через справочный вес штуки;
+ * весом покупки (с кожурой) — переводится в съедобную часть один раз. Подтверждать точный вес не нужно.
+ */
+export function addProduce(fridge: FridgeItem[], p: Product, date: string, amount: { pieces: number } | { grossGrams: number }, expiresAt: string | null = null): FridgeItem[] {
+  const edible = 'pieces' in amount ? amount.pieces * (p.piece?.grams ?? p.packageWeight) : edibleFromGross(p, amount.grossGrams);
+  const item: FridgeItem = { id: uid(), productId: p.id, name: p.name, packageWeight: edible, remainingGrams: edible, purchasedAt: date, expiresAt, opened: false };
+  return [...fridge, ...(expiresAt ? [item] : withApproxExpiry([item], p))];
 }
 
 /** Съел часть или всё: остаток уменьшается, в дневник добавляется запись. */

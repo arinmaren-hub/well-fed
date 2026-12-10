@@ -1,3 +1,4 @@
+import { naturalPurchase } from '../domain/naturalUnits';
 import { productIndex } from './engine';
 // Генератор рациона: приём пищи, день, завтра, 3 дня, неделя.
 import { addDays, expiryRef } from '../domain/dates';
@@ -217,6 +218,8 @@ export interface ShoppingLine {
   haveGrams: number;
   packs: number;
   price: number | null;
+  /** 1.20.0: для свежих фруктов и овощей — штуками и примерным весом покупки: «3 яблока, примерно 600 г» */
+  natural?: string | null;
 }
 
 /** Список покупок с учётом того, что уже есть дома. */
@@ -231,7 +234,7 @@ export function shoppingList(products: Product[], plan: Plan, fridge: FridgeItem
     if (p.availability === 'discontinued') continue; // 1.19.5: снятое с продажи не покупаем (дома может остаться)
     const have = fridge.filter((f) => f.productId === id && !(f.expiresAt && f.expiresAt < expiryRef(today))).reduce((s, f) => s + f.remainingGrams, 0);
     const missing = Math.max(0, g - have);
-    out.push({ productId: id, name: displayName(p), neededGrams: g, haveGrams: have, packs: Math.ceil(missing / p.packageWeight - 1e-6), price: p.price });
+    out.push({ productId: id, name: displayName(p), neededGrams: g, haveGrams: have, packs: Math.ceil(missing / p.packageWeight - 1e-6), price: p.price, natural: missing > 0 ? naturalPurchase(p, missing) : null });
   }
   return out.sort((a, b) => b.packs - a.packs || a.name.localeCompare(b.name));
 }
