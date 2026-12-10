@@ -11,7 +11,7 @@ import { allergyVerdict, compositionKnown, productAllergens } from '../domain/al
 import { dayBudget, mealBudget, recentProductIds } from '../domain/day';
 import { daysBetween, expiryRef, isLateNight } from '../domain/dates';
 import { prefScore } from '../domain/prefs';
-import { balanceSnapshot, fiberFor, fiberGoalToday, fiberLikely, foodProfile, plantSideName, PRODUCE_GOAL_G, toHistory, type BalanceSnapshot, type HistoryEntry, type PlantGroup } from '../domain/foodGroups';
+import { balanceSnapshot, fiberFor, fiberGoalToday, fiberLikely, foodProfile, plantKeys, plantSideName, PRODUCE_GOAL_G, toHistory, type BalanceSnapshot, type HistoryEntry, type PlantGroup } from '../domain/foodGroups';
 import { displayName, nutrientsFor, plausibleNutrition, round, sumNutrients } from '../domain/nutrition';
 import type { ComboItem, DiaryEntry, FridgeItem, MealType, Preferences, Product, Profile, Role } from '../domain/types';
 
@@ -419,6 +419,25 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
       if (!(bal.snap.week.plants.get(g) ?? 0)) div += 1.5;
     }
     score += Math.min(meal === 'snack' ? 3 : 9, div);
+    // 1.19.6: убывающая отдача по конкретному растительному продукту. Черри разных упаковок — один источник:
+    // второй раз за день и часто за неделю он стоит меньше, а две позиции одного овоща в приёме — лишнее.
+    const keysHere = new Map<string, number>();
+    for (const p of added) for (const k of plantKeys(p)) {
+      const t = bal.snap.today.plantKeys.get(k) ?? 0;
+      const w = bal.snap.week.plantKeys.get(k) ?? 0;
+      score -= Math.min(10, 5 * t) + (w >= 3 ? Math.min(6, 1.5 * (w - 2)) : 0);
+      if (keysHere.has(k)) score -= 6;
+      keysHere.set(k, 1);
+    }
+    // Овощи «для галочки»: если клетчатку и овощи уже дают гарнир или составное блюдо, свежие овощи сверху — механическое
+    // добавление, а не замена. Не трогаем выбранное человеком блюдо «только мясо» (там овощи и нужны).
+    const raw = added.filter((p) => p.role === 'veg' && simpleFresh(p));
+    if (raw.length && !fixed?.size) {
+      const restIdx = products.map((_, k) => k).filter((k) => !raw.includes(products[k]));
+      const rest = comboFood(restIdx.map((k) => products[k]), restIdx.map((k) => items[k]));
+      if (meal === 'snack') score -= 2;
+      else if (rest.fiberLikely >= mealFiber * 0.6 || rest.produce >= mealProduce * 0.5) score -= 6;
+    }
     // Цельные крупы и бобовые — полезные углеводы; уместны только в обед и ужин в составе гарнира или основного блюда
     if (meal !== 'snack' && (food.plants.has('wholegrain') || food.plants.has('legume'))) score += 4;
     // Белковый приём почти без клетчатки и овощей: не должен раз за разом выигрывать
@@ -739,6 +758,8 @@ function baseRank(p: Product, input: ScoreInput): number {
   r += Math.min(8, fiberLikely(prof.fiber.low, prof.fiber.high) * 2) + prof.produceShare * 4;
   if (simpleFresh(p)) r += 2;
   const snap = input.balance?.snap;
+  // 1.19.6: тот же растительный продукт уже был сегодня — ниже в отборе (черри разных упаковок не занимают все места)
+  if (snap) for (const k of plantKeys(p)) r -= Math.min(8, 4 * (snap.today.plantKeys.get(k) ?? 0)) + Math.min(4, (snap.week.plantKeys.get(k) ?? 0) * 0.5);
   if (snap && prof.dish && (SAME_DAY_DISH_PENALTY[prof.dish] ?? 0) >= 8 && snap.today.dishes.has(prof.dish)) r -= 8;
   r -= shownPenalty(input.ctx.prefs, p.id, input.ctx.today);
   r += prefScore(input.ctx.prefs, p.id, input.ctx.today) * 3;

@@ -206,10 +206,13 @@ const roundTo = (g: number, step = 10) => Math.max(step, Math.round(g / step) * 
 /** Сколько ккал разумно для перекуса одним продуктом: больше — это уже приём пищи (Аудит 03: нэмы 160 г, творог 300 г, тартар). */
 export const SNACK_ITEM_KCAL = 300;
 const RAW_STARTER = /тартар|карпаччо|севиче/i;
+const RAW_VEG = /^(Огурц|Помидор|Томат|Перец сладк|Редис)/i;
 
 export function servingOptions(p: Product, learned?: number, hungry = false, snack = false): number[] {
   const base = servingOptionsMeal(p, learned, hungry);
   if (!snack || hungry || p.venue) return base;
+  // На перекус свежие овощи — 1–2 штуки (не больше 200 г) или около 100 г
+  if (RAW_VEG.test(p.name) && p.role === 'veg' && !learned) return p.piece ? base : [Math.min(...base)];
   const k100 = p.per100.kcal ?? 0;
   const kcalOf = (g: number) => (k100 * g) / 100;
   // Сырые закуски (тартар, карпаччо, севиче) вне обеда и ужина — не больше 120 г за раз
@@ -241,6 +244,12 @@ function servingOptionsMeal(p: Product, learned?: number, hungry = false): numbe
   const fish = wholeFishPiece(p);
   if (fish) return [fish];
   const out: number[] = [];
+  // 1.19.6: свежие овощи (огурцы, помидоры, черри, перец) — порция к еде, а не вся упаковка: 1–2 шт. или 100–150 г
+  if (RAW_VEG.test(p.name) && p.role === 'veg') {
+    if (learned && learned > 0 && learned <= w) return [Math.round(learned)];
+    const opts = p.piece ? [p.piece.grams, p.piece.grams * 2].filter((g) => g <= 200) : [100, 150];
+    return [...new Set(opts.map((g) => Math.min(g, w)))];
+  }
   const t = typicalServing(p);
   const range = servingRange(p);
   // Выученная порция — сколько человек обычно ест; но не больше разумного для такого продукта
