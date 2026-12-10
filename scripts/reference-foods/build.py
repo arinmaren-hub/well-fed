@@ -55,6 +55,7 @@ UNIT_FORMS = {
     'head': ('кочан', 'кочана', 'кочанов'),
     'bag': ('пакетик', 'пакетика', 'пакетиков'),
     'package': ('упаковка', 'упаковки', 'упаковок'),
+    'can': ('банка', 'банки', 'банок'),
 }
 ALLERGENS = {'глютен', 'молоко', 'яйцо', 'рыба', 'ракообразные', 'моллюски', 'орехи', 'арахис', 'соя', 'кунжут', 'горчица', 'сельдерей'}
 GROUPS = set('vegetable mushroom legume fruit berry herb greens nut seed oil butter spread sauce condiment spice bread bakery grain cereal pasta dairy cheese egg meat poultry offal sausage fish seafood sweet sweetener drink prepared'.split())

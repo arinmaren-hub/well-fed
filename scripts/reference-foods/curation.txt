@@ -390,3 +390,241 @@ ref-processed-cheese | Плавленый сыр | сыр плавленый,с�
 ref-paneer | Панир | сыр панир,панир индийский | cheese | ready | | fndds:2705740 | portion*=p:Quantity not specified;cube=e:15:кубик ≈ 15 г | | medium | молоко! |
 ref-mozzarella-low-moisture | Моцарелла для пиццы | моцарелла тёртая,моцарелла брусок | cheese | ready | низкой влажности | sr:170846 | grated*=e:7:ст. л. тёртой ≈ 7 г (1 cup shredded 112 г ÷ 16);cube=p:cubic inch;small_piece=p:oz | | low | молоко! |
 ref-romano | Пекорино романо | пекорино,романо | cheese | ready | твёрдый | sr:171249 | grated*=e:5:ст. л. тёртого ≈ 5 г (как пармезан по USDA);small_piece=p:oz | | low | молоко! |
+
+# --- Птица ---
+ref-chicken-breast-raw | Куриная грудка сырая | филе куриное,куриное филе,грудка куриная | poultry | raw | без кожи | fnd:2646170 | portion*=p:RACC;fillet(филе/филе/филе)=e:200:одно филе грудки ≈ 200 г | | low | ! |
+ref-chicken-breast-roasted | Куриная грудка запечённая | куриное филе запечённое,грудка запечённая,грудка гриль,курица отварная грудка | poultry | baked | без кожи | sr:171477 | portion*=p:cup, chopped or diced;slice=e:20:ломтик ≈ 20 г;fillet(филе/филе/филе)=e:150:запечённое филе ≈ 150 г (≈ 200 г сырого) | | low | ! |
+ref-chicken-breast-boiled | Куриная грудка варёная | филе куриное отварное,курица варёная | poultry | boiled | без кожи | sr:171478 | portion*=p:cup, chopped or diced;slice=e:20:ломтик ≈ 20 г | | low | ! |
+ref-chicken-breast-fried | Куриная грудка жареная | куриное филе жареное | poultry | fried | без кожи, без панировки | sr:171078 | portion*=e:150:порция ≈ 150 г | | medium | ! |
+ref-chicken-breast-skin-roasted | Куриная грудка с кожей запечённая | грудка с кожей | poultry | baked | с кожей | sr:171075 | portion*=p:0.5 breast, bone removed | | low | ! |
+ref-chicken-thigh-raw | Куриное бедро сырое | бедро куриное,окорочок без кожи | poultry | raw | без кожи и кости | sr:173627 | piece*(бедро/бедра/бёдер)=e:100:бедро без кожи и кости ≈ 100 г | | low | ! |
+ref-chicken-thigh-roasted | Куриное бедро запечённое | бёдра куриные запечённые,окорочок запечённый | poultry | baked | без кожи | sr:172388 | piece*(бедро/бедра/бёдер)=e:75:мясо одного бедра ≈ 75 г;portion=p:3 oz | | low | ! |
+ref-chicken-leg-roasted | Куриная ножка запечённая | ножка куриная,окорочок | poultry | baked | мясо без кожи | sr:172380 | portion*=e:130:мясо окорочка ≈ 130 г | | medium | ! |
+ref-chicken-drumstick-stewed | Куриная голень тушёная | голень,голени куриные | poultry | boiled | мясо без кожи | sr:172377 | piece*(голень/голени/голеней)=e:45:мясо голени ≈ 45 г | | low | ! |
+ref-chicken-wing-roasted | Куриные крылья запечённые | крылышки,куриные крылышки | poultry | baked | с кожей | sr:173630 | piece*(крылышко/крылышка/крылышек)=e:30:съедобная часть крылышка ≈ 30 г | | medium | ! | масса без костей
+ref-chicken-roasted | Курица запечённая (с кожей) | курица гриль,курица целиком запечённая,курица жареная | poultry | baked | мясо с кожей | sr:171450 | portion*=p:cup, chopped or diced | | medium | ! |
+ref-chicken-ground-raw | Фарш куриный | куриный фарш | poultry | raw | | sr:171116 | portion*=p:4 oz crumbled | | low | ! |
+ref-chicken-liver-boiled | Печень куриная тушёная | куриная печень,печёнка куриная | offal | boiled | | sr:171061 | piece*(печёнка/печёнки/печёнок)=p:liver;portion=p:3 oz | | low | ! |
+ref-chicken-heart-boiled | Сердечки куриные тушёные | куриные сердечки,сердца куриные | offal | boiled | | sr:171059 | portion*=e:100:порция ≈ 100 г | | low | ! |
+ref-chicken-gizzard-boiled | Желудки куриные тушёные | куриные желудки,пупки куриные | offal | boiled | | sr:171457 | portion*=e:100:порция ≈ 100 г | | low | ! |
+ref-turkey-breast-raw | Филе индейки сырое | индейка,грудка индейки,филе индейки | poultry | raw | без кожи | sr:171098 | portion*=p:4 oz | | low | ! |
+ref-turkey-breast-roasted | Филе индейки запечённое | индейка запечённая,грудка индейки запечённая | poultry | baked | без кожи | sr:171496 | portion*=p:3 oz;slice=e:20:ломтик ≈ 20 г | | low | ! |
+ref-turkey-ground-raw | Фарш из индейки | фарш индейки | poultry | raw | | sr:171505 | portion*=p:4 oz | | low | ! |
+ref-turkey-ground-cooked | Фарш из индейки жареный | котлета из индейки без панировки | poultry | fried | | sr:171506 | portion*=p:3 oz;piece(котлета/котлеты/котлет)=p:patty (4 oz, raw) (yield after cooking) | | medium | ! |
+ref-duck-roasted | Утка запечённая | утка,мясо утки | poultry | baked | мясо без кожи | sr:172411 | portion*=e:150:порция ≈ 150 г | | medium | ! |
+ref-goose-roasted | Гусь запечённый | гусь,мясо гуся | poultry | baked | мясо без кожи | sr:172414 | portion*=e:150:порция ≈ 150 г | | medium | ! |
+ref-quail-raw | Перепёлка | перепел,тушка перепела | poultry | raw | мясо | sr:172419 | piece*(перепёлка/перепёлки/перепёлок)=p:quail | | low | ! |
+
+# --- Мясо ---
+ref-beef-tongue-boiled | Язык говяжий отварной | язык,говяжий язык,язык отварной | offal | boiled | | sr:170598 | slice*=e:15:ломтик нарезки ≈ 15 г;portion=p:3 oz | | low | ! |
+ref-beef-tongue-raw | Язык говяжий сырой | говяжий язык сырой | offal | raw | | sr:170196 | portion*=p:4 oz | | low | ! |
+ref-beef-liver-raw | Печень говяжья сырая | говяжья печень | offal | raw | | sr:169451 | portion*=p:4 oz | | low | ! |
+ref-beef-liver-fried | Печень говяжья жареная | печёнка жареная,говяжья печень жареная | offal | fried | | sr:168627 | slice*(кусок/куска/кусков)=p:slice;portion=p:3 oz | | medium | ! |
+ref-beef-heart-boiled | Сердце говяжье отварное | говяжье сердце | offal | boiled | | sr:169448 | portion*=p:3 oz | | low | ! |
+ref-beef-ground-15-raw | Фарш говяжий 15% | говяжий фарш,фарш говяжий | meat | raw | 15% жира | sr:171796 | portion*=p:4 oz | | low | ! |
+ref-beef-ground-10-raw | Фарш говяжий нежирный 10% | фарш постный | meat | raw | 10% жира | sr:174030 | portion*=p:4 oz | | low | ! |
+ref-beef-ground-20-raw | Фарш говяжий 20% | фарш жирный | meat | raw | 20% жира | sr:174036 | portion*=p:4 oz | | low | ! |
+ref-beef-patty-15 | Котлета говяжья (без панировки) | бургер котлета,говяжья котлета,котлета для бургера | meat | fried | 15% жира, только мясо | sr:174033 | piece*(котлета/котлеты/котлет)=p:patty;portion=p:3 oz | | medium | ! | котлета только из мяса; с хлебом и луком — по рецепту
+ref-beef-steak-ribeye | Стейк рибай | рибай,стейк | meat | grilled | с жиром | sr:173392 | portion*=p:3 oz;piece(стейк/стейка/стейков)=p:steak | | medium | ! |
+ref-beef-tenderloin | Говяжья вырезка жареная | вырезка говяжья,филе миньон,стейк из вырезки | meat | grilled | без жира | sr:170643 | piece*(стейк/стейка/стейков)=p:steak;portion=p:3 oz | | low | ! |
+ref-beef-round-raw | Говядина постная сырая | говядина,говядина вырезка сырая,говядина тонкий край | meat | raw | без видимого жира | sr:171757 | portion*=p:4 oz | | low | ! |
+ref-beef-stew | Говядина тушёная | говядина тушёная кусками,гуляш из говядины без соуса | meat | boiled | | sr:171203 | portion*=p:3 oz | | medium | ! |
+ref-beef-boiled-brisket | Говядина отварная (грудинка) | говядина отварная,отварное мясо | meat | boiled | | sr:169440 | portion*=p:3 oz;slice=e:25:ломтик ≈ 25 г | | medium | ! |
+ref-corned-beef | Тушёнка говяжья | тушёнка,говядина консервированная,корнед биф | meat | canned | | sr:170602 | portion*=p:oz*3;slice=p:slice | | medium | ! | американская консервированная солонина; российская тушёнка жирнее/постнее в зависимости от сорта
+ref-pork-tenderloin-raw | Свиная вырезка сырая | свиная вырезка,вырезка свиная | meat | raw | | sr:168249 | portion*=p:4 oz | | low | ! |
+ref-pork-tenderloin-roasted | Свиная вырезка запечённая | свинина запечённая постная | meat | baked | | sr:168250 | portion*=p:3 oz;slice=e:25:ломтик ≈ 25 г | | low | ! |
+ref-pork-shoulder-roasted | Свинина запечённая (лопатка) | свинина запечённая,буженина домашняя,свиная лопатка | meat | baked | с жиром | sr:167844 | portion*=p:3 oz;slice=e:25:ломтик ≈ 25 г | | medium | ! |
+ref-pork-ground-raw | Фарш свиной | свиной фарш | meat | raw | | sr:167902 | portion*=p:4 oz | | medium | ! |
+ref-pork-liver-raw | Печень свиная сырая | свиная печень | offal | raw | | sr:167862 | portion*=p:4 oz | | low | ! |
+ref-lamb-leg-roasted | Баранина запечённая (нога) | баранина,ягнёнок запечённый | meat | baked | постная часть | sr:172487 | portion*=e:100:порция ≈ 100 г | | medium | ! |
+ref-lamb-ground-raw | Фарш бараний | бараний фарш | meat | raw | | sr:174370 | portion*=p:4 oz | | medium | ! |
+ref-veal-braised | Телятина тушёная | телятина | meat | boiled | постная | sr:175270 | portion*=p:3 oz | | low | ! |
+ref-rabbit-roasted | Кролик запечённый | крольчатина,кролик | meat | baked | | sr:172522 | portion*=p:3 oz | | low | ! |
+
+# --- Колбасы и деликатесы ---
+ref-ham-sliced | Ветчина нарезка | ветчина,ветчина варёная,окорок варёный | sausage | ready | | sr:173864 | slice*=p:slice;portion=p:56 grams 1 serving | | medium | | состав ветчин сильно различается
+ref-ham-lean | Ветчина нежирная | ветчина постная,ветчина из индейки нарезка | sausage | ready | ≈ 4% жира | sr:173863 | slice*=p:slice | | medium | |
+ref-bacon-raw | Бекон сырой | бекон,грудинка копчёная | sausage | raw | | sr:168277 | slice*(полоска/полоски/полосок)=p:slice raw | | medium | ! |
+ref-bacon-cooked | Бекон жареный | бекон хрустящий,жареный бекон | sausage | fried | | sr:167914 | slice*(полоска/полоски/полосок)=p:slice cooked | | medium | ! |
+ref-salami | Салями сырокопчёная | салями,колбаса сырокопчёная,сервелат сырокопчёный | sausage | ready | | sr:174582 | slice*=p:slice;portion=p:3 slices 1 serving | | medium | | 
+ref-salami-cooked | Колбаса варёно-копчёная | салями варёная,сервелат | sausage | ready | | sr:172936 | slice*=p:slice round | | high | | состав сильно зависит от марки
+ref-bologna | Колбаса варёная | докторская,варёная колбаса,мортаделла | sausage | ready | | sr:172013 | slice*=e:20:ломтик ≈ 20 г;slice_thick=e:40:толстый ломтик ≈ 40 г (USDA 167685: thick 43 г) | | high | | американская bologna; у докторской по ГОСТ похожие цифры, но не одинаковые
+ref-frankfurter-pork | Сосиски | сосиска,сосиски свиные,сосиски молочные | sausage | ready | | sr:172964 | piece*(сосиска/сосиски/сосисок)=e:50:обычная сосиска ≈ 50 г | | high | | у сосисок разных марок калорийность различается в 1,5 раза
+ref-frankfurter-chicken | Сосиски куриные | куриные сосиски | sausage | ready | | sr:171624 | piece*(сосиска/сосиски/сосисок)=p:link | | high | |
+ref-frankfurter-beef | Сосиски говяжьи | говяжьи сосиски,хот-дог сосиска | sausage | ready | | sr:173862 | piece*(сосиска/сосиски/сосисок)=p:hot dog | | high | |
+ref-kielbasa | Колбаски жареные (полукопчёные) | колбаски для жарки,купаты,полукопчёная колбаса | sausage | grilled | | sr:173877 | portion*=p:3 oz | | high | |
+ref-pork-sausage-cooked | Колбаски свиные жареные | свиные колбаски,шпикачки | sausage | fried | | sr:174578 | piece*(колбаска/колбаски/колбасок)=p:link | | high | |
+ref-pepperoni | Пепперони | колбаса пепперони | sausage | ready | | sr:174575 | piece*(кружок/кружка/кружков)=p:piece;portion=p:oz | | medium | |
+ref-turkey-breast-deli | Индейка копчёная нарезка | грудка индейки нарезка,индейка нарезка | sausage | ready | | sr:172941 | slice*=p:slice | | medium | |
+ref-chicken-breast-deli | Куриная грудка нарезка | курица копчёная нарезка,грудка куриная нарезка | sausage | ready | | sr:173874 | slice*=p:slice | | medium | |
+ref-liver-pate | Паштет печёночный | паштет,печёночный паштет | spread | ready | | sr:172930 | tsp=p:tbsp/3;tbsp*=p:tbsp | | high | | состав паштетов различается
+
+# --- Рыба и морепродукты ---
+ref-salmon-farmed-raw | Сёмга (лосось) сырая | сёмга,лосось,лосось атлантический,филе сёмги | fish | raw | аквакультура | sr:175167 | portion*=p:3 oz;fillet(филе/филе/филе)=p:0.5 fillet | | low | рыба! |
+ref-salmon-farmed-baked | Сёмга (лосось) запечённая | лосось запечённый,сёмга на гриле,стейк сёмги | fish | baked | аквакультура | sr:175168 | portion*=p:3 oz;fillet(филе/филе/филе)=p:0.5 fillet | | low | рыба! |
+ref-salmon-wild-baked | Лосось дикий запечённый | дикий лосось,нерка,кижуч запечённый | fish | baked | дикий | sr:171998 | portion*=p:3 oz | | medium | рыба! | у нерки, кеты и кижуча цифры заметно различаются
+ref-salmon-smoked | Сёмга слабосолёная (копчёная нарезка) | сёмга слабосолёная,лосось копчёный,сёмга нарезка,лосось слабосолёный | fish | smoked | | sr:173687 | slice*=e:12:ломтик нарезки ≈ 12 г;portion=p:oz, boneless | | medium | рыба! | запись USDA для копчёного чавычи (lox); у слабосолёной сёмги жира обычно больше
+ref-salmon-pink-canned | Горбуша консервированная | горбуша в банке,лосось консервированный | fish | canned | с жидкостью | sr:173690 | portion*=p:3 oz | | low | рыба! |
+ref-trout-raw | Форель сырая | форель,форель радужная | fish | raw | аквакультура | sr:173717 | fillet*(филе/филе/филе)=p:fillet;portion=p:3 oz | | low | рыба! |
+ref-trout-baked | Форель запечённая | форель на гриле | fish | baked | аквакультура | sr:173718 | fillet*(филе/филе/филе)=p:fillet;portion=p:3 oz | | low | рыба! |
+ref-cod-raw | Треска сырая | треска,филе трески | fish | raw | | sr:171955 | fillet*(филе/филе/филе)=p:fillet;portion=p:3 oz | | low | рыба! |
+ref-cod-baked | Треска запечённая | треска на пару,треска запечённая | fish | baked | | sr:171956 | fillet*(филе/филе/филе)=p:fillet;portion=p:3 oz | | low | рыба! |
+ref-pollock-raw | Минтай сырой | минтай,филе минтая | fish | raw | | sr:173725 | portion*=p:3 oz | | low | рыба! |
+ref-pollock-baked | Минтай запечённый | минтай запечённый,минтай на пару | fish | baked | | sr:173681 | portion*=p:3 oz | | low | рыба! |
+ref-haddock-baked | Пикша запечённая | пикша | fish | baked | | sr:174198 | fillet*(филе/филе/филе)=p:fillet;portion=p:3 oz | | low | рыба! |
+ref-halibut-baked | Палтус запечённый | палтус | fish | baked | | sr:174201 | portion*=p:3 oz | | low | рыба! |
+ref-flounder-baked | Камбала запечённая | камбала,морской язык | fish | baked | | sr:174197 | portion*=p:3 oz | | low | рыба! |
+ref-tilapia-baked | Тилапия запечённая | тилапия | fish | baked | | sr:175177 | fillet*(филе/филе/филе)=p:fillet | | low | рыба! |
+ref-seabass-baked | Сибас запечённый | сибас,лаврак,морской окунь | fish | baked | | sr:173694 | fillet*(филе/филе/филе)=p:fillet;portion=p:3 oz | | low | рыба! |
+ref-perch-baked | Окунь запечённый | окунь,окунь речной | fish | baked | | sr:173679 | fillet*(филе/филе/филе)=p:fillet;portion=p:3 oz | | low | рыба! |
+ref-pike-baked | Щука запечённая | щука | fish | baked | | sr:175127 | portion*=p:3 oz | | low | рыба! |
+ref-carp-baked | Карп запечённый | карп,сазан | fish | baked | | sr:174185 | portion*=p:3 oz | | low | рыба! |
+ref-sturgeon-smoked | Осетрина копчёная | осётр копчёный,осетрина | fish | smoked | | sr:175149 | portion*=p:oz;slice=e:12:ломтик ≈ 12 г | | low | рыба! |
+ref-mackerel-raw | Скумбрия сырая | скумбрия,макрель | fish | raw | | sr:175119 | fillet*(филе/филе/филе)=p:fillet;portion=p:3 oz | | low | рыба! |
+ref-mackerel-baked | Скумбрия запечённая | скумбрия на гриле | fish | baked | | sr:175120 | fillet*(филе/филе/филе)=p:fillet;portion=p:3 oz | | low | рыба! | у копчёной скумбрии другие цифры
+ref-herring-raw | Сельдь сырая | сельдь атлантическая | fish | raw | | sr:175116 | fillet*(филе/филе/филе)=p:fillet;portion=p:3 oz | | low | рыба! |
+ref-herring-pickled | Сельдь маринованная | селёдка,сельдь в маринаде,селёдка маринованная | fish | pickled | | sr:175118 | piece*(кусочек/кусочка/кусочков)=p:piece;portion=p:oz, boneless | | medium | рыба! | американская маринованная сельдь (с сахаром); у солёной сельди углеводов почти нет
+ref-herring-kippered | Сельдь копчёная | селёдка копчёная,копчёная сельдь | fish | smoked | | sr:173668 | portion*=p:oz, boneless;piece(кусочек/кусочка/кусочков)=p:cubic inch, boneless | | low | рыба! |
+ref-tuna-canned-water | Тунец консервированный в собственном соку | тунец в собственном соку,тунец консервы,тунец в воде | fish | canned | без жидкости | sr:173709 | portion*=e:120:банка без жидкости ≈ 120 г;tbsp=p:oz/2 | | low | рыба! |
+ref-tuna-canned-oil | Тунец консервированный в масле | тунец в масле | fish | canned | без масла из банки | sr:173708 | portion*=e:120:банка без жидкости ≈ 120 г;tbsp=p:oz/2 | | low | рыба! |
+ref-tuna-raw | Тунец свежий | тунец,стейк тунца,тунец сырой | fish | raw | | sr:175159 | portion*=p:3 oz;cube=p:cubic inch | | low | рыба! |
+ref-sardine-canned | Сардины в масле | сардины,сардина консервированная | fish | canned | без масла из банки | sr:175139 | piece*(рыбка/рыбки/рыбок)=p:small;portion=e:100:банка без масла ≈ 100 г | | low | рыба! |
+ref-anchovy-canned | Анчоусы в масле | анчоусы,хамса | fish | canned | без масла из банки | sr:174183 | piece*(филе/филе/филе)=e:4:филе анчоуса ≈ 4 г;portion=p:oz | | low | рыба! |
+ref-caviar | Икра красная и чёрная | икра,икра красная,икра лососёвая,икра осетровая | fish | ready | зернистая | sr:174188 | tsp*=p:tbsp/3;tbsp=p:tbsp | | medium | рыба! | общая запись USDA для чёрной и красной зернистой икры
+ref-shrimp-raw | Креветки сырые | креветки,креветка,тигровые креветки | seafood | raw | очищенные | sr:175179 | portion*=p:3 oz;piece(креветка/креветки/креветок)=e:10:средняя очищенная креветка ≈ 10 г | | low | ракообразные! |
+ref-shrimp-boiled | Креветки варёные | креветки отварные,королевские креветки | seafood | boiled | очищенные | sr:171971 | portion*=p:3 oz;piece(креветка/креветки/креветок)=e:8:средняя варёная креветка ≈ 8 г | | low | ракообразные! |
+ref-shrimp-breaded | Креветки в панировке жареные | креветки темпура,креветки в кляре | seafood | fried | в панировке | sr:171970 | piece*(креветка/креветки/креветок)=p:4 large/4;portion=p:3 oz | | medium | ракообразные,глютен,яйцо |
+ref-crab-king | Краб камчатский варёный | краб,мясо краба,камчатский краб | seafood | boiled | | sr:174202 | portion*=p:3 oz | | low | ракообразные! |
+ref-squid-raw | Кальмар | кальмары,тушка кальмара | seafood | raw | | sr:174223 | portion*=p:3 oz | | low | моллюски! |
+ref-octopus-boiled | Осьминог варёный | осьминог | seafood | boiled | | sr:174249 | portion*=p:3 oz | | low | моллюски! |
+ref-mussels-boiled | Мидии варёные | мидии | seafood | boiled | без раковин | sr:174217 | portion*=p:3 oz | | low | моллюски! |
+ref-scallop-raw | Гребешки | морские гребешки,гребешок | seafood | raw | | sr:174220 | piece*(гребешок/гребешка/гребешков)=p:2 large or 5 small/2;portion=p:3 oz | | low | моллюски! | штука — крупный гребешок
+ref-oyster-raw | Устрицы | устрица | seafood | raw | | sr:174219 | piece*(устрица/устрицы/устриц)=p:medium | | low | моллюски! |
+
+# --- Крупы, каши и макароны ---
+ref-buckwheat-dry | Гречка сухая | гречка,гречневая крупа,ядрица | grain | dry | обжаренная | sr:170685 | tbsp=p:cup/16;glass*=p:cup | | low | ! | стакан = 1 чашка USDA (≈ 240 мл)
+ref-buckwheat-boiled | Гречка варёная | гречневая каша,гречка отварная | grain | boiled | на воде, без масла | sr:170686 | portion*=p:cup;tbsp=p:cup/16 | | low | ! | порция — 1 чашка (≈ 170 г); масло добавляйте отдельно
+ref-rice-white-dry | Рис белый сухой | рис,рис длиннозёрный,рис басмати,рис жасмин | grain | dry | длиннозёрный | sr:168877 | tbsp=p:cup/16;glass*=p:cup | | low | ! |
+ref-rice-white-boiled | Рис белый варёный | рис отварной,варёный рис,рис гарнир | grain | boiled | длиннозёрный | sr:169753 | portion*=p:cup;tbsp=p:cup/16 | | low | ! | в записи USDA рис варился с солью
+ref-rice-round-dry | Рис круглозёрный сухой | рис для плова,рис круглый,рис для суши,рис для каши | grain | dry | среднезёрный | sr:168879 | tbsp=p:cup/16;glass*=p:cup | | low | ! |
+ref-rice-round-boiled | Рис круглозёрный варёный | рис для суши варёный,рисовая каша на воде | grain | boiled | среднезёрный | sr:168930 | portion*=p:cup;tbsp=p:cup/16 | | low | ! |
+ref-rice-brown-dry | Рис бурый сухой | бурый рис,коричневый рис,нешлифованный рис | grain | dry | | sr:169703 | tbsp=p:cup/16;glass*=p:cup | | low | ! |
+ref-rice-brown-boiled | Рис бурый варёный | бурый рис отварной | grain | boiled | | sr:169704 | portion*=p:cup;tbsp=p:cup/16 | | low | ! |
+ref-wild-rice-boiled | Дикий рис варёный | дикий рис | grain | boiled | | sr:168897 | portion*=p:cup | | low | ! |
+ref-oats-dry | Овсяные хлопья | овсянка,геркулес,овсяные хлопья сухие | cereal | dry | | sr:173904 | tbsp=p:cup/16;portion*(порция 40 г/порции 40 г/порций 40 г)=e:40:обычная порция каши ≈ 40 г сухих хлопьев;glass=p:cup | | low | глютен | овёс часто загрязнён глютеном
+ref-oatmeal-water | Овсяная каша на воде | овсянка на воде,геркулес на воде,овсяная каша | cereal | boiled | на воде | sr:171675 | portion*=e:250:тарелка каши ≈ 250 г;tbsp=e:15:ст. л. ≈ 15 г | | low | глютен | в записи USDA каша сварена с солью
+ref-millet-dry | Пшено сухое | пшено,пшённая крупа | grain | dry | | sr:169702 | tbsp=p:cup/16;glass*=p:cup | | low | ! |
+ref-millet-boiled | Пшённая каша на воде | пшено варёное | grain | boiled | на воде | sr:168871 | portion*=p:cup | | low | ! |
+ref-bulgur-dry | Булгур сухой | булгур | grain | dry | | fnd:2710820 | tbsp=e:11:ст. л. ≈ 11 г;glass*=e:140:стакан ≈ 140 г | | low | глютен |
+ref-bulgur-boiled | Булгур варёный | булгур отварной | grain | boiled | | sr:170287 | portion*=p:cup;tbsp=p:tbsp | | low | глютен |
+ref-couscous-dry | Кускус сухой | кускус | grain | dry | | sr:169699 | tbsp=p:cup/16;glass*=p:cup | | low | глютен |
+ref-couscous-cooked | Кускус готовый | кускус запаренный | grain | boiled | | sr:169700 | portion*=p:cup, cooked | | low | глютен |
+ref-quinoa-dry | Киноа сухая | киноа,квиноа | grain | dry | | sr:168874 | tbsp=p:cup/16;glass*=p:cup | | low | ! |
+ref-quinoa-boiled | Киноа варёная | киноа отварная | grain | boiled | | sr:168917 | portion*=p:cup;tbsp=p:cup/16 | | low | ! |
+ref-barley-dry | Перловка сухая | перловая крупа,перловка,ячмень перловый | grain | dry | | sr:170284 | tbsp=p:cup/16;glass*=p:cup | | low | глютен |
+ref-barley-boiled | Перловка варёная | перловая каша | grain | boiled | | sr:170285 | portion*=p:cup | | low | глютен |
+ref-semolina-dry | Манка сухая | манная крупа,манка | grain | dry | | sr:168933 | tbsp*=p:cup/16;glass=p:cup | | low | глютен |
+ref-semolina-porridge-water | Манная каша на воде | манка на воде | cereal | boiled | на воде, без сахара | sr:171657 | portion*=e:250:тарелка каши ≈ 250 г | | low | глютен | запись USDA для Cream of Wheat (манка), сваренной на воде без соли
+ref-corn-grits-dry | Кукурузная крупа | кукурузная крупа сухая,полента сухая | grain | dry | | sr:171654 | tbsp*=p:tbsp;glass=p:cup | | low | ! |
+ref-corn-grits-cooked | Кукурузная каша на воде | полента,мамалыга | grain | boiled | на воде, без соли | sr:171655 | portion*=e:250:тарелка ≈ 250 г | | low | ! |
+ref-pasta-dry | Макароны сухие | макароны,паста,спагетти,пенне,фузилли,рожки | pasta | dry | из твёрдых сортов | sr:169736 | portion*(порция 80 г/порции 80 г/порций 80 г)=e:80:обычная порция сухих макарон ≈ 80 г;glass=p:cup elbows | | low | глютен |
+ref-pasta-boiled | Макароны варёные | макароны отварные,паста варёная,спагетти варёные | pasta | boiled | без соли | sr:169737 | portion*=p:cup spaghetti*1.5;tbsp=e:15:ст. л. ≈ 15 г | | low | глютен | порция ≈ 1,5 чашки (оценка)
+ref-pasta-wholewheat-boiled | Макароны цельнозерновые варёные | цельнозерновая паста | pasta | boiled | | sr:168910 | portion*=p:cup*1.5 | | low | глютен |
+ref-egg-noodles-dry | Яичная лапша сухая | лапша яичная | pasta | dry | | sr:169731 | portion*(порция 60 г/порции 60 г/порций 60 г)=p:2 oz | | low | глютен,яйцо |
+ref-egg-noodles-boiled | Яичная лапша варёная | лапша варёная | pasta | boiled | | sr:168919 | portion*=p:cup | | low | глютен,яйцо |
+ref-soba-boiled | Гречневая лапша соба варёная | соба,лапша гречневая | pasta | boiled | | sr:168907 | portion*=p:cup | | medium | глютен | соба обычно содержит пшеничную муку
+ref-rice-noodles-boiled | Рисовая лапша варёная | лапша рисовая,фунчоза рисовая | pasta | boiled | | sr:168914 | portion*=p:cup | | low | ! |
+ref-flour-wheat | Мука пшеничная | мука,мука высшего сорта | grain | dry | | sr:168894 | tbsp*=p:cup/16;glass=p:cup | | low | глютен |
+ref-flour-wholegrain | Мука цельнозерновая | мука обойная,цельнозерновая мука | grain | dry | | sr:168893 | tbsp*=p:cup/16;glass=p:cup | | low | глютен |
+ref-flour-rye | Мука ржаная | ржаная мука | grain | dry | обдирная | sr:168886 | tbsp*=p:cup/16;glass=p:cup | | low | глютен |
+ref-granola | Гранола | гранола домашняя,мюсли запечённые | cereal | dry | | sr:171646 | portion*(порция 40 г/порции 40 г/порций 40 г)=e:40:порция ≈ 40 г;tbsp=p:cup/16 | | high | глютен,орехи | гранолы сильно различаются по сахару и маслу
+ref-muesli | Мюсли | мюсли без сахара,мюсли швейцарские | cereal | dry | | cofid:11-780 | portion*(порция 40 г/порции 40 г/порций 40 г)=e:40:порция ≈ 40 г;tbsp=e:8:ст. л. ≈ 8 г | | medium | глютен,орехи |
+ref-corn-flakes | Кукурузные хлопья | корнфлекс,хлопья кукурузные | cereal | dry | | sr:174648 | portion*=p:cup;tbsp=p:cup/16 | | medium | ! |
+ref-rice-cakes | Хлебцы рисовые | рисовые хлебцы,галеты рисовые | bakery | dry | | sr:170250 | piece*(хлебец/хлебца/хлебцев)=p:cake | | low | ! |
+ref-popcorn-plain | Попкорн без масла | попкорн,воздушная кукуруза | prepared | ready | без масла и сахара | sr:167959 | portion*=p:cup*3;handful=p:cup | | low | ! |
+ref-potato-chips | Чипсы картофельные | чипсы | prepared | fried | солёные | sr:169677 | handful*=e:15:горсть ≈ 15 г;portion=p:oz | | medium | ! |
+ref-tortilla-chips | Кукурузные чипсы (начос) | начос,тортилья чипсы | prepared | fried | солёные | sr:167558 | handful*=e:15:горсть ≈ 15 г;portion=p:oz | | medium | ! |
+
+# --- Хлеб и выпечка ---
+ref-bread-wholewheat | Хлеб цельнозерновой | цельнозерновой хлеб,хлеб из цельнозерновой муки | bread | ready | | sr:172688 | slice*=p:slice;slice_thin=p:slice*0.7;slice_thick=p:slice*1.5 | | medium | глютен |
+ref-bread-multigrain | Хлеб многозерновой | зерновой хлеб,хлеб с семечками,мультизлаковый хлеб | bread | ready | | sr:168013 | slice*=p:slice regular;slice_thin=p:slice regular*0.7;slice_thick=p:slice large | | medium | глютен |
+ref-bread-white-toasted | Тост из белого хлеба | тост,гренок без масла,поджаренный хлеб | bread | baked | поджаренный, без масла | sr:174925 | slice*=p:slice;slice_thin=p:slice, thin | | medium | глютен |
+ref-bread-rye-toasted | Тост из ржаного хлеба | ржаной тост | bread | baked | поджаренный, без масла | sr:172685 | slice*=p:slice, regular;slice_thin=p:slice, thin | | medium | глютен |
+ref-baguette | Багет | батон французский,хлеб французский,чиабатта,хлеб на закваске | bread | ready | | sr:172675 | slice*=e:25:ломтик багета ≈ 25 г;slice_thick=e:40:толстый ломоть ≈ 40 г;portion=p:oz | | medium | глютен |
+ref-bread-oatmeal | Хлеб овсяный | овсяный хлеб | bread | ready | | sr:172678 | slice*=p:slice | | medium | глютен |
+ref-bread-raisin | Хлеб с изюмом | булка с изюмом,хлеб изюмный | bread | ready | | sr:172680 | slice*=p:slice | | medium | глютен |
+ref-pita | Пита | лепёшка пита,питта | bread | ready | | sr:174915 | piece*(пита/питы/пит)=p:pita, large;half=p:pita, large/2 | | medium | глютен |
+ref-tortilla-wheat | Тортилья пшеничная | лаваш тонкий,тортилья,лепёшка пшеничная,буррито лепёшка | bread | ready | | sr:167535 | piece*(лепёшка/лепёшки/лепёшек)=p:tortilla | | medium | глютен | армянский лаваш обычно тоньше и без жира
+ref-bagel | Бейгл | бублик,бейгл простой | bread | ready | | sr:174899 | piece*(бейгл/бейгла/бейглов)=p:medium bagel | | medium | глютен |
+ref-english-muffin | Английский маффин | маффин английский | bread | ready | | sr:175063 | piece*(маффин/маффина/маффинов)=p:muffin | | medium | глютен |
+ref-roll-dinner | Булочка | булочка простая,булочка для бургера,булка | bread | ready | | sr:172793 | piece*(булочка/булочки/булочек)=p:each | | medium | глютен |
+ref-croissant | Круассан | круассан сливочный | bakery | ready | | sr:174987 | piece*(круассан/круассана/круассанов)=p:croissant, medium;small_piece(мини-круассан/мини-круассана/мини-круассанов)=p:croissant, mini | | medium | глютен,молоко,яйцо |
+ref-crispbread-rye | Хлебцы ржаные | хлебцы,финские хлебцы,ржаные хлебцы | bakery | dry | | sr:172744 | piece*(хлебец/хлебца/хлебцев)=p:cracker (4-1/2" | | medium | глютен |
+ref-pancakes | Блины / оладьи | блины,оладьи,панкейки,блинчики | bakery | prepared | домашние, без начинки | sr:175009 | piece*(блин/блина/блинов)=p:pancake (6" dia);small_piece(оладья/оладьи/оладий)=p:pancake (4" dia) | | high | глютен,молоко,яйцо | американские pancakes; тонкие русские блины легче на штуку
+ref-waffles | Вафли домашние | вафли бельгийские,вафля | bakery | prepared | | sr:175039 | piece*(вафля/вафли/вафель)=p:waffle, round | | high | глютен,молоко,яйцо |
+ref-donut | Пончик | пончики,донат | bakery | fried | без глазури | sr:174990 | piece*(пончик/пончика/пончиков)=e:50:средний пончик ≈ 50 г | | high | глютен,молоко,яйцо |
+ref-muffin-blueberry | Маффин | кекс,маффин черничный | bakery | ready | | sr:172765 | piece*(маффин/маффина/маффинов)=e:110:средний маффин ≈ 110 г | | high | глютен,молоко,яйцо |
+ref-pound-cake | Кекс сливочный | кекс,бисквит сливочный | bakery | ready | | sr:172704 | slice*(кусок/куска/кусков)=e:50:кусок ≈ 50 г | | high | глютен,молоко,яйцо |
+
+# --- Напитки ---
+ref-water | Вода | вода питьевая,вода минеральная без газа,вода из-под крана | drink | ready | | sr:173647 | glass*=p:serving 8 fl oz;cup=p:liter/4 | | low | ! | калорий нет; стакан ≈ 240 мл
+ref-coffee-black | Кофе чёрный | кофе,американо,фильтр-кофе,кофе заварной | drink | ready | без сахара и молока | sr:171890 | cup*=p:cup (8 fl oz) | | low | ! | молоко и сахар добавляйте отдельно
+ref-espresso | Эспрессо | эспрессо,ристретто | drink | ready | | sr:171891 | portion*(порция 30 мл/порции 30 мл/порций 30 мл)=p:fl oz | | low | ! |
+ref-coffee-instant-powder | Кофе растворимый (порошок) | растворимый кофе,нескафе | drink | dry | | sr:171893 | tsp*=p:tsp;bag=p:packet | | low | ! |
+ref-tea-black | Чай чёрный | чай,чай без сахара | drink | ready | без сахара | sr:173227 | cup*=p:cup | | low | ! |
+ref-tea-green | Чай зелёный | зелёный чай | drink | ready | без сахара | sr:171917 | cup*=p:cup | | low | ! |
+ref-tea-herbal | Чай травяной | травяной чай,ромашковый чай,мятный чай,иван-чай | drink | ready | без сахара | sr:174156 | cup*=p:cup (8 fl oz) | | low | ! |
+ref-juice-orange | Сок апельсиновый | апельсиновый сок,фреш апельсиновый | drink | ready | свежевыжатый | sr:169098 | glass*=p:cup | | low | ! |
+ref-juice-apple | Сок яблочный | яблочный сок | drink | ready | без сахара | sr:173933 | glass*=p:cup | | low | ! |
+ref-juice-grape | Сок виноградный | виноградный сок | drink | ready | без сахара | sr:173041 | glass*=p:cup | | low | ! |
+ref-juice-tomato | Сок томатный | томатный сок | drink | ready | с солью | sr:170458 | glass*=p:cup | | low | ! |
+ref-cranberry-drink | Морс клюквенный | морс,клюквенный морс,клюквенный напиток | drink | ready | с сахаром | sr:171903 | glass*=p:cup (8 fl oz) | | medium | ! | американский «cranberry juice cocktail»; сахар в домашнем морсе различается
+ref-cola | Кола | кока-кола,пепси,газировка сладкая,лимонад газированный | drink | ready | с сахаром | sr:174852 | glass*=e:250:стакан ≈ 250 мл;can(банка 330 мл/банки 330 мл/банок 330 мл)=e:340:банка 0,33 л ≈ 340 г | | low | ! |
+ref-cola-zero | Кола без сахара | кола зеро,диетическая кола,кола лайт | drink | ready | без сахара | sr:171876 | glass*=e:250:стакан ≈ 250 мл;can(банка 330 мл/банки 330 мл/банок 330 мл)=e:340:банка 0,33 л ≈ 340 г | | low | ! |
+ref-lemonade | Лимонад | лимонад домашний | drink | ready | с сахаром | sr:173217 | glass*=e:250:стакан ≈ 250 мл | | medium | ! |
+ref-soy-milk | Соевое молоко | соевый напиток,соевое молоко без сахара | drink | ready | без сахара | fndds:2705405 | glass*=p:1 cup | | low | соя! |
+ref-almond-milk | Миндальное молоко | миндальный напиток | drink | ready | без сахара | fndds:2705409 | glass*=p:1 cup | | low | орехи! |
+ref-oat-milk | Овсяное молоко | овсяный напиток,овсяное молоко для кофе | drink | ready | | fndds:2705412 | glass*=p:1 cup;portion(порция в кофе/порции в кофе/порций в кофе)=p:fl oz | | medium | глютен | у бариста-версий жира больше
+ref-rice-milk | Рисовое молоко | рисовый напиток | drink | ready | без сахара | sr:171942 | glass*=p:8 fl oz | | low | ! |
+ref-coconut-milk-canned | Кокосовое молоко (для готовки) | кокосовое молоко,кокосовые сливки | dairy | ready | густое, из банки | sr:170172 | tbsp*=p:tbsp;glass=p:cup | | medium | ! | не путать с кокосовым напитком
+ref-beer | Пиво | пиво светлое,лагер | drink | ready | ≈ 4–5% | sr:168746 | glass*(бокал 0,5 л/бокала 0,5 л/бокалов 0,5 л)=e:500:бокал 0,5 л ≈ 500 г;can(банка 0,33 л/банки 0,33 л/банок 0,33 л)=e:335:банка 0,33 л | | medium | глютен |
+ref-wine-red | Вино красное сухое | красное вино,вино сухое красное | drink | ready | | sr:173190 | glass*(бокал/бокала/бокалов)=p:serving (5 fl oz) | | low | ! | бокал ≈ 150 мл
+ref-wine-white | Вино белое сухое | белое вино,вино сухое белое | drink | ready | | sr:174837 | glass*(бокал/бокала/бокалов)=p:serving (5 fl oz) | | low | ! |
+ref-wine-sweet | Вино десертное | вино сладкое,портвейн,херес сладкий | drink | ready | | sr:173176 | glass*(бокал/бокала/бокалов)=p:glass | | medium | ! |
+ref-vodka | Водка и крепкий алкоголь (40%) | водка,виски,коньяк,ром,джин | drink | ready | 40% | sr:174815 | portion*(рюмка 50 мл/рюмки 50 мл/рюмок 50 мл)=e:47:рюмка 50 мл ≈ 47 г | | low | ! |
+
+# --- Простые готовые блюда (FNDDS: типовые рецепты, неопределённость высокая) ---
+ref-dish-cabbage-rolls | Голубцы | голубцы с мясом и рисом,голубцы с говядиной | prepared | prepared | с говядиной и рисом | fndds:2706620 | piece*(голубец/голубца/голубцов)=e:120:голубец ≈ 120 г;portion=p:Quantity not specified | | high | | американский рецепт cabbage rolls; домашние голубцы бывают жирнее
+ref-dish-stroganoff | Бефстроганов | бефстроганов из говядины,говядина в сливочном соусе | prepared | prepared | без гарнира | fndds:2706382 | portion*=p:Quantity not specified | | high | молоко |
+ref-dish-meatballs-sauce | Тефтели в соусе | тефтели,фрикадельки в соусе | prepared | prepared | | fndds:2706467 | portion*=p:Quantity not specified;piece(тефтеля/тефтели/тефтелей)=e:35:тефтеля ≈ 35 г | | high | |
+ref-dish-chicken-curry | Курица карри | карри с курицей | prepared | prepared | без гарнира | fndds:2706437 | portion*=p:Quantity not specified | | high | |
+ref-dish-pilaf | Рис с овощами (пилав) | пилав,рис отварной с маслом и овощами | prepared | prepared | без мяса | fndds:2709077 | portion*=p:Quantity not specified | | high | | не узбекский плов: в плове с мясом калорий больше
+ref-dish-fried-rice-chicken | Жареный рис с курицей | рис по-китайски,жареный рис | prepared | fried | | fndds:2708953 | portion*=p:Quantity not specified | | high | соя,яйцо |
+ref-dish-lasagna | Лазанья с мясом | лазанья,лазанья болоньезе | prepared | baked | домашняя | fndds:2708753 | portion*=p:Quantity not specified | | high | глютен,молоко |
+ref-dish-pizza-cheese | Пицца с сыром (маргарита) | пицца,пицца маргарита,пицца сырная | prepared | baked | | fndds:2708616 | slice*(кусок/куска/кусков)=e:110:кусок средней пиццы ≈ 110 г | | high | глютен,молоко |
+ref-dish-pierogi | Вареники | вареники с картошкой,пироги польские,пероги | prepared | boiled | с картофелем и сыром | fndds:2708720 | piece*(вареник/вареника/вареников)=p:item, any size;portion=p:Quantity not specified | | high | глютен,молоко,яйцо |
+ref-dish-dumplings | Клёцки / галушки | клёцки,галушки,пельмени без мяса | prepared | boiled | без мяса | fndds:2708344 | portion*=p:Quantity not specified | | high | глютен,яйцо | для пельменей с мясом записи нет
+ref-dish-sushi-salmon | Роллы с лососем | ролл с лососем,суши с лососем,филадельфия без сыра | prepared | ready | | fndds:2708963 | piece*(кусочек/кусочка/кусочков)=p:piece;portion(ролл/ролла/роллов)=p:piece*6 | | high | рыба | ролл ≈ 6 кусочков (оценка); соевый соус отдельно
+ref-dish-sushi-california | Ролл Калифорния | калифорния,ролл с крабом | prepared | ready | | fndds:2708961 | piece*(кусочек/кусочка/кусочков)=e:30:кусочек ≈ 30 г (как у роллов FNDDS);portion(ролл/ролла/роллов)=e:180:ролл ≈ 6 кусочков | | high | ракообразные |
+ref-dish-sushi-vegetable | Роллы овощные | овощной ролл,ролл с огурцом,ролл с авокадо | prepared | ready | | fndds:2708966 | piece*(кусочек/кусочка/кусочков)=p:piece;portion(ролл/ролла/роллов)=p:piece*6 | | high | |
+ref-dish-tuna-salad | Салат с тунцом и майонезом | тунец с майонезом,салат из тунца | prepared | prepared | | fndds:2706828 | portion*=p:Quantity not specified;tbsp=e:15:ст. л. ≈ 15 г | | high | рыба,яйцо |
+ref-dish-egg-salad | Яичный салат с майонезом | яйца с майонезом,яичный салат | prepared | prepared | | fndds:2707182 | portion*=e:100:порция ≈ 100 г;tbsp=e:15:ст. л. ≈ 15 г | | high | яйцо |
+ref-dish-potato-salad | Картофельный салат с яйцом и майонезом | картофельный салат | prepared | prepared | | fndds:2709532 | portion*=p:cup/2 | | high | яйцо | ближе всего к оливье без колбасы и горошка
+ref-dish-coleslaw | Салат из капусты (коулслоу) | коулслоу,капустный салат с майонезом | prepared | prepared | с заправкой | fndds:2709815 | portion*=p:Quantity not specified | | high | яйцо |
+ref-dish-greek-salad | Греческий салат без заправки | греческий салат | prepared | prepared | без масла | fndds:2709830 | portion*=p:cup*2 | | high | молоко | масло добавляйте отдельно
+ref-dish-caesar-salad | Салат цезарь без заправки | цезарь,салат цезарь | prepared | prepared | без соуса | fndds:2709591 | portion*=p:cup*2 | | high | молоко,глютен | соус цезарь добавляйте отдельно
+ref-dish-green-salad | Овощной салат без заправки | салат из свежих овощей,салат из огурцов и помидоров,зелёный салат | prepared | prepared | без масла | fndds:2709822 | portion*=e:150:порция ≈ 150 г | | high | ! | масло или сметану добавляйте отдельно
+ref-dish-borscht | Борщ постный | борщ,борщ без мяса | prepared | prepared | без мяса и сметаны | fndds:2710105 | portion*(тарелка/тарелки/тарелок)=e:300:тарелка ≈ 300 г;glass=p:cup | | high | ! | рецепт FNDDS без мяса; сметану и мясо добавляйте отдельно
+ref-dish-minestrone | Минестроне | овощной суп,суп минестроне | prepared | prepared | | fndds:2710114 | portion*(тарелка/тарелки/тарелок)=e:300:тарелка ≈ 300 г | | high | |
+ref-dish-chicken-noodle-soup | Куриный суп с лапшой | куриная лапша,суп с лапшой,бульон с лапшой | prepared | prepared | | fndds:2709149 | portion*(тарелка/тарелки/тарелок)=e:300:тарелка ≈ 300 г | | high | глютен,яйцо |
+ref-dish-lentil-soup | Чечевичный суп | суп из чечевицы | prepared | prepared | без мяса | fndds:2707462 | portion*(тарелка/тарелки/тарелок)=e:300:тарелка ≈ 300 г | | high | |
+ref-dish-pea-soup | Гороховый суп | суп гороховый,гороховый суп с копчёностями | prepared | prepared | с мясом | fndds:2707458 | portion*(тарелка/тарелки/тарелок)=e:300:тарелка ≈ 300 г | | high | |
+ref-dish-hamburger | Гамбургер | бургер,гамбургер простой | prepared | ready | | fndds:2706920 | piece*(бургер/бургера/бургеров)=p:hamburger | | high | глютен |
+ref-dish-cheeseburger | Чизбургер | чизбургер | prepared | ready | | fndds:2706888 | piece*(бургер/бургера/бургеров)=p:cheeseburger | | high | глютен,молоко |
+ref-dish-chicken-nuggets | Куриные наггетсы | наггетсы | prepared | fried | | fndds:2706092 | piece*(наггетс/наггетса/наггетсов)=e:16:наггетс ≈ 16 г;portion=p:Quantity not specified | | high | глютен |
+ref-dish-falafel | Фалафель | фалафель шарики | prepared | fried | | fndds:2707408 | piece*(шарик/шарика/шариков)=p:patty | | high | |
+ref-dish-shawarma-gyro | Шаурма (гирос в пите) | шаурма,шаверма,гирос | prepared | ready | | fndds:2706962 | piece*(шаурма/шаурмы/шаурм)=p:sandwich, any size | | high | глютен,молоко | американский gyro в пите; у шаурмы в лаваше с соусом калорий обычно больше
+ref-dish-sandwich | Сэндвич (средний) | бутерброд,сэндвич | prepared | ready | | fndds:2706880 | piece*(сэндвич/сэндвича/сэндвичей)=p:regular | | high | глютен | лучше собрать бутерброд из ингредиентов
+ref-dish-cheesecake | Чизкейк | чизкейк нью-йорк | sweet | ready | | fndds:2707861 | slice*(кусок/куска/кусков)=e:120:кусок ≈ 120 г | | high | глютен,молоко,яйцо |
+ref-dish-tiramisu | Тирамису | тирамису | sweet | ready | | fndds:2705702 | portion*=e:120:порция ≈ 120 г | | high | глютен,молоко,яйцо |
+ref-dish-crepe-fruit | Блинчик с фруктовой начинкой | блинчики с начинкой,блинчик с вареньем | bakery | prepared | | fndds:2708037 | piece*(блинчик/блинчика/блинчиков)=p:Quantity not specified | | high | глютен,молоко,яйцо |
