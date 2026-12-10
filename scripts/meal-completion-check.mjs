@@ -20,8 +20,11 @@ await page.getByLabel('Текущий вес, кг').fill('100');
 await page.getByLabel('К чему идём, кг').fill('80');
 await page.getByRole('button', { name: 'Дальше' }).click();
 await page.getByLabel('Калорийность, ккал в сутки').fill('2000');
+// Ждём каждый следующий шаг: два быстрых клика по одной и той же отрисовке шага продвигают анкету только на один шаг
 await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByRole('heading', { name: 'Как ты ешь' }).waitFor();
 await page.getByRole('button', { name: 'Дальше' }).click();
+await page.getByRole('heading', { name: 'Что учесть' }).waitFor();
 await page.getByRole('button', { name: 'Готово' }).click();
 
 // 1. «Нет в магазине»: меняется один продукт
@@ -54,6 +57,8 @@ await page.goto(URL + '#/shop');
 await page.getByRole('searchbox').first().fill('котлеты из говядины паровые');
 await page.waitForTimeout(400);
 await page.locator('.product').first().click();
+// С 1.21.4 редкие действия карточки товара свёрнуты в «Подробнее»
+await page.getByRole('dialog').last().getByText('Подробнее', { exact: true }).click();
 await page.getByRole('button', { name: 'А с чем сочетать?' }).click();
 await page.getByRole('heading', { name: 'А с чем сочетать?' }).waitFor();
 await page.getByRole('dialog').last().getByRole('group', { name: 'Приём пищи' }).getByRole('button', { name: 'Обед' }).click();

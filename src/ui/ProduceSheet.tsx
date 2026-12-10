@@ -22,13 +22,13 @@ import { Sheet } from './Sheet';
  * Еда: название, сколько есть дома, порция (можно половинку), «Съедено». Остальное — в «Подробнее».
  * Взвешивать ничего не нужно: вес штуки справочный, небольшая разница в размере не важна.
  */
-export function ProduceSheet({ p, m, onClose, onAddToCart }: { p: Product; m: ProduceModel; onClose: () => void; onAddToCart?: (grams: number) => void }) {
+export function ProduceSheet({ p, m, onClose, onAddToCart, mode: initialMode }: { p: Product; m: ProduceModel; onClose: () => void; onAddToCart?: (grams: number) => void; mode?: 'buy' | 'eat' }) {
   const { data, update, commit, toast } = useStore();
   const today = todayISO();
   const ref = expiryRef(today);
   const home = data.fridge.filter((f) => f.productId === p.id && f.remainingGrams > 0 && !(f.expiresAt && f.expiresAt < ref)).reduce((s, f) => s + f.remainingGrams, 0);
   // В магазине — сначала покупка; в остальных местах — запись съеденного
-  const [mode, setMode] = useState<'buy' | 'eat'>(onAddToCart ? 'buy' : 'eat');
+  const [mode, setMode] = useState<'buy' | 'eat'>(initialMode ?? (onAddToCart ? 'buy' : 'eat'));
   const last = [...data.diary].reverse().find((e) => e.productId === p.id && e.source !== 'skip' && (e.grams ?? 0) > 0)?.grams;
   const [eatUnits, setEatUnits] = useState(() => (last ? Math.max(m.step, Math.round(last / m.unitGrams / m.step) * m.step) : 1));
   // Покупка россыпью — штуками (по умолчанию 3) или примерно по 100 г; упаковками — по 1
@@ -105,7 +105,6 @@ export function ProduceSheet({ p, m, onClose, onAddToCart }: { p: Product; m: Pr
             {mode === 'eat' && <FiberLine fiber={n.fiber} />}
             <p className="tiny muted" style={{ margin: 0 }}>
               На 100 г: {p.per100.kcal ?? '—'} ккал · Б {p.per100.protein ?? '—'} · Ж {p.per100.fat ?? 'нет данных'} · У {p.per100.carbs ?? 'нет данных'}
-              {p.price != null && <> · Цена на дату проверки ({p.checkedAt}): {p.price} ₽</>}
             </p>
             {mode === 'eat' && (
               <label className="field">Точный вес, если хочется, г

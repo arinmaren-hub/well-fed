@@ -85,11 +85,11 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const shopping = useShoppingList().filter((l) => l.packs > 0);
   const shoppingLeft = shopping.filter((l) => !data.shoppingChecked.includes(l.productId)).length;
 
-  const addLine = (p: Product, grams = p.packageWeight) => {
+  const addLine = (p: Product, grams = p.packageWeight, packs = 1) => {
     setLines((ls) => {
       const ex = ls.find((l) => l.productId === p.id);
-      if (ex) return ls.map((l) => (l.key === ex.key ? { ...l, packs: l.packs + 1, grams: l.grams + grams } : l));
-      return [...ls, { key: uid(), productId: p.id, packs: 1, grams }];
+      if (ex) return ls.map((l) => (l.key === ex.key ? { ...l, packs: l.packs + packs, grams: l.grams + grams } : l));
+      return [...ls, { key: uid(), productId: p.id, packs, grams }];
     });
     toast(`${shortName(p)} в корзине. Когда закончишь, открой корзину внизу`);
   };
@@ -228,7 +228,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
         </div>
       )}
 
-      {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g) => addLine(open, g)} />}
+      {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g, n) => addLine(open, g, n)} />}
       {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} setScenario={setScenario} meal={meal} setMeal={setMeal} days={days} setDays={setDays} cook={cook} onClose={() => { setCartOpen(false); if (fromPlan || cook) go(undefined); }} />}
       {requestOpen && <CatalogRequestSheet initial={q} onClose={() => setRequestOpen(false)} />}
       {barcodeOpen && <BarcodeSheet onClose={() => setBarcodeOpen(false)} onAddToCart={(p) => addLine(p)} />}
@@ -239,7 +239,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   );
 }
 
-/** Сколько всего в корзине: разные товары, упаковки, штуки свежих овощей и фруктов, примерная цена. */
+/** Сколько всего в корзине: разные товары, упаковки, штуки свежих овощей и фруктов. Цены не показываем (Арина, 1.21.6). */
 export function basketCounts(lines: Line[], product: (id: string) => Product | undefined) {
   let packs = 0, cost = 0, unpriced = 0;
   for (const l of lines) {
@@ -253,7 +253,6 @@ export function basketCounts(lines: Line[], product: (id: string) => Product | u
 export function basketSummary(c: ReturnType<typeof basketCounts>): string {
   const parts = [`${c.distinct} ${plural(c.distinct, ['товар', 'товара', 'товаров'])}`];
   if (c.packs !== c.distinct) parts.push(`${c.packs} ${plural(c.packs, ['упаковка', 'упаковки', 'упаковок'])}`);
-  if (c.cost > 0) parts.push(`≈ ${c.cost.toLocaleString('ru-RU')} ₽${c.unpriced ? ` (без цены: ${c.unpriced})` : ''}`);
   return parts.join(' · ');
 }
 
@@ -328,7 +327,7 @@ function CartSheet({ lines, setLines, scenario, setScenario, meal, setMeal, days
             : loose
               // 1.21.0: свежее россыпью — без выдуманной упаковки, только примерный вес покупки
               ? (naturalPurchase(p, l.grams) ?? '').replace(/^[^,]*, /, '')
-              : [`${l.packs} × ${p.packageWeight} ${p.unit === 'ml' ? 'мл' : 'г'}`, pieces ? `≈ ${pieces.split(',')[0]}` : '', p.price != null ? `≈ ${p.price * l.packs} ₽` : ''].filter(Boolean).join(' · ');
+              : [`${l.packs} × ${p.packageWeight} ${p.unit === 'ml' ? 'мл' : 'г'}`, pieces ? `≈ ${pieces.split(',')[0]}` : ''].filter(Boolean).join(' · ');
           return (
             <div key={l.key} className="product">
               <div className="grow">

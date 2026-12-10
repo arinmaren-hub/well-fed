@@ -54,7 +54,6 @@ export function ShoppingList() {
       {toBuy.length > 0 && (
         <p className="small" style={{ margin: 0 }} aria-live="polite" data-testid="shopping-summary">
           {sum.left ? `Осталось взять: ${sum.left} из ${sum.total}` : 'Всё отмечено'}
-          {sum.cost > 0 ? ` · всего ≈ ${sum.cost.toLocaleString('ru-RU')} ₽${sum.unpriced ? ` (без цены: ${sum.unpriced} поз.)` : ''}` : ''}
         </p>
       )}
       {toBuy.map((l) => {
@@ -65,7 +64,7 @@ export function ShoppingList() {
             <input autoComplete="off" type="checkbox" checked={checked} onChange={() => update((d) => ({ ...d, shoppingChecked: checked ? d.shoppingChecked.filter((x) => x !== l.productId) : [...d.shoppingChecked, l.productId] }))} />
             <span className="grow" style={{ opacity: checked ? 0.6 : 1 }}>
               <span style={{ textDecoration: checked ? 'line-through' : undefined }}>{l.name}</span><br />
-              <span className="small muted">{l.natural ?? `${l.packs} уп.`}{l.haveGrams > 0 ? ` · дома есть ${Math.round(l.haveGrams)} г` : ''}{l.price ? ` · ≈ ${l.price * l.packs} ₽` : ''}</span>
+              <span className="small muted">{l.natural ?? `${l.packs} уп.`}{l.haveGrams > 0 ? ` · дома есть ${Math.round(l.haveGrams)} г` : ''}</span>
             </span>
           </label>
           </SwipeRow>
@@ -84,7 +83,6 @@ export function ShoppingList() {
           {!data.plan && <button className="btn ghost" onClick={() => update((d) => ({ ...d, shoppingExtra: [], shoppingChecked: [] }))}>Очистить список</button>}
         </div>
       )}
-      {toBuy.some((l) => l.price == null) && <p className="tiny muted">Цены указаны только там, где они известны по карточке товара на дату проверки.</p>}
     </section>
   );
 }
