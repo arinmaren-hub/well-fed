@@ -48,6 +48,7 @@ jobs:
           URL="$U" node scripts/offline-check.mjs
           URL="$U" node scripts/offline-swap-swipe-check.mjs
           URL="$U" node scripts/meal-completion-check.mjs
+          URL="$U" node scripts/keyboard-sheet-check.mjs
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

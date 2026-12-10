@@ -29,14 +29,34 @@ export function Sheet({ title, onClose, children, footer }: { title?: string; on
     document.addEventListener('keydown', h);
     openSheets++;
     document.body.style.overflow = 'hidden';
-    // Высота окна по видимой области Safari (панели браузера, клавиатура): кнопки внизу окна не уходят за край экрана
+    // Окно вписывается в видимую область (visual viewport), а не только по высоте.
+    // В iOS клавиатура не уменьшает layout viewport: position: fixed; bottom: 0 остаётся ПОД клавиатурой.
+    // Раньше (1.21.3) окно лишь укорачивали до высоты видимой области, и оно опускалось за клавиатуру
+    // вместе с результатами поиска. Теперь низ окна поднимается до верхнего края клавиатуры (--wf-kb).
     const vv = window.visualViewport;
-    const fit = () => { if (vv && ref.current) ref.current.style.setProperty('--wf-vvh', `${Math.round(vv.height)}px`); };
+    const probe = document.createElement('div');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.dataset.wfProbe = '';
+    probe.style.cssText = 'position:fixed;left:0;bottom:0;width:0;height:0;visibility:hidden;pointer-events:none';
+    document.body.appendChild(probe);
+    const fit = () => {
+      const el = ref.current;
+      if (!vv || !el) return;
+      const layoutBottom = probe.getBoundingClientRect().bottom || window.innerHeight;
+      const kb = Math.max(0, Math.round(layoutBottom - vv.offsetTop - vv.height));
+      el.style.setProperty('--wf-vvh', `${Math.round(vv.height)}px`);
+      el.style.setProperty('--wf-kb', `${kb}px`);
+      // Клавиатура открыта: высота окна фиксируется, чтобы при вводе окно не прыгало вместе с числом результатов
+      if (kb > 80) el.dataset.kb = ''; else delete el.dataset.kb;
+    };
     fit();
     vv?.addEventListener('resize', fit);
+    vv?.addEventListener('scroll', fit);
     return () => {
       document.removeEventListener('keydown', h);
       vv?.removeEventListener('resize', fit);
+      vv?.removeEventListener('scroll', fit);
+      probe.remove();
       openSheets = Math.max(0, openSheets - 1);
       if (!openSheets) document.body.style.overflow = '';
       prev?.focus?.();
