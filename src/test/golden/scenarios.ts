@@ -169,10 +169,9 @@ export function goldenScenarios(): GoldenResult[] {
     const ids = new Set(occ);
     const meals = plan.days.reduce((s, d) => s + d.meals.length, 0);
     const list = shoppingList(ctx.products, plan, [], TODAY);
-    const cost = list.reduce((s, l) => s + (P(l.productId)?.price ?? 0) * (l.packs ?? 1), 0);
     const perMeal = occ.length / meals;
     // Две разные метрики: компонентов на приём (сколько продуктов в одной тарелке) и разных товаров на всю корзину
-    add('G12', 'Корзина на 3 дня', 'Рацион на 3 дня с пустым холодильником', [`Приёмов: ${meals}. Компонентов в приёмах: ${occ.length} (в среднем ${perMeal.toFixed(2)} на приём). Разных товаров за 3 дня: ${ids.size}. Строк к покупке: ${list.length} ≈ ${Math.round(cost / 10) * 10} ₽`, ...plan.days.flatMap((d) => d.meals.map((m) => `${d.date} ${m.meal}: ${line(m.items)}`))],
+    add('G12', 'Корзина на 3 дня', 'Рацион на 3 дня с пустым холодильником', [`Приёмов: ${meals}. Компонентов в приёмах: ${occ.length} (в среднем ${perMeal.toFixed(2)} на приём). Разных товаров за 3 дня: ${ids.size}. Строк к покупке: ${list.length}`, ...plan.days.flatMap((d) => d.meals.map((m) => `${d.date} ${m.meal}: ${line(m.items)}`))],
       [[`в среднем не больше 2,5 компонента на приём (${perMeal.toFixed(2)})`, perMeal <= 2.5], [`разных товаров за 3 дня меньше, чем компонентов: упаковки доедаются (${ids.size} из ${occ.length})`, ids.size < occ.length],
         ['кафе не попадают в покупки', list.every((l) => !P(l.productId)?.venue)]], ['Можно купить за один поход?', 'Не слишком много остатков?']);
   }
@@ -331,7 +330,7 @@ export function goldenScenarios(): GoldenResult[] {
     add('G27', 'Вкус поменялся', `Месяц назад часто ${short(x)}, последние 10 дней — ${short(y)}`, [`Оценка сейчас: ${short(x)} ${sx.toFixed(2)}, ${short(y)} ${sy.toFixed(2)}`],
       [['новое предпочтение уже выше старого без сброса обучения', sy > sx]], ['—']);
   }
-  // ---------- 1.21.5: разбор Арины к 1.21.2 — покупка «съесть сейчас», размер упаковки, без холодильника, сладкое ----------
+  // ---------- 1.21.7: разбор Арины к 1.21.2 — покупка «съесть сейчас», размер упаковки, без холодильника, сладкое ----------
   const PERISH = ['main', 'meal', 'soup', 'salad', 'side', 'breakfast', 'sandwich', 'dairy'];
   const leftoverPacks = (v: Variant) => v.items.filter((i) => { const p = P(i.productId)!; return !p.venue && PERISH.includes(p.role) && p.portionable !== false && i.grams < p.packageWeight * 0.85; });
   { // G28: съесть сейчас вне дома

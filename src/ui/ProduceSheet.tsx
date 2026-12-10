@@ -105,7 +105,6 @@ export function ProduceSheet({ p, m, onClose, onAddToCart, mode: initialMode }: 
             {mode === 'eat' && <FiberLine fiber={n.fiber} />}
             <p className="tiny muted" style={{ margin: 0 }}>
               На 100 г: {p.per100.kcal ?? '—'} ккал · Б {p.per100.protein ?? '—'} · Ж {p.per100.fat ?? 'нет данных'} · У {p.per100.carbs ?? 'нет данных'}
-              {p.price != null && <> · Цена на дату проверки ({p.checkedAt}): {p.price} ₽</>}
             </p>
             {mode === 'eat' && (
               <label className="field">Точный вес, если хочется, г

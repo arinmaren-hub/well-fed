@@ -16,11 +16,11 @@ function Probe() { const s = useStore(); useEffect(() => { store = s; }); return
 const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
 
 describe('Карточка товара в магазине', () => {
-  it('сколько упаковок, вес и цена; без приёма пищи; «В корзину» с числом упаковок', () => {
+  it('сколько упаковок и вес, без цены; без приёма пищи; «В корзину» с числом упаковок', () => {
     const add = vi.fn();
     render(<StoreProvider initial={testData()}><ProductSheet p={p} onClose={() => undefined} onAddToCart={add} /></StoreProvider>);
     expect(screen.getByTestId('buy-note').textContent).toContain(`${p.packageWeight} г`);
-    expect(screen.getByTestId('buy-note').textContent).toContain('₽');
+    expect(screen.getByTestId('buy-note').textContent).not.toContain('₽');
     fireEvent.click(screen.getByRole('button', { name: 'Больше' }));
     expect(screen.getByText('2 упаковки')).toBeTruthy();
     // приём пищи и КБЖУ не на виду: только в «Подробнее»

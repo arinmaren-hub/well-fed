@@ -67,7 +67,7 @@ export function allergyVerdict(p: Product, userAllergies: string[]): { verdict: 
   const hitsI = ua.filter((a) => inferred.has(a));
   if (hitsI.length) return { verdict: 'likely', hits: hitsI };
   if (!compositionKnown(p)) return { verdict: 'safe-unknown', hits: [] };
-  // 1.21.5: у блюд, где аллерген обычно есть (омлет, песто, блины, муссы…), короткий список аллергенов на карточке
+  // 1.21.7: у блюд, где аллерген обычно есть (омлет, песто, блины, муссы…), короткий список аллергенов на карточке
   // без этого аллергена — не доказательство его отсутствия: состав считаем неподтверждённым для этого аллергена
   if (ua.some((a) => TYPICALLY[a]?.test(p.name))) return { verdict: 'safe-unknown', hits: [] };
   return { verdict: 'none', hits: [] };
