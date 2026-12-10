@@ -1,6 +1,7 @@
 import { missingPenalties, unavailableSet } from '../recommend/complete';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { catalogProducts } from '../data/catalog';
+import { referenceProducts } from '../data/reference';
 import { loadVenueData, onVenueData, venueData } from '../data/venueRegistry';
 import { setDayStartHour, todayISO, uid } from '../domain/dates';
 import { learnWindows, setActiveWindows } from '../domain/mealTiming';
@@ -143,7 +144,8 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
   const replaceAll = useCallback((d: AppData) => { dirty.current = true; setData(d); }, []);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- venues: перечитать каталог после загрузки файлов заведений
   const products = useMemo(() => [...catalogProducts(), ...data.userProducts], [data.userProducts, venues]);
-  const map = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+  // Общий справочник — в поиске товаров по ID (холодильник, корзина, дневник), но не в подборе и списках «Магазина»
+  const map = useMemo(() => new Map([...referenceProducts(), ...products].map((p) => [p.id, p])), [products]);
   const product = useCallback((id: string) => map.get(id), [map]);
   const ctx = useCallback((): Ctx => {
     const now = new Date();

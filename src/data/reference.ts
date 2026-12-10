@@ -1,0 +1,92 @@
+// Общий справочник продуктов (1.23.0): хурма, укроп, пармезан, горчица… — то, чего может не быть в каталоге магазина.
+// Это НЕ ассортимент «Азбуки вкуса»: без артикула, цены, упаковки, бренда и наличия. В «Магазине» показывается
+// только как запасной вариант поиска («Из общего справочника»), в подбор и рекомендации покупок не попадает.
+// Купленное становится обычным запасом дома (холодильник), съеденное — записью дневника со снимком КБЖУ.
+// Данные: src/data/reference/foods.json (правила — README.md рядом). Компактный файл, в основном бандле: записи
+// дневника, холодильника и корзины ссылаются на ID справочника и должны находиться сразу, в том числе офлайн.
+import data from './reference/foods.json';
+import type { MealType, Product, ReferenceDataset, ReferenceFood, ReferenceGroup, Role } from '../domain/types';
+
+export const REFERENCE_STORE = 'reference';
+
+const CATEGORY: Record<ReferenceGroup, string> = {
+  vegetable: 'Овощи', mushroom: 'Овощи', legume: 'Овощи', fruit: 'Фрукты и ягоды', berry: 'Фрукты и ягоды',
+  herb: 'Зелень', greens: 'Зелень', nut: 'Орехи', seed: 'Орехи',
+  oil: 'Масло, мёд, соусы', butter: 'Масло, мёд, соусы', spread: 'Масло, мёд, соусы', sauce: 'Масло, мёд, соусы',
+  condiment: 'Масло, мёд, соусы', spice: 'Масло, мёд, соусы', sweetener: 'Масло, мёд, соусы',
+  bread: 'Хлеб', bakery: 'Хлеб', grain: 'Крупы и макароны', cereal: 'Крупы и макароны', pasta: 'Крупы и макароны',
+  dairy: 'Молочные продукты', cheese: 'Сыры', egg: 'Молочные продукты',
+  meat: 'Мясо', poultry: 'Птица', offal: 'Мясо', sausage: 'Мясо', fish: 'Рыба', seafood: 'Морепродукты',
+  sweet: 'Десерты', drink: 'Напитки', prepared: 'Горячие блюда',
+};
+
+const ROLE: Record<ReferenceGroup, Role> = {
+  vegetable: 'veg', mushroom: 'veg', legume: 'veg', fruit: 'fruit', berry: 'fruit', herb: 'veg', greens: 'veg',
+  nut: 'snack', seed: 'snack', oil: 'side', butter: 'side', spread: 'side', sauce: 'side', condiment: 'side', spice: 'side', sweetener: 'side',
+  bread: 'bread', bakery: 'bread', grain: 'side', cereal: 'side', pasta: 'side', dairy: 'dairy', cheese: 'dairy', egg: 'main',
+  meat: 'main', poultry: 'main', offal: 'main', sausage: 'main', fish: 'main', seafood: 'main', sweet: 'dessert', drink: 'drink', prepared: 'meal',
+};
+
+const ALL_MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+/** Свежее, что считают штуками (хурма, авокадо, помидор): учёт как у фруктов и овощей россыпью. */
+const PIECE_GROUPS = new Set<ReferenceGroup>(['fruit', 'berry', 'vegetable', 'mushroom']);
+const NEEDS_COOKING = new Set(['raw']);
+const RAW_ANIMAL = new Set<ReferenceGroup>(['meat', 'poultry', 'offal', 'fish', 'seafood', 'egg']);
+
+/** Запись справочника → продукт приложения. Ничего магазинного не добавляем: цена null, упаковки нет. */
+export function referenceProduct(f: ReferenceFood, datasetVersion = ''): Product {
+  const def = f.units.find((x) => x.default) ?? f.units[0];
+  const piece = f.units.find((x) => x.id === 'piece');
+  const fresh = PIECE_GROUPS.has(f.group) && !!piece && (f.state === 'raw' || f.state === 'fresh');
+  return {
+    id: f.id,
+    store: REFERENCE_STORE,
+    name: f.variant ? `${f.name}, ${f.variant}` : f.name,
+    brand: null,
+    manufacturer: null,
+    category: CATEGORY[f.group],
+    role: ROLE[f.group],
+    meals: ALL_MEALS,
+    cuisine: null,
+    serve: f.state === 'raw' || f.state === 'fresh' || f.group === 'drink' ? 'cold' : 'hot',
+    // Не упаковка: вес одной обычной меры (одна хурма, одна ложка) — шаг покупки и записи
+    packageWeight: def?.grams ?? 100,
+    ...(fresh ? { piece: { unit: piece.forms[0], grams: piece.grams, forms: piece.forms } } : {}),
+    per100: { ...f.per100 },
+    price: null,
+    url: null,
+    allergens: f.allergens ?? [],
+    allergensKnown: f.allergensKnown === true,
+    heating: 'none',
+    heatingInstructions: null,
+    airfryer: 'unknown',
+    portionable: true,
+    source: `Общий справочник: ${f.source.dataset} ${f.source.version}, запись ${f.source.recordId} («${f.source.name}»)${datasetVersion ? `, выпуск ${datasetVersion}` : ''}`,
+    checkedAt: datasetVersion,
+    reliability: 'approximate',
+    ...(NEEDS_COOKING.has(f.state) && RAW_ANIMAL.has(f.group) ? { needsCooking: true } : {}),
+    ...(f.unit === 'ml' ? { unit: 'ml' as const } : {}),
+    weightBasis: 'variable',
+    synonyms: f.synonyms,
+    ...(fresh ? {} : { refUnits: f.units }),
+  };
+}
+
+let foods: ReferenceFood[] = (data as unknown as ReferenceDataset).foods;
+let version = (data as unknown as ReferenceDataset).datasetVersion;
+let cache: Product[] | null = null;
+
+/** Все продукты общего справочника (в «Магазине» — только через поиск, в подбор не попадают). */
+export function referenceProducts(): Product[] {
+  if (!cache) cache = foods.map((f) => referenceProduct(f, version));
+  return cache;
+}
+
+export const isReferenceProduct = (p: { store: string }) => p.store === REFERENCE_STORE;
+
+/** Для тестов: подменить выпуск справочника. */
+export function setReferenceFoods(next: ReferenceFood[], v = 'test') {
+  foods = next;
+  version = v;
+  cache = null;
+}

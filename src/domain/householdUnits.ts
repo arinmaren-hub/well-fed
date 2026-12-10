@@ -4,7 +4,7 @@
 // мер и весов; там, где это оценка, так и написано. Точный вес всегда можно ввести вручную, весы не нужны.
 // Свежие фрукты, овощи и ягоды считаются в naturalUnits.ts (штуки, горсти); здесь — всё остальное.
 import { plural, type Forms } from './naturalUnits';
-import type { Product } from './types';
+import type { Product, ReferenceUnit } from './types';
 
 export interface HouseholdUnit {
   id: string;
@@ -96,6 +96,8 @@ const RULES: [RegExp, (p: Product) => boolean, HouseholdUnit[]][] = [
 /** Бытовые меры продукта или пустой список, если они не нужны (готовые блюда, штучное, свежие фрукты и овощи). */
 export function householdUnits(p: Product): HouseholdUnit[] {
   if (p.venue) return [];
+  // Общий справочник: меры и их вес — из самой записи справочника (у каждой меры свой источник)
+  if (p.refUnits) return referenceHousehold(p.refUnits);
   for (const [re, ok, units] of RULES) if (re.test(p.name) && ok(p)) return units;
   return [];
 }
@@ -119,7 +121,7 @@ export function householdLabel(unit: HouseholdUnit, count: number): string {
   const size = unit.sizeLabel && unit.sizeOf ? unit.sizeLabel.toLowerCase() : '';
   // Дробное — как «полтора ломтика»: родительный падеж единственного («1,5 ломтика»)
   const k = Number.isInteger(count) ? count : 2;
-  if (size && unit.forms === F.slice) {
+  if (size && unit.forms[0] === 'ломтик') {
     const adj = size === 'тонкий' ? ['тонкий', 'тонких', 'тонких'] : ['толстый', 'толстых', 'толстых'];
     return `${fmt(count)} ${plural(k, adj as Forms)} ${plural(k, unit.forms)}`;
   }
@@ -131,3 +133,23 @@ export const householdGrams = (unit: HouseholdUnit, count: number) => Math.max(1
 
 /** Шаг количества: половину горсти и вариант «половина» считаем целыми, остальное — по половинке. */
 export const householdStep = (unit: HouseholdUnit) => (unit.id === 'half_handful' || unit.id === 'nut' || unit.id === 'sprig' || unit.id === 'cube' ? 1 : 0.5);
+
+// Варианты размера в мерах справочника: код меры → [основная мера, подпись]
+const REF_SIZES: Record<string, [string, string]> = {
+  slice_thin: ['slice', 'Тонкий'], slice_thick: ['slice', 'Толстый'],
+  tsp_heaped: ['tsp', 'С горкой'], tbsp_heaped: ['tbsp', 'С горкой'],
+  layer_thin: ['layer', 'Тонкий'], layer_generous: ['layer', 'Щедрый'],
+};
+const REF_BASE_LABEL: Record<string, string> = { slice: 'Обычный', tsp: 'Без горки', tbsp: 'Без горки', layer: 'Обычный' };
+
+/** Меры записи общего справочника в виде бытовых мер (штуки и горсти свежего считаются в naturalUnits). */
+export function referenceHousehold(units: ReferenceUnit[]): HouseholdUnit[] {
+  const ids = new Set(units.map((x) => x.id));
+  const sorted = [...units].sort((a, b) => Number(!!b.default) - Number(!!a.default));
+  return sorted.map((x) => {
+    const sz = REF_SIZES[x.id];
+    if (sz && ids.has(sz[0])) return u(x.id, x.forms, x.grams, sz[0], sz[1]);
+    const hasVariants = Object.entries(REF_SIZES).some(([k, [b]]) => b === x.id && ids.has(k));
+    return u(x.id, x.forms, x.grams, undefined, hasVariants ? REF_BASE_LABEL[x.id] : undefined);
+  });
+}

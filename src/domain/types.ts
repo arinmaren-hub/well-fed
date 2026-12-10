@@ -43,7 +43,7 @@ export interface Product {
   serve: 'hot' | 'cold';
   packageWeight: number;
   /** Средний вес одной штуки (для ввода «в штуках»). Ориентировочно. */
-  piece?: { unit: string; grams: number };
+  piece?: { unit: string; grams: number; forms?: [string, string, string] };
   per100: Per100;
   price: number | null;
   url: string | null;
@@ -81,6 +81,11 @@ export interface Product {
   weightBasis?: 'bone_in' | 'with_liquid' | 'variable' | 'package_unknown';
   /** Часть белка — из желатина (студень): в оценке подбора он считается не полностью */
   gelatinProtein?: boolean;
+  // ---- 1.23.0: общий справочник продуктов (store = 'reference'): без цены, упаковки, бренда и наличия ----
+  /** Синонимы для поиска (нижний регистр) */
+  synonyms?: string[];
+  /** Меры из записи справочника; есть только у продуктов общего справочника */
+  refUnits?: ReferenceUnit[];
   /** Проверка по полям: источник и дата (история сохраняется) */
   verification?: Partial<Record<VerificationField, VerificationRecord[]>>;
 }
