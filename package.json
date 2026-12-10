@@ -1,7 +1,7 @@
 {
   "name": "well-fed",
   "private": true,
-  "version": "1.23.0",
+  "version": "1.24.0",
   "description": "Well Fed — персональный помощник по питанию. Good food. Less thinking.",
   "type": "module",
   "scripts": {
@@ -17,7 +17,8 @@
   "dependencies": {
     "idb": "^8.0.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zxing-wasm": "^3.1.8"
   },
   "devDependencies": {
     "@testing-library/react": "^16.3.3",

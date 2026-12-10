@@ -230,3 +230,11 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
    Горизонтальные ленты (отделы, фильтры) — сами прокручиваемые области, их touch-action не зависит от этого. */
 [data-swipe-back] { touch-action: pan-y pinch-zoom; }
 .chips { touch-action: pan-x pan-y pinch-zoom; }
+
+/* Сканер штрихкода (1.24.0): компактное окно камеры с рамкой. Видео не сохраняется. */
+.scanner { position: relative; height: 220px; border-radius: 16px; overflow: hidden; background: #0d1411; }
+.scanner-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scanner-frame { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); border: 2px solid rgba(255, 255, 255, 0.9); border-radius: 12px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); pointer-events: none; }
+.scanner-hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); pointer-events: none; }
+.scanner-torch { position: absolute; top: 8px; right: 8px; background: rgba(0, 0, 0, 0.45); color: #fff; border-color: rgba(255, 255, 255, 0.5); }
+@media (max-height: 560px) { .scanner { height: 160px; } }
