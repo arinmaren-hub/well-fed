@@ -178,7 +178,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
       {multiOpen && <MultiEatSheet itemIds={sel} onClose={() => setMultiOpen(false)} onDone={() => { setSel([]); setMultiOpen(false); }} onRemove={(id) => setSel((s) => s.filter((x) => x !== id))} />}
       {eat && <EatFromFridge item={eat} onClose={() => setEat(null)} />}
       {editItem && <StockSheet item={editItem} onClose={() => setEditItem(null)} />}
-      {addOpen && <ProductSearchSheet title="Добавить в холодильник" onClose={() => setAddOpen(false)} extra={<p className="small muted" style={{ margin: 0 }}>Выбери продукт и нажми «Куплено, на потом».</p>} />}
+      {addOpen && <ProductSearchSheet title="Добавить в холодильник" mode="buy" onClose={() => setAddOpen(false)} extra={<p className="small muted" style={{ margin: 0 }}>Выбери продукт и нажми «Куплено».</p>} />}
     </div>
   );
 }

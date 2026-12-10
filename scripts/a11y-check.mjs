@@ -59,7 +59,7 @@ for (const scheme of ['dark', 'light']) {
   if (await page.locator('.product').first().isVisible().catch(() => false)) {
     // купить на потом, чтобы проверить действия холодильника
     await page.locator('.product').first().click();
-    await page.getByRole('button', { name: 'Куплено, на потом', exact: true }).click().catch(() => {});
+    await page.getByRole('button', { name: 'Куплено', exact: true }).click().catch(() => {});
     await page.goto(APP + '#/fridge'); await page.waitForTimeout(300);
     const more = page.getByRole('button', { name: /^Ещё действия:/ }).first();
     if (await more.isVisible().catch(() => false)) { await more.click(); await audit(page, `${scheme}: Холодильник, действия`); await page.keyboard.press('Escape'); }
