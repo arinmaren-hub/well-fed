@@ -171,7 +171,10 @@ function buildProfile(n: string, p: Product | null): FoodProfile {
     fiber = r ? { per100: null, low: r[0], high: r[1], provenance: 'group' } : { per100: null, low: RANGE.unknown[0], high: RANGE.unknown[1], provenance: 'unknown' };
     if (sweet) fiber = { per100: null, low: 0, high: 1.5, provenance: 'unknown' };
   }
-  const quality = { processed: PROCESSED.test(n), salty: SALTY.test(n), rich: RICH.test(n) };
+  // 1.19.5: состав из приложения магазина (если есть) уточняет качество: колбасы и бекон в составе, фритюр.
+  // Растительные группы по составу не добавляем: присутствие в списке не говорит о доле в блюде.
+  const ing = p?.ingredients ? lc(p.ingredients.text) : '';
+  const quality = { processed: PROCESSED.test(n) || /бекон|сервелат|сосиск|колбас|грудинк/.test(ing), salty: SALTY.test(n) || /солен[а-я]* огурц|каперс|оливк/.test(ing), rich: RICH.test(n) || /фритюр/.test(ing) };
   return { plants: [...plants], produceShare, starch, protein: [...protein], dish, fiber, quality };
 }
 

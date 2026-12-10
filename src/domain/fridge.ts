@@ -6,7 +6,10 @@ import type { DiaryEntry, FridgeItem, MealType, Product } from './types';
 export function addToFridge(fridge: FridgeItem[], p: Product, packs: number, date: string, expiresAt: string | null = null, grams?: number): FridgeItem[] {
   const items: FridgeItem[] = [];
   for (let i = 0; i < packs; i++)
-    items.push({ id: uid(), productId: p.id, name: p.name, packageWeight: p.packageWeight, remainingGrams: grams ?? p.packageWeight, purchasedAt: date, expiresAt, opened: grams != null && grams < p.packageWeight });
+    // Весовой товар (лосось на развес): фактический вес покупки — это и есть упаковка, она не «открыта»
+    items.push(p.weightBasis === 'variable' && grams != null
+      ? { id: uid(), productId: p.id, name: p.name, packageWeight: grams, remainingGrams: grams, purchasedAt: date, expiresAt, opened: false }
+      : { id: uid(), productId: p.id, name: p.name, packageWeight: p.packageWeight, remainingGrams: grams ?? p.packageWeight, purchasedAt: date, expiresAt, opened: grams != null && grams < p.packageWeight });
   return [...fridge, ...(expiresAt ? items : withApproxExpiry(items, p))];
 }
 
@@ -16,8 +19,22 @@ export function consumeFromFridge(fridge: FridgeItem[], itemId: string, grams: n
   if (!item) throw new Error('Продукт не найден в холодильнике');
   const eaten = Math.min(grams, item.remainingGrams);
   const left = Math.max(0, item.remainingGrams - eaten);
-  const next = left <= 1 ? fridge.filter((f) => f.id !== itemId) : fridge.map((f) => (f.id === itemId ? { ...f, remainingGrams: left, opened: true } : f));
+  const next = left <= 1 ? fridge.filter((f) => f.id !== itemId) : fridge.map((f) => (f.id === itemId ? openPackage({ ...f, remainingGrams: left }, p, date) : f));
   return { fridge: next, entry: diaryEntryFor(p, eaten, date, meal, 'fridge') };
+}
+
+/**
+ * 1.19.5: упаковку открыли (частично съели). Отмечаем только эту упаковку; если у товара известен срок после вскрытия,
+ * срок сокращается, но никогда не становится позже исходного. Неизвестный исходный срок остаётся неизвестным.
+ */
+export function openPackage(f: FridgeItem, p: Product | undefined, date: string): FridgeItem {
+  if (f.opened) return { ...f, opened: true };
+  const opened: FridgeItem = { ...f, opened: true, openedAt: date };
+  const h = p?.shelfLife?.openedHours;
+  if (h == null || !f.expiresAt) return opened;
+  const afterOpen = addDays(date, Math.floor(h / 24));
+  if (afterOpen >= f.expiresAt) return opened;
+  return { ...opened, expiresOriginal: f.expiresAt, expiresAt: afterOpen };
 }
 
 export function diaryEntryFor(p: Product, grams: number, date: string, meal: MealType, source: DiaryEntry['source'] = 'catalog'): DiaryEntry {
@@ -25,7 +42,8 @@ export function diaryEntryFor(p: Product, grams: number, date: string, meal: Mea
     id: uid(), date, time: nowTime(), meal, productId: p.id, name: p.name, grams,
     ...(unitOf(p) === 'ml' ? { unit: 'ml' as const } : {}),
     nutrients: nutrientsFor(p, grams),
-    approximate: p.reliability !== 'verified',
+    // Вес с костью или с жидкостью: съедобная часть неизвестна, запись примерная (коэффициенты без данных не применяем)
+    approximate: p.reliability !== 'verified' || p.weightBasis === 'bone_in' || p.weightBasis === 'with_liquid',
     source,
   };
 }
@@ -53,6 +71,8 @@ export function sortFridge(items: FridgeItem[], today: string): FridgeItem[] {
  * у которых срок на сайте не указан. Это ориентир: точная дата — на упаковке.
  */
 export function approxShelfDays(p: Product): number | null {
+  // Срок из карточки считается от даты изготовления: от даты покупки это верхняя оценка, поэтому дата остаётся примерной
+  if (p.shelfLife?.unopenedHours != null) return Math.max(0, Math.floor(p.shelfLife.unopenedHours / 24));
   if (p.role === 'treat' || p.role === 'snack' || p.role === 'drink' || p.role === 'bread') return null;
   if (p.role === 'dairy') return null; // у молочного срок короткий и разный — смотреть на упаковке
   if (p.role === 'fruit' || p.role === 'veg' && /огур|томат|морков/i.test(p.name)) return 5;
@@ -78,7 +98,8 @@ export function setRemaining(fridge: FridgeItem[], itemId: string, grams: number
     if (f.id !== itemId) return [f];
     const g = Math.max(0, Math.min(f.packageWeight, Math.round(Number.isFinite(grams) ? grams : 0)));
     if (g <= 0) return [];
-    return [{ ...f, remainingGrams: g, opened: f.opened || g < f.packageWeight, checkedAt: today }];
+    const next = { ...f, remainingGrams: g, checkedAt: today };
+    return [g < f.packageWeight && !f.opened ? { ...next, opened: true, openedAt: today } : next];
   });
 }
 

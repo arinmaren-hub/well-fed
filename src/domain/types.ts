@@ -69,7 +69,26 @@ export interface Product {
   seasonal?: boolean;
   /** Вес одной порции, если на карточке указано, из скольких частей состоит упаковка (2 шт. по 75 г) */
   serving?: number;
+  // ---- 1.19.5: целостность каталога (src/data/catalogIntegrity.ts). Всё необязательно, схема не меняется ----
+  /** Наличие в продаже. Нет поля — как 'active'. Снятое с продажи не предлагается для покупки, но остаётся в дневнике и дома */
+  availability?: SaleStatus;
+  /** Состав, как он виден в источнике; complete=false — список обрезан или неполный */
+  ingredients?: { text: string; complete: boolean; source: VerificationSource; date: string };
+  /** Срок годности из источника: от даты изготовления, не от покупки */
+  shelfLife?: { unopenedHours?: number; openedHours?: number; storage?: string; source: VerificationSource; date: string };
+  /** На что приходится вес упаковки: с костью, с жидкостью, весовой товар, вес упаковки неизвестен */
+  weightBasis?: 'bone_in' | 'with_liquid' | 'variable' | 'package_unknown';
+  /** Часть белка — из желатина (студень): в оценке подбора он считается не полностью */
+  gelatinProtein?: boolean;
+  /** Проверка по полям: источник и дата (история сохраняется) */
+  verification?: Partial<Record<VerificationField, VerificationRecord[]>>;
 }
+
+export type SaleStatus = 'active' | 'temporarily_unavailable' | 'unknown' | 'discontinued';
+/** label — физическая этикетка; app — официальное приложение магазина; site — официальный сайт (app и site, вероятно, одна база); secondary — сторонний источник */
+export type VerificationSource = 'label' | 'app' | 'site' | 'secondary' | 'estimate' | 'unknown' | 'conflict';
+export type VerificationField = 'nutrition' | 'ingredients' | 'package' | 'edible' | 'shelfLife' | 'availability';
+export interface VerificationRecord { source: VerificationSource; date: string; note?: string }
 
 export interface StoreCatalog {
   schemaVersion: number;
@@ -172,6 +191,10 @@ export interface FridgeItem {
   /** Срок поставлен приложением примерно, а не введён с упаковки */
   expiresApprox?: boolean;
   opened: boolean;
+  /** 1.19.5: когда эту упаковку открыли (первое частичное списание) */
+  openedAt?: string;
+  /** Срок до вскрытия, если после вскрытия он сократился: эффективный срок не позже исходного */
+  expiresOriginal?: string | null;
   /** Когда остаток последний раз подтвердили («Что ещё осталось дома?», «Изменить количество») */
   checkedAt?: string;
   txId?: string;

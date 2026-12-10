@@ -57,7 +57,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) {
   const { products: all, data, toast, ctx, product, update } = useStore();
   // Блюда кафе в «Магазине» не показываем: их выбирают в «Я в кафе»
-  const products = useMemo(() => all.filter((p) => !isVenueProduct(p)), [all]);
+  const products = useMemo(() => all.filter((p) => !isVenueProduct(p) && p.availability !== 'discontinued'), [all]);
   // Поиск, фильтр, раздел и прокрутка сохраняются при переходе на другую вкладку и обратно
   const [q, setQ] = useSessionState('shop.q', '');
   const [filter, setFilter] = useSessionState<Filter>('shop.filter', 'all');

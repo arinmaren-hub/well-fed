@@ -228,6 +228,7 @@ export function shoppingList(products: Product[], plan: Plan, fridge: FridgeItem
   for (const [id, g] of need) {
     const p = products.find((x) => x.id === id);
     if (!p || p.venue) continue; // блюда кафе не покупают в магазине
+    if (p.availability === 'discontinued') continue; // 1.19.5: снятое с продажи не покупаем (дома может остаться)
     const have = fridge.filter((f) => f.productId === id && !(f.expiresAt && f.expiresAt < expiryRef(today))).reduce((s, f) => s + f.remainingGrams, 0);
     const missing = Math.max(0, g - have);
     out.push({ productId: id, name: displayName(p), neededGrams: g, haveGrams: have, packs: Math.ceil(missing / p.packageWeight - 1e-6), price: p.price });

@@ -1,3 +1,4 @@
+import { purchasable } from '../data/catalogIntegrity';
 import { comboHabits, comboKey } from './habits';
 import { coherencePenalty, flavorOf, learnedPortions, mealCompatibility, servingOptions, venueOversized } from './courses';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
@@ -377,7 +378,10 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
 
   // 5. Белок — с убывающей отдачей (1.19.0): до ~90 % цели приёма каждый грамм важен, дальше почти ничего не добавляет,
   // а заметный перебор при уже закрытом дне — мягкий минус. Иначе «белок + белок» (салат с кальмарами + телятина, 74 г белка) всегда выигрывал.
-  const pr = totals.protein / Math.max(1, proteinTarget);
+  // Студень: часть белка — желатин (неполноценный белок), его доля неизвестна. Показанный белок не меняем,
+  // а в оценке подбора считаем такой белок наполовину — это только порядок ранжирования, не число для показа (1.19.5)
+  const gelatin = products.reduce((s, p, k) => s + (p.gelatinProtein ? ((p.per100.protein ?? 0) * items[k].grams) / 200 : 0), 0);
+  const pr = (totals.protein - gelatin) / Math.max(1, proteinTarget);
   const bal = input.balance;
   const meal = input.meal;
   const proteinDayDone = bal ? bal.snap.today.protein / Math.max(1, bal.proteinDay) : 0;
@@ -528,7 +532,11 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     if (f) {
       fromFridge.push(p.id);
       score += fridgeExpiringSoon(f, ctx.today) ? 16 : 9;
-    } else toBuy.push(p.id);
+    } else {
+      toBuy.push(p.id);
+      // Наличие под вопросом (не нашлось в приложении, на сайте без цены): не исключаем, но реже предлагаем купить
+      if (p.availability === 'unknown') score -= 6;
+    }
   }
   if (fromFridge.length) reasons.push(fromFridge.length === products.length ? 'Всё уже есть дома' : 'Часть продуктов уже есть дома');
 
@@ -630,6 +638,8 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
     if (venueOversized(p) && opts.situation !== 'hungry' && !opts.mustInclude?.includes(p.id)) return false;
     if (ctx.prefs.notToday?.[p.id] === ctx.today) return false; // «Сегодня не хочется»
     if (opts.fridgeOnly && !fridgeIds.has(p.id)) return false;
+    // 1.19.5: снятое с продажи и временно отсутствующее — только если уже есть дома
+    if (!purchasable(p) && !fridgeIds.has(p.id)) return false;
     if (!plausibleNutrition(p)) return false;
     if (!p.meals.includes(meal) && !(role === 'dairy' || role === 'fruit' || role === 'veg' || role === 'bread' || role === 'dessert')) return false;
     if (!householdOk(p, ctx.profile)) return false;

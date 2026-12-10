@@ -9,6 +9,7 @@ import { addDays } from '../domain/dates';
 import { expiryState } from '../domain/fridge';
 import { prefScore } from '../domain/prefs';
 import { completeMeal } from './complete';
+import { purchasable } from '../data/catalogIntegrity';
 import { fiberFor, fiberLikely, foodProfile } from '../domain/foodGroups';
 
 /** В предложенном гарнире есть цельная крупа или бобовые (гречка, чечевица, перловка). */
@@ -70,7 +71,7 @@ function candidates(ctx: Ctx, roles: string[], meal: MealType, exclude: Set<stri
   const home = fridgeMap(ctx.fridge, ctx.today);
   return ctx.products.filter(
     // в корзину магазина — только товары магазина, без блюд кафе и без того, что уже есть дома
-    (p) => roles.includes(p.role) && !p.venue && !exclude.has(p.id) && !home.has(p.id) && !ctx.unavailable?.has(p.id) && plausibleNutrition(p) && householdOk(p, ctx.profile) && safety(p, ctx.profile, ctx.prefs).ok &&
+    (p) => roles.includes(p.role) && !p.venue && purchasable(p) && p.availability !== 'unknown' && !exclude.has(p.id) && !home.has(p.id) && !ctx.unavailable?.has(p.id) && plausibleNutrition(p) && householdOk(p, ctx.profile) && safety(p, ctx.profile, ctx.prefs).ok &&
       (p.meals.includes(meal) || ['dairy', 'veg', 'fruit', 'side'].includes(p.role)),
   );
 }

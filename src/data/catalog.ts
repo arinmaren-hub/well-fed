@@ -5,13 +5,15 @@ import generic from './stores/generic.json';
 import type { Product, StoreCatalog } from '../domain/types';
 import { venueData } from './venueRegistry';
 import { FIBER_REFERENCE } from './fiberReference';
+import { withIntegrity } from './catalogIntegrity';
 
 /** Магазины — в основном бандле; каталоги заведений подгружаются отдельно (см. venueRegistry). */
 // 1.19.0: справочная клетчатка для простых продуктов (фрукты, черри, отварные чечевица и гречка, орехи) — src/data/fiberReference.ts.
 // Значение с карточки товара, если оно есть, не заменяем.
+// 1.19.5: состав, сроки, наличие и проверка по полям — src/data/catalogIntegrity.ts.
 const withFiber = (c: StoreCatalog): StoreCatalog => ({
   ...c,
-  products: c.products.map((p) => (p.per100.fiber == null && FIBER_REFERENCE[p.id] ? { ...p, per100: { ...p.per100, fiber: FIBER_REFERENCE[p.id].per100 } } : p)),
+  products: c.products.map((p) => withIntegrity(p.per100.fiber == null && FIBER_REFERENCE[p.id] ? { ...p, per100: { ...p.per100, fiber: FIBER_REFERENCE[p.id].per100 } } : p)),
 });
 const BASE_STORES: StoreCatalog[] = [withFiber(azbuka as StoreCatalog), generic as StoreCatalog];
 export const allStores = (): StoreCatalog[] => [...BASE_STORES, ...(venueData()?.stores ?? [])];
