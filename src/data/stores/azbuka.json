@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "catalogVersion": "2026-12-09.2",
+  "catalogVersion": "2026-12-10.1",
   "store": {
     "id": "azbuka",
     "name": "Азбука вкуса",
@@ -5015,6 +5015,73 @@
       "portionable": true,
       "source": "Официальная карточка товара на av.ru",
       "checkedAt": "2026-12-08",
+      "reliability": "verified"
+    },
+    {
+      "id": "av-396524",
+      "store": "azbuka",
+      "name": "Салат из капусты с огурцом, «Азбука Life», 120 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Салаты",
+      "role": "veg",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "cold",
+      "packageWeight": 120,
+      "per100": {
+        "kcal": 22.1,
+        "protein": 1.5,
+        "fat": 0.1,
+        "carbs": 3.8,
+        "fiber": null
+      },
+      "price": 229,
+      "url": "https://av.ru/i/396524/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru (2026-12-10)",
+      "checkedAt": "2026-12-10",
+      "reliability": "verified",
+      "brand": "Азбука Life"
+    },
+    {
+      "id": "av-581858",
+      "store": "azbuka",
+      "name": "Салат из капусты с огурцом, 120 г",
+      "manufacturer": "ООО «Городской супермаркет»",
+      "category": "Салаты",
+      "role": "veg",
+      "meals": [
+        "lunch",
+        "dinner"
+      ],
+      "cuisine": "russian",
+      "serve": "cold",
+      "packageWeight": 120,
+      "per100": {
+        "kcal": 22.1,
+        "protein": 1.5,
+        "fat": 0.1,
+        "carbs": 3.8,
+        "fiber": null
+      },
+      "price": 217,
+      "url": "https://av.ru/i/581858/",
+      "allergens": [],
+      "allergensKnown": false,
+      "heating": "none",
+      "heatingInstructions": null,
+      "airfryer": "unknown",
+      "portionable": true,
+      "source": "Официальная карточка товара на av.ru (2026-12-10)",
+      "checkedAt": "2026-12-10",
       "reliability": "verified"
     },
     {
@@ -11326,9 +11393,9 @@
       "heatingInstructions": null,
       "airfryer": "unknown",
       "portionable": true,
-      "source": "Официальная карточка товара на av.ru",
+      "source": "Официальная карточка товара на av.ru и приложение «Азбуки вкуса» (2026-12-10): 234,2 ккал — необычно для готовой крупы (та же перловка 300 г, av-325412: 110,7 ккал); ждёт проверки по этикетке, значения не заменены",
       "checkedAt": "2026-12-08",
-      "reliability": "verified"
+      "reliability": "approximate"
     },
     {
       "id": "av-330330",
@@ -26698,7 +26765,7 @@
       "serve": "hot",
       "packageWeight": 240,
       "per100": {
-        "kcal": 130,
+        "kcal": 119,
         "protein": 14,
         "fat": 7,
         "carbs": 0,
@@ -26712,8 +26779,8 @@
       "heatingInstructions": null,
       "airfryer": "unknown",
       "portionable": true,
-      "source": "Официальная карточка товара на av.ru",
-      "checkedAt": "2026-12-08",
+      "source": "Официальное приложение «Азбуки вкуса», скриншот 2026-12-10: 119 ккал (раньше: карточка av.ru от 2026-12-08, 130 ккал)",
+      "checkedAt": "2026-12-10",
       "reliability": "verified",
       "brand": "Просто Азбука"
     },

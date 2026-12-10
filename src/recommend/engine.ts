@@ -1,3 +1,4 @@
+import { purchasable } from '../data/catalogIntegrity';
 import { comboHabits, comboKey } from './habits';
 import { coherencePenalty, flavorOf, learnedPortions, mealCompatibility, servingOptions, venueOversized } from './courses';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
@@ -209,7 +210,7 @@ export function shownPenalty(prefs: Preferences, id: string, today: string): num
   const r = prefs.shown?.[id];
   if (!r) return 0;
   const age = daysBetween(r.d, today);
-  if (age <= 0) return Math.min(18, 6 * r.n);
+  if (age <= 0) return Math.min(18, 8 * r.n); // 1.19.5: 6 → 8, иначе гарнир с клетчаткой повторялся при повторном открытии
   // Аудит 02: вчерашний лучший вариант штрафуется сильнее — после сужения пула (аллергии, совместимость) иначе он повторялся день в день
   if (age === 1) return Math.min(14, 7 * r.n);
   if (age === 2) return 3;
@@ -250,7 +251,7 @@ type Template = Role[];
 const TEMPLATES: Record<MealType, Template[]> = {
   breakfast: [['breakfast'], ['breakfast', 'fruit'], ['breakfast', 'veg'], ['dairy', 'fruit'], ['main', 'veg'], ['sandwich'], ['sandwich', 'dairy']],
   lunch: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['soup', 'sandwich'], ['soup', 'salad'], ['soup', 'veg'], ['sandwich', 'dairy'], ['salad', 'main']],
-  dinner: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['soup', 'main'], ['soup', 'veg'], ['salad', 'main']],
+  dinner: [['meal'], ['meal', 'veg'], ['main', 'side'], ['main', 'side', 'veg'], ['main', 'veg'], ['soup', 'main'], ['soup', 'veg'], ['soup', 'salad'], ['salad', 'main']],
   snack: [['dairy'], ['fruit'], ['dairy', 'fruit'], ['snack'], ['dessert'], ['snack', 'fruit'], ['snack', 'veg']],
 };
 
@@ -377,7 +378,10 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
 
   // 5. Белок — с убывающей отдачей (1.19.0): до ~90 % цели приёма каждый грамм важен, дальше почти ничего не добавляет,
   // а заметный перебор при уже закрытом дне — мягкий минус. Иначе «белок + белок» (салат с кальмарами + телятина, 74 г белка) всегда выигрывал.
-  const pr = totals.protein / Math.max(1, proteinTarget);
+  // Студень: часть белка — желатин (неполноценный белок), его доля неизвестна. Показанный белок не меняем,
+  // а в оценке подбора считаем такой белок наполовину — это только порядок ранжирования, не число для показа (1.19.5)
+  const gelatin = products.reduce((s, p, k) => s + (p.gelatinProtein ? ((p.per100.protein ?? 0) * items[k].grams) / 200 : 0), 0);
+  const pr = (totals.protein - gelatin) / Math.max(1, proteinTarget);
   const bal = input.balance;
   const meal = input.meal;
   const proteinDayDone = bal ? bal.snap.today.protein / Math.max(1, bal.proteinDay) : 0;
@@ -442,6 +446,17 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     }
     // Жиры: если известны и дают больше половины калорий основного приёма — мягкий минус
     if (meal !== 'snack' && totals.fat != null && !totals.fatPartial && totals.kcal > 0 && (totals.fat * 9) / totals.kcal > 0.55) score -= 4;
+    // 1.19.5: качество, где чисел нет. Насыщенных жиров и натрия в карточках нет, поэтому только мягкие признаки по названию:
+    // колбасы и копчёности, солёное и маринованное, сливочное и жареное. Не запрет: выбранное человеком не трогаем,
+    // штраф растёт, только если такое уже было сегодня или часто за неделю.
+    for (const p of added) {
+      const q = foodProfile(p).quality;
+      if (q.processed) score -= bal.snap.today.processed || bal.snap.week.processed >= 4 ? 6 : 3;
+      if (q.salty) score -= 2;
+      if (q.rich) score -= bal.snap.today.rich ? 4 : 2;
+    }
+    // Углеводы: белый гарнир (паста, белый рис, выпечка) без овощей — чуть ниже, чем с овощами или цельной крупой
+    if (meal !== 'snack' && added.some((p) => foodProfile(p).starch === 'refined') && !food.plants.has('wholegrain') && !food.plants.has('legume') && food.produce < 60) score -= 2;
 
     // Объяснение — по-человечески и только правдивое
     if (meal !== 'snack') {
@@ -469,11 +484,13 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   const fresh = added.filter(simpleFresh);
   const hasVegRole = products.some((p) => p.role === 'veg');
   // Проверка «солёный белковый продукт» дорогая (регулярные выражения вкуса), поэтому только когда нужна
-  const savoryProtein = (fresh.length || (meal === 'snack' && hasVegRole)) && products.some((p) => (p.role === 'main' || p.role === 'snack' || p.role === 'salad') && (p.per100.protein ?? 0) >= (p.role === 'main' ? 7 : 10) && !['Выпечка', 'Десерты', 'Орехи', 'Чипсы и снеки'].includes(p.category) && flavorOf(p) !== 'sweet');
-  // Перекус с овощами — только солёный белковый продукт и простые свежие овощи (яйца + помидоры), не орехи + огурец и не винегрет
+  const savoryProtein = (fresh.length || (meal === 'snack' && hasVegRole)) && products.some((p) => p.category === 'Хумус' || ((p.role === 'main' || p.role === 'snack' || p.role === 'salad') && (p.per100.protein ?? 0) >= (p.role === 'main' ? 7 : 10) && !['Выпечка', 'Десерты', 'Орехи', 'Чипсы и снеки'].includes(p.category) && flavorOf(p) !== 'sweet'));
+  // Перекус с овощами — только солёный белковый продукт или хумус и простые свежие овощи (яйца + помидоры, хумус + огурец), не орехи + огурец и не винегрет
   if (meal === 'snack' && hasVegRole && products.some((p) => p.role === 'veg' && (!savoryProtein || !simpleFresh(p)))) return null;
   if (fresh.length && savoryProtein && products.some((p) => p.role === 'veg' && simpleFresh(p))) {
-    score += (fixed?.size ? 8 : 3) + (fresh.some((p) => /^Огурц/.test(p.name)) ? 7 : fresh.some((p) => /^Помидоры свеж/.test(p.name)) ? 5 : 0); // огурцы и помидоры — самое привычное
+    // огурцы и помидоры — самое привычное. К выбранному человеком блюду «только мясо» — сильный плюс;
+    // в обычном подборе — небольшой, чтобы готовые овощные салаты (винегрет, морковь по-корейски) тоже чередовались (1.19.5)
+    score += fixed?.size ? 8 + (fresh.some((p) => /^Огурц/.test(p.name)) ? 7 : fresh.some((p) => /^Помидоры свеж/.test(p.name)) ? 5 : 0) : 2;
     const f = fresh[0];
     fiberReason = `${shortFresh(f)} — просто, свежо и без лишних калорий`;
   }
@@ -515,7 +532,11 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     if (f) {
       fromFridge.push(p.id);
       score += fridgeExpiringSoon(f, ctx.today) ? 16 : 9;
-    } else toBuy.push(p.id);
+    } else {
+      toBuy.push(p.id);
+      // Наличие под вопросом (не нашлось в приложении, на сайте без цены): не исключаем, но реже предлагаем купить
+      if (p.availability === 'unknown') score -= 6;
+    }
   }
   if (fromFridge.length) reasons.push(fromFridge.length === products.length ? 'Всё уже есть дома' : 'Часть продуктов уже есть дома');
 
@@ -617,6 +638,8 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
     if (venueOversized(p) && opts.situation !== 'hungry' && !opts.mustInclude?.includes(p.id)) return false;
     if (ctx.prefs.notToday?.[p.id] === ctx.today) return false; // «Сегодня не хочется»
     if (opts.fridgeOnly && !fridgeIds.has(p.id)) return false;
+    // 1.19.5: снятое с продажи и временно отсутствующее — только если уже есть дома
+    if (!purchasable(p) && !fridgeIds.has(p.id)) return false;
     if (!plausibleNutrition(p)) return false;
     if (!p.meals.includes(meal) && !(role === 'dairy' || role === 'fruit' || role === 'veg' || role === 'bread' || role === 'dessert')) return false;
     if (!householdOk(p, ctx.profile)) return false;
@@ -662,12 +685,25 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
     const pools = tpl.map((r) => poolFor(ctx, r, meal, opts, fridgeIds));
     if (pools.some((p) => p.length === 0)) continue;
     // Ограничиваем перебор: в каждом пуле берём до 14 лучших по базовому признаку
-    const trimmed = pools.map((pool) =>
-      pool.map((p) => ({ p, r: baseRank(p, input) }))
-        .sort((a, b) => b.r - a.r)
-        .map((x) => x.p)
-        .filter((p, k) => k < 14 || opts.mustInclude?.includes(p.id) || (p.role === 'veg' && simpleFresh(p))), // обязательный продукт и простые свежие овощи (их мало) не отсекаем
-    );
+    // 1.19.5: не больше 4 продуктов одного семейства (котлеты, паста, сырники…) — иначе 14 мест занимают похожие блюда,
+    // а салаты, супы, каши и хумус из каталога не доходят до перебора
+    const trimmed = pools.map((pool) => {
+      const sorted = pool.map((p) => ({ p, r: baseRank(p, input) })).sort((a, b) => b.r - a.r).map((x) => x.p);
+      const fam = new Map<string, number>();
+      const keep: Product[] = []; const rest: Product[] = [];
+      let k = 0;
+      for (const p of sorted) {
+        // «Кусок» мяса или рыбы — семейство по источнику белка (курица, говядина, рыба), иначе по типу блюда или категории
+        const prof = foodProfile(p);
+        const key = prof.dish === 'piece' ? `piece:${prof.protein[0] ?? p.category}` : prof.dish ?? p.category;
+        const n = fam.get(key) ?? 0;
+        if (opts.mustInclude?.includes(p.id) || (p.role === 'veg' && simpleFresh(p))) keep.push(p); // обязательный продукт и простые свежие овощи (их мало) не отсекаем
+        else if (k < 14 && n < 4) { keep.push(p); fam.set(key, n + 1); k++; }
+        else rest.push(p);
+      }
+      for (const p of rest) { if (k >= 14) break; keep.push(p); k++; }
+      return keep;
+    });
     const walk = (i: number, acc: ComboItem[], used: Set<string>) => {
       if (i === trimmed.length) {
         if (opts.mustInclude?.length && !opts.mustInclude.every((id) => acc.some((a) => a.productId === id))) return;
@@ -701,7 +737,7 @@ function baseRank(p: Product, input: ScoreInput): number {
   // 1.19.0: в пул из 14 лучших по каждой роли должны попадать и гарниры с клетчаткой, и овощи — раньше их отсекала белковая плотность
   const prof = foodProfile(p);
   r += Math.min(8, fiberLikely(prof.fiber.low, prof.fiber.high) * 2) + prof.produceShare * 4;
-  if (simpleFresh(p)) r += 6;
+  if (simpleFresh(p)) r += 2;
   const snap = input.balance?.snap;
   if (snap && prof.dish && (SAME_DAY_DISH_PENALTY[prof.dish] ?? 0) >= 8 && snap.today.dishes.has(prof.dish)) r -= 8;
   r -= shownPenalty(input.ctx.prefs, p.id, input.ctx.today);
