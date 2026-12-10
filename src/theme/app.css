@@ -135,7 +135,7 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; 
 
 /* Модальное окно (нижний лист) */
 .scrim { position: fixed; inset: 0; background: var(--wf-scrim); z-index: 40; touch-action: none; animation: wf-fade var(--wf-dur) var(--wf-ease); }
-.sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 41; max-height: 92vh; max-height: min(92dvh, calc(var(--wf-vvh, 100dvh) * 0.92)); display: flex; flex-direction: column; overflow: hidden; background: var(--wf-bg); color: var(--wf-text);
+.sheet { position: fixed; left: 0; right: 0; bottom: var(--wf-kb, 0px); z-index: 41; max-height: 92vh; max-height: min(92dvh, calc(var(--wf-vvh, 100dvh) * 0.92)); display: flex; flex-direction: column; overflow: hidden; background: var(--wf-bg); color: var(--wf-text);
   border-radius: var(--wf-radius-l) var(--wf-radius-l) 0 0; max-width: 560px; margin: 0 auto;
   animation: wf-up 240ms var(--wf-ease); box-shadow: var(--wf-shadow); }
 /* Шапка закреплена и служит «ручкой»: свайп вниз закрывает окно. touch-action: none — жест не уходит в прокрутку */
@@ -145,6 +145,13 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; 
 .sheet:has(.sheet-foot) .sheet-body { padding-bottom: 16px; }
 /* Кнопки действий вне прокрутки: всегда видны, не перекрывают список, учитывают «домашнюю полоску» iPhone */
 .sheet-foot { flex: none; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); border-top: 1px solid var(--wf-divider); background: var(--wf-bg); }
+/* Клавиатура открыта (Sheet ставит data-kb): окно занимает всю видимую область над клавиатурой и не меняет высоту при вводе,
+   «домашняя полоска» скрыта клавиатурой — отступ под неё не нужен */
+.sheet[data-kb] { height: calc(var(--wf-vvh) - 12px); max-height: calc(var(--wf-vvh) - 12px); }
+.sheet[data-kb] .sheet-body { padding-bottom: 16px; }
+.sheet[data-kb] .sheet-foot { padding-bottom: 10px; }
+/* Поле поиска в окне закреплено над результатами: остаётся на месте при прокрутке списка */
+.sheet-sticky { position: sticky; top: 0; z-index: 1; background: var(--wf-bg); padding: 2px 0 8px; margin-bottom: -8px; }
 .sheet .grip { width: 40px; height: 5px; border-radius: 3px; background: var(--wf-divider); margin: 0 auto 8px; }
 @keyframes wf-fade { from { opacity: 0; } }
 @keyframes wf-up { from { transform: translateY(24px); opacity: 0.6; } }
