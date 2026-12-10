@@ -6,7 +6,7 @@ import { nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { dayBudget, mealBudget } from '../domain/day';
 import { recentProductIds } from '../domain/day';
 import { compositionOf, courseOf, isFullMeal, servingOptions } from './courses';
-import { balanceFor, fridgeMap, generateCombos, productIndex, safety, scoreCombo, situationMeal, type Combo, type Ctx } from './engine';
+import { balanceFor, fridgeMap, generateCombos, simpleFresh, productIndex, safety, scoreCombo, situationMeal, type Combo, type Ctx } from './engine';
 const isDrink = (p: Product) => p.role === 'drink';
 
 // ---------- временная недоступность (на визит) ----------
@@ -162,6 +162,10 @@ export function completeMeal(ctx: Ctx, locked: ComboItem[], opts: CompleteOption
   const lockedIds = new Set(safe.map((i) => i.productId));
   const toBuy = (c: Combo) => c.toBuy.filter((id) => !lockedIds.has(id)).length;
   combos.sort((a, b) => toBuy(a) - toBuy(b) || b.score - a.score);
+  // Самое естественное дополнение — первым: к солёному белковому блюду просто свежие овощи штуками (язык + 2 огурца, яйца + 2 помидора).
+  // Вариант с крупой или бобовыми остаётся следующим.
+  const freshIdx = combos.findIndex((c) => c.items.every((i) => lockedIds.has(i.productId) || simpleFresh(idx.get(i.productId)!)) && c.reasons.some((r) => r.includes('просто, свежо')));
+  if (freshIdx > 0 && toBuy(combos[freshIdx]) <= toBuy(combos[0])) combos.unshift(...combos.splice(freshIdx, 1));
   return { combos, sufficient: false, dropped, note: null };
 }
 
@@ -172,7 +176,7 @@ function completionTemplates(roles: Role[], meal: MealType): Role[][] {
     lunch: [['main', 'side'], ['main', 'veg'], ['main', 'side', 'veg'], ['meal', 'veg'], ['soup', 'salad'], ['soup', 'veg'], ['soup', 'main'], ['salad', 'main'], ['sandwich', 'veg'], ['side', 'main'], ['veg', 'main']],
     dinner: [['main', 'side'], ['main', 'veg'], ['main', 'side', 'veg'], ['meal', 'veg'], ['soup', 'main'], ['soup', 'veg'], ['salad', 'main']],
     // Выпечка и пирожное по выбору человека: к ним — напиток (кофе, чай), а не ещё еда
-    snack: [['dairy', 'fruit'], ['snack', 'fruit'], ['dessert', 'drink'], ['snack', 'drink']],
+    snack: [['snack', 'veg'], ['main', 'veg'], ['dairy', 'fruit'], ['snack', 'fruit'], ['dessert', 'drink'], ['snack', 'drink']],
   };
   const out: Role[][] = [];
   for (const t of base[meal]) {
