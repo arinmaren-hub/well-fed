@@ -330,7 +330,7 @@ export function goldenScenarios(): GoldenResult[] {
     add('G27', 'Вкус поменялся', `Месяц назад часто ${short(x)}, последние 10 дней — ${short(y)}`, [`Оценка сейчас: ${short(x)} ${sx.toFixed(2)}, ${short(y)} ${sy.toFixed(2)}`],
       [['новое предпочтение уже выше старого без сброса обучения', sy > sx]], ['—']);
   }
-  // ---------- 1.21.7: разбор Арины к 1.21.2 — покупка «съесть сейчас», размер упаковки, без холодильника, сладкое ----------
+  // ---------- 1.21.9: разбор Арины к 1.21.2 — покупка «съесть сейчас», размер упаковки, без холодильника, сладкое ----------
   const PERISH = ['main', 'meal', 'soup', 'salad', 'side', 'breakfast', 'sandwich', 'dairy'];
   const leftoverPacks = (v: Variant) => v.items.filter((i) => { const p = P(i.productId)!; return !p.venue && PERISH.includes(p.role) && p.portionable !== false && i.grams < p.packageWeight * 0.85; });
   { // G28: съесть сейчас вне дома

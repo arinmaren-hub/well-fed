@@ -7,6 +7,7 @@ import { produceAmount, produceModel } from '../domain/naturalUnits';
 import { nutrientsFor, unitLabel } from '../domain/nutrition';
 import { MEAL_LABEL } from '../domain/targets';
 import type { ComboItem, FridgeItem, MealType, Product } from '../domain/types';
+import { groupUnits, type StockGroup } from '../domain/fridgeView';
 import { shortName } from './common';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
@@ -26,18 +27,25 @@ export function portionGrams(f: FridgeItem, p: Product, v: { units?: number; par
   return Math.max(1, Math.round(f.remainingGrams * (v.part ?? 1)));
 }
 
-export function MultiEatSheet({ itemIds, onClose, onDone, onRemove }: { itemIds: string[]; onClose: () => void; onDone: () => void; onRemove: (id: string) => void }) {
-  const { data, product, commit } = useStore();
-  const rows = itemIds.map((id) => data.fridge.find((f) => f.id === id)).filter((f): f is FridgeItem => !!f && !!product(f.productId));
+export function MultiEatSheet({ groups, onClose, onDone, onRemove }: { groups: StockGroup[]; onClose: () => void; onDone: () => void; onRemove: (key: string) => void }) {
+  const { product, commit } = useStore();
+  // 1.21.7: строка — карточка холодильника (все партии продукта); остаток — сумма партий в единицах первой
+  const rows = groups.filter((g) => !!product(g.lead.productId)).map((g) => {
+    const p = product(g.lead.productId)!;
+    const m = produceModel(p);
+    const units = m ? groupUnits(g, product) : null;
+    const f: FridgeItem = { ...g.lead, id: g.key, remainingGrams: m && units != null ? units * m.unitGrams : g.remainingGrams };
+    return { f, g };
+  });
   const [portions, setPortions] = useState<Record<string, { units?: number; part?: number }>>({});
   const [meal, setMeal] = useState<MealType>(currentMeal());
   const get = (f: FridgeItem) => portions[f.id] ?? defaultPortion(f, product(f.productId)!);
   const set = (f: FridgeItem, v: { units?: number; part?: number }) => setPortions((s) => ({ ...s, [f.id]: v }));
-  const items: ComboItem[] = rows.map((f) => ({ productId: f.productId, grams: portionGrams(f, product(f.productId)!, get(f)) }));
+  const items: ComboItem[] = rows.map(({ f, g }) => ({ productId: f.productId, grams: portionGrams(f, product(f.productId)!, get(f)), lots: g.items.map((x) => x.id) }));
   const kcal = items.reduce((s, i) => s + nutrientsFor(product(i.productId)!, i.grams).kcal, 0);
 
   const record = () => {
-    const names = rows.map((f) => shortName(product(f.productId)!).toLowerCase()).join(', ');
+    const names = rows.map(({ f }) => shortName(product(f.productId)!).toLowerCase()).join(', ');
     commit((d) => logCombo(d, items, meal, product), `Записала вместе: ${names}`, `multi:${items.map((i) => `${i.productId}x${i.grams}`).join(',')}:${meal}`);
     onDone();
   };
@@ -55,7 +63,7 @@ export function MultiEatSheet({ itemIds, onClose, onDone, onRemove }: { itemIds:
     <Sheet title="Один приём" onClose={onClose} footer={footer}>
       <div className="stack">
         {!rows.length && <p className="empty">Ничего не выбрано.</p>}
-        {rows.map((f) => {
+        {rows.map(({ f }) => {
           const p = product(f.productId)!;
           const m = produceModel(p);
           const v = get(f);
