@@ -15,6 +15,7 @@ import { RestaurantSheet } from './screens/Restaurant';
 import { WhatToEat } from './screens/WhatToEat';
 import { Icon } from './ui/Icon';
 import { UpdatePrompt } from './ui/UpdatePrompt';
+import { useKeyboardLayout } from './ui/keyboard';
 import { arinaPending, thankArina } from './domain/personal';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -45,6 +46,7 @@ export function App() {
   const [route, go] = useRoute();
   const [situation, setSituation] = useState<Situation | undefined>();
   useClockTick();
+  useKeyboardLayout();
 
   if (!data.settings.onboarded || !data.profile) return <><Onboarding /><Toasts /></>;
 

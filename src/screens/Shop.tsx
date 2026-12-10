@@ -246,7 +246,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       <p className="center small muted" style={{ margin: 0 }}>Нужного блюда нет? <button className="link-btn" onClick={() => setRequestOpen(true)}>Попросить добавить в каталог</button></p>
 
       {lines.length > 0 && (
-        <div style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
+        <div className="kb-hide" style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
           <button className="btn block" data-testid="basket-button" style={{ boxShadow: 'var(--wf-shadow)' }} onClick={() => setCartOpen(true)}>
             <Icon name="cart" />Корзина · {lines.length} {plural(lines.length, ['товар', 'товара', 'товаров'])}
           </button>
