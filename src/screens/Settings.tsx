@@ -16,6 +16,7 @@ import { Icon } from '../ui/Icon';
 import { Sheet } from '../ui/Sheet';
 import { AddProductSheet } from './AddProduct';
 import { CatalogRequestSheet } from '../ui/CatalogRequestSheet';
+import { BarcodeSettings } from '../ui/BarcodeSettings';
 import { BodyFields, HabitFields, RestrictionFields, TargetFields } from './ProfileForm';
 import { APP_VERSION, BUILD_DATE, CHANGELOG, COMMIT } from '../app/about';
 
@@ -151,6 +152,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
         ))}
         {!data.userProducts.length && <p className="small muted">Свои продукты добавляются кнопкой «+» в разделе «Магазин».</p>}
       </details>
+      <BarcodeSettings />
 
       <section className="card stack">
         <h3>Резервная копия</h3>

@@ -22,6 +22,7 @@ import { Sheet } from '../ui/Sheet';
 import { Hint } from '../ui/Hint';
 import { markHint, markPhrase, phraseReady, PHRASES } from '../domain/personal';
 import { AddProductSheet } from './AddProduct';
+import { BarcodeSheet } from '../ui/BarcodeSheet';
 import { CatalogRequestSheet } from '../ui/CatalogRequestSheet';
 import { RestaurantSheet } from './Restaurant';
 import { ShoppingList, useShoppingList } from '../ui/ShoppingList';
@@ -79,6 +80,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
   const cartOpen = cartOpenLocal || !!fromPlan || cook;
   const [open, setOpen] = useState<Product | null>(null);
   const [addOpen, setAddOpen] = useState(false);
+  const [barcodeOpen, setBarcodeOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
   const shopping = useShoppingList().filter((l) => l.packs > 0);
   const shoppingLeft = shopping.filter((l) => !data.shoppingChecked.includes(l.productId)).length;
@@ -140,6 +142,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       <div className="topbar"><span className="logo">Я в магазине</span>
         <div className="row" style={{ gap: 6 }}>
           <button className="btn ghost small" onClick={() => go('restaurant')}><Icon name="restaurant" />Я в кафе</button>
+          <button className="icon-btn" aria-label="Найти по штрихкоду" onClick={() => setBarcodeOpen(true)}><Icon name="barcode" /></button>
           <button className="icon-btn" aria-label="Добавить свой продукт" onClick={() => setAddOpen(true)}><Icon name="plus" /></button>
         </div>
       </div>
@@ -228,6 +231,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       {open && <ProductSheet p={open} onClose={() => setOpen(null)} onAddToCart={(g, n) => addLine(open, g, n)} />}
       {cartOpen && <CartSheet lines={lines} setLines={setLines} scenario={scenario} setScenario={setScenario} meal={meal} setMeal={setMeal} days={days} setDays={setDays} cook={cook} onClose={() => { setCartOpen(false); if (fromPlan || cook) go(undefined); }} />}
       {requestOpen && <CatalogRequestSheet initial={q} onClose={() => setRequestOpen(false)} />}
+      {barcodeOpen && <BarcodeSheet onClose={() => setBarcodeOpen(false)} onAddToCart={(p) => addLine(p)} />}
       {addOpen && <AddProductSheet onClose={() => setAddOpen(false)} onSaved={(p) => addLine(p)} />}
       {sub === 'restaurant' && <RestaurantSheet onClose={() => go(undefined)} />}
       {sub === 'list' && <Sheet title="Список покупок" onClose={() => go(undefined)}><ShoppingList /></Sheet>}

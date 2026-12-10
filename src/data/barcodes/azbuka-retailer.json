@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "store": "azbuka",
+  "source": "retailer",
+  "provenance": "Официальные данные Азбуки вкуса (артикул → штрихкод). Пока не получены.",
+  "generatedAt": null,
+  "mappings": []
+}

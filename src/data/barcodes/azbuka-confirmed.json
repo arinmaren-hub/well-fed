@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "store": "azbuka",
+  "source": "confirmed",
+  "provenance": "Связи, проверенные по реальной упаковке и собранные мейнтейнером из CSV-экспорта приложения.",
+  "generatedAt": null,
+  "mappings": []
+}
