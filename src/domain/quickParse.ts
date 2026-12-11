@@ -22,6 +22,8 @@ export interface QuickPart {
   without?: string[];
   /** Магазин или заведение из фразы: «Азбука», «Скуратов» */
   place?: string;
+  /** «на молоке», «на воде»: на чём приготовлено */
+  base?: string;
 }
 
 const NUM: Record<string, number> = {
@@ -63,8 +65,8 @@ const WHOLE = /^(вс[яюеё]|весь|всю|целиком|целая|цел
 const FILLER = new Set(['я', 'съел', 'съела', 'съели', 'поел', 'поела', 'выпил', 'выпила', 'ел', 'ела', 'пил', 'пила', 'еще', 'ещё', 'немного', 'чуть', 'примерно', 'около', 'где-то', 'штуки', 'штука', 'штук', 'шт', 'на', 'из', 'в', 'л', 'мой', 'моя', 'моё', 'мое', 'мои']);
 /** Известные места: в запросе их не ищем, а учитываем как контекст. */
 const PLACES: [RegExp, string][] = [
-  [/^азбук[а-я]*$/, 'azbuka'], [/^(скуратов|скуратова)$/, 'skuratov'],
-  [/^(вкусно|точка)$/, 'vkusnoitochka'], [/^(караваев|караваевы|караваевых)$/, 'karavaevy'],
+  [/^азбук[а-я]*$/, 'azbuka'], [/^скуратов[а-я]*$/, 'skuratov'],
+  [/^(вкусно|точка)$/, 'vkusnoitochka'], [/^караваев[а-я]*$/, 'karavaevy'],
 ];
 
 /** Разделители частей. «и», «с», «со» делят фразу, если после них есть что искать (см. splitJoiners). */
@@ -91,6 +93,10 @@ export function parsePart(raw: string): QuickPart {
   const rest: string[] = [];
   for (let i = 0; i < words.length; i++) {
     const w = words[i];
+    // «на пару» — способ приготовления, а не «пара» (2 штуки)
+    if (w === 'на' && words[i + 1] === 'пару') { rest.push('пар'); i++; continue; }
+    // «овсянка на молоке» — каша, приготовленная на молоке; молоко добавим отдельной строкой
+    if (w === 'на' && /^(молок|сливк|вод)/.test(words[i + 1] ?? '')) { part.base = words[i + 1]; i++; continue; }
     const num = /^\d+(\.\d+)?$/.test(w) ? Number(w) : /^\d+(\.\d+)?(г|гр|мл|шт)$/.test(w) ? Number(w.replace(/[^\d.]/g, '')) : NUM[w];
     if (/^\d+(\.\d+)?(г|гр)$/.test(w)) { part.count = Number(w.replace(/[^\d.]/g, '')); part.unit = 'g'; continue; }
     if (/^\d+(\.\d+)?мл$/.test(w)) { part.count = Number(w.replace(/[^\d.]/g, '')); part.unit = 'ml'; continue; }

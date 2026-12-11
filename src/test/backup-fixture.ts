@@ -109,4 +109,5 @@ export const FULL: Required<AppData> = {
     { productId: 'ref-persimmon-raw', status: 'have', addedAt: '2026-12-10' }, { productId: 'av-566069', status: 'low', addedAt: '2026-12-10' },
     { productId: 'av-370770', status: 'out', addedAt: '2026-12-09' }, { productId: 'user-kompot', status: 'unknown', addedAt: '2026-12-11' },
   ],
+  quickDraft: { text: 'хурма и ложка мёда', meal: 'snack', at: '2026-12-11T10:00:00.000Z', items: [{ raw: 'хурма', query: 'хурма', productId: 'ref-persimmon-raw', optId: 'piece', count: 1 }] },
 };

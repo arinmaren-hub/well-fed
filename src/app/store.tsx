@@ -2,6 +2,7 @@ import { missingPenalties, unavailableSet } from '../recommend/complete';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { catalogProducts } from '../data/catalog';
 import { referenceProducts } from '../data/reference';
+import { cafeProducts } from '../data/cafeProducts';
 import { loadVenueData, onVenueData, venueData } from '../data/venueRegistry';
 import { setDayStartHour, todayISO, uid } from '../domain/dates';
 import { learnWindows, setActiveWindows } from '../domain/mealTiming';
@@ -145,7 +146,7 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
   // eslint-disable-next-line react-hooks/exhaustive-deps -- venues: перечитать каталог после загрузки файлов заведений
   const products = useMemo(() => [...catalogProducts(), ...data.userProducts], [data.userProducts, venues]);
   // Общий справочник — в поиске товаров по ID (холодильник, корзина, дневник), но не в подборе и списках «Магазина»
-  const map = useMemo(() => new Map([...referenceProducts(), ...products].map((p) => [p.id, p])), [products]);
+  const map = useMemo(() => new Map([...referenceProducts(), ...cafeProducts(), ...products].map((p) => [p.id, p])), [products, venues]);
   const product = useCallback((id: string) => map.get(id), [map]);
   // «Всегда дома» → «Закончилось»: остаток в холодильнике для подсказок не считаем (человек сказал, что дома нет)
   const homeFridge = (d: AppData) => { const out = new Set((d.pantry ?? []).filter((x) => x.status === 'out').map((x) => x.productId)); return out.size ? d.fridge.filter((f) => !out.has(f.productId)) : d.fridge; };

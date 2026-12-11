@@ -47,6 +47,9 @@ const seed = {
   diary: [{ id: 'e1', date: T, time: '09:00', meal: 'breakfast', productId: null, name: 'Тестовая запись', grams: null, nutrients: { kcal: 400, protein: 30, fat: 10, carbs: 40, fiber: null }, approximate: true, source: 'estimate' }],
   fridge: [], weights: [{ id: 'w0', date: '2026-01-01', kg: 100 }], whoop: [], prefs: { scores: {}, favorites: [], disliked: [], hotPreference: 0 },
   userProducts: [], plan: null, savedDays: [], shoppingChecked: [], shoppingExtra: [], purchases: [], recLog: [],
+  // 1.28.0: память новых версий — старая версия при откате не должна её стирать
+  pantry: [{ productId: 'ref-honey', status: 'low', addedAt: T }], quickMap: { 'хлеб': 'ref-bread-rye' }, portionPrefs: { 'ref-honey': { optId: 'tsp', count: 2 } },
+  packCounts: { 'av-231590': 16 }, quickDraft: { text: '2 хурмы', meal: 'snack', at: new Date().toISOString() }, futureField: { keep: true },
 };
 
 const browser = await chromium.launch({ channel: 'chrome' });
@@ -74,7 +77,7 @@ const addWeight = async (p, kg) => {
 };
 const entries = (p) => p.evaluate(() => new Promise((res) => {
   const r = indexedDB.open('well-fed', 1);
-  r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('appdata'); g.onsuccess = () => res({ diary: g.result?.diary?.length, weights: g.result?.weights?.length, schema: g.result?.schemaVersion }); };
+  r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('appdata'); g.onsuccess = () => res({ diary: g.result?.diary?.length, weights: g.result?.weights?.length, schema: g.result?.schemaVersion, memory: [g.result?.pantry?.length, Object.keys(g.result?.quickMap ?? {}).length, Object.keys(g.result?.portionPrefs ?? {}).length, Object.keys(g.result?.packCounts ?? {}).length, g.result?.quickDraft?.text ?? null, !!g.result?.futureField?.keep].join('/') }); };
 }));
 
 // 1. Предыдущая версия: данные пользователя
@@ -115,6 +118,9 @@ await page.reload();
 await opened(page);
 const w3 = await weightShown(page);
 log('Повторное обновление: вес', w3);
+const mem = (await entries(page)).memory;
+log('Память после записи старой версией и обновления:', mem);
+if (mem !== '1/1/1/1/2 хурмы/true') errors.push(`Память потерялась при откате: ${mem}`);
 if (w3 !== '98.8') errors.push(`После повторного обновления вес ${w3}, ожидалось 98.8`);
 
 // 5. Две вкладки текущей версии

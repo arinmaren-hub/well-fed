@@ -1,3 +1,4 @@
+import { cafeSizes } from '../data/cafeProducts';
 // Быстрый ввод (1.25.0): часть фразы → продукт и количество. Порядок поиска: что есть дома, что уже ел,
 // каталог (магазин из фразы — в приоритете), свои продукты, общий справочник. Явное количество из фразы
 // важнее привычной порции. Ничего не записывается без подтверждения: это только черновик для экрана проверки.
@@ -5,7 +6,7 @@ import { householdUnits, sizeVariants, type HouseholdUnit } from './householdUni
 import { knownPieces, produceModel, type Forms } from './naturalUnits';
 import { parsePart, softSplit, splitParts, type QuickPart, type QuickSize } from './quickParse';
 import { norm, wordScore } from './search';
-import type { AppData, Product } from './types';
+import type { QuickDraft, QuickDraftItem, AppData, Product } from './types';
 
 /** Мера количества в черновике: штука, ломтик, ложка, упаковка, граммы. */
 export interface AmountOpt { id: string; forms: Forms; grams: number; sizeLabel?: string; sizeOf?: string }
@@ -56,6 +57,17 @@ export function needsPackCount(p: Product, ctx?: Pick<ResolveCtx, 'data'>): bool
 /** Меры, подходящие продукту: штуки свежего (маленький / средний / крупный), бытовые меры, упаковка, граммы. */
 export function amountOpts(p: Product, ctx?: Pick<ResolveCtx, 'data'>): AmountOpt[] {
   const out: AmountOpt[] = [];
+  // Напиток или блюдо кофейни: объёмы из меню (маленький / средний / большой)
+  const cs = p.venue ? cafeSizes(p.id) : undefined;
+  if (cs && cs.length > 1) {
+    const forms: Forms = ['порция', 'порции', 'порций'];
+    const mid = cs.find((x) => x.label === 'Средний') ?? cs[0];
+    const idOf = (x: typeof cs[number]) => (x === mid ? 'piece' : x.label === 'Маленький' ? 'piece_small' : 'piece_large');
+    out.push({ id: 'piece', forms, grams: mid.size, sizeLabel: mid.label });
+    for (const x of cs) if (x !== mid) out.push({ id: idOf(x), forms, grams: x.size, sizeOf: 'piece', sizeLabel: x.label });
+    out.push(p.unit === 'ml' ? ML : G);
+    return out;
+  }
   const pm = produceModel(p);
   if (pm) {
     out.push({ id: pm.kind, forms: pm.forms, grams: pm.unitGrams, ...(pm.kind === 'piece' && pm.unitGrams >= 40 ? { sizeLabel: 'Средний' } : {}) });
@@ -77,7 +89,7 @@ export function amountOpts(p: Product, ctx?: Pick<ResolveCtx, 'data'>): AmountOp
 }
 
 const SIZE_LABEL: Record<QuickSize, string[]> = {
-  thin: ['Тонкий'], thick: ['Толстый'], heaped: ['С горкой'], generous: ['Щедрый'], big: ['Толстый', 'С горкой', 'Щедрый', 'Крупный'], small: ['Тонкий', 'Маленький'], medium: ['Обычный', 'Без горки', 'Средний'],
+  thin: ['Тонкий'], thick: ['Толстый'], heaped: ['С горкой'], generous: ['Щедрый'], big: ['Толстый', 'С горкой', 'Щедрый', 'Крупный', 'Большой'], small: ['Тонкий', 'Маленький'], medium: ['Обычный', 'Без горки', 'Средний'],
 };
 
 /** Какую меру и сколько взять по фразе; без количества — привычная порция или одна мера. */
@@ -112,7 +124,18 @@ export function pickAmount(p: Product, part: QuickPart, opts: AmountOpt[], lastG
       const o = find(['piece', 'nut', 'cube', 'slice', 'handful', 'portion']);
       if (o) return { optId: withSize(o).id, count };
       const pack = find(['pack']);
-      if (pack) return { optId: 'pack', count };
+      if (pack) {
+        // «Пельмени 10 штук» — это штуки в пачке, а не 10 пачек: делим на число штук в упаковке, если оно известно
+        const inPack = Number(/(\d+)\s*шт/.exec(p.name)?.[1] ?? 0);
+        if (part.unit === 'piece' && inPack > 1) return { optId: 'pack', count: Math.round((count / inPack) * 100) / 100 };
+        if (count >= 5) return { optId: 'pack', count: 1, guess: true };
+        return { optId: 'pack', count };
+      }
+    }
+    // «Шоколадка», «батончик» — целая плитка, а не долька
+    if (!part.unit && part.count == null && /шоколадк|батончик/.test(part.query)) {
+      const bar = find(['pack', 'portion']);
+      if (bar) return { optId: bar.id, count: 1 };
     }
   } else {
     // Такой меры у продукта нет («4 ломтика» готового блюда): примерный вес меры, строка помечается «проверь»
@@ -136,7 +159,8 @@ export interface ResolveCtx {
 export function candidates(query: string, ctx: ResolveCtx, place?: string): Product[] {
   return rankTiered(words(query), ctx, place).list;
 }
-const words = (q: string) => norm(q).split(' ').filter((w) => w.length > 1 || /\d/.test(w));
+const STOP = new Set(['по', 'под', 'для', 'со', 'на', 'из']);
+const words = (q: string) => norm(q).split(' ').filter((w) => (w.length > 1 || /\d/.test(w)) && !STOP.has(w));
 
 /** Основа слова без падежного окончания: «сыра» → «сыр», «маслом» → «масл», «бородинского» → «бородинск». */
 export function stem(x: string): string {
@@ -156,6 +180,28 @@ export function lemmaEq(w: string, t: string): boolean {
 }
 /** Слово запроса совпадает со словом названия целиком (с точностью до окончания). */
 const exactWord = (w: string, tokens: string[]) => tokens.some((t) => lemmaEq(w, t));
+/** Расстояние Левенштейна не больше max (короткая проверка). */
+function within(a: string, b: string, max: number): boolean {
+  if (Math.abs(a.length - b.length) > max) return false;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    if (Math.min(...cur) > max) return false;
+    prev = cur;
+  }
+  return prev[b.length] <= max;
+}
+/** Опечатка в слове («творок», «яблако»): одна ошибка в слове от 5 букв, две — от 9; сравниваем основы. */
+export function typoEq(w: string, t: string): boolean {
+  if (w.length < 5 || t.length < 4) return false;
+  const a = stem(w), b = stem(t);
+  const max = Math.max(a.length, b.length) >= 9 ? 2 : 1;
+  return within(a, b, max) || within(w, t, max);
+}
+const typoWord = (w: string, tokens: string[]) => tokens.some((t) => typoEq(w, t));
+/** Слова названия до «без …»: «Кофе чёрный, без сахара и молока» — молока в нём нет. */
+const withoutNegated = (name: string) => norm(name.toLowerCase().replace(/ё/g, 'е').split(/\sбез\s/)[0]).split(' ').filter(Boolean);
 
 /**
  * «Голова» названия — сам продукт, до первого «с», «и», «в», «на», «из», двоеточия, запятой или скобки:
@@ -171,14 +217,14 @@ export function headOf(name: string): string[] {
 type Tier = 0 | 1 | 2; // 0 — сам продукт, 1 — упоминание в составе блюда, 2 — только похоже (начало слова, опечатка)
 
 /** Ранжирование с уровнями. ident — кандидаты, у которых все слова запроса в «голове» названия. */
-export function rankTiered(ws: string[], ctx: ResolveCtx, place?: string): { list: Product[]; tier: Tier | null; ident: Product[]; personal: boolean } {
+export function rankTiered(ws: string[], ctx: ResolveCtx, place?: string): { list: Product[]; tier: Tier | null; ident: Product[]; personal: boolean; typo?: boolean; placeMiss?: boolean } {
   if (!ws.length) return { list: [], tier: null, ident: [], personal: false };
   const home = new Set(ctx.data.fridge.filter((f) => f.remainingGrams > 0).map((f) => f.productId));
   const eaten = new Map<string, number>();
   for (const e of ctx.data.diary) if (e.productId) eaten.set(e.productId, (eaten.get(e.productId) ?? 0) + 1);
   const mapped = ctx.data.quickMap?.[ws.join(' ')];
   // Бренд, магазин или кафе в запросе — человек назвал конкретное: общий справочник не подставляем вперёд
-  const scored: { p: Product; s: number; tier: Tier; mine: boolean }[] = [];
+  const scored: { p: Product; s: number; tier: Tier; mine: boolean; typo: boolean; brandOnly: boolean }[] = [];
   for (const p of [...ctx.products, ...ctx.reference]) {
     if (p.needsCooking) continue;
     if (p.venue && place && p.store !== place) continue;
@@ -189,14 +235,20 @@ export function rankTiered(ws: string[], ctx: ResolveCtx, place?: string): { lis
     for (const w of ws) { const x = wordMatch(w, hay, tokens); if (!x) { ok = false; break; } s += x; }
     if (!ok) continue;
     const name = norm(p.name);
-    const nameTokens = name.split(' ');
+    // «… без соли», «… без сахара и молока» — уточнение, а не лишние слова названия
+    const nameTokens = withoutNegated(p.name);
     const head = headOf(p.name);
     // Синоним считается, только если с запроса он и начинается («сыр фета» для «сыр», но не «миндаль сырой»), и без «без …»
-    const syn = (p.synonyms ?? []).map((x) => headOf(x)).filter((h) => h.length && lemmaEq(ws[0], h[0])).flat();
+    const syn = (p.synonyms ?? []).filter((x) => !/\sбез\s/.test(x)).map((x) => headOf(x)).filter((h) => h.length && (lemmaEq(ws[0], h[0]) || typoEq(ws[0], h[0]))).flat();
     const brand = norm(`${p.brand ?? ''} ${p.manufacturer ?? ''}`).split(' ').filter(Boolean);
     const inHead = ws.every((w) => exactWord(w, head) || exactWord(w, brand) || (p.store === 'reference' && exactWord(w, syn)));
-    const inName = ws.every((w) => exactWord(w, nameTokens) || exactWord(w, brand) || exactWord(w, syn));
-    const tier: Tier = inHead ? 0 : inName ? 1 : 2;
+    const named = withoutNegated(p.name);
+    const inName = ws.every((w) => exactWord(w, named) || exactWord(w, brand) || exactWord(w, syn));
+    // Опечатка в названии продукта («творок») — тоже сам продукт, но с пометкой «проверь»
+    const typoHead = !inHead && ws.every((w) => exactWord(w, head) || exactWord(w, brand) || typoWord(w, head) || (p.store === 'reference' && (exactWord(w, syn) || typoWord(w, syn))));
+    const tier: Tier = inHead || typoHead ? 0 : inName ? 1 : 2;
+    // Совпало только с маркой («молока» в «Фабрика молока»), а сам продукт другой — слабее настоящего совпадения
+    const brandOnly = inHead && !ws.some((w) => exactWord(w, head) || (p.store === 'reference' && exactWord(w, syn)));
     const branded = ws.some((w) => exactWord(w, brand) && !exactWord(w, head));
     const mine = mapped === p.id || home.has(p.id) || (eaten.get(p.id) ?? 0) > 0;
     if (mapped === p.id) s += 40;
@@ -208,22 +260,34 @@ export function rankTiered(ws: string[], ctx: ResolveCtx, place?: string): { lis
     if (p.store === 'reference' && !place && !ws.some((w) => ctx.products.some((q) => exactWord(w, norm(`${q.brand ?? ''}`).split(' ').filter(Boolean))))) s += 6;
     if (p.venue && !place) s -= 6;
     // Сушёное, вяленое, солёное, консервы — только если так и сказано («хурма» — свежая)
-    const processed = /суш[её]н|вялен|консерв|сол[её]н|маринов|копч[её]н/;
+    const processed = /суш[её]н|вялен|консерв|сол[её]н|маринов|копч[её]н|порош/;
     if (processed.test(name) && !ws.some((w) => processed.test(w))) s -= 8;
     // Чем плотнее сказанное заполняет «голову» названия, тем ближе («сыр полутвёрдый», а не «сыр полутвёрдый … нарезка, …»)
     s += (4 * ws.length) / Math.max(1, nameTokens.filter((t) => t.length > 2 && !/^\d/.test(t)).length);
     if (exactWord(ws[0], head.slice(0, 1))) s += 3;
     s -= nameTokens.length * 0.1;
-    scored.push({ p, s, tier, mine });
+    // Сухое и сырое (крупа, хлопья, сырое мясо) — только если так и сказано: «рис» съеден варёным
+    const dry = /(^| )(сух(ой|ая|ое|ие)|сыр(ой|ая|ое|ые))( |$)|хлопья/.test(hay) && /рис|греч|круп|макарон|паст|овсян|хлопь|пшен|булгур|киноа|чечевиц|фасол|нут|горох|кур|говяд|свин|индейк|мяс|фарш/.test(name);
+    if (dry && !ws.some((w) => /сух|сыр[оа]|хлопь/.test(w))) s -= 8;
+    // Готовое блюдо справочника («Курица карри») — только если названы и остальные его слова, иначе «курица» — сама курица
+    if (p.id.startsWith('ref-dish-') && !head.every((h) => ws.some((w) => lemmaEq(w, h)))) s -= 5;
+    if (typoHead) s -= 2;
+    scored.push({ p, s, tier, mine, typo: typoHead, brandOnly });
   }
+  // Есть настоящее совпадение с названием — совпадения только по марке или с опечаткой отходят на второй план
+  if (scored.some((x) => x.tier === 0 && !x.brandOnly && !x.typo)) for (const x of scored) if (x.tier === 0 && (x.brandOnly || x.typo)) x.tier = 1;
   const best = Math.min(...scored.map((x) => x.tier)) as Tier;
   if (!scored.length) return { list: [], tier: null, ident: [], personal: false };
   // Есть сам продукт — блюда, где он лишь упомянут, не предлагаем вовсе
   let pool = scored.filter((x) => x.tier === best);
   if (place && pool.some((x) => x.p.store === place)) pool = pool.filter((x) => x.p.store === place);
   pool.sort((a, b) => b.s - a.s);
-  return { list: pool.map((x) => x.p), tier: best, ident: best <= 1 ? pool.map((x) => x.p) : [], personal: pool[0]?.mine ?? false };
+  const placeMiss = !!place && !pool.some((x) => x.p.store === place);
+  return { list: pool.map((x) => x.p), tier: best, ident: best <= 1 ? pool.map((x) => x.p) : [], personal: pool[0]?.mine ?? false, typo: !!pool[0]?.typo, placeMiss };
 }
+
+/** Каждое слово похоже на слово «головы» названия: «картошка пюре» ≈ «Картофельное пюре». */
+const fuzzyHead = (p: Product, ws: string[]) => ws.every((w) => headOf(p.name).some((h) => lemmaEq(w, h) || (w.length >= 5 && h.slice(0, 5) === w.slice(0, 5))));
 
 let seq = 0;
 const key = () => `q${Date.now().toString(36)}${(seq++).toString(36)}`;
@@ -235,12 +299,18 @@ function draftFor(part: QuickPart, ctx: ResolveCtx): DraftItem {
   // Самого продукта нет: пробуем без одного из слов («лёгкого сыра» → «сыра»), но помечаем «проверь»
   // Все слова нашлись в названии (пусть и не в начале) — это лучше, чем выбросить слово («сыр … нарезка», а не «ветчина нарезка»)
   if (r.tier === 1 && r.list[0] && exactWord(ws[0], headOf(r.list[0].name))) approx = false;
-  if (r.tier !== 0 && r.tier !== 1 && ws.length > 1) {
-    for (let i = 0; i < ws.length; i++) {
+  if (r.tier !== 0 && r.tier !== 1 && ws.length > 1 && !(r.list[0] && fuzzyHead(r.list[0], ws))) {
+    // Сначала выбрасываем последние слова: первое обычно и есть сам продукт («овсянка на молоке» → «овсянка»)
+    // …а прилагательные («лёгкого сыра» → «сыра») — раньше всего: само слово продукта важнее признака
+    const adj = (w: string) => /(ого|его|ый|ий|ой|ая|яя|ое|ее|ые|ие|ых|их|ую|юю)$/.test(w) && w.length > 4;
+    const order = ws.map((_, i) => i).reverse().sort((a, b) => Number(adj(ws[b])) - Number(adj(ws[a])));
+    for (const i of order) {
       const alt = rankTiered(ws.filter((_, j) => j !== i), ctx, part.place);
       if (alt.tier === 0) { r = alt; approx = true; break; }
     }
   }
+  // Опечатка или названное место без такой позиции — показываем, но с пометкой «проверь»
+  if (r.typo || r.placeMiss) approx = true;
   const list = r.list;
   const p = list[0] ?? null;
   if (!p) return { key: key(), raw: part.raw, query: part.query, product: null, alternatives: [], opts: [G], optId: 'g', count: 0, missing: part.query || part.raw };
@@ -270,16 +340,42 @@ export function resolveText(text: string, ctx: ResolveCtx): DraftItem[] {
     if (soft.length > 1) {
       const whole = parsePart(chunk);
       const hit = candidates(whole.query, ctx, whole.place)[0];
-      const hitName = hit ? norm(hit.name) : '';
+      const hitName = hit ? withoutNegated(hit.name).join(' ') : '';
       const first = whole.query.split(' ')[0] ?? '';
-      if (hit && /\s(с|со|и)\s/.test(hitName) && exactWord(first, headOf(hit.name).slice(0, 1)) && words(whole.query).every((w) => exactWord(w, hitName.split(' ')))) { place = whole.place ?? place; out.push(draftFor({ ...whole, place: whole.place ?? place }, ctx)); continue; }
+      if (hit && !(hit.venue && !whole.place) && /\s(с|со|и)\s/.test(hitName) && exactWord(first, headOf(hit.name).slice(0, 1)) && words(whole.query).every((w) => exactWord(w, hitName.split(' ')))) { place = whole.place ?? place; out.push(draftFor({ ...whole, place: whole.place ?? place }, ctx)); continue; }
     }
+    const start = out.length;
     // Магазин из начала фразы («Азбука гречка…, 4 ломтика языка») относится ко всем её частям
     for (const s of soft) {
       const part = parsePart(s);
       place = part.place ?? place;
       if (!part.query) continue;
-      out.push(draftFor({ ...part, place: part.place ?? place }, ctx));
+      const d = draftFor({ ...part, place: part.place ?? place }, ctx);
+      // «огурцы помидоры» без запятой: целиком не нашлось, а каждое слово — отдельный продукт → две строки
+      const ws = words(part.query);
+      // …но не если найденное целиком и есть оно («картошка пюре» → «Картофельное пюре»)
+      const whole = d.product && fuzzyHead(d.product, ws);
+      if (!whole && (d.approx || !d.product) && ws.length >= 2 && ws.length <= 4 && part.count == null && part.packShare == null && !part.unit) {
+        const each = ws.map((w) => draftFor({ ...part, raw: w, query: w, place: part.place ?? place }, ctx));
+        if (each.every((x) => x.product && !x.approx)) { out.push(...each); continue; }
+      }
+      out.push(d);
+      if (part.base && /^(молок|сливк)/.test(part.base)) {
+        const m = draftFor({ raw: part.base, query: part.base }, ctx);
+        const ml = m.opts.find((o) => (o.id === 'ml' || o.id === 'g') && !o.sizeOf);
+        if (m.product && ml) out.push({ ...m, optId: ml.id, count: 100, approx: true });
+      }
+    }
+    // «Кофе с молоком»: молоко здесь — добавка, а не стакан молока
+    const low = norm(chunk);
+    const add = /(^| )(с|со) (молок|сливк)/.test(low) ? 50 : 0;
+    if (add) {
+      for (let i = start + 1; i < out.length; i++) {
+        const m = out[i];
+        if (!m.product || !/^(молок|сливк)/.test(norm(m.product.name)) || /\d/.test(m.raw)) continue;
+        const ml = m.opts.find((o) => (o.id === 'ml' || o.id === 'g') && !o.sizeOf);
+        if (ml) out[i] = { ...m, optId: ml.id, count: add, approx: true };
+      }
     }
   }
   // «Хлеб с маслом» — сливочное масло слоем, а не оливковое ложкой (если сливочное вообще нашлось среди вариантов)
@@ -308,3 +404,25 @@ export function switchProduct(item: DraftItem, p: Product, ctx?: Pick<ResolveCtx
 
 export const itemOpt = (item: DraftItem) => item.opts.find((o) => o.id === item.optId) ?? item.opts[item.opts.length - 1];
 export const itemGrams = (item: DraftItem) => (item.product ? Math.max(0, Math.round(itemOpt(item).grams * item.count)) : 0);
+
+// ---------- 1.28.0: черновик быстрого ввода ----------
+/** Строки разбора → компактная запись для хранения (только id продуктов, без самих карточек). */
+export function draftToStored(items: DraftItem[]): QuickDraftItem[] {
+  return items.map((i) => ({ raw: i.raw, ...(i.query ? { query: i.query } : {}), productId: i.product?.id ?? null, optId: i.optId, count: i.count,
+    ...(i.missing ? { missing: i.missing } : {}), ...(i.approx ? { approx: true } : {}), ...(i.choose?.length ? { chooseIds: i.choose.map((c) => c.id) } : {}) }));
+}
+/** Обратно: продукт по id, меры заново; пропавший из каталога продукт становится «не нашлось», а не исчезает. */
+export function draftFromStored(items: QuickDraftItem[], find: (id: string) => Product | undefined, ctx?: Pick<ResolveCtx, 'data'>): DraftItem[] {
+  return items.map((s, n) => {
+    const p = s.productId ? find(s.productId) : undefined;
+    const k = `r${Date.now().toString(36)}${n}`;
+    if (!p) return { key: k, raw: s.raw, query: s.query, product: null, alternatives: [], opts: [{ id: 'g', forms: ['г', 'г', 'г'], grams: 1 }], optId: 'g', count: 0, missing: s.missing ?? s.query ?? s.raw };
+    const opts = amountOpts(p, ctx);
+    const ok = opts.some((o) => o.id === s.optId);
+    const choose = (s.chooseIds ?? []).map(find).filter((x): x is Product => !!x);
+    return { key: k, raw: s.raw, query: s.query, product: p, alternatives: [], opts, optId: ok ? s.optId : opts[0].id, count: ok ? s.count : 1,
+      ...(s.approx ? { approx: true } : {}), ...(choose.length > 1 ? { choose } : {}) };
+  });
+}
+export const DRAFT_TTL_MS = 12 * 3600 * 1000;
+export const draftAlive = (d: QuickDraft | undefined, now = Date.now()): d is QuickDraft => !!d && (d.text.trim() !== '' || !!d.items?.length) && now - Date.parse(d.at) < DRAFT_TTL_MS;
