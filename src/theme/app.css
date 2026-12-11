@@ -89,8 +89,14 @@ label.field { display: flex; flex-direction: column; gap: 6px; font-size: 14px; 
 .input, select.input, textarea.input { width: 100%; min-height: 48px; padding: 10px 14px; border-radius: var(--wf-radius-s); border: 1.5px solid var(--wf-divider); background: var(--wf-surface-raised); color: var(--wf-text); font-size: 16px; }
 .input:focus { outline: none; border-color: var(--wf-focus); }
 .search { position: relative; }
-.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--wf-text-2-large); }
-.search .input { padding-left: 40px; border-radius: 999px; }
+.search > svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--wf-text-2-large); pointer-events: none; }
+.search .input { padding-left: 40px; padding-right: 44px; border-radius: 999px; }
+/* Встроенный крестик браузера не нужен: свой — одинаковый в Safari и Chrome */
+.search .input::-webkit-search-cancel-button, .search .input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; display: none; }
+/* Крестик очистки: простой серый ×, без круга, фона, рамки и тени; невидимая зона касания 44×44 */
+.search-clear { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; color: var(--wf-text-2-large); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.search-clear svg { width: 16px; height: 16px; }
+.search-clear:focus-visible { outline: 2px solid var(--wf-focus); outline-offset: -6px; border-radius: 999px; }
 .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
 .check input { accent-color: var(--wf-accent); }

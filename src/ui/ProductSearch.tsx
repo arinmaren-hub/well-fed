@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { useStore } from '../app/store';
 import { packageNutrients, unitLabel } from '../domain/nutrition';
 import { searchProducts } from '../domain/search';
@@ -26,11 +26,23 @@ export function ProductRow({ p, onOpen, right }: { p: Product; onOpen: () => voi
   );
 }
 
-export function SearchBox({ value, onChange, placeholder = 'Поиск по названию' }: { value: string; onChange: (v: string) => void; placeholder?: string }) {
+/**
+ * Поле поиска. Справа — серый крестик «×»: виден, только когда в поле есть текст; одно касание очищает запрос,
+ * клавиатура и фокус остаются (касание не уводит фокус с поля), фильтры и выбор не трогаются.
+ */
+export function SearchBox({ value, onChange, placeholder = 'Поиск по названию', name, ariaLabel }: { value: string; onChange: (v: string) => void; placeholder?: string; name?: string; ariaLabel?: string }) {
+  const input = useRef<HTMLInputElement>(null);
+  const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault();
   return (
     <div className="search">
       <Icon name="search" />
-      <input autoComplete="off" className="input" type="search" value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={placeholder} enterKeyHint="search" />
+      <input ref={input} autoComplete="off" className="input" type="search" name={name} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} aria-label={ariaLabel ?? placeholder} enterKeyHint="search" />
+      {value && (
+        <button type="button" className="search-clear" aria-label="Очистить поиск" onPointerDown={keepFocus} onMouseDown={keepFocus} onTouchStart={keepFocus}
+          onClick={() => { onChange(''); input.current?.focus(); }}>
+          <Icon name="close" />
+        </button>
+      )}
     </div>
   );
 }
