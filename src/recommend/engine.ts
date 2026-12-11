@@ -32,6 +32,8 @@ export interface Ctx {
   missing?: Map<string, number>;
   /** 1.31.0: подтверждённые порции из «Что съедено?» (граммы): размер порции в подборе, но не повод предлагать чаще */
   portions?: Map<string, number>;
+  /** 1.36.0: забытые в «Памяти» привычки */
+  habitsOff?: Record<string, string>;
 }
 
 export type Situation =
@@ -852,7 +854,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
   const proteinTarget = opts.proteinTarget ?? mb.protein * fastingProteinFactor(ctx.profile);
   const fridgeIds = fridgeMap(ctx.fridge, ctx.today);
   const recent = recentProductIds(ctx.diary, ctx.today, 5);
-  const usualCombos = new Set(comboHabits(ctx.diary, ctx.today).map((h) => comboKey(h.keys)));
+  const usualCombos = new Set(comboHabits(ctx.diary, ctx.today, undefined, undefined, undefined, ctx.habitsOff).map((h) => comboKey(h.keys)));
   // Явная подтверждённая порция важнее медианы из дневника
   const learned = ctx.portions?.size ? new Map([...learnedPortions(ctx.diary, ctx.today), ...ctx.portions]) : learnedPortions(ctx.diary, ctx.today);
   const balance = balanceFor(ctx, opts.history);
