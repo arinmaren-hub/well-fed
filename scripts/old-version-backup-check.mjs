@@ -84,7 +84,7 @@ for (const [ver, oldDist] of OLD) {
   let s = await seeded(FULL);
   await uiSave(s.p, 'Светлая');
   const afterOldSave = await idb(s.p, 'get', 'appdata');
-  // writtenBy: сборка, не старше пометки в данных, законно ставит свою версию; потерей это не считается
+  // writtenBy: если сборка не старше пометки в данных, она законно ставит свою версию; потерей это не считается
   expectSame(`[${ver}] открыла данные текущей версии и сохранила`, FULL, afterOldSave, ['.settings.theme', '.personal.seenAt', '.writtenBy']);
   // 2) старая версия восстанавливает копию от новой
   dist = CUR;
