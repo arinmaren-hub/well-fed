@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { buy, buyAndEat, buyNatural, currentMeal, logCombo, logEaten } from '../app/actions';
 import { useStore } from '../app/store';
+import { addToPantry, inPantry, removeFromPantry } from '../domain/pantry';
 import { allergyVerdict, productAllergens } from '../domain/allergens';
 import { displayName, nutrientsFor, pieceOf, unitLabel } from '../domain/nutrition';
 import { AmountInput } from './AmountInput';
@@ -214,6 +215,9 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
             </p>
             <div className="row wrap">
               {!p.venue && p.role !== 'drink' && <button className="btn ghost small" onClick={() => setPair([{ productId: p.id, grams: portion === 'full' ? Math.min(p.packageWeight, servingOptions(p)[0] ?? p.packageWeight) : grams }])}>А с чем сочетать?</button>}
+              {!p.venue && (inPantry(data, p.id)
+                ? <button className="btn ghost small" aria-pressed="true" onClick={() => commit((d) => removeFromPantry(d, p.id), 'Убрала из «Всегда дома». В холодильнике ничего не изменилось')}>Всегда держу дома ✓</button>
+                : <button className="btn ghost small" onClick={() => commit((d) => addToPantry(d, p.id), 'Добавила во «Всегда дома». Отметь там, есть ли сейчас')}>Всегда держу дома</button>)}
               <button className="btn ghost small" onClick={() => { update((d) => ({ ...d, prefs: dislike(d.prefs, p.id) })); toast('Больше не буду это предлагать. Вернуть можно в настройках.'); onClose(); }}>Не люблю</button>
             </div>
           </div>

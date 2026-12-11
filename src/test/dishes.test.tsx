@@ -181,3 +181,24 @@ describe('Интерфейс', () => {
     expect(store.data.dishes?.[0].items).toHaveLength(3);
   });
 });
+
+describe('Резервная копия с повреждёнными блюдами и черновиком', () => {
+  it('битые блюда и черновик в файле копии не ломают восстановление и не превращаются в мусор', async () => {
+    const { makeBackup, parseBackup } = await import('../domain/backup');
+    const b = makeBackup(saveDish(testData(), 'Мой перекус', [{ productId: 'ref-honey', optId: 'tsp', count: 1, grams: 7 }])) as unknown as { data: Record<string, unknown> };
+    b.data.dishes = [...(b.data.dishes as unknown[]), { id: 7 }, 'x', { id: 'd2', name: '', items: [] }];
+    b.data.quickDraft = { text: 5 };
+    b.data.dishPromptOff = 'a+b';
+    const r = parseBackup(JSON.stringify(b));
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.data.dishes?.map((x) => x.name)).toEqual(['Мой перекус']);
+    expect(r.data.quickDraft).toBeUndefined();
+    expect(r.data.dishPromptOff).toEqual([]);
+  });
+  it('обрезанный файл копии не принимается', async () => {
+    const { makeBackup, parseBackup } = await import('../domain/backup');
+    const text = JSON.stringify(makeBackup(saveDish(testData(), 'Мой перекус', [{ productId: 'ref-honey', optId: 'tsp', count: 1, grams: 7 }])));
+    expect(parseBackup(text.slice(0, Math.floor(text.length / 2))).ok).toBe(false);
+  });
+});

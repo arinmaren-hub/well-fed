@@ -30,6 +30,8 @@ export interface Ctx {
   unavailable?: Set<string>;
   /** 1.21.1: «нет в магазине» в разных визитах подряд — мягкий минус к покупке (не вкус; со временем проходит) */
   missing?: Map<string, number>;
+  /** 1.31.0: подтверждённые порции из «Что съедено?» (граммы): размер порции в подборе, но не повод предлагать чаще */
+  portions?: Map<string, number>;
 }
 
 export type Situation =
@@ -680,7 +682,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     const f = fridgeIds.get(p.id);
     if (f) {
       fromFridge.push(p.id);
-      score += (fridgeExpiringSoon(f, ctx.today) ? 16 : 9) + (f.opened ? 4 : 0);
+      // «Всегда дома»: есть — значит, докупать не нужно; но наличие ≠ вкус — плюса за «надо доесть» нет
+      if (!f.pantry) score += (fridgeExpiringSoon(f, ctx.today) ? 16 : 9) + (f.opened ? 4 : 0);
     } else {
       toBuy.push(p.id);
       // Наличие под вопросом (не нашлось в приложении, на сайте без цены): не исключаем, но реже предлагаем купить
@@ -850,7 +853,8 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
   const fridgeIds = fridgeMap(ctx.fridge, ctx.today);
   const recent = recentProductIds(ctx.diary, ctx.today, 5);
   const usualCombos = new Set(comboHabits(ctx.diary, ctx.today).map((h) => comboKey(h.keys)));
-  const learned = learnedPortions(ctx.diary, ctx.today);
+  // Явная подтверждённая порция важнее медианы из дневника
+  const learned = ctx.portions?.size ? new Map([...learnedPortions(ctx.diary, ctx.today), ...ctx.portions]) : learnedPortions(ctx.diary, ctx.today);
   const balance = balanceFor(ctx, opts.history);
   const input: ScoreInput = { ctx, meal, situation: opts.situation, kcalTarget, proteinTarget, recent, fridgeIds, venueMode: !!opts.onlyStores, usualCombos, learned, fixed: opts.locked ? new Set(opts.locked.map((l) => l.productId)) : undefined, balance, eatNow: opts.eatNow };
 
@@ -923,7 +927,7 @@ function baseRank(p: Product, input: ScoreInput): number {
   r += Math.max(-9, Math.min(6, prefScore(input.ctx.prefs, p.id, input.ctx.today) * 2));
   // 1.21.2: избранное должно доходить до перебора (раньше его отсекал отбор 14 лучших, и плюс за избранное не срабатывал)
   if (input.ctx.prefs.favorites.includes(p.id)) r += 12;
-  if (input.fridgeIds.has(p.id)) r += 30;
+  if (input.fridgeIds.has(p.id) && !input.fridgeIds.get(p.id)!.pantry) r += 30;
   if (input.recent.get(p.id) != null) r -= 10;
   r += pseudo(p.id, input.ctx.today.length + Number(input.ctx.today.slice(-2))) * 14; // ежедневная ротация
   return r;
@@ -1085,7 +1089,8 @@ export function complementIdeas(ctx: Ctx, max = 3): Complement[] {
   const out: Complement[] = [];
   const usedAnchors = new Set<string>();
   // Сначала то, что скоро испортится
-  const anchors = [...fridgeIds.values()]
+  // Отметки «Всегда дома» (масло, горчица) — не повод строить приём пищи вокруг них
+  const anchors = [...fridgeIds.values()].filter((f) => !f.pantry)
     .sort((a, b) => (a.expiresAt ?? '9999').localeCompare(b.expiresAt ?? '9999'))
     .map((f) => productIndex(ctx.products).get(f.productId))
     .filter((p): p is Product => !!p && !!COMPLEMENTS[p.role]);

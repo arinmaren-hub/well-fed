@@ -30,7 +30,8 @@ export function stockNutrients(ctx: Ctx, until: string): { kcal: number; protein
   let kcal = 0, protein = 0, items = 0;
   for (const f of ctx.fridge) {
     const p = idx.get(f.productId);
-    if (!p || f.remainingGrams <= 0) continue;
+    // Отметка «Всегда дома» — наличие, а не известный запас: в расчёт запасов не входит
+    if (!p || f.remainingGrams <= 0 || f.pantry) continue;
     if (expiryState(f, ctx.today) === 'expired' || (f.expiresAt && f.expiresAt < until)) continue;
     const n = nutrientsFor(p, f.remainingGrams);
     kcal += n.kcal; protein += n.protein; items++;
