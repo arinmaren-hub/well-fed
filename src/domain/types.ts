@@ -326,6 +326,10 @@ export interface AppData {
   quickMap?: Record<string, string>;
   /** 1.28.0: недописанный быстрый ввод — переживает закрытие окна и приложения (до записи или «Очистить», не дольше 12 ч) */
   quickDraft?: QuickDraft;
+  /** 1.29.0: твои блюда — сохранённые сочетания с личным названием («Мой бутерброд») */
+  dishes?: SavedDish[];
+  /** Сочетания, для которых на «Дать название?» ответили «Не надо» (подпись = продукты через «+») */
+  dishPromptOff?: string[];
   /** Подтверждённая порция продукта: мера и сколько («2 толстых ломтика»). Порция — не вкус: в подбор не идёт */
   portionPrefs?: Record<string, { optId: string; count: number }>;
   /** Сколько ломтиков или штук в упаковке, если человек один раз подсказал (id → число) */
@@ -351,7 +355,10 @@ export interface Availability { scope: string; since: string; ids: string[] }
 export interface MealDraft { lines: { itemId: string; v: number }[]; meal: MealType; updatedAt: string }
 
 /** 'unknown' — только что добавлено, человек ещё не отметил, есть ли дома (не считаем, что есть) */
-export interface QuickDraftItem { raw: string; query?: string; productId: string | null; optId: string; count: number; missing?: string; approx?: boolean; chooseIds?: string[] }
+export interface QuickDraftItem { raw: string; query?: string; productId: string | null; optId: string; count: number; missing?: string; approx?: boolean; chooseIds?: string[]; dish?: string }
+/** Ингредиент своего блюда: точный продукт, мера и сколько (граммы — на случай, если меры у продукта больше нет). */
+export interface SavedDishItem { productId: string; optId: string; count: number; grams: number }
+export interface SavedDish { id: string; name: string; items: SavedDishItem[]; createdAt: string; updatedAt: string }
 export interface QuickDraft { text: string; meal: MealType; items?: QuickDraftItem[]; at: string }
 
 export type PantryStatus = 'unknown' | 'have' | 'low' | 'out';

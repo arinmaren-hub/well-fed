@@ -56,11 +56,22 @@ const rows = await page.getByTestId('quick-item').allTextContents().catch(() => 
 log('Быстрый ввод без сети: строки —', JSON.stringify(rows.map((t) => t.slice(0, 40))));
 if (rows.length !== 3 || !/Хурма/.test(rows[0]) || !/Мёд/.test(rows[1]) || !/не нашлось/.test(rows[2])) errors.push('офлайн: быстрый ввод разобрал фразу неверно');
 const beforeQ = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('well-fed'); r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('appdata'); g.onsuccess = () => res(g.result?.diary?.length ?? 0); }; }));
+// 1.29.0: своё блюдо без сети — дать название при записи, затем вызвать по названию
+await page.getByTestId('dish-name-link').click();
+await page.getByLabel('Название блюда').fill('Мой перекус');
 await page.getByTestId('quick-record').click();
 await page.waitForTimeout(800);
 const afterQ = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('well-fed'); r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('appdata'); g.onsuccess = () => res({ n: g.result?.diary?.length ?? 0, draft: g.result?.quickDraft ?? null }); }; }));
 log('Быстрый ввод без сети: записей было', beforeQ, 'стало', afterQ.n, ', черновик', afterQ.draft ? 'остался' : 'очищен');
 if (afterQ.n !== beforeQ + 3 || afterQ.draft) errors.push('офлайн: быстрый ввод не записал или не очистил черновик');
+await page.getByTestId('quick-add').click();
+await page.getByTestId('quick-text').fill('мой перекус');
+await page.getByRole('dialog').getByRole('button', { name: 'Дальше' }).click();
+const dishRows = await page.getByTestId('quick-item').allTextContents().catch(() => []);
+log('Своё блюдо без сети: «мой перекус» →', JSON.stringify(dishRows.map((t) => t.slice(0, 30))));
+if (dishRows.length !== 2 || !/Хурма/.test(dishRows[0])) errors.push('офлайн: своё блюдо не нашлось по названию');
+await page.keyboard.press('Escape');
+await page.waitForTimeout(400);
 await page.getByRole('button', { name: /Я в кафе/ }).click();
 const venues = await page.getByText(/Караваевы|Вкусно — и точка/).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
 log('Кафе открываются без сети:', venues); if (!venues) errors.push('офлайн: кафе не загрузились');

@@ -118,6 +118,11 @@ export function migrate(raw: any): AppData {
     // (так 1.27.0 теряла «не отмечено» из 1.27.1). Интерфейс показывает такой статус как «не отмечено». Лишние поля тоже сохраняются.
     ...(Array.isArray(d.pantry) ? { pantry: d.pantry.filter((x: any, i: number, a: any[]) => x && typeof x.productId === 'string' && typeof x.status === 'string' && x.status && a.findIndex((y: any) => y?.productId === x.productId) === i).map((x: any) => ({ ...x, addedAt: typeof x.addedAt === 'string' ? x.addedAt : '' })) } : {}),
     ...(d.quickDraft !== undefined ? { quickDraft: cleanDraft(d.quickDraft) } : {}),
+    // 1.29.0: твои блюда — битые записи отбрасываются, лишние поля сохраняются
+    ...(d.dishes !== undefined ? { dishes: Array.isArray(d.dishes) ? d.dishes.filter((x: any) => x && typeof x.id === 'string' && typeof x.name === 'string' && x.name.trim() && Array.isArray(x.items))
+      .map((x: any) => ({ ...x, items: x.items.filter((i: any) => i && typeof i.productId === 'string' && typeof i.optId === 'string' && Number.isFinite(i.count) && i.count > 0 && Number.isFinite(i.grams)) }))
+      .filter((x: any) => x.items.length) : [] } : {}),
+    ...(d.dishPromptOff !== undefined ? { dishPromptOff: Array.isArray(d.dishPromptOff) ? d.dishPromptOff.filter((x: any) => typeof x === 'string') : [] } : {}),
     ...(d.packCounts !== undefined ? { packCounts: cleanMap(d.packCounts, (v) => Number.isInteger(v) && (v as number) > 0 && (v as number) < 200) } : {}),
     schemaVersion: SCHEMA_VERSION,
   };
