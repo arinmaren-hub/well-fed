@@ -11,7 +11,7 @@ import type {
 // тоже не соберётся, пока его не добавят сюда (и копия будет проверена с ним).
 const settingsFull: Required<Settings> = {
   theme: 'dark', onboarded: true, dayStartHour: 4, lastBackupAt: '2026-11-20', backupSnoozedAt: '2026-12-01',
-  startedAt: '2026-10-01', targetsReview: { date: '2026-11-15', weight: 96.4 },
+  startedAt: '2026-10-01', targetsReview: { date: '2026-11-15', weight: 96.4 }, memoryLearning: false,
 };
 const nutrientsFull: Required<Nutrients> = { kcal: 396.5, kcalUnknown: false, protein: 25.2, proteinUnknown: false, fat: 18.1, carbs: 31.4, fiber: 0.9 };
 const diaryFull: Required<DiaryEntry> = { id: 'd1', date: '2026-12-09', time: '09:12', meal: 'breakfast', productId: 'av-279012', name: 'Сырники', grams: 180, unit: 'g',

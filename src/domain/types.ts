@@ -158,6 +158,8 @@ export interface Settings {
   startedAt?: string;
   /** Когда и при каком весе последний раз настраивали или пересматривали цели питания */
   targetsReview?: { date: string; weight: number };
+  /** 1.33.0: запоминать ли само из «Что съедено?» (слова, порции, вкусы, предложение названия). Нет поля — да */
+  memoryLearning?: boolean;
 }
 
 export interface Nutrients {

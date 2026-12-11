@@ -180,7 +180,10 @@ export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: M
   if (unknown.length) next = { ...next, diary: [...next.diary, ...unknown] };
   const quickMap = { ...(next.quickMap ?? {}) };
   const portionPrefs = { ...(next.portionPrefs ?? {}) };
+  // Запоминание выключено в «Памяти»: записываем, но новых слов и порций не учим
+  const learn = d.settings.memoryLearning !== false;
   for (const i of items) {
+    if (!learn) break;
     // Строки из твоего блюда — порции блюда, а не новый выбор порции продукта
     if (!i.product || i.dish || part) continue;
     const q = norm(i.query ?? '');
@@ -192,7 +195,7 @@ export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: M
   if (dish.name?.trim()) next = saveDish(next, dish.name, parts);
   else if (dish.updateDish) next = updateDishItems(next, dish.updateDish, parts);
   // Добавки, которые человек сам выбрал к сборке: вкус в контексте («к салату с курицей — горчица с маслом»)
-  if (dish.taste?.length) {
+  if (dish.taste?.length && learn) {
     const tp = { ...(next.tastePairs ?? {}) };
     for (const k of dish.taste) tp[k] = { n: (tp[k]?.n ?? 0) + 1, at: today };
     next = { ...next, tastePairs: tp };
