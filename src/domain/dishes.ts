@@ -70,7 +70,8 @@ export function repeatedCombo(diary: DiaryEntry[], ids: string[], today: string)
 }
 
 /** Предложить «Дать название?»: от двух продуктов, не из блюда, похожее уже было, отказа не было, такого блюда ещё нет. */
-export function shouldOfferName(d: Pick<AppData, 'diary' | 'dishes' | 'dishPromptOff'>, items: DraftItem[], today: string): boolean {
+export function shouldOfferName(d: Pick<AppData, 'diary' | 'dishes' | 'dishPromptOff'> & { settings?: AppData['settings'] }, items: DraftItem[], today: string): boolean {
+  if (d.settings?.memoryLearning === false) return false;
   if (items.some((i) => i.dish)) return false;
   const ids = items.filter((i) => i.product).map((i) => i.product!.id);
   const sig = comboSig(ids);
