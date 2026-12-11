@@ -17,10 +17,7 @@ const nutrientsFull: Required<Nutrients> = { kcal: 396.5, kcalUnknown: false, pr
 const diaryFull: Required<DiaryEntry> = { id: 'd1', date: '2026-12-09', time: '09:12', meal: 'breakfast', productId: 'av-279012', name: 'Сырники', grams: 180, unit: 'g',
   nutrients: nutrientsFull, approximate: false, source: 'catalog', txId: 'tx-1' };
 const fridgeFull: Required<FridgeItem> = { id: 'f1', productId: 'av-249780', name: 'Котлеты', packageWeight: 400, remainingGrams: 240, purchasedAt: '2026-12-08', expiresAt: '2026-12-12',
-  expiresApprox: false, opened: true, openedAt: '2026-12-09', expiresOriginal: '2026-12-15', checkedAt: '2026-12-10', txId: 'tx-2' };
-// 1.30.0: остаток приготовленного блюда — свой продукт с пометкой prepared + запись в холодильнике
-const leftover: FridgeItem = { id: 'f5', productId: 'prep-omelet', name: 'Омлет с овощами', packageWeight: 180, remainingGrams: 180, purchasedAt: '2026-12-11',
-  expiresAt: '2026-12-14', expiresApprox: true, opened: true, openedAt: '2026-12-11' };
+  expiresApprox: false, opened: true, openedAt: '2026-12-09', expiresOriginal: '2026-12-15', checkedAt: '2026-12-10', txId: 'tx-2', pantry: true };
 const prefsFull: Required<Preferences> = {
   scores: { 'av-279012': 4.5, 'av-370770': -2, 'user-borsch-mamin': 3 }, scoreAt: { 'av-279012': '2026-12-09', 'av-370770': '2026-11-30' },
   favorites: ['av-279012', 'user-borsch-mamin'], disliked: ['av-566068'], hotPreference: 0.4,
@@ -50,17 +47,17 @@ const customDrink: Product = {
   meals: ['snack'], cuisine: null, serve: 'cold', packageWeight: 1000, piece: undefined, unit: 'ml', url: null,
   per100: { kcal: 38, protein: 0.2, fat: 0, carbs: 9.4, fiber: 0.3 }, allergens: [], heating: 'none', heatingInstructions: null,
 };
+// 1.30.0: остаток приготовленного дома блюда — свой продукт с отметкой prepared и партия в холодильнике
+const preparedSalad: Product = {
+  ...custom, id: 'prep-salad-1', name: 'Салат с курицей', brand: null, manufacturer: null, category: 'Приготовлено дома', role: 'meal',
+  meals: ['lunch', 'dinner'], cuisine: null, serve: 'cold', packageWeight: 245, piece: undefined, url: null, heating: 'none', heatingInstructions: null,
+  per100: { kcal: 162.4, protein: 14.1, fat: 10.2, carbs: 2.3, fiber: 0.6 }, allergens: [], allergensKnown: false, source: 'Приготовлено дома',
+  prepared: { at: '2026-12-11T19:00:00.000Z', storage: 'в холодильнике, в закрытом контейнере', hours: 48, from: ['ref-chicken-roasted', 'ref-tomato-raw'] },
+};
 const customUnknownProtein: Product = {
   ...custom, id: 'user-pirozhok', name: 'Пирожок с капустой из пекарни у дома', brand: null, category: 'Выпечка', role: 'snack',
   per100: { kcal: 230, protein: null, fat: null, carbs: null, fiber: null }, packageWeight: 90, allergensKnown: false, allergens: [],
   piece: { unit: 'шт', grams: 90 }, url: null,
-};
-
-const preparedProduct: Product = {
-  id: 'prep-omelet', store: 'user', name: 'Омлет с овощами', manufacturer: null, category: 'Приготовлено дома', role: 'meal', meals: ['lunch', 'dinner'], cuisine: null,
-  serve: 'cold', packageWeight: 180, per100: { kcal: 142.3, protein: 9.8, fat: 10.1, carbs: 3.2, fiber: 0.8 }, price: null, url: null, allergens: [], allergensKnown: false,
-  heating: 'none', heatingInstructions: null, airfryer: 'unknown', portionable: true, source: 'Приготовлено дома', checkedAt: '2026-12-11', reliability: 'user',
-  prepared: { at: '2026-12-11T09:00:00.000Z', storage: 'В холодильнике, в закрытом контейнере', hours: 72, from: ['av-279012', 'ref-persimmon-raw'] },
 };
 
 export const FULL: Required<AppData> = {
@@ -92,9 +89,9 @@ export const FULL: Required<AppData> = {
   ],
   fridge: [
     fridgeFull,
-    leftover,
     { id: 'f2', productId: 'av-249780', name: 'Котлеты', packageWeight: 400, remainingGrams: 400, purchasedAt: '2026-12-10', expiresAt: '2026-12-17', opened: false },
     { id: 'f3', productId: 'ref-persimmon-raw', name: 'Хурма', packageWeight: 630, remainingGrams: 420, purchasedAt: '2026-12-07', expiresAt: '2026-12-14', expiresApprox: true, opened: false },
+    { id: 'f5', productId: 'prep-salad-1', name: 'Салат с курицей', packageWeight: 245, remainingGrams: 245, purchasedAt: '2026-12-11', expiresAt: '2026-12-13', expiresApprox: true, opened: true, openedAt: '2026-12-11' },
     { id: 'f4', productId: 'user-borsch-mamin', name: 'Борщ мамин', packageWeight: 1500, remainingGrams: 0.5, purchasedAt: '2026-12-05', expiresAt: null, opened: true, expiresOriginal: null },
   ],
   weights: [
@@ -102,7 +99,7 @@ export const FULL: Required<AppData> = {
   ],
   whoop: [{ id: 'wh1', date: '2026-12-09', kcal: 2710 }],
   prefs: prefsFull,
-  userProducts: [custom, customDrink, customUnknownProtein, preparedProduct],
+  userProducts: [custom, customDrink, customUnknownProtein, preparedSalad],
   plan: {
     createdAt: '2026-12-09T10:00:00.000Z',
     days: [{ date: '2026-12-11', meals: [

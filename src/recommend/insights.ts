@@ -27,7 +27,8 @@ export function todayInsights(ctx: Ctx): Insight[] {
   // «Ничего докупать не нужно» говорим только про недавно купленное или подтверждённое: старые записи
   // не удаляем и не считаем съеденными, просто не утверждаем, что они точно дома.
   const fresh = freshStock(ctx.fridge, ctx.today);
-  if (fridgeMap(fresh, ctx.today).size >= 2 && b.remainingSlots.length) {
+  // Отметки «Всегда дома» (масло, мёд) сами по себе — не «из них получится обед»: нужно хотя бы два настоящих продукта
+  if (fridgeMap(fresh.filter((f) => !f.pantry), ctx.today).size >= 2 && b.remainingSlots.length) {
     const combos = generateCombos({ ...ctx, fridge: fresh }, { situation: meal, meal, fridgeOnly: true, limit: 1 });
     if (combos[0] && combos[0].items.length >= 2) {
       const names = combos[0].items.map((i) => short(productIndex(ctx.products).get(i.productId)?.name ?? '').toLowerCase());
