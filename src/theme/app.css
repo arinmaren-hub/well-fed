@@ -264,9 +264,9 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
 body:has(.bottom-bar) .quick-add { bottom: calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 80px); }
 /* Последние строки страницы не уходят под «+» */
 .app:has(~ .quick-add) { padding-bottom: calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 80px); }
-.quick-item .chip, .quick-item .segmented { background: var(--wf-surface-raised); }
+.quick-item .chip, .quick-item .segmented, .assembly-card .chip { background: var(--wf-surface-raised); }
 .quick-item .segmented button[aria-pressed='true'] { background: var(--wf-accent); color: var(--wf-on-accent); box-shadow: none; }
-.quick-item .chip[aria-pressed='true'] { background: var(--wf-accent); color: var(--wf-on-accent); }
+.quick-item .chip[aria-pressed='true'], .assembly-card .chip[aria-pressed='true'] { background: var(--wf-accent); color: var(--wf-on-accent); }
 /* 1.25.1: выбор порции картинками — одинаковый масштаб и ракурс в одном ряду */
 .portion-visual { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; width: 100%; }
 .portion-visual.n4 { grid-template-columns: repeat(2, 1fr); }

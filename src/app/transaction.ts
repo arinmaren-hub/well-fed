@@ -6,7 +6,7 @@ type WithId = { id: string; txId?: string };
 // 1.30.0: свои продукты (остаток приготовленного блюда) и твои блюда — тоже отменяются точно
 const LISTS = ['diary', 'fridge', 'purchases', 'userProducts', 'dishes'] as const;
 // Память быстрого ввода: отмена возвращает ровно те слова и порции, что изменила запись
-const MAPS = ['quickMap', 'portionPrefs'] as const;
+const MAPS = ['quickMap', 'portionPrefs', 'tastePairs'] as const;
 type ListKey = (typeof LISTS)[number];
 
 export interface Tx {

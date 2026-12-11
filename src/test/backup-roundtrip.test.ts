@@ -71,6 +71,7 @@ describe('резервная копия: полный круг без потер
     expect(d.quickDraft).toEqual(FULL.quickDraft);
     expect(d.dishes).toEqual(FULL.dishes);
     expect(d.dishPromptOff).toEqual(FULL.dishPromptOff);
+    expect(d.tastePairs).toEqual(FULL.tastePairs);
     expect(d.userProducts.find((p) => p.id === 'prep-salad-1')?.prepared).toEqual(FULL.userProducts.find((p) => p.id === 'prep-salad-1')!.prepared);
     expect(d.fridge.find((f) => f.id === 'f5')).toEqual(FULL.fridge.find((f) => f.id === 'f5'));
     expect(d.weights).toEqual(FULL.weights);
@@ -82,13 +83,14 @@ describe('резервная копия: полный круг без потер
 // Поля по версиям: копия, сделанная старой версией, не содержит полей, появившихся позже.
 // Схема данных: v1 (до 1.3) → v2. Остальные поля добавлялись как необязательные без смены номера схемы.
 const LATER_FIELDS: [string, (keyof AppData)[]][] = [
-  ['1.29 → без своих блюд', ['dishes', 'dishPromptOff']],
-  ['1.28 → без черновика быстрого ввода', ['quickDraft', 'dishes', 'dishPromptOff']],
+  ['1.31 → без вкусов в контексте', ['tastePairs']],
+  ['1.29 → без своих блюд', ['dishes', 'dishPromptOff', 'tastePairs']],
+  ['1.28 → без черновика быстрого ввода', ['quickDraft', 'dishes', 'dishPromptOff', 'tastePairs']],
   ['1.27 → без «Всегда дома»', ['pantry', 'quickDraft', 'dishes', 'dishPromptOff']],
   ['1.26 → без памяти быстрого ввода', ['pantry', 'quickMap', 'portionPrefs', 'packCounts', 'quickDraft', 'dishes', 'dishPromptOff']],
-  ['1.24 → без штрихкодов', ['quickDraft', 'dishes', 'dishPromptOff', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes']],
-  ['1.21 → без пропусков в магазине и «Остальное дома?»', ['quickDraft', 'dishes', 'dishPromptOff', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes', 'missingHistory', 'leftoverAsked', 'personal']],
-  ['1.15 → без заведений и наличия', ['quickDraft', 'dishes', 'dishPromptOff', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes', 'missingHistory', 'leftoverAsked', 'personal', 'availability', 'venuePrefs', 'drinkConfigs', 'recentTx', 'mealDrafts', 'home', 'shoppingRemoved', 'cart']],
+  ['1.24 → без штрихкодов', ['quickDraft', 'dishes', 'dishPromptOff', 'tastePairs', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes']],
+  ['1.21 → без пропусков в магазине и «Остальное дома?»', ['quickDraft', 'dishes', 'dishPromptOff', 'tastePairs', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes', 'missingHistory', 'leftoverAsked', 'personal']],
+  ['1.15 → без заведений и наличия', ['quickDraft', 'dishes', 'dishPromptOff', 'tastePairs', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes', 'missingHistory', 'leftoverAsked', 'personal', 'availability', 'venuePrefs', 'drinkConfigs', 'recentTx', 'mealDrafts', 'home', 'shoppingRemoved', 'cart']],
 ];
 
 describe('совместимость: копии из прошлых версий', () => {
