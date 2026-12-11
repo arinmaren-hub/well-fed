@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.37.0',
+    date: '2026-12-11',
+    items: [
+      'Зимнее оформление на «Сегодня» с 1 декабря по 15 января: золотая звёздочка у названия, тонкий снег на карточках и еловая веточка. 16 января исчезает само; на кнопки, данные и подсказки не влияет',
+    ],
+  },
+  {
     version: '1.36.0',
     date: '2026-12-11',
     items: [

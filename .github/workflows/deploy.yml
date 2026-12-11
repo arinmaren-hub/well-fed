@@ -60,6 +60,8 @@ jobs:
         run: |
           node --experimental-strip-types -e "import('./src/test/backup-fixture.ts').then(m=>require('fs').writeFileSync('/tmp/fixture.json',JSON.stringify(m.FULL)))"
           FIXTURE=/tmp/fixture.json OUT=/tmp/backup-check node scripts/backup-restore-check.mjs
+      - name: Зимнее оформление — не задевает кнопки и текст, не сдвигает раскладку, граница сезона
+        run: FIXTURE=/tmp/fixture.json OUT=/tmp/winter-check node scripts/winter-check.mjs
       - name: Совместимость данных с прошлыми версиями (без неё публикации не будет)
         # Предыдущий выпуск (прошлый коммит main) и 1.21.0 — старейшая версия с нынешними Настройками.
         # Проверяет: старая версия не теряет новые поля при сохранении; копии восстанавливаются в обе стороны; обновление и откат.
