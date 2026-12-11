@@ -87,6 +87,12 @@ describe('Меню кафе в быстром вводе', () => {
     expect(sizes.length).toBeGreaterThanOrEqual(2);
     expect([...sizes].sort((a, b) => a - b)).toEqual([...new Set(sizes)].sort((a, b) => a - b));
   });
+  it('«круассан» в Скуратове, где есть только круассаны с начинкой, — спрашивает какой, а не выбирает молча', () => {
+    const [d] = resolveText('большой капучино в скуратове и круассан', ctx()).slice(1);
+    expect(d.product?.store).toBe('skuratov');
+    expect(d.approx).toBe(true);
+    expect(d.choose?.length).toBeGreaterThanOrEqual(2);
+  });
   it('кафе без названия места не подставляется вместо обычного продукта', () => {
     const [d] = resolveText('капучино', ctx());
     expect(d.product?.store).not.toBe('skuratov');

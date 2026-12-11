@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.28.1',
+    date: '2026-12-11',
+    items: [
+      'Быстрый ввод в кафе: у строки видно, из какого кафе позиция; если обычного варианта в меню нет («круассан» в Скуратове), спрашивает «Какой?», а не выбирает начинку молча',
+    ],
+  },
+  {
     version: '1.28.0',
     date: '2026-12-11',
     items: [

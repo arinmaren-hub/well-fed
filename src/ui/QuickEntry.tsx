@@ -193,7 +193,7 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="q-name">{d.product ? rowName(d.product) : (d.missing ?? d.raw)}</div>
                 <div className="q-meta">{d.product
-                  ? `${amountText(d)} · ≈ ${Math.round(nutrientsFor(d.product, itemGrams(d)).kcal)} ккал${d.product.store === 'reference' ? ' · справочник' : ''}`
+                  ? `${amountText(d)} · ≈ ${Math.round(nutrientsFor(d.product, itemGrams(d)).kcal)} ккал${d.product.store === 'reference' ? ' · справочник' : d.product.venue && d.product.manufacturer ? ` · ${d.product.manufacturer}` : ''}`
                   : 'не нашлось · запишу без калорий'}</div>
                 {d.approx && d.product && <div className="small" style={{ color: 'var(--wf-warn, inherit)' }}>Проверь: «{d.raw}» нашлось не точно</div>}
               </div>
