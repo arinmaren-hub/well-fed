@@ -40,7 +40,7 @@ describe('Разбор фразы', () => {
     expect(a[0].count).toBe(0.5);
     expect(a[1].product?.name).toMatch(/^Мёд/);
     expect(itemOpt(a[1]).id).toMatch(/tsp|tbsp/);
-    expect(a[2].product?.name).toMatch(/[Оо]рех/);
+    expect(a[2].product?.name).toMatch(/[Оо]рех|Кешью|Миндаль|Фундук|Пекан|Макадамия|Фисташ/);
     expect(itemOpt(a[2]).id).toBe('handful');
 
     const b = one('Хурма две штуки');
@@ -99,7 +99,8 @@ describe('Окно «Что съедено?»', () => {
     expect(items).toHaveLength(2);
     expect(items[0].textContent).toContain('2 хурмы');
     // поправить количество до записи
-    fireEvent.click(within(items[0]).getByRole('button', { name: 'Больше' }));
+    fireEvent.click(within(items[0]).getByRole('button', { name: /^Изменить/ }));
+    fireEvent.click(within(screen.getAllByTestId('quick-item')[0]).getByRole('button', { name: 'Больше' }));
     expect(screen.getAllByTestId('quick-item')[0].textContent).toContain('2,5 хурмы');
     expect(screen.getByTestId('quick-total').textContent).toContain('без учёта: квазиблюдо');
     fireEvent.click(screen.getByTestId('quick-record'));

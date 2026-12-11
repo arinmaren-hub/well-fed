@@ -8,8 +8,11 @@ import { useStore } from '../app/store';
 import { referenceProducts } from '../data/reference';
 import { nowTime, todayISO, uid } from '../domain/dates';
 import { plural, fmtCount } from '../domain/naturalUnits';
+import { householdLabel } from '../domain/householdUnits';
 import { displayName, nutrientsFor } from '../domain/nutrition';
-import { candidates, itemGrams, itemOpt, resolveText, switchProduct, type DraftItem, type ResolveCtx } from '../domain/quickResolve';
+import { candidates, itemGrams, itemOpt, needsPackCount, resolveText, switchProduct, type DraftItem, type ResolveCtx } from '../domain/quickResolve';
+import { norm } from '../domain/search';
+import { VisualChoice } from './PortionArt';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
 import type { AppData, DiaryEntry, MealType, Product } from '../domain/types';
 import { AddProductSheet } from '../screens/AddProduct';
@@ -45,14 +48,16 @@ export function recentMeals(diary: DiaryEntry[], limit = 4): { label: string; it
   }
   return out;
 }
-const shortLabel = (name: string) => name.replace(/,.*$/, '').replace(/\s*«.*?»\s*/g, ' ').trim();
+export const shortLabel = (name: string) => name.replace(/,.*$/, '').replace(/[«»"]/g, '').replace(/\s+/g, ' ').trim();
+
+/** Короткое имя строки: начало названия и марка («Сыр полутвёрдый 45% · Сваля») — марку не прячем. */
+const rowName = (p: Product) => { const b = p.brand?.replace(/[«»"]/g, ''); const s = shortLabel(displayName(p)); return b && !s.toLowerCase().includes(b.toLowerCase()) ? `${s} · ${b}` : s; };
 
 const amountText = (d: DraftItem) => {
   const o = itemOpt(d);
   if (o.id === 'g' || o.id === 'ml') return `${Math.round(d.count)} ${o.forms[0]}`;
-  const size = o.sizeOf && o.sizeLabel ? ` (${o.sizeLabel.toLowerCase()})` : '';
-  const k = Number.isInteger(d.count) ? d.count : 2;
-  return `${fmtCount(d.count)} ${plural(k, o.forms)}${size}`;
+  if (o.sizeOf && /^piece/.test(o.id)) { const k = Number.isInteger(d.count) ? d.count : 2; return `${fmtCount(d.count)} ${plural(k, o.forms)} · ${(o.sizeLabel ?? '').toLowerCase()}`; }
+  return householdLabel(o, d.count);
 };
 
 export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onList?: () => void }) {
@@ -70,7 +75,7 @@ export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onLi
       const p = product(i.productId);
       if (!p) return null;
       const base: DraftItem = { key: uid(), raw: p.name, product: null, alternatives: [], opts: [], optId: 'g', count: 0 };
-      const d = switchProduct({ ...base, opts: [{ id: 'g', forms: ['г', 'г', 'г'], grams: 1 }], optId: 'g', count: i.grams }, p);
+      const d = switchProduct({ ...base, opts: [{ id: 'g', forms: ['г', 'г', 'г'], grams: 1 }], optId: 'g', count: i.grams }, p, ctx);
       return { ...d, alternatives: [] as Product[] };
     }).filter((x): x is DraftItem => !!x));
   };
@@ -97,7 +102,7 @@ export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onLi
             <>
               <div className="small muted">Недавнее</div>
               <div className="chips wrap">
-                {recents.map((r) => <button key={r.label} className="chip" onClick={() => fromRecent(r.items)}>{r.label}</button>)}
+                {recents.map((r) => <button key={r.label} className="chip long" onClick={() => fromRecent(r.items)}>{r.label}</button>)}
               </div>
             </>
           )}
@@ -118,7 +123,8 @@ export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onLi
   );
 }
 
-/** Записать черновик: найденное — как обычно (со списанием из холодильника), ненайденное — с неизвестной калорийностью. */
+/** Записать черновик: найденное — как обычно (со списанием из холодильника), ненайденное — с неизвестной калорийностью.
+ *  Заодно запоминается подтверждённое: «как называю» → продукт и порция этого продукта (мера и сколько). */
 export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: MealType, find: (id: string) => Product | undefined, today = todayISO()): AppData {
   void all;
   const known = items.filter((i) => i.product && itemGrams(i) > 0).map((i) => ({ productId: i.product!.id, grams: itemGrams(i) }));
@@ -130,92 +136,71 @@ export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: M
     approximate: true, source: 'estimate',
   }));
   if (unknown.length) next = { ...next, diary: [...next.diary, ...unknown] };
-  return next;
+  const quickMap = { ...(next.quickMap ?? {}) };
+  const portionPrefs = { ...(next.portionPrefs ?? {}) };
+  for (const i of items) {
+    if (!i.product) continue;
+    const q = norm(i.query ?? '');
+    if (q) quickMap[q] = i.product.id;
+    if (i.optId !== 'g' && i.optId !== 'ml' && i.optId !== 'pack') portionPrefs[i.product.id] = { optId: i.optId, count: i.count };
+  }
+  return { ...next, quickMap, portionPrefs };
 }
 
 function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
   draft: DraftItem[]; setDraft: (d: DraftItem[]) => void; meal: MealType; setMeal: (m: MealType) => void; ctx: ResolveCtx;
   onBack: () => void; onDone: (all: DraftItem[], items: DraftItem[]) => void;
 }) {
-  const [pick, setPick] = useState<string | null>(null);
+  const { update } = useStore();
+  // Одна строка раскрыта для правки; остальные — компактные: название, порция, ккал, «Изменить»
+  const [open, setOpen] = useState<string | null>(null);
   const [own, setOwn] = useState<string | null>(null);
+  const [more, setMore] = useState('');
   const set = (k: string, f: (d: DraftItem) => DraftItem | null) => setDraft(draft.map((d) => (d.key === k ? f(d) : d)).filter((d): d is DraftItem => !!d));
   const total = draft.reduce((s, d) => s + (d.product ? nutrientsFor(d.product, itemGrams(d)).kcal : 0), 0);
   const unknown = draft.filter((d) => !d.product);
+  const addMore = () => { if (!more.trim()) return; setDraft([...draft, ...resolveText(more, ctx)]); setMore(''); };
   return (
     <div className="stack">
       {draft.length === 0 && <p className="empty">Ничего не осталось. Вернись и напиши заново.</p>}
-      {draft.map((d) => (
-        <div key={d.key} className="card quick-item" data-testid="quick-item" style={{ padding: 12 }}>
-          <div className="row between" style={{ alignItems: 'flex-start', gap: 8 }}>
-            <div className="grow">
-              {d.product ? (
-                <>
-                  <div style={{ fontWeight: 600 }}>{displayName(d.product)}</div>
-                  <div className="small muted">≈ {itemGrams(d)} {d.product.unit === 'ml' ? 'мл' : 'г'} · ≈ {Math.round(nutrientsFor(d.product, itemGrams(d)).kcal)} ккал{d.product.store === 'reference' ? ' · из общего справочника' : ''}</div>
-                  {d.approx && <div className="small" style={{ color: 'var(--wf-warn, inherit)' }}>Проверь: «{d.raw}» нашлось не точно</div>}
-                </>
-              ) : (
-                <>
-                  <div style={{ fontWeight: 600 }}>{d.missing ?? d.raw}</div>
-                  <div className="small muted">Не нашлось. Запишу без калорий, а можно найти или добавить свой продукт</div>
-                </>
-              )}
+      <div className="card" style={{ padding: 0 }}>
+        {draft.map((d, idx) => (
+          <div key={d.key} className="quick-item" data-testid="quick-item" style={{ borderTop: idx ? '1px solid var(--wf-divider)' : 0 }}>
+            <div className="quick-row">
+              <div className="grow" style={{ minWidth: 0 }}>
+                <div className="q-name">{d.product ? rowName(d.product) : (d.missing ?? d.raw)}</div>
+                <div className="q-meta">{d.product
+                  ? `${amountText(d)} · ≈ ${Math.round(nutrientsFor(d.product, itemGrams(d)).kcal)} ккал${d.product.store === 'reference' ? ' · справочник' : ''}`
+                  : 'не нашлось · запишу без калорий'}</div>
+                {d.approx && d.product && <div className="small" style={{ color: 'var(--wf-warn, inherit)' }}>Проверь: «{d.raw}» нашлось не точно</div>}
+              </div>
+              <button className="btn ghost small" aria-expanded={open === d.key} aria-label={`Изменить: ${d.product ? shortLabel(displayName(d.product)) : d.raw}`} onClick={() => setOpen(open === d.key ? null : d.key)}>{open === d.key ? 'Готово' : 'Изменить'}</button>
             </div>
-            <button className="icon-btn" aria-label={`Убрать ${d.product ? displayName(d.product) : d.raw}`} onClick={() => set(d.key, () => null)}><Icon name="close" /></button>
+            {d.choose && d.choose.length > 1 && open !== d.key && (
+              <div className="chips wrap" style={{ padding: '0 12px 10px' }} role="group" aria-label="Уточни">
+                <span className="small muted" style={{ alignSelf: 'center' }}>Какой?</span>
+                {d.choose.map((c) => (
+                  <button key={c.id} className="chip" aria-pressed={c.id === d.product?.id} onClick={() => set(d.key, (x) => ({ ...switchProduct(x, c, ctx), choose: x.choose }))}>{chooseLabel(c, d.choose!)}</button>
+                ))}
+              </div>
+            )}
+            {open === d.key && (
+              <Editor d={d} ctx={ctx} set={(f) => set(d.key, f)} onOwn={() => setOwn(d.key)} onPackCount={(n) => {
+                if (!d.product) return;
+                const pid = d.product.id;
+                update((s) => ({ ...s, packCounts: { ...(s.packCounts ?? {}), [pid]: n } }));
+                const c2 = { ...ctx, data: { ...ctx.data, packCounts: { ...(ctx.data.packCounts ?? {}), [pid]: n } } };
+                set(d.key, (x) => { const y = switchProduct(x, x.product!, c2); return { ...y, optId: 'slice', count: x.optId.startsWith('slice') ? x.count : 1 }; });
+              }} />
+            )}
           </div>
-          {d.product && (
-            <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
-              {(() => {
-                const o = itemOpt(d);
-                const gram = o.id === 'g' || o.id === 'ml';
-                const step = gram ? (d.count >= 200 ? 50 : 10) : 0.5;
-                return gram ? (
-                  <label className="row" style={{ gap: 6, alignItems: 'center' }}>
-                    <input className="input" style={{ width: 90 }} inputMode="numeric" aria-label="Сколько" value={String(Math.round(d.count))} onChange={(e) => { const v = Number(e.target.value.replace(/\D/g, '')); set(d.key, (x) => ({ ...x, count: v })); }} />
-                    <span>{o.forms[0]}</span>
-                  </label>
-                ) : (
-                  <div className="qty" aria-label="Количество">
-                    <button aria-label="Меньше" onClick={() => set(d.key, (x) => ({ ...x, count: Math.max(step, x.count - step) }))}>−</button>
-                    <span>{amountText(d)}</span>
-                    <button aria-label="Больше" onClick={() => set(d.key, (x) => ({ ...x, count: x.count + step }))}>+</button>
-                  </div>
-                );
-              })()}
-              {(() => {
-                // Не больше двух переключателей меры: одна другая мера и граммы — без нагромождения кнопок
-                const other = d.opts.filter((o) => !o.sizeOf && o.id !== d.optId && o.id !== (itemOpt(d).sizeOf ?? ''));
-                const alt = other.find((o) => o.id !== 'g' && o.id !== 'ml');
-                return [alt, other.find((o) => o.id === 'g' || o.id === 'ml')].filter((o): o is NonNullable<typeof o> => !!o);
-              })().map((o) => (
-                <button key={o.id} className="chip" onClick={() => set(d.key, (x) => {
-                  const g = itemGrams(x);
-                  const gram = o.id === 'g' || o.id === 'ml';
-                  return { ...x, optId: o.id, count: gram ? g : Math.max(0.5, Math.round((g / o.grams) * 2) / 2) };
-                })}>{o.id === 'g' || o.id === 'ml' ? 'Граммами' : o.forms[1].replace(/ \(.*\)$/, '').replace(/^./, (c) => c.toUpperCase())}</button>
-              ))}
-              {(() => {
-                const o = itemOpt(d);
-                const base = o.sizeOf ?? o.id;
-                const order = ['Тонкий', 'Без горки', 'Обычный', 'Толстый', 'С горкой', 'Щедрый'];
-                const vs = d.opts.filter((x) => x.sizeOf === base || (x.id === base && d.opts.some((y) => y.sizeOf === base)))
-                  .sort((a, b) => order.indexOf(a.sizeLabel ?? 'Обычный') - order.indexOf(b.sizeLabel ?? 'Обычный'));
-                return vs.length > 1 && (
-                  <div className="segmented" role="group" aria-label="Размер" style={{ flex: '1 1 100%' }}>
-                    {vs.map((v) => <button key={v.id} aria-pressed={v.id === d.optId} onClick={() => set(d.key, (x) => ({ ...x, optId: v.id }))}>{v.sizeLabel ?? 'Обычный'}</button>)}
-                  </div>
-                );
-              })()}
-            </div>
-          )}
-          <div className="row wrap" style={{ gap: 12, marginTop: 6 }}>
-            <button className="link-btn" onClick={() => setPick(pick === d.key ? null : d.key)}>{d.product ? (d.alternatives.length ? 'Другой продукт' : 'Найти другой') : 'Найти'}</button>
-            {!d.product && <button className="link-btn" onClick={() => setOwn(d.key)}>Свой продукт</button>}
-          </div>
-          {pick === d.key && <Picker item={d} ctx={ctx} onPick={(p) => { set(d.key, (x) => switchProduct(x, p)); setPick(null); }} />}
-        </div>
-      ))}
+        ))}
+      </div>
+      <div className="row" style={{ gap: 8 }}>
+        <input className="input" style={{ flex: 1 }} autoComplete="off" aria-label="Добавить ещё" placeholder="Добавить ещё: огурец, ложка мёда…" value={more}
+          onChange={(e) => setMore(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addMore(); } }} />
+        <button className="btn secondary" disabled={!more.trim()} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={addMore}><Icon name="plus" />Ещё</button>
+      </div>
       <div className="segmented" role="group" aria-label="Приём пищи">
         {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <button key={m} aria-pressed={meal === m} onClick={() => setMeal(m)}>{MEAL_LABEL[m]}</button>)}
       </div>
@@ -228,7 +213,81 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
         <button className="btn secondary" onClick={onBack}>Назад</button>
         <button className="btn" data-testid="quick-record" disabled={!draft.length} onClick={() => onDone(draft, draft)}><Icon name="check" />Записать</button>
       </div>
-      {own && <AddProductSheet onClose={() => setOwn(null)} onSaved={(p) => { set(own, (x) => switchProduct({ ...x, raw: x.missing ?? x.raw }, p)); setOwn(null); }} />}
+      {own && <AddProductSheet onClose={() => setOwn(null)} onSaved={(p) => { set(own, (x) => switchProduct({ ...x, raw: x.missing ?? x.raw }, p, ctx)); setOwn(null); }} />}
+    </div>
+  );
+}
+
+/** Короткая подпись варианта в «Какой?»: то, чем он отличается от остальных («ржаной», «белый»). */
+function chooseLabel(p: Product, all: Product[]): string {
+  const name = shortLabel(displayName(p));
+  const first = (x: Product) => shortLabel(displayName(x)).split(' ')[0].toLowerCase();
+  const common = all.every((x) => first(x) === first(p));
+  const rest = common ? name.split(' ').slice(1).join(' ') : name;
+  return rest || name;
+}
+
+/** Правка одной строки: картинки порции, количество, мера, граммы, другой продукт, убрать. */
+function Editor({ d, ctx, set, onOwn, onPackCount }: { d: DraftItem; ctx: ResolveCtx; set: (f: (d: DraftItem) => DraftItem | null) => void; onOwn: () => void; onPackCount: (n: number) => void }) {
+  const [pick, setPick] = useState(!d.product);
+  const [packN, setPackN] = useState('');
+  const p = d.product;
+  const o = itemOpt(d);
+  const gram = o.id === 'g' || o.id === 'ml';
+  const step = gram ? (d.count >= 200 ? 50 : 10) : 0.5;
+  const base = o.sizeOf ?? o.id;
+  const order = ['Маленький', 'Тонкий', 'Без горки', 'Средний', 'Обычный', 'Толстый', 'С горкой', 'Крупный', 'Щедрый'];
+  const sizes = d.opts.filter((x) => x.sizeOf === base || (x.id === base && d.opts.some((y) => y.sizeOf === base)))
+    .sort((a, b) => order.indexOf(a.sizeLabel ?? 'Обычный') - order.indexOf(b.sizeLabel ?? 'Обычный'));
+  // Ложки: картинками сравниваем ч. л. и ст. л. (и с горкой), орехи — несколько / половина горсти / горсть
+  const spoonOpts = d.opts.filter((x) => /^(tsp|tbsp)(_heaped)?$/.test(x.id)).sort((a, b) => a.grams - b.grams);
+  const nutOpts = d.opts.filter((x) => ['few', 'half_handful', 'handful'].includes(x.id)).sort((a, b) => a.grams - b.grams);
+  const spoonVis = spoonOpts.length > 1 && /^(tsp|tbsp)/.test(o.id);
+  const visual = spoonVis ? spoonOpts : sizes.length > 1 ? sizes : nutOpts.length > 1 && nutOpts.some((x) => x.id === o.id) ? nutOpts : [];
+  const visLabel = (x: typeof o) => (!spoonVis && sizes.length > 1 ? x.sizeLabel ?? 'Обычный' : x.id === 'few' ? 'Немного' : x.id === 'half_handful' ? 'Полгорсти' : x.id === 'handful' ? 'Горсть' : `${x.forms[0]}${x.id.endsWith('_heaped') ? ' с горкой' : ''}`);
+  const others = d.opts.filter((x) => !x.sizeOf && x.id !== d.optId && x.id !== (o.sizeOf ?? '') && !visual.some((v) => v.id === x.id));
+  const convert = (x: typeof o) => set((y) => { const g = itemGrams(y); const isG = x.id === 'g' || x.id === 'ml'; return { ...y, optId: x.id, count: isG ? g : Math.max(0.5, Math.round((g / x.grams) * 2) / 2) }; });
+  return (
+    <div className="stack" style={{ padding: '0 12px 12px' }}>
+      {p && visual.length > 1 && (
+        <VisualChoice p={p} opts={visual.map((x) => ({ id: x.id, label: visLabel(x), grams: x.grams }))} value={d.optId} unit={p.unit === 'ml' ? 'мл' : 'г'}
+          onPick={(id) => set((y) => (sizes.length > 1 || spoonVis ? { ...y, optId: id } : { ...y, optId: id, count: y.optId === id ? y.count : 1 }))} />
+      )}
+      {p && (
+        <div className="row wrap" style={{ gap: 6, alignItems: 'center' }}>
+          {gram ? (
+            <label className="row" style={{ gap: 6, alignItems: 'center' }}>
+              <input className="input" style={{ width: 90 }} inputMode="numeric" aria-label="Сколько" value={String(Math.round(d.count))} onChange={(e) => { const v = Number(e.target.value.replace(/\D/g, '')); set((x) => ({ ...x, count: v })); }} />
+              <span>{o.forms[0]}</span>
+            </label>
+          ) : (
+            <div className="qty" aria-label="Количество">
+              <button aria-label="Меньше" onClick={() => set((x) => ({ ...x, count: Math.max(step, x.count - step) }))}>−</button>
+              <span>{amountText(d)}</span>
+              <button aria-label="Больше" onClick={() => set((x) => ({ ...x, count: x.count + step }))}>+</button>
+            </div>
+          )}
+          <span className="small muted">≈ {itemGrams(d)} {p.unit === 'ml' ? 'мл' : 'г'}</span>
+        </div>
+      )}
+      {p && others.length > 0 && (
+        <div className="chips wrap">
+          {others.map((x) => <button key={x.id} className="chip" onClick={() => convert(x)}>{x.id === 'g' || x.id === 'ml' ? 'Граммами' : x.id === 'pack' ? 'Долей упаковки' : x.forms[0].replace(/ \(.*\)$/, '').replace(/^./, (c) => c.toUpperCase())}</button>)}
+        </div>
+      )}
+      {p && needsPackCount(p, ctx) && (
+        <div className="row wrap small" style={{ gap: 6, alignItems: 'center' }} data-testid="pack-count">
+          <span>Сколько ломтиков в упаковке? Спрошу один раз:</span>
+          <input className="input" style={{ width: 70 }} inputMode="numeric" aria-label="Ломтиков в упаковке" value={packN} onChange={(e) => setPackN(e.target.value.replace(/\D/g, ''))} />
+          <button className="btn small secondary" disabled={!(Number(packN) > 0)} onClick={() => onPackCount(Number(packN))}>Запомнить</button>
+        </div>
+      )}
+      <div className="row wrap" style={{ gap: 14 }}>
+        <button className="link-btn" onClick={() => setPick(!pick)}>{p ? 'Другой продукт' : 'Найти'}</button>
+        {!p && <button className="link-btn" onClick={onOwn}>Свой продукт с упаковки</button>}
+        <button className="link-btn" onClick={() => set(() => null)}>Убрать</button>
+      </div>
+      {pick && <Picker item={d} ctx={ctx} onPick={(np) => { set((x) => ({ ...switchProduct(x, np, ctx), choose: undefined })); setPick(false); }} />}
     </div>
   );
 }

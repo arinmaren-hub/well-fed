@@ -244,7 +244,7 @@ function EatPackage({ group, onClose }: { group: StockGroup; onClose: () => void
         </div>
         {item.remainingGrams > half + 5 && <Hint id="split" />}
         {hUnit && hAmount
-          ? <HouseholdPicker units={hu} value={hAmount} onChange={setHAmount} onOther={() => setHAmount(null)} otherLabel="Граммами" />
+          ? <HouseholdPicker units={hu} value={hAmount} onChange={setHAmount} onOther={() => setHAmount(null)} otherLabel="Граммами" p={p} />
           : <AmountInput p={p} grams={grams} setGrams={setGrams} label="Или укажи, сколько съедено" />}
         <label className="field">Приём пищи
           <select className="input" value={m} onChange={(e) => setM(e.target.value as MealType)}>

@@ -61,7 +61,7 @@ describe('Продукт общего справочника', () => {
     expect(m.loose).toBe(true);
     expect(m.forms[0]).toBe('хурма');
     expect(produceModel(honey)).toBeNull();
-    expect(householdUnits(honey).map((u) => u.id)).toEqual(['tsp', 'tbsp']);
+    expect(householdUnits(honey).map((u) => u.id)).toEqual(['tsp', 'tbsp', 'tsp_heaped', 'tbsp_heaped']);
     expect(householdUnits(dill).map((u) => u.id)).toEqual(['sprig', 'bunch']);
     // Неизвестная клетчатка — не ноль
     expect(dill.per100.fiber).toBeNull();

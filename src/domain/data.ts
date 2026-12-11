@@ -52,6 +52,11 @@ export function rebaseDayStart<T extends { date: string; time?: string }>(diary:
   });
 }
 
+function cleanMap<T>(m: unknown, ok: (v: unknown) => boolean): Record<string, T> {
+  if (!m || typeof m !== 'object' || Array.isArray(m)) return {};
+  return Object.fromEntries(Object.entries(m as Record<string, unknown>).filter(([, v]) => ok(v))) as Record<string, T>;
+}
+
 export function migrate(raw: any): AppData {
   let d = { ...raw };
   // Данные до появления настройки жили по календарным суткам (начало в 0:00): ночные записи переносим во вчерашний день
@@ -82,6 +87,10 @@ export function migrate(raw: any): AppData {
     // Штрихкоды: повреждённые записи отбрасываются, остальное сохраняется как есть (связи с убранными товарами тоже)
     ...(d.barcodes !== undefined ? { barcodes: sanitizeMappings(d.barcodes) } : {}),
     ...(d.personal !== undefined ? { personal: sanitizePersonal(d.personal) } : {}),
+    // 1.25.1: память быстрого ввода — повреждённые значения отбрасываются, не ломая загрузку
+    ...(d.quickMap !== undefined ? { quickMap: cleanMap(d.quickMap, (v) => typeof v === 'string') } : {}),
+    ...(d.portionPrefs !== undefined ? { portionPrefs: cleanMap(d.portionPrefs, (v: any) => v && typeof v.optId === 'string' && Number.isFinite(v.count) && v.count > 0) } : {}),
+    ...(d.packCounts !== undefined ? { packCounts: cleanMap(d.packCounts, (v) => Number.isInteger(v) && (v as number) > 0 && (v as number) < 200) } : {}),
     schemaVersion: SCHEMA_VERSION,
   };
 }

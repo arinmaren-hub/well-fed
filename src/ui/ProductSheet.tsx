@@ -150,7 +150,7 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
               <button className={`fav-btn${fav ? ' on' : ''}`} aria-pressed={fav} aria-label={fav ? 'Убрать из любимого' : 'В любимое'} onClick={() => update((d) => ({ ...d, prefs: toggleFavorite(d.prefs, p.id) }))}><Icon name="heart" filled={fav} /></button>
             </div>
             {hUnit && hAmount ? (
-              <HouseholdPicker units={hu} value={hAmount} onChange={setHAmount} onOther={() => setHAmount(null)} otherLabel={ref ? 'Граммами' : undefined} />
+              <HouseholdPicker units={hu} value={hAmount} onChange={setHAmount} onOther={() => setHAmount(null)} otherLabel={ref ? 'Граммами' : undefined} p={p} />
             ) : ref ? (
               <>
                 {hu.length > 0 && <button className="chip" style={{ alignSelf: 'flex-start' }} onClick={() => setHAmount({ unitId: hu[0].id, count: 1 })}>{`Мерой: ${baseUnits(hu)[0].forms[0].replace(/ \(.*\)$/, '')}`}</button>}

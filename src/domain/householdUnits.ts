@@ -31,6 +31,7 @@ const F = {
   pinch: ['щепотка', 'щепотки', 'щепоток'] as Forms,
   bunch: ['пучок', 'пучка', 'пучков'] as Forms,
   nut: ['орех', 'ореха', 'орехов'] as Forms,
+  few: ['небольшая порция', 'небольшие порции', 'небольших порций'] as Forms,
   portion40: ['порция (40 г)', 'порции (40 г)', 'порций (40 г)'] as Forms,
 };
 const u = (id: string, forms: Forms, grams: number, sizeOf?: string, sizeLabel?: string): HouseholdUnit => ({ id, forms, grams, ...(sizeOf ? { sizeOf } : {}), ...(sizeLabel ? { sizeLabel } : {}) });
@@ -71,11 +72,11 @@ const RULES: [RegExp, (p: Product) => boolean, HouseholdUnit[]][] = [
   // Семена и семечки: ст. л. без горки ≈ 9 г, с горкой ≈ 14 г; горсть очищенных ≈ 25 г
   [/^(семечки|семена|кунжут|чиа|л[её]н(?![а-яё]))/i, cats('Орехи', 'Бакалея'), [...heapedTbsp(9, 14), u('handful', F.handful, 25)]],
   // Орехи: горсть ≈ 28 г (1 унция), половина горсти ≈ 14 г, штуки — по виду (USDA: ядро грецкого ≈ 4 г, миндаль ≈ 1,2 г, кешью ≈ 1,6 г, фундук ≈ 1,4 г)
-  [/^(орехи )?грецк/i, cats('Орехи'), [u('half_handful', F.half, 14), u('handful', F.handful, 28), u('nut', F.nut, 4)]],
-  [/^миндал/i, cats('Орехи'), [u('half_handful', F.half, 14), u('handful', F.handful, 28), u('nut', F.nut, 1.2)]],
-  [/^кешью/i, cats('Орехи'), [u('half_handful', F.half, 14), u('handful', F.handful, 28), u('nut', F.nut, 1.6)]],
-  [/^(орехи )?фундук/i, cats('Орехи'), [u('half_handful', F.half, 14), u('handful', F.handful, 28), u('nut', F.nut, 1.4)]],
-  [/^(орех|фисташ|пекан|макадам|арахис|смесь орех)/i, cats('Орехи'), [u('half_handful', F.half, 14), u('handful', F.handful, 28)]],
+  [/^(орехи )?грецк/i, cats('Орехи'), [u('half_handful', F.half, 14), u('handful', F.handful, 28), u('few', F.few, 8), u('nut', F.nut, 4)]],
+  [/^миндал/i, cats('Орехи'), [u('half_handful', F.half, 14), u('handful', F.handful, 28), u('few', F.few, 8), u('nut', F.nut, 1.2)]],
+  [/^кешью/i, cats('Орехи'), [u('half_handful', F.half, 14), u('handful', F.handful, 28), u('few', F.few, 8), u('nut', F.nut, 1.6)]],
+  [/^(орехи )?фундук/i, cats('Орехи'), [u('half_handful', F.half, 14), u('handful', F.handful, 28), u('few', F.few, 8), u('nut', F.nut, 1.4)]],
+  [/^(орех|фисташ|пекан|макадам|арахис|смесь орех)/i, cats('Орехи'), [u('half_handful', F.half, 14), u('handful', F.handful, 28), u('few', F.few, 8)]],
   // Сухие хлопья, мюсли, гранола (не готовая каша): порция ≈ 40 г; ст. л. без горки ≈ 6 г, с горкой ≈ 10 г
   [/^(хлопья|овсяные хлопья|мюсли|гранола|отруби)/i, cats('Завтраки', 'Каши', 'Бакалея'), [u('portion40', F.portion40, 40), ...heapedTbsp(6, 10)]],
   // Молоко и кисломолочные напитки: стакан 200 мл, ст. л. ≈ 15 мл
@@ -97,7 +98,20 @@ const RULES: [RegExp, (p: Product) => boolean, HouseholdUnit[]][] = [
 export function householdUnits(p: Product): HouseholdUnit[] {
   if (p.venue) return [];
   // Общий справочник: меры и их вес — из самой записи справочника (у каждой меры свой источник)
-  if (p.refUnits) return referenceHousehold(p.refUnits);
+  if (p.refUnits) {
+    const hu = referenceHousehold(p.refUnits);
+    // Орехи: кроме горсти и половины — «небольшая порция» (≈ четверть горсти, оценка, не из справочника)
+    const hand = hu.find((x) => x.id === 'handful');
+    // Густое (мёд, варенье, паста, майонез, сметана…): ложка без горки и с горкой — оценка ×1,5
+    if (/^(м[её]д|варень|джем|конфитюр|повидл|арахисов|паст|майонез|горчиц|сметан|сахар|кетчуп|соус томат)/i.test(p.name)) {
+      for (const b of ['tsp', 'tbsp']) {
+        const x = hu.find((y) => y.id === b);
+        if (x && !hu.some((y) => y.id === `${b}_heaped`)) { x.sizeLabel = 'Без горки'; hu.push(u(`${b}_heaped`, x.forms, Math.round(x.grams * 1.5), b, 'С горкой')); }
+      }
+    }
+    if (hand && !hu.some((x) => x.id === 'few') && /орех|миндал|кешью|фундук|фисташ|арахис|пекан|макадам/i.test(p.name)) hu.push(u('few', F.few, Math.round(hand.grams / 4)));
+    return hu;
+  }
   for (const [re, ok, units] of RULES) if (re.test(p.name) && ok(p)) return units;
   return [];
 }
@@ -118,7 +132,9 @@ const fmt = (n: number) => (Number.isInteger(n) ? String(n) : String(Math.round(
 /** «1 чайная ложка», «2 толстых ломтика», «половина горсти», «1 слой (щедрый)». */
 export function householdLabel(unit: HouseholdUnit, count: number): string {
   if (unit.id === 'half_handful') return count === 1 ? 'половина горсти' : `${fmt(count)} × половина горсти`;
-  const size = unit.sizeLabel && unit.sizeOf ? unit.sizeLabel.toLowerCase() : '';
+  const raw = unit.sizeLabel && unit.sizeOf ? unit.sizeLabel.toLowerCase() : '';
+  // «толстый ломтик» из справочника уже называет размер — не повторяем «(толстый)»
+  const size = raw && !unit.forms[0].toLowerCase().includes(raw.slice(0, 4)) ? raw : '';
   // Дробное — как «полтора ломтика»: родительный падеж единственного («1,5 ломтика»)
   const k = Number.isInteger(count) ? count : 2;
   if (size && unit.forms[0] === 'ломтик') {
@@ -132,7 +148,7 @@ export function householdLabel(unit: HouseholdUnit, count: number): string {
 export const householdGrams = (unit: HouseholdUnit, count: number) => Math.max(1, Math.round(unit.grams * count));
 
 /** Шаг количества: половину горсти и вариант «половина» считаем целыми, остальное — по половинке. */
-export const householdStep = (unit: HouseholdUnit) => (unit.id === 'half_handful' || unit.id === 'nut' || unit.id === 'sprig' || unit.id === 'cube' ? 1 : 0.5);
+export const householdStep = (unit: HouseholdUnit) => (unit.id === 'half_handful' || unit.id === 'few' || unit.id === 'nut' || unit.id === 'sprig' || unit.id === 'cube' ? 1 : 0.5);
 
 // Варианты размера в мерах справочника: код меры → [основная мера, подпись]
 const REF_SIZES: Record<string, [string, string]> = {

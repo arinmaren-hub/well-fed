@@ -266,3 +266,17 @@ body:has(.bottom-bar) .quick-add { bottom: calc(var(--wf-nav-h) + env(safe-area-
 .app:has(~ .quick-add) { padding-bottom: calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 80px); }
 .quick-item .chip, .quick-item .segmented { background: var(--wf-surface-raised); }
 .quick-item .segmented button[aria-pressed='true'] { background: var(--wf-accent); color: var(--wf-on-accent); box-shadow: none; }
+.quick-item .chip[aria-pressed='true'] { background: var(--wf-accent); color: var(--wf-on-accent); }
+/* 1.25.1: выбор порции картинками — одинаковый масштаб и ракурс в одном ряду */
+.portion-visual { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; width: 100%; }
+.portion-visual.n4 { grid-template-columns: repeat(2, 1fr); }
+.portion-visual button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 14px; border: 2px solid transparent; background: var(--wf-surface-raised); color: var(--wf-text); cursor: pointer; }
+.portion-visual button[aria-checked='true'] { border-color: var(--wf-accent); }
+.portion-visual .pv-label { font-size: 13.5px; font-weight: 600; }
+.portion-visual .pv-grams { font-size: 12px; color: var(--wf-text-2); }
+.portion-art { display: block; }
+/* Компактная строка быстрого ввода */
+.quick-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
+.quick-row .q-name { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick-row .q-meta { font-size: 13.5px; color: var(--wf-text-2); }
+.chip.long { white-space: normal; height: auto; min-height: 38px; padding: 8px 14px; text-align: left; max-width: 100%; line-height: 1.25; }
