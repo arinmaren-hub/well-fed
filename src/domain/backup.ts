@@ -1,15 +1,18 @@
-import { migrate, SCHEMA_VERSION } from './data';
+import { APP_VERSION } from '../app/about';
+import { isNewerVersion, migrate, SCHEMA_VERSION, stampVersion } from './data';
 import type { AppData } from './types';
 
 export interface BackupFile {
   app: 'well-fed';
   exportedAt: string;
   schemaVersion: number;
+  /** 1.27.2: версия приложения, сохранившая копию */
+  appVersion?: string;
   data: AppData;
 }
 
 export function makeBackup(data: AppData): BackupFile {
-  return { app: 'well-fed', exportedAt: new Date().toISOString(), schemaVersion: SCHEMA_VERSION, data };
+  return { app: 'well-fed', exportedAt: new Date().toISOString(), schemaVersion: SCHEMA_VERSION, appVersion: APP_VERSION, data: stampVersion(data, APP_VERSION) };
 }
 
 const isArr = Array.isArray;
@@ -21,7 +24,8 @@ const isDate = (x: unknown) => typeof x === 'string' && /^\d{4}-\d{2}-\d{2}$/.te
 /** Резервная копия больше 20 МБ — точно не наша (обычная — десятки килобайт). */
 export const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
 
-export function parseBackup(text: string): { ok: true; data: AppData; skipped: string[] } | { ok: false; errors: string[] } {
+/** newerApp: копию сохранила более новая версия приложения — часть новых данных эта версия может не знать (лучше сначала обновиться). */
+export function parseBackup(text: string): { ok: true; data: AppData; skipped: string[]; newerApp?: string } | { ok: false; errors: string[] } {
   if (text.length > MAX_BACKUP_BYTES) return { ok: false, errors: ['Файл слишком большой для резервной копии Well Fed.'] };
   let json: unknown;
   try { json = JSON.parse(text); } catch { return { ok: false, errors: ['Файл не похож на JSON. Выбери файл резервной копии Well Fed.'] }; }
@@ -91,7 +95,8 @@ export function parseBackup(text: string): { ok: true; data: AppData; skipped: s
   }
   if (data.prefs.notToday && !isObj(data.prefs.notToday)) data.prefs = { ...data.prefs, notToday: {} };
   if (data.prefs.scoreAt && !isObj(data.prefs.scoreAt)) data.prefs = { ...data.prefs, scoreAt: {} };
-  return { ok: true, data, skipped };
+  const by = json.appVersion ?? (d as { writtenBy?: unknown }).writtenBy;
+  return { ok: true, data, skipped, ...(isNewerVersion(by, APP_VERSION) ? { newerApp: String(by) } : {}) };
 }
 
 /** Пора ли ненавязчиво предложить копию в файл: раз в месяц (1.21.0, Арина: «не навязывать», было раз в 10 дней). Автокопии на устройстве делаются сами раз в день и раз в неделю. */

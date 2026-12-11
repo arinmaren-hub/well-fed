@@ -10,7 +10,7 @@ import { DAY_START_OPTIONS, DEFAULT_DAY_START, todayISO } from '../domain/dates'
 import { resetLearning, undislike } from '../domain/prefs';
 import { defaultMilestones } from '../domain/targets';
 import type { AppData, Product, Profile, ThemeMode } from '../domain/types';
-import { clearAll, listSnapshots, loadSnapshot, snapshotBeforeImport } from '../db/storage';
+import { clearAll, listSnapshots, loadSnapshot, NEWER_PREFIX, snapshotBeforeImport } from '../db/storage';
 import { shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
 import { Sheet } from '../ui/Sheet';
@@ -38,10 +38,11 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const set = (x: Partial<Profile>) => update((d) => ({ ...d, profile: { ...d.profile!, ...x } }));
   const fileRef = useRef<HTMLInputElement>(null);
   const [importErrors, setImportErrors] = useState<string[]>([]);
-  const [pendingImport, setPendingImport] = useState<{ d: AppData; from: string; skipped: string[] } | null>(null);
+  const [pendingImport, setPendingImport] = useState<{ d: AppData; from: string; skipped: string[]; newerApp?: string } | null>(null);
   const [snaps, setSnaps] = useState<string[]>([]);
   useEffect(() => { listSnapshots().then(setSnaps).catch(() => setSnaps([])); }, [data.settings.onboarded]);
   const snapLabel = (k: string) => k === 'before-import' ? 'До последнего восстановления из файла'
+    : k.startsWith(NEWER_PREFIX) ? `Данные из версии ${k.slice(NEWER_PREFIX.length)} (вернуть после обновления)`
     : k.startsWith('week-') ? `Недельная, ${new Date(k.slice(5) + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}`
     : new Date(k.slice(5) + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
   const openSnap = async (k: string) => {
@@ -72,7 +73,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
     const r = parseBackup(await f.text());
     if (!r.ok) { setImportErrors(r.errors); return; }
     setImportErrors([]);
-    setPendingImport({ d: r.data, from: f.name, skipped: r.skipped }); // сначала спрашиваем: текущие данные будут заменены
+    setPendingImport({ d: r.data, from: f.name, skipped: r.skipped, newerApp: r.newerApp }); // сначала спрашиваем: текущие данные будут заменены
   };
 
   const scored = Object.entries(data.prefs.scores).filter(([, s]) => s !== 0).sort((a, b) => b[1] - a[1]);
@@ -175,7 +176,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
         {importErrors.length > 0 && <div className="note" role="alert">{importErrors.map((x) => <div key={x}>{x}</div>)}</div>}
         {pendingImport && (
           <div className="note" role="alert">
-            <div>Заменить текущие данные на копию «{pendingImport.from}»? В копии {pendingImport.d.diary.length} записей дневника. Текущие данные сохранятся как автокопия «До последнего восстановления из файла».{pendingImport.skipped.length > 0 && ` Повреждённые записи пропущу (${pendingImport.skipped.length}): ${pendingImport.skipped.slice(0, 3).join(', ')}${pendingImport.skipped.length > 3 ? ' и другие' : ''}.`}</div>
+            <div>Заменить текущие данные на копию «{pendingImport.from}»? В копии {pendingImport.d.diary.length} записей дневника. Текущие данные сохранятся как автокопия «До последнего восстановления из файла».{pendingImport.skipped.length > 0 && ` Повреждённые записи пропущу (${pendingImport.skipped.length}): ${pendingImport.skipped.slice(0, 3).join(', ')}${pendingImport.skipped.length > 3 ? ' и другие' : ''}.`}{pendingImport.newerApp && ` Копию сохранила более новая версия приложения (${pendingImport.newerApp}): лучше сначала обновить приложение (кнопка «Проверить обновления» ниже), иначе часть новых данных может не восстановиться.`}</div>
             <div className="grid2" style={{ marginTop: 8 }}>
               <button className="btn" onClick={() => void applyImport()}>Заменить</button>
               <button className="btn ghost" onClick={() => setPendingImport(null)}>Отмена</button>
