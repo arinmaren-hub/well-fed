@@ -7,6 +7,20 @@ import type { AppData, Equipment } from './types';
 
 export const SCHEMA_VERSION = 2;
 
+/** 1.27.2: отметить, какая версия записала данные. Версию новее своей не понижаем: пометка остаётся до открытия новой версией. */
+export function stampVersion<T extends { writtenBy?: string }>(d: T, version: string): T {
+  return version !== 'dev' && !isNewerVersion(d.writtenBy, version) && d.writtenBy !== version ? { ...d, writtenBy: version } : d;
+}
+
+/** 1.27.2: версия a новее версии b («1.28.0» > «1.27.2»). Нечисловые версии ('dev') не сравниваем. */
+export function isNewerVersion(a: unknown, b: unknown): boolean {
+  const parse = (v: unknown) => (typeof v === 'string' && /^\d+(\.\d+)*$/.test(v) ? v.split('.').map(Number) : null);
+  const x = parse(a), y = parse(b);
+  if (!x || !y) return false;
+  for (let i = 0; i < Math.max(x.length, y.length); i++) { const d = (x[i] ?? 0) - (y[i] ?? 0); if (d) return d > 0; }
+  return false;
+}
+
 export const defaultEquipment = (): Equipment => ({ fridge: true, airfryer: true, microwave: false, stove: false, oven: false, freezer: false });
 
 export function emptyData(): AppData {
@@ -90,7 +104,9 @@ export function migrate(raw: any): AppData {
     // 1.25.1: память быстрого ввода — повреждённые значения отбрасываются, не ломая загрузку
     ...(d.quickMap !== undefined ? { quickMap: cleanMap(d.quickMap, (v) => typeof v === 'string') } : {}),
     ...(d.portionPrefs !== undefined ? { portionPrefs: cleanMap(d.portionPrefs, (v: any) => v && typeof v.optId === 'string' && Number.isFinite(v.count) && v.count > 0) } : {}),
-    ...(Array.isArray(d.pantry) ? { pantry: d.pantry.filter((x: any, i: number, a: any[]) => x && typeof x.productId === 'string' && ['unknown', 'have', 'low', 'out'].includes(x.status) && a.findIndex((y: any) => y?.productId === x.productId) === i).map((x: any) => ({ productId: x.productId, status: x.status, addedAt: typeof x.addedAt === 'string' ? x.addedAt : '' })) } : {}),
+    // Статус, которого эта версия не знает (появился в более новой), сохраняем как есть: старая версия не должна молча терять записи
+    // (так 1.27.0 теряла «не отмечено» из 1.27.1). Интерфейс показывает такой статус как «не отмечено». Лишние поля тоже сохраняются.
+    ...(Array.isArray(d.pantry) ? { pantry: d.pantry.filter((x: any, i: number, a: any[]) => x && typeof x.productId === 'string' && typeof x.status === 'string' && x.status && a.findIndex((y: any) => y?.productId === x.productId) === i).map((x: any) => ({ ...x, addedAt: typeof x.addedAt === 'string' ? x.addedAt : '' })) } : {}),
     ...(d.packCounts !== undefined ? { packCounts: cleanMap(d.packCounts, (v) => Number.isInteger(v) && (v as number) > 0 && (v as number) < 200) } : {}),
     schemaVersion: SCHEMA_VERSION,
   };

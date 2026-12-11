@@ -99,6 +99,8 @@ export function sanitizePersonal(v: unknown): Personal | undefined {
   const strMap = (x: unknown) => (x && typeof x === 'object' ? Object.fromEntries(Object.entries(x as Record<string, unknown>).filter(([, t]) => typeof t === 'string')) as Record<string, string> : undefined);
   const a = o.arina as { at?: unknown; last?: unknown; pending?: unknown; thanked?: unknown } | undefined;
   return {
+    // Поля из более новой версии приложения сохраняем как есть (старая версия не должна их терять при сохранении)
+    ...o,
     hints: strMap(o.hints),
     said: strMap(o.said),
     seenAt: typeof o.seenAt === 'string' ? o.seenAt : undefined,
