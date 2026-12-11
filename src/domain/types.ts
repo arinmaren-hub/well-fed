@@ -88,6 +88,8 @@ export interface Product {
   refUnits?: ReferenceUnit[];
   /** Проверка по полям: источник и дата (история сохраняется) */
   verification?: Partial<Record<VerificationField, VerificationRecord[]>>;
+  /** 1.30.0: приготовленное дома блюдо (остаток в холодильнике): когда, как хранить, сколько часов, из чего */
+  prepared?: { at: string; storage: string; hours: number; from: string[] };
 }
 
 export type SaleStatus = 'active' | 'temporarily_unavailable' | 'unknown' | 'discontinued';

@@ -3,7 +3,10 @@
 import type { AppData } from '../domain/types';
 
 type WithId = { id: string; txId?: string };
-const LISTS = ['diary', 'fridge', 'purchases'] as const;
+// 1.30.0: свои продукты (остаток приготовленного блюда) и твои блюда — тоже отменяются точно
+const LISTS = ['diary', 'fridge', 'purchases', 'userProducts', 'dishes'] as const;
+// Память быстрого ввода: отмена возвращает ровно те слова и порции, что изменила запись
+const MAPS = ['quickMap', 'portionPrefs'] as const;
 type ListKey = (typeof LISTS)[number];
 
 export interface Tx {
@@ -32,6 +35,12 @@ export function transaction(prev: AppData, next: AppData, txId: string): Tx {
   const hotChanged = next.prefs.hotPreference !== prev.prefs.hotPreference;
   const hotDelta = next.prefs.hotPreference - prev.prefs.hotPreference;
 
+  const mapKeys = MAPS.map((m) => {
+    const a = (prev[m] ?? {}) as Record<string, unknown>, b = (next[m] ?? {}) as Record<string, unknown>;
+    const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => a[k] !== b[k]);
+    return { m, keys, before: Object.fromEntries(keys.map((k) => [k, a[k]])) };
+  });
+  const promptOffChanged = next.dishPromptOff !== prev.dishPromptOff;
   const draftChanged = next.mealDrafts !== prev.mealDrafts;
   const planChanged = next.plan !== prev.plan;
   // «Куплено» и «Съедено сейчас» очищают корзину: отмена возвращает её как было
@@ -55,6 +64,13 @@ export function transaction(prev: AppData, next: AppData, txId: string): Tx {
     const scoreAt = { ...(cur.prefs.scoreAt ?? {}) };
     for (const id of scoreKeys) { if (prevScoreAt[id] === undefined) delete scoreAt[id]; else scoreAt[id] = prevScoreAt[id]!; }
     out.prefs = { ...cur.prefs, scores, scoreAt, hotPreference: hotChanged ? cur.prefs.hotPreference - hotDelta : cur.prefs.hotPreference };
+    for (const { m, keys, before } of mapKeys) {
+      if (!keys.length) continue;
+      const map = { ...((cur[m] ?? {}) as Record<string, unknown>) };
+      for (const k of keys) { if (before[k] === undefined) delete map[k]; else map[k] = before[k]; }
+      (out as unknown as Record<string, unknown>)[m] = map;
+    }
+    if (promptOffChanged) out.dishPromptOff = prev.dishPromptOff;
     if (draftChanged) out.mealDrafts = prev.mealDrafts;
     if (planChanged) out.plan = prev.plan;
     if (cartChanged) out.cart = prev.cart;
