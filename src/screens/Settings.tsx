@@ -40,7 +40,11 @@ export function Settings({ onBack }: { onBack: () => void }) {
   const [importErrors, setImportErrors] = useState<string[]>([]);
   const [pendingImport, setPendingImport] = useState<{ d: AppData; from: string; skipped: string[]; newerApp?: string } | null>(null);
   const [snaps, setSnaps] = useState<string[]>([]);
-  useEffect(() => { listSnapshots().then(setSnaps).catch(() => setSnaps([])); }, [data.settings.onboarded]);
+  // Список автокопий читается асинхронно: после закрытия экрана ответ не применяем (иначе обновление уже снятого экрана)
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const refreshSnaps = () => listSnapshots().then((s) => { if (alive.current) setSnaps(s); }).catch(() => { if (alive.current) setSnaps([]); });
+  useEffect(() => { void refreshSnaps(); }, [data.settings.onboarded]); // eslint-disable-line react-hooks/exhaustive-deps
   const snapLabel = (k: string) => k === 'before-import' ? 'До последнего восстановления из файла'
     : k.startsWith(NEWER_PREFIX) ? `Данные из версии ${k.slice(NEWER_PREFIX.length)} (вернуть после обновления)`
     : k.startsWith('week-') ? `Недельная, ${new Date(k.slice(5) + 'T12:00').toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' })}`
@@ -55,7 +59,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
     replaceAll(pendingImport.d);
     setPendingImport(null);
     toast('Данные восстановлены');
-    listSnapshots().then(setSnaps).catch(() => undefined);
+    void refreshSnaps();
   };
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editProduct, setEditProduct] = useState<Product | null>(null);
