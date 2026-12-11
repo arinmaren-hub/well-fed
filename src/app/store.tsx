@@ -147,9 +147,11 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
   // Общий справочник — в поиске товаров по ID (холодильник, корзина, дневник), но не в подборе и списках «Магазина»
   const map = useMemo(() => new Map([...referenceProducts(), ...products].map((p) => [p.id, p])), [products]);
   const product = useCallback((id: string) => map.get(id), [map]);
+  // «Всегда дома» → «Закончилось»: остаток в холодильнике для подсказок не считаем (человек сказал, что дома нет)
+  const homeFridge = (d: AppData) => { const out = new Set((d.pantry ?? []).filter((x) => x.status === 'out').map((x) => x.productId)); return out.size ? d.fridge.filter((f) => !out.has(f.productId)) : d.fridge; };
   const ctx = useCallback((): Ctx => {
     const now = new Date();
-    return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: data.fridge, today: todayISO(now), hour: now.getHours(), unavailable: unavailableSet(data, now), missing: missingPenalties(data, todayISO(now)) };
+    return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: homeFridge(data), today: todayISO(now), hour: now.getHours(), unavailable: unavailableSet(data, now), missing: missingPenalties(data, todayISO(now)) };
   }, [products, data]);
   const toast = useCallback((text: string, undo?: () => void, undoLabel?: string) => {
     const t = { id: Date.now() + Math.random(), text, undo, undoLabel };

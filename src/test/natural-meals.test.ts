@@ -180,7 +180,7 @@ describe('Состав приёма', () => {
       for (const v of r.variants) { meals++; if (v.items.some((i) => /^(Огурц|Помидор|Томат|Перец сладк)/.test(find(i.productId).name))) withFresh++; }
     }
     expect(withFresh / meals).toBeLessThan(0.35);
-  });
+  }, 60_000); // ~8 с локально, на загруженном CI бывало 21 с (порог 20 с)
   it('порция свежих овощей — не вся упаковка', () => {
     const cherry = catalogProducts().filter((p) => /^Помидоры черри/.test(p.name));
     for (const p of cherry) for (const g of servingOptions(p)) expect(g).toBeLessThanOrEqual(150);

@@ -90,7 +90,7 @@ export function migrate(raw: any): AppData {
     // 1.25.1: память быстрого ввода — повреждённые значения отбрасываются, не ломая загрузку
     ...(d.quickMap !== undefined ? { quickMap: cleanMap(d.quickMap, (v) => typeof v === 'string') } : {}),
     ...(d.portionPrefs !== undefined ? { portionPrefs: cleanMap(d.portionPrefs, (v: any) => v && typeof v.optId === 'string' && Number.isFinite(v.count) && v.count > 0) } : {}),
-    ...(Array.isArray(d.pantry) ? { pantry: d.pantry.filter((x: any, i: number, a: any[]) => x && typeof x.productId === 'string' && ['have', 'low', 'out'].includes(x.status) && a.findIndex((y: any) => y?.productId === x.productId) === i).map((x: any) => ({ productId: x.productId, status: x.status, addedAt: typeof x.addedAt === 'string' ? x.addedAt : '' })) } : {}),
+    ...(Array.isArray(d.pantry) ? { pantry: d.pantry.filter((x: any, i: number, a: any[]) => x && typeof x.productId === 'string' && ['unknown', 'have', 'low', 'out'].includes(x.status) && a.findIndex((y: any) => y?.productId === x.productId) === i).map((x: any) => ({ productId: x.productId, status: x.status, addedAt: typeof x.addedAt === 'string' ? x.addedAt : '' })) } : {}),
     ...(d.packCounts !== undefined ? { packCounts: cleanMap(d.packCounts, (v) => Number.isInteger(v) && (v as number) > 0 && (v as number) < 200) } : {}),
     schemaVersion: SCHEMA_VERSION,
   };
