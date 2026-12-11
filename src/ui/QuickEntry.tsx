@@ -6,13 +6,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { currentMeal, logCombo, quickEstimate } from '../app/actions';
 import { useStore } from '../app/store';
 import { referenceProducts } from '../data/reference';
+import { cafeProducts } from '../data/cafeProducts';
 import { nowTime, todayISO, uid } from '../domain/dates';
 import { plural, fmtCount } from '../domain/naturalUnits';
 import { householdLabel } from '../domain/householdUnits';
 import { displayName, nutrientsFor } from '../domain/nutrition';
 import { candidates, draftAlive, draftFromStored, draftToStored, itemGrams, itemOpt, needsPackCount, resolveText, switchProduct, type DraftItem, type ResolveCtx } from '../domain/quickResolve';
 import { norm } from '../domain/search';
-import { VisualChoice } from './PortionArt';
+import { artFor, VisualChoice } from './PortionArt';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
 import type { AppData, DiaryEntry, MealType, Product } from '../domain/types';
 import { AddProductSheet } from '../screens/AddProduct';
@@ -69,7 +70,7 @@ export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onLi
   const [meal, setMeal] = useState<MealType>(saved?.meal ?? currentMeal());
   const [restored, setRestored] = useState(!!saved);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const ctx: ResolveCtx = useMemo(() => ({ products: products.filter((p) => p.availability !== 'discontinued' || data.fridge.some((f) => f.productId === p.id)), reference: referenceProducts(), data }), [products, data]);
+  const ctx: ResolveCtx = useMemo(() => ({ products: [...products.filter((p) => p.availability !== 'discontinued' || data.fridge.some((f) => f.productId === p.id)), ...cafeProducts()], reference: referenceProducts(), data }), [products, data]);
   const done = useRef(false);
   useEffect(() => {
     if (done.current) return;
@@ -258,7 +259,7 @@ function Editor({ d, ctx, set, onOwn, onPackCount }: { d: DraftItem; ctx: Resolv
   const gram = o.id === 'g' || o.id === 'ml';
   const step = gram ? (d.count >= 200 ? 50 : 10) : 0.5;
   const base = o.sizeOf ?? o.id;
-  const order = ['Маленький', 'Тонкий', 'Без горки', 'Средний', 'Обычный', 'Толстый', 'С горкой', 'Крупный', 'Щедрый'];
+  const order = ['Маленький', 'Тонкий', 'Без горки', 'Средний', 'Обычный', 'Толстый', 'С горкой', 'Крупный', 'Большой', 'Щедрый'];
   const sizes = d.opts.filter((x) => x.sizeOf === base || (x.id === base && d.opts.some((y) => y.sizeOf === base)))
     .sort((a, b) => order.indexOf(a.sizeLabel ?? 'Обычный') - order.indexOf(b.sizeLabel ?? 'Обычный'));
   // Ложки: картинками сравниваем ч. л. и ст. л. (и с горкой), орехи — несколько / половина горсти / горсть
@@ -271,7 +272,13 @@ function Editor({ d, ctx, set, onOwn, onPackCount }: { d: DraftItem; ctx: Resolv
   const convert = (x: typeof o) => set((y) => { const g = itemGrams(y); const isG = x.id === 'g' || x.id === 'ml'; return { ...y, optId: x.id, count: isG ? g : Math.max(0.5, Math.round((g / x.grams) * 2) / 2) }; });
   return (
     <div className="stack" style={{ padding: '0 12px 12px' }}>
-      {p && visual.length > 1 && (
+      {/* Размер без картинки (напиток кофейни, колбаса ломтиком) — подписями */}
+      {p && visual.length > 1 && !visual.every((x) => artFor(p, x.id)) && (
+        <div className="segmented" role="group" aria-label="Размер">
+          {visual.map((x) => <button key={x.id} aria-pressed={x.id === d.optId} onClick={() => set((y) => ({ ...y, optId: x.id }))}>{visLabel(x)}{x.grams ? ` · ${x.grams} ${p.unit === 'ml' ? 'мл' : 'г'}` : ''}</button>)}
+        </div>
+      )}
+      {p && visual.length > 1 && visual.every((x) => artFor(p, x.id)) && (
         <VisualChoice p={p} opts={visual.map((x) => ({ id: x.id, label: visLabel(x), grams: x.grams }))} value={d.optId} unit={p.unit === 'ml' ? 'мл' : 'г'}
           onPick={(id) => set((y) => (sizes.length > 1 || spoonVis ? { ...y, optId: id } : { ...y, optId: id, count: y.optId === id ? y.count : 1 }))} />
       )}
