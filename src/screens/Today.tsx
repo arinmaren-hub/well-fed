@@ -21,6 +21,7 @@ import { Bar, shortName } from '../ui/common';
 import { Icon } from '../ui/Icon';
 import { Hint } from '../ui/Hint';
 import { Sheet } from '../ui/Sheet';
+import { SearchBox } from '../ui/ProductSearch';
 
 /** Винительный падеж для «Посмотреть …» */
 const MEAL_ACC: Record<MealType, string> = { breakfast: 'завтрак', lunch: 'обед', dinner: 'ужин', snack: 'перекус' };
@@ -281,7 +282,7 @@ export function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose:
         </div>
         {swapQ != null && (
           <div className="stack">
-            <input className="input" autoComplete="off" type="search" aria-label="Найти продукт" placeholder="Найти продукт" value={swapQ} onChange={(e) => setSwapQ(e.target.value)} />
+            <SearchBox placeholder="Найти продукт" value={swapQ} onChange={setSwapQ} />
             {swapList.map((p) => <button key={p.id} className="chip" style={{ textAlign: 'left', whiteSpace: 'normal', height: 'auto', padding: '8px 14px' }} onClick={() => { setSwap(p); setSwapQ(null); if (!(Number(grams) > 0)) setGrams(String(p.packageWeight)); }}>{displayName(p)}</button>)}
           </div>
         )}

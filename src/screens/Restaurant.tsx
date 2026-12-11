@@ -13,6 +13,7 @@ import { ChainMenu } from './ChainVenue';
 import { chains } from '../recommend/venueCombo';
 import { orderVenues, toggleVenueFavorite, touchVenue } from '../domain/venuePrefs';
 import { Icon } from '../ui/Icon';
+import { SearchBox } from '../ui/ProductSearch';
 
 interface Dish { id: string; name: string; portion: string; kcal: number[]; protein: number[]; meals: string[]; hot: boolean; alcohol?: boolean }
 const DISHES = restaurant.dishes as Dish[];
@@ -164,7 +165,7 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
         {venueId === null ? null : chain ? <ChainMenu key={chain.id} venue={chain} onDone={onClose} /> : venue ? <VenueMenu key={venue.id} venue={venue} onDone={onClose} /> : (
         <>
         <p className="small muted" style={{ margin: 0 }}>{restaurant.note}</p>
-        <input className="input" type="search" name="wf-generic-search" autoComplete="off" placeholder="Найти блюдо" aria-label="Найти блюдо" value={gq} onChange={(e) => setGq(e.target.value)} />
+        <SearchBox name="wf-generic-search" placeholder="Найти блюдо" value={gq} onChange={setGq} />
         {GROUPS.map((g) => {
           const list = g.ids.map((id) => DISHES.find((d) => d.id === id)!).filter((d) => d && (!gq.trim() || norm(d.name).includes(norm(gq.trim()))));
           return list.length > 0 && (

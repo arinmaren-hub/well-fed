@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.25.2',
+    date: '2026-12-11',
+    items: [
+      'В каждом поле поиска справа — серый крестик: одно касание очищает запрос, клавиатура остаётся открытой, фильтры и выбор не сбрасываются',
+    ],
+  },
+  {
     version: '1.25.1',
     date: '2026-12-11',
     items: [
