@@ -2,7 +2,36 @@
 // Тип Required<AppData>: если в AppData появится новое поле, этот файл перестанет компилироваться —
 // значит, новое поле нужно добавить сюда и убедиться, что копия его сохраняет (backup-roundtrip.test.ts).
 // Данные вымышленные, не реального человека.
-import type { AppData, Product } from '../domain/types';
+import type { BarcodeMapping } from '../domain/barcodes';
+import type {
+  AppData, ComboItem, DiaryEntry, FridgeItem, HomeState, Nutrients, Personal, PlannedMeal, Preferences, Product, QuickDraft, QuickDraftItem, Settings, VenuePrefs,
+} from '../domain/types';
+
+// Вложенные записи с необязательными полями: тип Required<…> — новое необязательное поле внутри записи
+// тоже не соберётся, пока его не добавят сюда (и копия будет проверена с ним).
+const settingsFull: Required<Settings> = {
+  theme: 'dark', onboarded: true, dayStartHour: 4, lastBackupAt: '2026-11-20', backupSnoozedAt: '2026-12-01',
+  startedAt: '2026-10-01', targetsReview: { date: '2026-11-15', weight: 96.4 },
+};
+const nutrientsFull: Required<Nutrients> = { kcal: 396.5, kcalUnknown: false, protein: 25.2, proteinUnknown: false, fat: 18.1, carbs: 31.4, fiber: 0.9 };
+const diaryFull: Required<DiaryEntry> = { id: 'd1', date: '2026-12-09', time: '09:12', meal: 'breakfast', productId: 'av-279012', name: 'Сырники', grams: 180, unit: 'g',
+  nutrients: nutrientsFull, approximate: false, source: 'catalog', txId: 'tx-1' };
+const fridgeFull: Required<FridgeItem> = { id: 'f1', productId: 'av-249780', name: 'Котлеты', packageWeight: 400, remainingGrams: 240, purchasedAt: '2026-12-08', expiresAt: '2026-12-12',
+  expiresApprox: false, opened: true, openedAt: '2026-12-09', expiresOriginal: '2026-12-15', checkedAt: '2026-12-10', txId: 'tx-2', pantry: true };
+const prefsFull: Required<Preferences> = {
+  scores: { 'av-279012': 4.5, 'av-370770': -2, 'user-borsch-mamin': 3 }, scoreAt: { 'av-279012': '2026-12-09', 'av-370770': '2026-11-30' },
+  favorites: ['av-279012', 'user-borsch-mamin'], disliked: ['av-566068'], hotPreference: 0.4,
+  shown: { 'av-566069': { d: '2026-12-10', n: 3 } }, notToday: { 'av-370770': '2026-12-10' },
+};
+const comboFull: Required<ComboItem> = { productId: 'av-249780', grams: 200, lots: ['f1', 'f2'] };
+const mealFull: Required<PlannedMeal> = { meal: 'lunch', items: [comboFull, { productId: 'ref-persimmon-raw', grams: 150 }], locked: true, away: false };
+const barcodeFull: Required<BarcodeMapping> = { code: '4600000000015', productId: 'av-370770', packageWeight: 300, source: 'confirmed', at: '2026-12-02T00:00:00.000Z', origin: 'device', note: 'перепутала', removedAt: '2026-12-03T00:00:00.000Z' };
+const personalFull: Required<Personal> = { hints: { swipe: '2026-11-02' }, said: { morning: '2026-12-10' }, arina: { at: '2026-12-01', last: 2, pending: true, thanked: '2026-12-02' }, seenAt: '2026-12-10' };
+const homeFull: Required<HomeState> = { dismissed: { 'planned': '2026-12-10T08:00:00.000Z' }, askedOn: '2026-12-10', notEatenOn: '2026-12-09' };
+const venueFull: Required<VenuePrefs> = { favorites: ['skuratov'], recent: { skuratov: '2026-12-10T19:50:00.000Z' }, visits: { skuratov: 7 } };
+const draftItemFull: Required<QuickDraftItem> = { raw: 'мёд', query: 'мёд', productId: null, optId: 'spoon', count: 1, missing: 'мёд', approx: true, chooseIds: ['ref-honey'], dish: 'Мой бутерброд' };
+const draftFull: Required<QuickDraft> = { text: 'хурма и ложка мёда', meal: 'snack', at: '2026-12-11T10:00:00.000Z',
+  items: [{ raw: 'хурма', query: 'хурма', productId: 'ref-persimmon-raw', optId: 'piece', count: 1 }, draftItemFull] };
 
 const custom: Product = {
   id: 'user-borsch-mamin', store: 'user', name: 'Борщ мамин', brand: 'Домашний', manufacturer: 'Мама', category: 'Супы',
@@ -34,10 +63,7 @@ const customUnknownProtein: Product = {
 export const FULL: Required<AppData> = {
   schemaVersion: 2,
   writtenBy: '1.27.1',
-  settings: {
-    theme: 'dark', onboarded: true, dayStartHour: 4, lastBackupAt: '2026-11-20', backupSnoozedAt: '2026-12-01',
-    startedAt: '2026-10-01', targetsReview: { date: '2026-11-15', weight: 96.4 },
-  },
+  settings: settingsFull,
   profile: {
     name: 'Тест', sex: 'male', age: 41, heightCm: 182, startWeight: 104.2, currentWeight: 96.4, goalWeight: 85, activity: 'moderate',
     mode: 'lose', calorieTarget: 2150, proteinMin: 140, proteinMax: 170, fatTarget: 70, fiberTarget: 30, mealsPerDay: 3, snacks: true,
@@ -46,8 +72,7 @@ export const FULL: Required<AppData> = {
     milestones: [100, 95, 90, 85], whoopAvgKcal: 2650,
   },
   diary: [
-    { id: 'd1', date: '2026-12-09', time: '09:12', meal: 'breakfast', productId: 'av-279012', name: 'Сырники', grams: 180, unit: 'g',
-      nutrients: { kcal: 396.5, protein: 25.2, fat: 18.1, carbs: 31.4, fiber: 0.9 }, approximate: false, source: 'catalog', txId: 'tx-1' },
+    diaryFull,
     { id: 'd2', date: '2026-12-09', time: '13:40', meal: 'lunch', productId: 'user-borsch-mamin', name: 'Борщ мамин', grams: 350,
       nutrients: { kcal: 189, protein: 10.85, fat: 8.4, carbs: 18.2, fiber: null }, approximate: true, source: 'user' },
     // 1.25.0: неизвестная калорийность из быстрого ввода — kcal 0 + флаг, не «ноль калорий»
@@ -63,8 +88,7 @@ export const FULL: Required<AppData> = {
       nutrients: { kcal: 0, protein: 0, fat: 0, carbs: 0, fiber: 0 }, approximate: false, source: 'skip' },
   ],
   fridge: [
-    { id: 'f1', productId: 'av-249780', name: 'Котлеты', packageWeight: 400, remainingGrams: 240, purchasedAt: '2026-12-08', expiresAt: '2026-12-12',
-      expiresApprox: false, opened: true, openedAt: '2026-12-09', expiresOriginal: '2026-12-15', checkedAt: '2026-12-10', txId: 'tx-2' },
+    fridgeFull,
     { id: 'f2', productId: 'av-249780', name: 'Котлеты', packageWeight: 400, remainingGrams: 400, purchasedAt: '2026-12-10', expiresAt: '2026-12-17', opened: false },
     { id: 'f3', productId: 'ref-persimmon-raw', name: 'Хурма', packageWeight: 630, remainingGrams: 420, purchasedAt: '2026-12-07', expiresAt: '2026-12-14', expiresApprox: true, opened: false },
     { id: 'f5', productId: 'prep-salad-1', name: 'Салат с курицей', packageWeight: 245, remainingGrams: 245, purchasedAt: '2026-12-11', expiresAt: '2026-12-13', expiresApprox: true, opened: true, openedAt: '2026-12-11' },
@@ -74,16 +98,12 @@ export const FULL: Required<AppData> = {
     { id: 'w1', date: '2026-10-01', kg: 104.2 }, { id: 'w2', date: '2026-11-01', kg: 99.85 }, { id: 'w3', date: '2026-12-10', kg: 96.4 },
   ],
   whoop: [{ id: 'wh1', date: '2026-12-09', kcal: 2710 }],
-  prefs: {
-    scores: { 'av-279012': 4.5, 'av-370770': -2, 'user-borsch-mamin': 3 }, scoreAt: { 'av-279012': '2026-12-09', 'av-370770': '2026-11-30' },
-    favorites: ['av-279012', 'user-borsch-mamin'], disliked: ['av-566068'], hotPreference: 0.4,
-    shown: { 'av-566069': { d: '2026-12-10', n: 3 } }, notToday: { 'av-370770': '2026-12-10' },
-  },
+  prefs: prefsFull,
   userProducts: [custom, customDrink, customUnknownProtein, preparedSalad],
   plan: {
     createdAt: '2026-12-09T10:00:00.000Z',
     days: [{ date: '2026-12-11', meals: [
-      { meal: 'lunch', items: [{ productId: 'av-249780', grams: 200, lots: ['f1', 'f2'] }, { productId: 'ref-persimmon-raw', grams: 150 }], locked: true },
+      mealFull,
       { meal: 'dinner', items: [], away: true },
     ] }],
   },
@@ -100,15 +120,15 @@ export const FULL: Required<AppData> = {
   availability: { scope: 'azbuka', since: '2026-12-10T18:00:00.000Z', ids: ['av-566069'] },
   missingHistory: { 'av-566069': { n: 2, last: '2026-12-10', visit: 'v-2026-12-10' } },
   leftoverAsked: { 'av-249780': '2026-12-09' },
-  home: { dismissed: { 'planned': '2026-12-10T08:00:00.000Z' }, askedOn: '2026-12-10', notEatenOn: '2026-12-09' },
-  venuePrefs: { favorites: ['skuratov'], recent: { skuratov: '2026-12-10T19:50:00.000Z' }, visits: { skuratov: 7 } },
+  home: homeFull,
+  venuePrefs: venueFull,
   drinkConfigs: { 'skuratov:latte': { size: 300, milk: 'овсяное', addons: ['сироп'], at: '2026-12-10T19:55:00.000Z' } },
   recentTx: { 'eat:av-279012': '2026-12-10T09:12:00.000Z' },
-  personal: { hints: { swipe: '2026-11-02' }, said: { morning: '2026-12-10' }, arina: { at: '2026-12-01', last: 2, pending: true, thanked: '2026-12-02' }, seenAt: '2026-12-10' },
+  personal: personalFull,
   barcodes: [
     { code: '4607001234562', productId: 'av-279012', packageWeight: 180, source: 'confirmed', at: '2026-12-09T09:00:00.000Z', origin: 'device', note: 'с кухни' },
     { code: '46070012', productId: 'av-249780', packageWeight: 400, source: 'retailer', at: '2026-12-01T00:00:00.000Z', origin: 'import' },
-    { code: '4600000000015', productId: 'av-370770', packageWeight: 300, source: 'confirmed', at: '2026-12-02T00:00:00.000Z', origin: 'device', removedAt: '2026-12-03T00:00:00.000Z' },
+    barcodeFull,
   ],
   quickMap: { 'хлеб': 'av-566068', 'борщ': 'user-borsch-mamin', 'мой компот': 'user-kompot' },
   portionPrefs: { 'av-566068': { optId: 'slice-thick', count: 2 }, 'ref-persimmon-raw': { optId: 'piece-m', count: 1 } },
@@ -121,5 +141,5 @@ export const FULL: Required<AppData> = {
     { productId: 'av-566068', optId: 'slice', count: 2, grams: 60 }, { productId: 'ref-persimmon-raw', optId: 'piece', count: 1, grams: 168 },
   ] }],
   dishPromptOff: ['av-566068+ref-persimmon-raw'],
-  quickDraft: { text: 'хурма и ложка мёда', meal: 'snack', at: '2026-12-11T10:00:00.000Z', items: [{ raw: 'хурма', query: 'хурма', productId: 'ref-persimmon-raw', optId: 'piece', count: 1 }] },
+  quickDraft: draftFull,
 };

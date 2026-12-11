@@ -71,8 +71,11 @@ const fresh = async () => { const ctx = await chromium.launchPersistentContext(m
 const seeded = async (data) => { const s = await fresh(); await s.p.goto(URL_); await s.p.waitForTimeout(1500); await idb(s.p, 'put', 'appdata', data); await s.p.reload(); await ready(s.p); return s; };
 /** Свежий профиль после онбординга-заглушки (минимальный профиль), чтобы открыть «Восстановить» */
 const onboarded = async () => { const d = { schemaVersion: 2, settings: { theme: 'system', onboarded: true, dayStartHour: 5 }, profile: FULL.profile, diary: [], fridge: [], weights: [], whoop: [], prefs: { scores: {}, favorites: [], disliked: [], hotPreference: 0 }, userProducts: [], plan: null, savedDays: [], shoppingChecked: [], shoppingExtra: [], purchases: [], recLog: [] }; return seeded(d); };
+// ALLOW: пути через запятую, которые можно не считать потерей (например, известная потеря в уже выпущенной версии, которую не исправить).
+// Каждое исключение — осознанное решение с комментарием в workflow, а не способ «позеленить» проверку.
+const ALLOW = (process.env.ALLOW ?? '').split(',').map((x) => x.trim()).filter(Boolean);
 const expectSame = (label, before, after, allowed = []) => {
-  const d = diff(canon(before), canon(after)).filter((x) => !allowed.some((a) => x.startsWith(a)));
+  const d = diff(canon(before), canon(after)).filter((x) => ![...allowed, ...ALLOW].some((a) => x.startsWith(a)));
   say(!d.length, d.length ? `${label}: изменилось/потеряно ${d.length}:\n    ${d.join('\n    ')}` : `${label}: без потерь`);
   return d;
 };
