@@ -2,7 +2,7 @@
 // Пишешь как говоришь («2 хурмы, творог с ложкой мёда»), приложение раскладывает фразу на продукты и количества,
 // каждую строку можно поправить, и только после «Записать» всё попадает в дневник (с отменой).
 // Без микрофона, диктовки и распознавания голоса: только текст. Ничего не отправляется наружу.
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { currentMeal, logCombo, quickEstimate } from '../app/actions';
 import { useStore } from '../app/store';
 import { referenceProducts } from '../data/reference';
@@ -10,7 +10,7 @@ import { nowTime, todayISO, uid } from '../domain/dates';
 import { plural, fmtCount } from '../domain/naturalUnits';
 import { householdLabel } from '../domain/householdUnits';
 import { displayName, nutrientsFor } from '../domain/nutrition';
-import { candidates, itemGrams, itemOpt, needsPackCount, resolveText, switchProduct, type DraftItem, type ResolveCtx } from '../domain/quickResolve';
+import { candidates, draftAlive, draftFromStored, draftToStored, itemGrams, itemOpt, needsPackCount, resolveText, switchProduct, type DraftItem, type ResolveCtx } from '../domain/quickResolve';
 import { norm } from '../domain/search';
 import { VisualChoice } from './PortionArt';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
@@ -61,12 +61,26 @@ const amountText = (d: DraftItem) => {
 };
 
 export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onList?: () => void }) {
-  const { data, products, product, commit } = useStore();
-  const [text, setText] = useState('');
-  const [draft, setDraft] = useState<DraftItem[] | null>(null);
-  const [meal, setMeal] = useState<MealType>(currentMeal());
+  const { data, products, product, commit, update } = useStore();
+  // 1.28.0: недописанное не теряется — ни при закрытии окна, ни если телефон выгрузил приложение
+  const saved = useMemo(() => (draftAlive(data.quickDraft) ? data.quickDraft : undefined), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const [text, setText] = useState(saved?.text ?? '');
+  const [draft, setDraft] = useState<DraftItem[] | null>(() => (saved?.items?.length ? draftFromStored(saved.items, product, { data }) : null));
+  const [meal, setMeal] = useState<MealType>(saved?.meal ?? currentMeal());
+  const [restored, setRestored] = useState(!!saved);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const ctx: ResolveCtx = useMemo(() => ({ products: products.filter((p) => p.availability !== 'discontinued' || data.fridge.some((f) => f.productId === p.id)), reference: referenceProducts(), data }), [products, data]);
+  const done = useRef(false);
+  useEffect(() => {
+    if (done.current) return;
+    const t = setTimeout(() => {
+      if (done.current) return;
+      const empty = !text.trim() && !draft?.length;
+      update((d) => (empty ? (d.quickDraft ? { ...d, quickDraft: undefined } : d) : { ...d, quickDraft: { text, meal, at: new Date().toISOString(), ...(draft ? { items: draftToStored(draft) } : {}) } }));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [text, draft, meal]); // eslint-disable-line react-hooks/exhaustive-deps
+  const clearDraft = () => { setText(''); setDraft(null); setRestored(false); update((d) => ({ ...d, quickDraft: undefined })); };
   const recents = useMemo(() => recentMeals(data.diary), [data.diary]);
 
   const next = () => { if (!text.trim()) return; setDraft(resolveText(text, ctx)); inputRef.current?.blur(); };
@@ -84,11 +98,18 @@ export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onLi
     <Sheet title="Что съедено?" onClose={onClose}>
       {draft ? (
         <Review draft={draft} setDraft={setDraft} meal={meal} setMeal={setMeal} ctx={ctx} onBack={() => setDraft(null)} onDone={(d, items) => {
-          commit((s) => record(s, d, items, meal, product), items.length > 1 ? `Записала ${items.length} ${plural(items.length, ['продукт', 'продукта', 'продуктов'])}` : 'Записала', `quick:${meal}:${items.map((i) => `${i.product?.id ?? i.raw}x${itemGrams(i)}`).join(',')}`);
+          done.current = true;
+          commit((s) => ({ ...record(s, d, items, meal, product), quickDraft: undefined }), items.length > 1 ? `Записала ${items.length} ${plural(items.length, ['продукт', 'продукта', 'продуктов'])}` : 'Записала', `quick:${meal}:${items.map((i) => `${i.product?.id ?? i.raw}x${itemGrams(i)}`).join(',')}`);
           onClose();
         }} />
       ) : (
         <div className="stack">
+          {restored && text.trim() && (
+            <div className="row small muted" style={{ gap: 8, alignItems: 'center' }} data-testid="quick-restored">
+              <span className="grow">Вернула недописанное</span>
+              <button className="link-btn" onClick={clearDraft}>Очистить</button>
+            </div>
+          )}
           <label className="field">
             <span className="small muted">Напиши, как обычно говоришь: что и сколько</span>
             <textarea ref={inputRef} className="input" data-testid="quick-text" rows={2} autoComplete="off" autoCorrect="on" enterKeyHint="go" value={text}
@@ -111,7 +132,8 @@ export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onLi
             {([['Лёгкий', 0.7], ['Обычный', 1], ['Плотный', 1.4]] as const).map(([l, k]) => (
               <button key={l} className="chip" onClick={() => {
                 const m = currentMeal();
-                commit((d) => quickEstimate(d, m, Math.round(d.profile!.calorieTarget * MEAL_SHARE[m] * k), `${l} ${MEAL_LABEL[m].toLowerCase()} (примерно)`), 'Записала примерно');
+                done.current = true;
+                commit((d) => quickEstimate({ ...d, quickDraft: undefined }, m, Math.round(d.profile!.calorieTarget * MEAL_SHARE[m] * k), `${l} ${MEAL_LABEL[m].toLowerCase()} (примерно)`), 'Записала примерно');
                 onClose();
               }}>{l}</button>
             ))}

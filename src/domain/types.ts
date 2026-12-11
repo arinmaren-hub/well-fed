@@ -324,6 +324,8 @@ export interface AppData {
   // ---- 1.25.1: личная память быстрого ввода (только на устройстве и в резервной копии) ----
   /** Подтверждённые соответствия «как называю» → продукт: «хлеб» → id твоего хлеба */
   quickMap?: Record<string, string>;
+  /** 1.28.0: недописанный быстрый ввод — переживает закрытие окна и приложения (до записи или «Очистить», не дольше 12 ч) */
+  quickDraft?: QuickDraft;
   /** Подтверждённая порция продукта: мера и сколько («2 толстых ломтика»). Порция — не вкус: в подбор не идёт */
   portionPrefs?: Record<string, { optId: string; count: number }>;
   /** Сколько ломтиков или штук в упаковке, если человек один раз подсказал (id → число) */
@@ -346,6 +348,9 @@ export interface Availability { scope: string; since: string; ids: string[] }
 export interface MealDraft { lines: { itemId: string; v: number }[]; meal: MealType; updatedAt: string }
 
 /** 'unknown' — только что добавлено, человек ещё не отметил, есть ли дома (не считаем, что есть) */
+export interface QuickDraftItem { raw: string; query?: string; productId: string | null; optId: string; count: number; missing?: string; approx?: boolean; chooseIds?: string[] }
+export interface QuickDraft { text: string; meal: MealType; items?: QuickDraftItem[]; at: string }
+
 export type PantryStatus = 'unknown' | 'have' | 'low' | 'out';
 export interface PantryItem { productId: string; status: PantryStatus; addedAt: string }
 

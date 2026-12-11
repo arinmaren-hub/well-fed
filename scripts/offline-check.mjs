@@ -41,6 +41,26 @@ log('Записей в дневнике после перезагрузки бе
 if (!(diary >= 1)) errors.push('офлайн: запись не сохранилась');
 const eatenText = await page.getByText(/ккал осталось|ккал сверх плана/).first().textContent().catch(() => '');
 log('После перезагрузки без сети:', eatenText);
+// 1.28.0: быстрый ввод без сети — разбор фразы, справочник, черновик после перезагрузки, запись
+await page.getByTestId('quick-add').click();
+await page.getByTestId('quick-text').fill('Хурма две штуки, ложка мёда, квазиблюдо');
+await page.waitForTimeout(700);
+await page.reload();
+await page.getByText('Что мне поесть?').first().waitFor({ timeout: 12000 });
+await page.getByTestId('quick-add').click();
+const draftBack = await page.getByTestId('quick-text').inputValue();
+log('Быстрый ввод без сети: черновик после перезагрузки —', JSON.stringify(draftBack));
+if (draftBack !== 'Хурма две штуки, ложка мёда, квазиблюдо') errors.push('офлайн: черновик быстрого ввода потерялся');
+await page.getByRole('dialog').getByRole('button', { name: 'Дальше' }).click();
+const rows = await page.getByTestId('quick-item').allTextContents().catch(() => []);
+log('Быстрый ввод без сети: строки —', JSON.stringify(rows.map((t) => t.slice(0, 40))));
+if (rows.length !== 3 || !/Хурма/.test(rows[0]) || !/Мёд/.test(rows[1]) || !/не нашлось/.test(rows[2])) errors.push('офлайн: быстрый ввод разобрал фразу неверно');
+const beforeQ = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('well-fed'); r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('appdata'); g.onsuccess = () => res(g.result?.diary?.length ?? 0); }; }));
+await page.getByTestId('quick-record').click();
+await page.waitForTimeout(800);
+const afterQ = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('well-fed'); r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('appdata'); g.onsuccess = () => res({ n: g.result?.diary?.length ?? 0, draft: g.result?.quickDraft ?? null }); }; }));
+log('Быстрый ввод без сети: записей было', beforeQ, 'стало', afterQ.n, ', черновик', afterQ.draft ? 'остался' : 'очищен');
+if (afterQ.n !== beforeQ + 3 || afterQ.draft) errors.push('офлайн: быстрый ввод не записал или не очистил черновик');
 await page.getByRole('button', { name: /Я в кафе/ }).click();
 const venues = await page.getByText(/Караваевы|Вкусно — и точка/).first().waitFor({ timeout: 8000 }).then(() => true, () => false);
 log('Кафе открываются без сети:', venues); if (!venues) errors.push('офлайн: кафе не загрузились');

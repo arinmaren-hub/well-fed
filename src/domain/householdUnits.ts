@@ -112,7 +112,9 @@ export function householdUnits(p: Product): HouseholdUnit[] {
     if (hand && !hu.some((x) => x.id === 'few') && /орех|миндал|кешью|фундук|фисташ|арахис|пекан|макадам/i.test(p.name)) hu.push(u('few', F.few, Math.round(hand.grams / 4)));
     return hu;
   }
-  for (const [re, ok, units] of RULES) if (re.test(p.name) && ok(p)) return units;
+  // Заводская нарезка: толщину ломтика выбрал производитель — «тонкий/толстый» не предлагаем, вес ломтика — из числа ломтиков в упаковке
+  const factorySliced = /нарезк|ломтик|слайс/i.test(p.name);
+  for (const [re, ok, units] of RULES) if (re.test(p.name) && ok(p)) return factorySliced ? units.filter((x) => !(x.sizeOf === 'slice')).map((x) => (x.id === 'slice' ? { ...x, sizeLabel: undefined } : x)) : units;
   return [];
 }
 

@@ -57,6 +57,15 @@ function cleanMap<T>(m: unknown, ok: (v: unknown) => boolean): Record<string, T>
   return Object.fromEntries(Object.entries(m as Record<string, unknown>).filter(([, v]) => ok(v))) as Record<string, T>;
 }
 
+/** Черновик быстрого ввода: повреждённый — выбрасываем целиком, повреждённые строки — по одной. */
+function cleanDraft(x: any): AppData['quickDraft'] {
+  if (!x || typeof x !== 'object' || typeof x.text !== 'string' || typeof x.at !== 'string') return undefined;
+  const meal = ['breakfast', 'lunch', 'dinner', 'snack'].includes(x.meal) ? x.meal : 'snack';
+  const items = Array.isArray(x.items) ? x.items.filter((i: any) => i && typeof i.raw === 'string' && (i.productId === null || typeof i.productId === 'string') && typeof i.optId === 'string' && Number.isFinite(i.count) && i.count >= 0) : undefined;
+  // Лишние поля (из более новой версии) сохраняем: откат не должен их стирать
+  return { ...x, text: x.text.slice(0, 2000), meal, at: x.at, ...(items ? { items } : {}) };
+}
+
 export function migrate(raw: any): AppData {
   let d = { ...raw };
   // Данные до появления настройки жили по календарным суткам (начало в 0:00): ночные записи переносим во вчерашний день
@@ -90,7 +99,9 @@ export function migrate(raw: any): AppData {
     // 1.25.1: память быстрого ввода — повреждённые значения отбрасываются, не ломая загрузку
     ...(d.quickMap !== undefined ? { quickMap: cleanMap(d.quickMap, (v) => typeof v === 'string') } : {}),
     ...(d.portionPrefs !== undefined ? { portionPrefs: cleanMap(d.portionPrefs, (v: any) => v && typeof v.optId === 'string' && Number.isFinite(v.count) && v.count > 0) } : {}),
+    ...(d.pantry !== undefined && !Array.isArray(d.pantry) ? { pantry: [] } : {}),
     ...(Array.isArray(d.pantry) ? { pantry: d.pantry.filter((x: any, i: number, a: any[]) => x && typeof x.productId === 'string' && ['unknown', 'have', 'low', 'out'].includes(x.status) && a.findIndex((y: any) => y?.productId === x.productId) === i).map((x: any) => ({ productId: x.productId, status: x.status, addedAt: typeof x.addedAt === 'string' ? x.addedAt : '' })) } : {}),
+    ...(d.quickDraft !== undefined ? { quickDraft: cleanDraft(d.quickDraft) } : {}),
     ...(d.packCounts !== undefined ? { packCounts: cleanMap(d.packCounts, (v) => Number.isInteger(v) && (v as number) > 0 && (v as number) < 200) } : {}),
     schemaVersion: SCHEMA_VERSION,
   };

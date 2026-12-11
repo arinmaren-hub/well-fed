@@ -5,7 +5,7 @@ import { householdUnits, sizeVariants, type HouseholdUnit } from './householdUni
 import { knownPieces, produceModel, type Forms } from './naturalUnits';
 import { parsePart, softSplit, splitParts, type QuickPart, type QuickSize } from './quickParse';
 import { norm, wordScore } from './search';
-import type { AppData, Product } from './types';
+import type { QuickDraft, QuickDraftItem, AppData, Product } from './types';
 
 /** Мера количества в черновике: штука, ломтик, ложка, упаковка, граммы. */
 export interface AmountOpt { id: string; forms: Forms; grams: number; sizeLabel?: string; sizeOf?: string }
@@ -308,3 +308,25 @@ export function switchProduct(item: DraftItem, p: Product, ctx?: Pick<ResolveCtx
 
 export const itemOpt = (item: DraftItem) => item.opts.find((o) => o.id === item.optId) ?? item.opts[item.opts.length - 1];
 export const itemGrams = (item: DraftItem) => (item.product ? Math.max(0, Math.round(itemOpt(item).grams * item.count)) : 0);
+
+// ---------- 1.28.0: черновик быстрого ввода ----------
+/** Строки разбора → компактная запись для хранения (только id продуктов, без самих карточек). */
+export function draftToStored(items: DraftItem[]): QuickDraftItem[] {
+  return items.map((i) => ({ raw: i.raw, ...(i.query ? { query: i.query } : {}), productId: i.product?.id ?? null, optId: i.optId, count: i.count,
+    ...(i.missing ? { missing: i.missing } : {}), ...(i.approx ? { approx: true } : {}), ...(i.choose?.length ? { chooseIds: i.choose.map((c) => c.id) } : {}) }));
+}
+/** Обратно: продукт по id, меры заново; пропавший из каталога продукт становится «не нашлось», а не исчезает. */
+export function draftFromStored(items: QuickDraftItem[], find: (id: string) => Product | undefined, ctx?: Pick<ResolveCtx, 'data'>): DraftItem[] {
+  return items.map((s, n) => {
+    const p = s.productId ? find(s.productId) : undefined;
+    const k = `r${Date.now().toString(36)}${n}`;
+    if (!p) return { key: k, raw: s.raw, query: s.query, product: null, alternatives: [], opts: [{ id: 'g', forms: ['г', 'г', 'г'], grams: 1 }], optId: 'g', count: 0, missing: s.missing ?? s.query ?? s.raw };
+    const opts = amountOpts(p, ctx);
+    const ok = opts.some((o) => o.id === s.optId);
+    const choose = (s.chooseIds ?? []).map(find).filter((x): x is Product => !!x);
+    return { key: k, raw: s.raw, query: s.query, product: p, alternatives: [], opts, optId: ok ? s.optId : opts[0].id, count: ok ? s.count : 1,
+      ...(s.approx ? { approx: true } : {}), ...(choose.length > 1 ? { choose } : {}) };
+  });
+}
+export const DRAFT_TTL_MS = 12 * 3600 * 1000;
+export const draftAlive = (d: QuickDraft | undefined, now = Date.now()): d is QuickDraft => !!d && (d.text.trim() !== '' || !!d.items?.length) && now - Date.parse(d.at) < DRAFT_TTL_MS;
