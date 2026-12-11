@@ -154,6 +154,8 @@ describe('Обновление сохраняет данные (1.21.2)', () => 
     let d = logCombo(testData(), [{ productId: apple.id, grams: 180 }], 'snack', (id) => catalogProducts().find((p) => p.id === id), TODAY);
     d = {
       ...d,
+      // Время записи — днём: ночные записи (до начала дня приложения) migrate() один раз переносит, тест не должен зависеть от часа запуска
+      diary: d.diary.map((e) => ({ ...e, time: '13:00' })),
       weights: [{ date: TODAY, kg: 99.5 } as never],
       fridge: addToFridge([], find('av-304562'), 1, TODAY),
       shoppingExtra: [{ productId: apple.id, grams: 180 }], shoppingChecked: [apple.id], shoppingRemoved: ['x'],

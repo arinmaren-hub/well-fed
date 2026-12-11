@@ -311,8 +311,8 @@ if (shopHits) errors.push('блюда заведения попали в «Ма�
 // «Записала» появляется после сохранения, «Отменить» убирает ровно эту запись
 await page.getByRole('button', { name: 'Сегодня', exact: true }).click();
 const beforeUndo = await diaryCount();
-await page.getByRole('button', { name: 'Отметить' }).click();
-await page.getByRole('button', { name: 'Обычный', exact: true }).click();
+await page.getByTestId('quick-add').click();
+await page.getByRole('dialog', { name: 'Что съедено?' }).getByRole('button', { name: 'Обычный', exact: true }).click();
 await page.getByText('Записала примерно').waitFor({ timeout: 5000 }).catch(() => errors.push('нет сообщения «Записала примерно»'));
 const afterLog = await diaryCount();
 await page.locator('.toast', { hasText: 'Записала примерно' }).getByRole('button', { name: 'Отменить' }).click();
