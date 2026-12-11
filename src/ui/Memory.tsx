@@ -1,7 +1,7 @@
 // «Настройки → Память» (1.27.0, разделы по спецификации с 1.33.0): что приложение запомнило. Каждое можно поправить
 // или забыть, по одному или разделом целиком. Прошлые записи дневника при этом не меняются. Подтверждённое человеком
 // (блюда, запасы, ломтики в упаковке) отделено от выученного само (слова, порции, вкусы).
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useStore } from '../app/store';
 import { displayName } from '../domain/nutrition';
 import { amountOpts, candidates } from '../domain/quickResolve';
@@ -11,9 +11,13 @@ import { PantryList } from './Pantry';
 import { deleteDish, renameDish } from '../domain/dishes';
 import { ASSEMBLIES } from '../recommend/assembly';
 import type { AppData } from '../domain/types';
+import { comboHabits, comboOffKey, entryKey, habits, singleOffKey, HABIT_WINDOW_DAYS } from '../recommend/habits';
+import { todayISO } from '../domain/dates';
+import { MEAL_LABEL } from '../domain/targets';
 
 type MapField = 'quickMap' | 'portionPrefs' | 'packCounts' | 'tastePairs';
 const keep = (e: { preventDefault: () => void }) => e.preventDefault();
+const dayWord = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'день' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'дня' : 'дней');
 const times = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'раз' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'раза' : 'раз');
 
 export function MemorySettings() {
@@ -26,6 +30,29 @@ export function MemorySettings() {
   const tastes = Object.entries(data.tastePairs ?? {});
   const dishes = data.dishes ?? [];
   const learning = data.settings.memoryLearning !== false;
+  const allKeys = useRef<string[]>([]);
+  // 1.36.0: привычки складываются из дневника (не меньше 3 разных дней за 30), их можно только забыть
+  const habitRows = useMemo(() => {
+    const today = todayISO();
+    const allCombos = comboHabits(data.diary, today, undefined, undefined, undefined, data.habitsOff);
+    const allSingles = habits(data.diary, today, undefined, undefined, undefined, data.habitsOff);
+    allKeys.current = [...allCombos.map((c) => comboOffKey(c.keys)), ...allSingles.map((h) => singleOffKey(h.key))];
+    const combos = allCombos.slice(0, 5);
+    const inCombo = new Set(combos.flatMap((c) => c.keys));
+    const label = (k: string, es: { productId: string | null; name: string }[]) => {
+      const e = es.find((x) => entryKey(x) === k);
+      return (e?.productId && product(e.productId) ? short(e.productId) : (e?.name ?? k.replace(/^name:/, '')).split(',')[0]).trim();
+    };
+    return [
+      ...combos.map((c) => ({ off: comboOffKey(c.keys), text: c.keys.map((k) => label(k, c.entries)).join(' + '), meta: `${MEAL_LABEL[c.meal].toLowerCase()} · ${c.days} ${dayWord(c.days)} из ${HABIT_WINDOW_DAYS}` })),
+      ...allSingles.filter((h) => !inCombo.has(h.key)).slice(0, 8)
+        .map((h) => ({ off: singleOffKey(h.key), text: label(h.key, [h.last]), meta: `${h.days} ${dayWord(h.days)} из ${HABIT_WINDOW_DAYS}` })),
+    ];
+  }, [data.diary, data.habitsOff, product]); // eslint-disable-line react-hooks/exhaustive-deps
+  const forgetHabits = (keys: string[], text: string) => {
+    const today = todayISO();
+    commit((d) => ({ ...d, habitsOff: { ...(d.habitsOff ?? {}), ...Object.fromEntries(keys.map((k) => [k, today])) } }), text);
+  };
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const [wordEdit, setWordEdit] = useState<string | null>(null);
   const ctx = useMemo(() => ({ products, reference: referenceProducts(), data }), [products, data]);
@@ -74,6 +101,15 @@ export function MemorySettings() {
             )}
           </div>
         ))}
+
+        <h3 style={{ margin: '8px 0 0' }}>Твои привычки</h3>
+        <p className="tiny muted" style={{ margin: 0 }}>Что записывалось не меньше 3 разных дней за последние 30. Отсюда «Как обычно» в заведениях и небольшой плюс привычным сочетаниям в подборе. Привычки складываются из дневника, поэтому их можно только забыть: записи останутся, а привычка начнёт считаться заново с завтрашних записей.</p>
+        {!habitRows.length && <p className="small muted" style={{ margin: 0 }}>Пока нет.</p>}
+        {habitRows.map((h) => (
+          <div key={h.off} className="list-row" data-testid="memory-habit"><span className="grow">{h.text}<br /><span className="small muted">{h.meta}</span></span>
+            <button className="btn ghost small" aria-label={`Забыть привычку: ${h.text}`} onClick={() => forgetHabits([h.off], 'Привычку забыла')}>Забыть</button></div>
+        ))}
+        {habitRows.length > 1 && <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => forgetHabits(allKeys.current, 'Привычки забыла')}>Забыть всё в этом разделе</button>}
 
         <h3 style={{ margin: '8px 0 0' }}>Твои вкусы</h3>
         <p className="tiny muted" style={{ margin: 0 }}>Что выбиралось по желанию к блюдам из «Собрать самому». Это порядок подсказок, заранее ничего не добавляется. Любимое и «Не предлагать» — ниже, в «Вкусах».</p>

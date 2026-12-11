@@ -122,6 +122,7 @@ export function migrate(raw: any): AppData {
     ...(d.dishes !== undefined ? { dishes: Array.isArray(d.dishes) ? d.dishes.filter((x: any) => x && typeof x.id === 'string' && typeof x.name === 'string' && x.name.trim() && Array.isArray(x.items))
       .map((x: any) => ({ ...x, items: x.items.filter((i: any) => i && typeof i.productId === 'string' && typeof i.optId === 'string' && Number.isFinite(i.count) && i.count > 0 && Number.isFinite(i.grams)) }))
       .filter((x: any) => x.items.length) : [] } : {}),
+    ...(d.habitsOff !== undefined ? { habitsOff: cleanMap(d.habitsOff, (v: any) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v)) } : {}),
     ...(d.tastePairs !== undefined ? { tastePairs: cleanMap(d.tastePairs, (v: any) => v && Number.isInteger(v.n) && v.n > 0 && typeof v.at === 'string') } : {}),
     ...(d.dishPromptOff !== undefined ? { dishPromptOff: Array.isArray(d.dishPromptOff) ? d.dishPromptOff.filter((x: any) => typeof x === 'string') : [] } : {}),
     ...(d.packCounts !== undefined ? { packCounts: cleanMap(d.packCounts, (v) => Number.isInteger(v) && (v as number) > 0 && (v as number) < 200) } : {}),

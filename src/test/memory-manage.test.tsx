@@ -10,6 +10,8 @@ import { resolveText, type ResolveCtx } from '../domain/quickResolve';
 import { MemorySettings } from '../ui/Memory';
 import { record } from '../ui/QuickEntry';
 import { testData } from './fixtures';
+import { todayISO } from '../domain/dates';
+import { comboHabits, habits } from '../recommend/habits';
 import type { AppData, Product } from '../domain/types';
 
 afterEach(() => { cleanup(); sessionStorage.clear(); });
@@ -99,5 +101,48 @@ describe('Правка и выборочный сброс (S)', () => {
     act(() => store.toasts.find((t) => t.text === 'Поправила')!.undo!());
     await wait();
     expect(store.data.packCounts![id]).toBe(16);
+  });
+});
+
+describe('1.36.0: Твои привычки', () => {
+  const day = (n: number) => { const t = new Date(`${todayISO()}T12:00:00`); t.setDate(t.getDate() - n); return t.toISOString().slice(0, 10); };
+  const e = (id: string, pid: string, name: string, date: string, meal: 'breakfast' | 'snack' = 'breakfast') =>
+    ({ id, date, time: '09:00', meal, productId: pid, name, grams: 100, nutrients: { kcal: 50, protein: 1, fat: 1, carbs: 10, fiber: 0 }, approximate: false, source: 'catalog' as const });
+  // Хурма + мёд на завтрак 4 разных дня; яблоко на перекус 3 дня
+  const diary = [1, 3, 5, 8].flatMap((n) => [e(`p${n}`, 'ref-persimmon-raw', 'Хурма', day(n)), e(`h${n}`, 'ref-honey', 'Мёд', day(n))])
+    .concat([2, 4, 6].map((n) => e(`a${n}`, 'ref-apple-raw', 'Яблоко', day(n), 'snack')));
+  const mount = (d: AppData) => render(<StoreProvider initial={d}><Probe /><MemorySettings /></StoreProvider>);
+
+  it('видно сочетание и отдельную привычку; «Забыть» убирает из «Памяти» и из подбора, дневник не трогает, отмена возвращает', async () => {
+    const d = testData({ diary });
+    mount(d);
+    const rows = () => screen.queryAllByTestId('memory-habit').map((r) => r.textContent ?? '');
+    expect(rows().some((t) => /Хурма \+ Мёд|Мёд \+ Хурма/.test(t) && /завтрак · 4 дня из 30/.test(t))).toBe(true);
+    expect(rows().some((t) => /Яблоко/.test(t) && /3 дня из 30/.test(t))).toBe(true);
+    // хурма и мёд по отдельности не дублируются
+    expect(rows().filter((t) => /^Хурма\d/.test(t) || /^Мёд\d/.test(t))).toHaveLength(0);
+    fireEvent.click(screen.getByRole('button', { name: /Забыть привычку: (Хурма|Мёд) \+/ }));
+    await wait();
+    expect(rows().some((t) => /\+/.test(t))).toBe(false);
+    expect(store.data.diary).toEqual(d.diary);
+    expect(comboHabits(store.data.diary, todayISO(), undefined, undefined, undefined, store.data.habitsOff)).toHaveLength(0);
+    expect(store.ctx().habitsOff).toEqual(store.data.habitsOff);
+    act(() => store.toasts.find((t) => t.text === 'Привычку забыла')!.undo!());
+    await wait();
+    expect(store.data.habitsOff ?? {}).toEqual({});
+    expect(rows().some((t) => /\+/.test(t))).toBe(true);
+  });
+
+  it('«Забыть всё в этом разделе» — все привычки; новые записи после этого снова складываются в привычку', async () => {
+    mount(testData({ diary }));
+    fireEvent.click(within(screen.getByTestId('memory')).getAllByRole('button', { name: 'Забыть всё в этом разделе' })[0]);
+    await wait();
+    expect(screen.queryAllByTestId('memory-habit')).toHaveLength(0);
+    const off = store.data.habitsOff!;
+    expect(Object.keys(off).sort()).toEqual(['c:ref-honey|ref-persimmon-raw', 'p:ref-apple-raw', 'p:ref-honey', 'p:ref-persimmon-raw'].sort());
+    // через три дня после «Забыть» яблоко трижды — снова привычка
+    const later = (n: number) => { const t = new Date(`${todayISO()}T12:00:00`); t.setDate(t.getDate() + n); return t.toISOString().slice(0, 10); };
+    const more = [1, 2, 3].map((n) => e(`x${n}`, 'ref-apple-raw', 'Яблоко', later(n), 'snack'));
+    expect(habits([...diary, ...more], later(3), undefined, undefined, undefined, off).map((h) => h.key)).toEqual(['ref-apple-raw']);
   });
 });

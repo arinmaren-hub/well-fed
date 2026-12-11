@@ -101,12 +101,12 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
     }));
     const ok = (l: LineInfo | null): l is LineInfo => !!l && l.known && l.variant.status !== 'review' && itemAllowed(c, l.item);
     // Сначала привычные сочетания целиком (бургер + напиток), потом отдельные позиции
-    const combos = comboHabits(data.diary, todayISO(), (e) => keyToLine.has(entryKey(e)))
+    const combos = comboHabits(data.diary, todayISO(), (e) => keyToLine.has(entryKey(e)), undefined, undefined, data.habitsOff)
       .map((h) => h.keys.map((k) => lineInfo(venue, keyToLine.get(k)!)))
       .filter((ls): ls is LineInfo[] => ls.every(ok))
       .slice(0, 2);
     const inCombos = new Set(combos.flat().map((l) => l.item.id + l.variant.productId));
-    const singles = habits(data.diary, todayISO(), (e) => keyToLine.has(entryKey(e)))
+    const singles = habits(data.diary, todayISO(), (e) => keyToLine.has(entryKey(e)), undefined, undefined, data.habitsOff)
       .map((h) => lineInfo(venue, keyToLine.get(h.key)!))
       .filter(ok)
       .filter((l) => !inCombos.has(l.item.id + l.variant.productId))

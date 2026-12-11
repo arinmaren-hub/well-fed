@@ -142,5 +142,6 @@ export const FULL: Required<AppData> = {
   ] }],
   dishPromptOff: ['av-566068+ref-persimmon-raw'],
   tastePairs: { 'chicken-salad|mustard-oil': { n: 2, at: '2026-12-11' }, 'tvorog|honey': { n: 1, at: '2026-12-10' } },
+  habitsOff: { 'c:av-566068|ref-persimmon-raw': '2026-12-11', 'p:ref-tvorog-5': '2026-12-09' },
   quickDraft: draftFull,
 };

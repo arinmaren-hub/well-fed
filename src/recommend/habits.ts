@@ -9,14 +9,21 @@ export const HABIT_WINDOW_DAYS = 30;
 /** Ключ записи: товар каталога или название (для оценок без товара). */
 export const entryKey = (e: Pick<DiaryEntry, 'productId' | 'name'>) => e.productId ?? `name:${e.name}`;
 
+/** 1.36.0: забытые привычки (AppData.habitsOff). Записи до даты «Забыть» включительно не считаются — привычка может сложиться заново. */
+export type HabitsOff = Record<string, string>;
+export const singleOffKey = (key: string) => `p:${key}`;
+export const comboOffKey = (keys: string[]) => `c:${comboKey(keys)}`;
+
 export interface Habit { key: string; days: number; lastDate: string; last: DiaryEntry }
 
 export function habits(diary: DiaryEntry[], today: string, filter: (e: DiaryEntry) => boolean = () => true,
-  minDays = HABIT_MIN_DAYS, windowDays = HABIT_WINDOW_DAYS): Habit[] {
+  minDays = HABIT_MIN_DAYS, windowDays = HABIT_WINDOW_DAYS, off?: HabitsOff): Habit[] {
   const by = new Map<string, { days: Set<string>; last: DiaryEntry }>();
   for (const e of diary) {
     if (e.source === 'skip' || e.date > today || daysBetween(e.date, today) >= windowDays || !filter(e)) continue;
     const k = entryKey(e);
+    const o = off?.[singleOffKey(k)];
+    if (o && e.date <= o) continue;
     const x = by.get(k) ?? { days: new Set<string>(), last: e };
     x.days.add(e.date);
     if (dayTimeKey(e.date, e.time) >= dayTimeKey(x.last.date, x.last.time)) x.last = e;
@@ -37,10 +44,10 @@ export const comboKey = (keys: string[]) => [...new Set(keys)].sort().join('|');
 const comboCache = new WeakMap<DiaryEntry[], Map<string, ComboHabit[]>>();
 
 export function comboHabits(diary: DiaryEntry[], today: string, filter?: (e: DiaryEntry) => boolean,
-  minDays = HABIT_MIN_DAYS, windowDays = HABIT_WINDOW_DAYS): ComboHabit[] {
+  minDays = HABIT_MIN_DAYS, windowDays = HABIT_WINDOW_DAYS, off?: HabitsOff): ComboHabit[] {
   // Один и тот же дневник за день спрашивают много раз: кэшируем (только без фильтра)
   const cacheKey = `${today}:${minDays}:${windowDays}`;
-  const useCache = !filter;
+  const useCache = !filter && !(off && Object.keys(off).length);
   if (useCache) { const c = comboCache.get(diary)?.get(cacheKey); if (c) return c; }
   const meals = new Map<string, DiaryEntry[]>();
   for (const e of diary) {
@@ -54,6 +61,8 @@ export function comboHabits(diary: DiaryEntry[], today: string, filter?: (e: Dia
     if (keys.length < 2) continue;
     const ck = comboKey(keys);
     const date = k.split('|')[0];
+    const o = off?.[`c:${ck}`];
+    if (o && date <= o) continue;
     const x = by.get(ck) ?? { days: new Set<string>(), last: es, lastDate: date, meal: es[0].meal, keys: keys.sort() };
     x.days.add(date);
     if (date >= x.lastDate) { x.last = es; x.lastDate = date; x.meal = es[0].meal; }
