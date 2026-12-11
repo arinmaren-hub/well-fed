@@ -25,6 +25,8 @@ import { useScrollRestore, useSessionState } from '../ui/useSessionState';
 import { useSwipeBack } from '../ui/SwipeBack';
 import { fridgeCategories, fridgeCategoryOf, groupStock, groupUnits, orderItems, searchFridge, showCategories, type StockGroup } from '../domain/fridgeView';
 import { MultiEatSheet } from '../ui/MultiEatSheet';
+import { QuickEntrySheet } from '../ui/QuickEntry';
+import type { DraftItem } from '../domain/quickResolve';
 import { PantrySection } from '../ui/Pantry';
 import { AssemblySection } from '../ui/Assembly';
 import { householdGrams, householdUnits } from '../domain/householdUnits';
@@ -47,6 +49,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
   const allGroups = groupStock(items.filter((f) => !isExpired(f, today)), product);
   const sel = selRaw.filter((k) => allGroups.some((g) => g.key === k));
   const [multiOpen, setMultiOpen] = useState(false);
+  const [asDish, setAsDish] = useState<{ items: DraftItem[]; meal: MealType } | null>(null);
   const toggleSel = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const cats = fridgeCategories(items, product, today);
   const withCats = showCategories(items, product, today);
@@ -199,7 +202,8 @@ export function Fridge({ goShop }: { goShop: () => void }) {
         </section>
       )}
 
-      {multiOpen && <MultiEatSheet groups={allGroups.filter((g) => sel.includes(g.key))} onClose={() => setMultiOpen(false)} onDone={() => { setSel([]); setMultiOpen(false); }} onRemove={(id) => setSel((s) => s.filter((x) => x !== id))} />}
+      {multiOpen && <MultiEatSheet groups={allGroups.filter((g) => sel.includes(g.key))} onClose={() => setMultiOpen(false)} onDone={() => { setSel([]); setMultiOpen(false); }} onRemove={(id) => setSel((s) => s.filter((x) => x !== id))} onAsDish={(items, meal) => { setMultiOpen(false); setTimeout(() => setAsDish({ items, meal }), 0); }} />}
+      {asDish && <QuickEntrySheet initial={asDish} onClose={() => { setAsDish(null); setSel([]); }} />}
       {eat && <EatFromFridge group={eat} onClose={() => setEat(null)} />}
       {editItem && <StockSheet item={editItem} onClose={() => setEditItem(null)} />}
       {addOpen && <ProductSearchSheet title="Добавить в холодильник" mode="buy" onClose={() => setAddOpen(false)} extra={<p className="small muted" style={{ margin: 0 }}>Выбери продукт и нажми «Куплено».</p>} />}

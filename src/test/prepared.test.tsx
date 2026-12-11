@@ -101,4 +101,19 @@ describe('Интерфейс «Что съедено?»', () => {
     expect(store.data.diary).toEqual(before.diary);
     expect(store.data.userProducts).toEqual(before.userProducts);
   });
+  it('своя доля граммами: 141 г из 470 → в дневник 30 %, остаток 329 г', async () => {
+    render(<StoreProvider initial={home()}><Probe /><QuickEntrySheet onClose={() => undefined} /></StoreProvider>);
+    fireEvent.change(screen.getByTestId('quick-text'), { target: { value: 'курица 200 г, помидоры 240 г, пармезан 30 г' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Дальше' }));
+    fireEvent.click(screen.getByTestId('share-link'));
+    expect(screen.getByText('из ≈ 470 г')).toBeTruthy();
+    fireEvent.change(screen.getByTestId('share-grams'), { target: { value: '141 г' } });
+    for (const l of ['¼', '½', '¾']) expect(screen.getByRole('button', { name: l }).getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(screen.getByTestId('quick-record'));
+    await act(async () => { await new Promise((r) => setTimeout(r, 400)); });
+    const p = store.data.userProducts.find((x) => x.prepared);
+    expect(store.data.fridge.find((f) => f.productId === p!.id)?.remainingGrams).toBe(329);
+    const full = salad.slice(0, 3).reduce((s2, i) => s2 + nutrientsFor(find(i.productId)!, i.grams).kcal, 0);
+    expect(kcalOf(store.data)).toBeCloseTo(full * 0.3, 0);
+  });
 });

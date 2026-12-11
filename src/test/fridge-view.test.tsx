@@ -134,4 +134,22 @@ describe('Экран «Что есть дома»', () => {
     expect(store.data.diary).toHaveLength(0);
     expect(screen.getAllByRole('button', { name: 'Съедено' }).length).toBeGreaterThan(3);
   });
+
+  it('выбранное → «Это одно блюдо»: быстрый ввод с теми же продуктами, название и доля работают', async () => {
+    mount(testData({ fridge: stock() }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Выбрать «Йогурт/ }));
+    fireEvent.click(screen.getByRole('checkbox', { name: /Выбрать «Мандарин/ }));
+    fireEvent.click(screen.getByTestId('multi-eat-button'));
+    fireEvent.click(screen.getByTestId('multi-as-dish'));
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    expect(screen.queryByTestId('multi-eat-record')).toBeNull();
+    expect(screen.getByTestId('quick-record')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('dish-name-link'));
+    fireEvent.change(screen.getByLabelText('Название блюда'), { target: { value: 'Йогурт с мандарином' } });
+    fireEvent.click(screen.getByTestId('quick-record'));
+    await act(async () => { await new Promise((r) => setTimeout(r, 400)); });
+    expect(store.data.diary.map((e) => e.productId).sort()).toEqual([yogurt.id, mandarin.id].sort());
+    expect(store.data.dishes?.[0]?.name).toBe('Йогурт с мандарином');
+    expect(store.data.fridge.some((f) => f.productId === yogurt.id)).toBe(false);
+  });
 });

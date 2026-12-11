@@ -221,6 +221,7 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
   const [declined, setDeclined] = useState(false);
   // Съедено не всё приготовленное: по ссылке, не для каждой еды
   const [share, setShare] = useState<number | null>(null);
+  const [shareG, setShareG] = useState('');
   const [keepLeft, setKeepLeft] = useState(true);
   const [leftName, setLeftName] = useState('');
   // Одна строка раскрыта для правки; остальные — компактные: название, порция, ккал, «Изменить»
@@ -229,6 +230,7 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
   const [more, setMore] = useState('');
   const set = (k: string, f: (d: DraftItem) => DraftItem | null) => setDraft(draft.map((d) => (d.key === k ? f(d) : d)).filter((d): d is DraftItem => !!d));
   const total = draft.reduce((s, d) => s + (d.product ? nutrientsFor(d.product, itemGrams(d)).kcal : 0), 0);
+  const dishGrams = draft.reduce((s, d) => s + (d.product ? itemGrams(d) : 0), 0);
   const unknown = draft.filter((d) => !d.product);
   const addMore = () => { if (!more.trim()) return; setDraft([...draft, ...resolveText(more, ctx)]); setMore(''); };
   return (
@@ -297,16 +299,29 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
         <div className="card stack" style={{ gap: 8 }} data-testid="share">
           <div className="row" style={{ alignItems: 'center', gap: 8 }}>
             <span className="small grow">Сколько съедено от всего блюда</span>
-            <button className="link-btn" onClick={() => setShare(null)}>Всё съедено</button>
+            <button className="link-btn" onClick={() => { setShare(null); setShareG(''); }}>Всё съедено</button>
           </div>
           <div className="segmented" role="group" aria-label="Съедено">
-            {FRACTIONS.map(([v, l]) => <button key={v} aria-pressed={share === v} onClick={() => setShare(v)}>{l}</button>)}
+            {FRACTIONS.map(([v, l]) => <button key={v} aria-pressed={share === v} onClick={() => { setShare(v); setShareG(''); }}>{l}</button>)}
           </div>
+          {dishGrams > 0 && (
+            <label className="row small" style={{ gap: 8, alignItems: 'center' }}>
+              <span className="grow">Или сколько граммов съедено</span>
+              <input className="input" style={{ width: 90 }} inputMode="numeric" autoComplete="off" aria-label="Съедено граммов" data-testid="share-grams" placeholder="г" value={shareG}
+                onChange={(e) => {
+                  const raw = e.target.value.replace(/[^0-9]/g, '').slice(0, 5);
+                  setShareG(raw);
+                  const g = Number(raw);
+                  if (g > 0) setShare(Math.min(1, Math.max(0.05, g / dishGrams)));
+                }} />
+              <span className="tiny muted">из ≈ {Math.round(dishGrams)} г</span>
+            </label>
+          )}
           {share < 1 && (
             <>
               <label className="row small" style={{ gap: 8, alignItems: 'center' }}>
                 <input type="checkbox" checked={keepLeft} onChange={(e) => setKeepLeft(e.target.checked)} data-testid="share-keep" />
-                <span>Остаток — в холодильник, одним блюдом (≈ {Math.round(draft.reduce((s2, d) => s2 + itemGrams(d), 0) * (1 - share))} г, 2 дня)</span>
+                <span>Остаток — в холодильник, одним блюдом (≈ {Math.round(dishGrams * (1 - share))} г, 2 дня)</span>
               </label>
               {keepLeft && <input className="input" autoComplete="off" aria-label="Как назвать остаток" placeholder={naming?.trim() || fromDish?.name || 'Например: Салат с курицей'} maxLength={60} value={leftName} onChange={(e) => setLeftName(e.target.value)} />}
               <span className="tiny muted">Ингредиенты всего блюда спишутся из холодильника, в дневник — только съеденное. Доля от неоднородного блюда — примерная.</span>

@@ -101,3 +101,32 @@ describe('Хлеб для бутерброда', () => {
     expect(ideasOf(kitchen(), 'snack').some((i) => i.tpl.id === 'sandwich')).toBe(false);
   });
 });
+
+describe('1.35.0: новые сборки', () => {
+  const at = (ids: [string, number][]) => testData({ fridge: ids.reduce((fr, [id, g]) => lot(fr, id, g), [] as AppData['fridge']) });
+  const tpls = (d: AppData, meal: 'lunch' | 'breakfast' | 'snack' | 'dinner') => assemblyIdeas(homeStock(d, find, TODAY), find, meal, TODAY, d.tastePairs, 20).map((i) => i.tpl.id);
+  it('язык + огурец = целый обед (мясо с овощами); хрен дома — только добавка', () => {
+    const d = have(at([['ref-beef-tongue-boiled', 300], ['ref-cucumber-raw', 300]]), ['ref-horseradish']);
+    const idea = assemblyIdeas(homeStock(d, find, TODAY), find, 'lunch', TODAY, {}, 20).find((i) => i.tpl.id === 'cold-meat')!;
+    expect(idea.base.map((b) => b.p.id)).toEqual(['ref-beef-tongue-boiled', 'ref-cucumber-raw']);
+    expect(idea.adds.map((a) => a.add.id)).toEqual(['horseradish']);
+    expect(assemblyDraft(idea, [], { data: d })).toHaveLength(2);
+  });
+  it('варёные яйца + помидор → «Яйца с овощами»; сырые яйца — нет', () => {
+    expect(tpls(at([['ref-egg-boiled', 200], ['ref-tomato-raw', 300]]), 'breakfast')).toContain('egg-veg');
+    expect(tpls(at([['ref-egg-raw', 200], ['ref-tomato-raw', 300]]), 'breakfast')).not.toContain('egg-veg');
+  });
+  it('моцарелла + помидор → капрезе; томатная паста не помидор', () => {
+    expect(tpls(at([['ref-mozzarella', 200], ['ref-tomato-raw', 300]]), 'dinner')).toContain('caprese');
+    const paste = all.find((p) => /^Томатная паста/.test(p.name));
+    if (paste) expect(tpls(at([['ref-mozzarella', 200], [paste.id, 200]]), 'dinner')).not.toContain('caprese');
+  });
+  it('копчёный лосось + огурец → «Рыба с овощами»', () => {
+    expect(tpls(at([['ref-salmon-smoked', 200], ['ref-cucumber-raw', 300]]), 'lunch')).toContain('fish-veg');
+  });
+  it('готовое горячее из каталога + огурец → «Горячее со свежими овощами»; запечённая курица из справочника — нет', () => {
+    const main = catalogProducts().find((p) => p.role === 'main' && !p.needsCooking && !p.venue && /котлет/i.test(p.name))!;
+    expect(tpls(at([[main.id, 300], ['ref-cucumber-raw', 300]]), 'dinner')).toContain('ready-main');
+    expect(tpls(at([['ref-chicken-roasted', 300], ['ref-cucumber-raw', 300]]), 'dinner')).not.toContain('ready-main');
+  });
+});

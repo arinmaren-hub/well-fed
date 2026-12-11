@@ -11,6 +11,7 @@ import { groupUnits, type StockGroup } from '../domain/fridgeView';
 import { shortName } from './common';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
+import { amountOpts, type DraftItem, type ResolveCtx } from '../domain/quickResolve';
 
 const PARTS = [{ k: 1, label: 'Всё' }, { k: 0.5, label: 'Половина' }, { k: 0.25, label: 'Четверть' }];
 
@@ -27,8 +28,19 @@ export function portionGrams(f: FridgeItem, p: Product, v: { units?: number; par
   return Math.max(1, Math.round(f.remainingGrams * (v.part ?? 1)));
 }
 
-export function MultiEatSheet({ groups, onClose, onDone, onRemove }: { groups: StockGroup[]; onClose: () => void; onDone: () => void; onRemove: (key: string) => void }) {
-  const { product, commit } = useStore();
+/** 1.35.0: выбранное в холодильнике → быстрый ввод как одно блюдо (название, доля, остаток). Порции — граммами из выбора. */
+export function multiDraft(items: ComboItem[], product: (id: string) => Product | undefined, data: ResolveCtx['data']): DraftItem[] {
+  return items.flatMap((i, n) => {
+    const p = product(i.productId);
+    if (!p) return [];
+    const opts = amountOpts(p, { data });
+    const g = opts.find((o) => o.id === 'g' || o.id === 'ml') ?? opts[opts.length - 1];
+    return [{ key: `m${Date.now().toString(36)}${n}`, raw: p.name, product: p, alternatives: [], opts, optId: g.id, count: g.id === 'g' || g.id === 'ml' ? i.grams : Math.max(0.5, Math.round((i.grams / g.grams) * 2) / 2) }];
+  });
+}
+
+export function MultiEatSheet({ groups, onClose, onDone, onRemove, onAsDish }: { groups: StockGroup[]; onClose: () => void; onDone: () => void; onRemove: (key: string) => void; onAsDish?: (items: DraftItem[], meal: MealType) => void }) {
+  const { product, commit, data } = useStore();
   // 1.21.7: строка — карточка холодильника (все партии продукта); остаток — сумма партий в единицах первой
   const rows = groups.filter((g) => !!product(g.lead.productId)).map((g) => {
     const p = product(g.lead.productId)!;
@@ -94,6 +106,9 @@ export function MultiEatSheet({ groups, onClose, onDone, onRemove }: { groups: S
           );
         })}
         <p className="tiny muted" style={{ margin: 0 }}>Запишу всё одним приёмом и спишу из холодильника. Остаток упаковок останется дома.</p>
+        {onAsDish && rows.length >= 2 && (
+          <button className="link-btn" style={{ alignSelf: 'flex-start' }} data-testid="multi-as-dish" onClick={() => onAsDish(multiDraft(items, product, data), meal)}>Это одно блюдо: дать название, отметить, сколько съедено</button>
+        )}
       </div>
     </Sheet>
   );
