@@ -3,6 +3,9 @@ name: Сборка и публикация на GitHub Pages
 on:
   push:
     branches: [main]
+  # Те же проверки на каждом PR в main: ошибка видна до слияния (публикация — только после слияния)
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +14,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  # PR не отменяет публикацию с main и наоборот
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
   cancel-in-progress: true
 
 jobs:
@@ -19,6 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          # Для проверки совместимости нужны прошлые версии приложения
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -49,13 +56,31 @@ jobs:
           URL="$U" node scripts/offline-swap-swipe-check.mjs
           URL="$U" node scripts/meal-completion-check.mjs
           URL="$U" node scripts/keyboard-sheet-check.mjs
+      - name: Резервная копия — полный круг и испорченные файлы (без неё публикации не будет)
+        run: |
+          node --experimental-strip-types -e "import('./src/test/backup-fixture.ts').then(m=>require('fs').writeFileSync('/tmp/fixture.json',JSON.stringify(m.FULL)))"
+          FIXTURE=/tmp/fixture.json OUT=/tmp/backup-check node scripts/backup-restore-check.mjs
+      - name: Совместимость данных с прошлыми версиями (без неё публикации не будет)
+        # Предыдущий выпуск (прошлый коммит main) и 1.21.0 — старейшая версия с нынешними Настройками.
+        # Проверяет: старая версия не теряет новые поля при сохранении; копии восстанавливаются в обе стороны; обновление и откат.
+        run: |
+          PREV=$(git rev-parse HEAD^1)
+          for c in "$PREV" fb565ba; do
+            git worktree add -q "/tmp/old-$c" "$c"
+            ln -s "$PWD/node_modules" "/tmp/old-$c/node_modules"
+            (cd "/tmp/old-$c" && BASE_PATH=/well-fed/ npm run build > "/tmp/old-$c.log" 2>&1) || { tail -30 "/tmp/old-$c.log"; exit 1; }
+          done
+          FIXTURE=/tmp/fixture.json OUT=/tmp/backup-check OLD="prev=/tmp/old-$PREV/dist,1.21.0=/tmp/old-fb565ba/dist" node scripts/old-version-backup-check.mjs
       - uses: actions/configure-pages@v6
+        if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request'
         with:
           path: dist
 
   deploy:
     needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

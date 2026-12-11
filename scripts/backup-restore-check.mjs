@@ -200,6 +200,46 @@ if (!(await pc.getByText(/Данные из версии 9\.0\.0/).count())) fai
 await pc.screenshot({ path: join(OUT, 'C-newer-data-snapshot.png'), fullPage: true });
 await C.close();
 
+// ---------- Устройство D: неудачное восстановление не меняет данные ----------
+const goodText = text;
+const bad = {
+  'обрезанный.json': goodText.slice(0, Math.floor(goodText.length / 2)),
+  'пустой.json': '',
+  'мусор.json': '\u0000\u0001PK\u0003\u0004 not json',
+  'чужой.json': JSON.stringify({ app: 'other-app', data: {} }),
+  'новая-схема.json': JSON.stringify({ ...backup, schemaVersion: backup.schemaVersion + 1 }),
+  'всё-испорчено.json': JSON.stringify({ app: 'well-fed', schemaVersion: 2, data: { diary: [{ date: 'вчера' }], weights: [{ kg: 'сто' }], fridge: [{}] } }),
+  'неверные-разделы.json': JSON.stringify({ app: 'well-fed', schemaVersion: 2, data: { ...backup.data, diary: {} } }),
+};
+const D = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'wf-D-')), device);
+const pd = D.pages()[0] ?? await D.newPage();
+pd.on('pageerror', (e) => fail('D pageerror: ' + e.message));
+await pd.goto(URL_); await pd.getByRole('button', { name: 'Дальше' }).waitFor();
+await writeDb(pd, FULL); await pd.reload();
+await openSettings(pd);
+await pd.waitForTimeout(1500); // первое сохранение после открытия (отметка версии, автокопия дня) должно закончиться
+const snapshotD = async () => ({ data: await readDb(pd), rev: await readDb(pd, 'rev'), keys: (await dbKeys(pd)).join(',') });
+const beforeD = await snapshotD();
+for (const [name, body] of Object.entries(bad)) {
+  await backupSection(pd).locator('input[type=file]').setInputFiles({ name, mimeType: 'application/json', buffer: Buffer.from(body, 'utf8') });
+  const alert = backupSection(pd).locator('.note[role=alert]');
+  await alert.first().waitFor({ timeout: 5000 }).catch(() => undefined);
+  const msg = (await alert.allInnerTexts()).join(' ').replace(/\s+/g, ' ');
+  if (await pd.getByRole('button', { name: 'Заменить' }).count()) { fail(`D: «${name}» предложен к восстановлению`); await pd.getByRole('button', { name: 'Отмена' }).click(); }
+  else if (!msg) fail(`D: «${name}» — нет сообщения об ошибке`);
+  else log(`D: «${name}» → ${msg.slice(0, 90)}`);
+  await pd.waitForTimeout(300);
+  const now = await snapshotD();
+  if (JSON.stringify(now) !== JSON.stringify(beforeD)) fail(`D: после «${name}» данные на устройстве изменились: ` + diff(beforeD, now).join('; '));
+}
+// Хороший файл, но «Отмена» в вопросе — тоже ничего не меняет
+await backupSection(pd).locator('input[type=file]').setInputFiles(file);
+await pd.getByRole('button', { name: 'Отмена' }).click();
+await pd.waitForTimeout(300);
+if (JSON.stringify(await snapshotD()) !== JSON.stringify(beforeD)) fail('D: «Отмена» изменила данные'); else log('D: неудачные восстановления и «Отмена» не изменили данные, ревизию и автокопии');
+await pd.screenshot({ path: join(OUT, 'D-bad-file.png') });
+await D.close();
+
 server.close();
 
 writeFileSync(join(OUT, 'result.json'), JSON.stringify({ errors, sections, fileBytes: text.length }, null, 1));

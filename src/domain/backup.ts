@@ -28,7 +28,8 @@ export const MAX_BACKUP_BYTES = 20 * 1024 * 1024;
 export function parseBackup(text: string): { ok: true; data: AppData; skipped: string[]; newerApp?: string } | { ok: false; errors: string[] } {
   if (text.length > MAX_BACKUP_BYTES) return { ok: false, errors: ['Файл слишком большой для резервной копии Well Fed.'] };
   let json: unknown;
-  try { json = JSON.parse(text); } catch { return { ok: false, errors: ['Файл не похож на JSON. Выбери файл резервной копии Well Fed.'] }; }
+  // Метка BOM в начале (файл пересохранён редактором) копию не портит
+  try { json = JSON.parse(text.replace(/^\uFEFF/, '')); } catch { return { ok: false, errors: ['Файл не похож на JSON. Выбери файл резервной копии Well Fed.'] }; }
   if (!isObj(json) || json.app !== 'well-fed' || !isObj(json.data)) return { ok: false, errors: ['Это не резервная копия Well Fed.'] };
   const d = json.data as Record<string, unknown>;
   const errors: string[] = [];
