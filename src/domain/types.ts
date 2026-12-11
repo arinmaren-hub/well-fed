@@ -345,7 +345,8 @@ export interface Availability { scope: string; since: string; ids: string[] }
 
 export interface MealDraft { lines: { itemId: string; v: number }[]; meal: MealType; updatedAt: string }
 
-export type PantryStatus = 'have' | 'low' | 'out';
+/** 'unknown' — только что добавлено, человек ещё не отметил, есть ли дома (не считаем, что есть) */
+export type PantryStatus = 'unknown' | 'have' | 'low' | 'out';
 export interface PantryItem { productId: string; status: PantryStatus; addedAt: string }
 
 export interface CartLine { key: string; productId: string; packs: number; grams: number }

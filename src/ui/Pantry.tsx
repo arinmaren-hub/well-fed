@@ -37,13 +37,16 @@ export function PantryList({ compact = false }: { compact?: boolean }) {
       {!items.length && (
         <p className="small muted" style={{ margin: 0 }}>Пока пусто. Добавь то, что дома должно быть всегда: масло, соль, мёд, кофе. Отметишь «На исходе» или «Закончилось» — положу в корзину.</p>
       )}
+      {items.some((x) => x.status === 'unknown') && (
+        <p className="tiny muted" style={{ margin: 0 }}>Отметь, что сейчас есть дома: пока не отмечено, я не считаю, что продукт есть.</p>
+      )}
       {items.map((it) => {
         const p = product(it.productId);
         const name = nameOf(p, it.productId);
         return (
           <div key={it.productId} className="pantry-row" data-testid="pantry-item">
             <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-              <span className="grow pantry-name">{name}{inCart.has(it.productId) && it.status !== 'have' && <span className="small muted"> · в корзине</span>}</span>
+              <span className="grow pantry-name">{name}{inCart.has(it.productId) && (it.status === 'low' || it.status === 'out') && <span className="small muted"> · в корзине</span>}</span>
               <button className="icon-btn" aria-label={`Убрать из «Всегда дома»: ${name}`} onClick={() => remove(it.productId)}><Icon name="close" /></button>
             </div>
             <div className="segmented pantry-status" role="group" aria-label={`Есть ли дома: ${name}`}>
@@ -65,7 +68,7 @@ export function PantrySection() {
   const { data } = useStore();
   const [open, setOpen] = useSessionState('fridge.pantryOpen', true);
   const items = data.pantry ?? [];
-  const low = items.filter((x) => x.status !== 'have').length;
+  const low = items.filter((x) => x.status === 'low' || x.status === 'out').length;
   return (
     <section className="card stack pantry" aria-label="Всегда дома" data-testid="pantry">
       <button className="pantry-head" aria-expanded={open} onClick={() => setOpen(!open)}>

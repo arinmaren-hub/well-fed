@@ -28,13 +28,19 @@ describe('«Всегда дома»: правила', () => {
     let d = testData();
     expect(d.pantry ?? []).toEqual([]);
     d = addToPantry(addToPantry(addToPantry(d, honey.id), butter.id), honey.id);
-    expect(d.pantry!.map((x) => [x.productId, x.status])).toEqual([[honey.id, 'have'], [butter.id, 'have']]);
+    expect(d.pantry!.map((x) => [x.productId, x.status])).toEqual([[honey.id, 'unknown'], [butter.id, 'unknown']]);
   });
   it('«На исходе» и «Закончилось» кладут в корзину один раз; покупка возвращает «Есть»', () => {
     let d = addToPantry(testData(), honey.id);
     d = setPantryStatus(d, honey.id, 'low', find);
     d = setPantryStatus(d, honey.id, 'out', find);
     expect(d.cart!.filter((l) => l.productId === honey.id)).toHaveLength(1);
+    d = buyNatural(d, honey, 100, 1);
+    expect(d.pantry![0].status).toBe('have');
+  });
+  it('только что добавленное — «не отмечено», а не «есть»; покупка → «Есть»', () => {
+    let d = addToPantry(testData(), honey.id);
+    expect(d.pantry![0].status).toBe('unknown');
     d = buyNatural(d, honey, 100, 1);
     expect(d.pantry![0].status).toBe('have');
   });
@@ -53,6 +59,15 @@ describe('«Всегда дома»: правила', () => {
   it('migrate чистит мусор и повторы', () => {
     const m = migrate({ ...testData(), pantry: [{ productId: 'a', status: 'low', addedAt: 'x' }, { productId: 'a', status: 'have' }, { productId: 5 }, { productId: 'b', status: 'bad' }] });
     expect(m.pantry).toEqual([{ productId: 'a', status: 'low', addedAt: 'x' }]);
+  });
+});
+
+describe('«Закончилось» — не дома для подсказок', () => {
+  it('остаток в холодильнике не попадает в ctx().fridge', () => {
+    const d = setPantryStatus(addToPantry(testData({ fridge: addToFridge([], butter, 1, '2026-12-10') }), butter.id), butter.id, 'out', find);
+    render(<StoreProvider initial={d}><Probe /></StoreProvider>);
+    expect(store.ctx().fridge).toHaveLength(0);
+    expect(store.data.fridge).toHaveLength(1);
   });
 });
 
