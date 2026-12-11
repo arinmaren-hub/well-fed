@@ -325,6 +325,11 @@ function draftFor(part: QuickPart, ctx: ResolveCtx): DraftItem {
   const pool = r.ident.filter((c) => (!processed.test(norm(c.name)) || ws.some((w) => processed.test(w))) && !composite(c));
   // Общее слово, решённое справочником: уточняем среди обычных продуктов, не среди товаров магазина
   if (p.store === 'reference') for (let i = pool.length - 1; i >= 0; i--) if (pool[i].store !== 'reference') pool.splice(i, 1);
+  // В кафе обычного варианта может не быть («круассан» в Скуратове — только с начинками): выбираем из меню этого кафе, не молча
+  if (p.venue && pool.length < 2) {
+    const menu = r.ident.filter((c) => c.venue && c.store === p.store);
+    if (menu.length > 1) { pool.splice(0, pool.length, ...menu); approx = true; }
+  }
   const choose = !r.personal && pool.length > 1 ? pool.slice(0, 5) : undefined;
   return { key: key(), raw: part.raw, query: part.query, product: p, alternatives: list.slice(1, 6), opts, optId: a.optId, count: a.count, ...(approx || a.guess ? { approx: true } : {}), ...(choose ? { choose } : {}) };
 }
