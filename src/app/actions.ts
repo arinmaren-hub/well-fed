@@ -1,3 +1,4 @@
+import { restorePantry } from '../domain/pantry';
 // Общие действия с данными: съел, купил, оставил на потом и т. д.
 import { addProduce, addToFridge, consumeFromFridge, diaryEntryFor } from '../domain/fridge';
 import { produceModel } from '../domain/naturalUnits';
@@ -58,7 +59,8 @@ export function recordPurchase(d: AppData, p: Product, packs: number): AppData {
   // Купили — значит, продукт есть: отметки «не было в прошлые визиты» сбрасываются
   let missingHistory = d.missingHistory;
   if (missingHistory?.[p.id]) { missingHistory = { ...missingHistory }; delete missingHistory[p.id]; }
-  return { ...d, missingHistory, purchases: [...d.purchases, { id: uid(), date: todayISO(), productId: p.id, packs }] };
+  // «Всегда дома»: купили — снова «Есть»
+  return restorePantry({ ...d, missingHistory, purchases: [...d.purchases, { id: uid(), date: todayISO(), productId: p.id, packs }] }, p.id);
 }
 
 /** Купил: в холодильник, в дневник ничего не пишем. */

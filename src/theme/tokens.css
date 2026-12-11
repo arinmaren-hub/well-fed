@@ -17,6 +17,8 @@
   --wf-on-accent-2: #23392F;
   --wf-sand: #D8C6A7;          /* тёплый песочный */
   --wf-divider: rgba(35, 57, 47, 0.14);
+  --wf-pantry-low: #F1E1B6;
+  --wf-pantry-out: #EFCDC1;
   --wf-focus: #23392F;
   --wf-note-bg: #EFE4CF;       /* мягкое уведомление вместо агрессивного красного */
   --wf-note-text: #5E4521;
@@ -45,6 +47,8 @@
   --wf-on-accent-2: #F4F0E6;
   --wf-sand: #8C7A5C;
   --wf-divider: #3D4E43;
+  --wf-pantry-low: #5A4E2C;
+  --wf-pantry-out: #5E3A31;
   --wf-focus: #B5C9A6;
   --wf-note-bg: #3B3626;
   --wf-note-text: #E9D9B4;
