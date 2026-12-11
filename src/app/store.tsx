@@ -3,6 +3,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { catalogProducts } from '../data/catalog';
 import { referenceProducts } from '../data/reference';
 import { cafeProducts } from '../data/cafeProducts';
+import { homeStock } from '../domain/pantry';
+import { portionGrams } from '../recommend/portions';
 import { loadVenueData, onVenueData, venueData } from '../data/venueRegistry';
 import { setDayStartHour, todayISO, uid } from '../domain/dates';
 import { learnWindows, setActiveWindows } from '../domain/mealTiming';
@@ -149,10 +151,9 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
   const map = useMemo(() => new Map([...referenceProducts(), ...cafeProducts(), ...products].map((p) => [p.id, p])), [products, venues]);
   const product = useCallback((id: string) => map.get(id), [map]);
   // «Всегда дома» → «Закончилось»: остаток в холодильнике для подсказок не считаем (человек сказал, что дома нет)
-  const homeFridge = (d: AppData) => { const out = new Set((d.pantry ?? []).filter((x) => x.status === 'out').map((x) => x.productId)); return out.size ? d.fridge.filter((f) => !out.has(f.productId)) : d.fridge; };
   const ctx = useCallback((): Ctx => {
     const now = new Date();
-    return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: homeFridge(data), today: todayISO(now), hour: now.getHours(), unavailable: unavailableSet(data, now), missing: missingPenalties(data, todayISO(now)) };
+    return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: homeStock(data, (id) => map.get(id), todayISO(now)), portions: portionGrams(data.portionPrefs, (id) => map.get(id), data), today: todayISO(now), hour: now.getHours(), unavailable: unavailableSet(data, now), missing: missingPenalties(data, todayISO(now)) };
   }, [products, data]);
   const toast = useCallback((text: string, undo?: () => void, undoLabel?: string) => {
     const t = { id: Date.now() + Math.random(), text, undo, undoLabel };

@@ -1,7 +1,7 @@
 // 1.27.0: «Всегда дома» — список того, что должно быть дома всегда (масло, соль, мёд…).
 // Это отметки поверх холодильника, а не второй склад: убрать из списка ≠ убрать из холодильника.
 // «На исходе» и «Закончилось» кладут продукт в общую корзину (без повторов); покупка возвращает «Есть».
-import type { AppData, PantryStatus, Product } from './types';
+import type { AppData, FridgeItem, PantryStatus, Product } from './types';
 import { todayISO, uid } from './dates';
 
 export const PANTRY_LABEL: Record<PantryStatus, string> = { unknown: 'Не отмечено', have: 'Есть', low: 'На исходе', out: 'Закончилось' };
@@ -34,6 +34,27 @@ export function setPantryStatus(d: AppData, productId: string, status: PantrySta
     if (line) next = { ...next, cart: [...(d.cart ?? []), line] };
   }
   return next;
+}
+
+/**
+ * 1.31.0: что есть дома для подбора. Холодильник без «Закончилось» плюс отметки «Есть»/«На исходе» из «Всегда дома»
+ * для того, чего в холодильнике нет (долгое хранение: масло, мёд, кофе), — как партия-метка pantry: true без срока.
+ * «Не отмечено» не считается наличием: добавить в список ≠ есть дома. В дневник и списания эти метки не попадают.
+ */
+export function homeStock(d: Pick<AppData, 'fridge' | 'pantry'>, find: (id: string) => Product | undefined, today = todayISO()): FridgeItem[] {
+  const list = d.pantry ?? [];
+  const out = new Set(list.filter((x) => x.status === 'out').map((x) => x.productId));
+  const real = out.size ? d.fridge.filter((f) => !out.has(f.productId)) : d.fridge;
+  const stocked = new Set(real.filter((f) => f.remainingGrams > 0).map((f) => f.productId));
+  const marks: FridgeItem[] = [];
+  for (const x of list) {
+    if ((x.status !== 'have' && x.status !== 'low') || stocked.has(x.productId)) continue;
+    const p = find(x.productId);
+    if (!p) continue;
+    const w = p.packageWeight > 0 ? p.packageWeight : 100;
+    marks.push({ id: `pantry-${p.id}`, productId: p.id, name: p.name, packageWeight: w, remainingGrams: w, purchasedAt: x.addedAt || today, expiresAt: null, opened: false, pantry: true });
+  }
+  return marks.length ? [...real, ...marks] : real;
 }
 
 /** Покупка подтверждена (корзина «Куплено…» или любая другая покупка): снова «Есть». */
