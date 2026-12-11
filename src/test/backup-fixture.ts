@@ -141,5 +141,6 @@ export const FULL: Required<AppData> = {
     { productId: 'av-566068', optId: 'slice', count: 2, grams: 60 }, { productId: 'ref-persimmon-raw', optId: 'piece', count: 1, grams: 168 },
   ] }],
   dishPromptOff: ['av-566068+ref-persimmon-raw'],
+  tastePairs: { 'chicken-salad|mustard-oil': { n: 2, at: '2026-12-11' }, 'tvorog|honey': { n: 1, at: '2026-12-10' } },
   quickDraft: draftFull,
 };

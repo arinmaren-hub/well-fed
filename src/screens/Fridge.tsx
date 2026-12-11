@@ -26,6 +26,7 @@ import { useSwipeBack } from '../ui/SwipeBack';
 import { fridgeCategories, fridgeCategoryOf, groupStock, groupUnits, orderItems, searchFridge, showCategories, type StockGroup } from '../domain/fridgeView';
 import { MultiEatSheet } from '../ui/MultiEatSheet';
 import { PantrySection } from '../ui/Pantry';
+import { AssemblySection } from '../ui/Assembly';
 import { householdGrams, householdUnits } from '../domain/householdUnits';
 import { HouseholdPicker, type HouseholdAmount } from '../ui/HouseholdPicker';
 import { plural } from '../domain/naturalUnits';
@@ -172,6 +173,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
         </div>
       )}
 
+      <AssemblySection meal={meal} />
       {ideas.full.length > 0 && (
         <section className="stack">
           <h2>Можно собрать из того, что есть</h2>

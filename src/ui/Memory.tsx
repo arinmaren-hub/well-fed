@@ -6,6 +6,7 @@ import { householdLabel } from '../domain/householdUnits';
 import { PantryList } from './Pantry';
 import { deleteDish, renameDish } from '../domain/dishes';
 import { useState } from 'react';
+import { ASSEMBLIES } from '../recommend/assembly';
 
 export function MemorySettings() {
   const { data, product, commit } = useStore();
@@ -22,6 +23,7 @@ export function MemorySettings() {
   };
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
   const dishes = data.dishes ?? [];
+  const tastes = Object.entries(data.tastePairs ?? {});
   const short = (id: string) => name(id).split(',')[0];
   return (
     <details className="card" data-testid="memory"><summary>Память</summary>
@@ -47,6 +49,17 @@ export function MemorySettings() {
             )}
           </div>
         ))}
+
+        {tastes.length > 0 && <h3 style={{ margin: '8px 0 0' }}>Твои вкусы</h3>}
+        {tastes.map(([k, v]) => {
+          const [tid, aid] = k.split('|');
+          const t = ASSEMBLIES.find((x) => x.id === tid);
+          const a = t?.adds.find((x) => x.id === aid);
+          return (
+            <div key={k} className="list-row" data-testid="memory-taste"><span className="grow">{t?.name ?? tid}: {a?.label ?? aid}<br /><span className="small muted">выбрано {v.n} {v.n % 10 === 1 && v.n % 100 !== 11 ? 'раз' : v.n % 10 >= 2 && v.n % 10 <= 4 && (v.n % 100 < 10 || v.n % 100 >= 20) ? 'раза' : 'раз'}</span></span>
+              <button className="btn ghost small" onClick={() => commit((d) => { const m = { ...(d.tastePairs ?? {}) }; delete m[k]; return { ...d, tastePairs: m }; }, 'Забыла')}>Забыть</button></div>
+          );
+        })}
 
         <h3 style={{ margin: '8px 0 0' }}>Всегда дома</h3>
         <p className="tiny muted" style={{ margin: 0 }}>Тот же список, что в «Холодильнике». Убрать отсюда — не значит убрать продукт из холодильника.</p>
