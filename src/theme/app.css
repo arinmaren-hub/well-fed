@@ -280,3 +280,18 @@ body:has(.bottom-bar) .quick-add { bottom: calc(var(--wf-nav-h) + env(safe-area-
 .quick-row .q-name { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quick-row .q-meta { font-size: 13.5px; color: var(--wf-text-2); }
 .chip.long { white-space: normal; height: auto; min-height: 38px; padding: 8px 14px; text-align: left; max-width: 100%; line-height: 1.25; }
+
+/* 1.27.0: «Всегда дома» */
+.pantry { gap: 10px; }
+.pantry-head { display: flex; align-items: center; gap: 8px; width: 100%; background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; min-height: 32px; }
+.pantry-chev svg { width: 20px; height: 20px; }
+.pantry-chev { display: inline-flex; transition: transform var(--wf-dur); }
+.pantry-head[aria-expanded='true'] .pantry-chev { transform: rotate(90deg); }
+.pantry-row { display: flex; flex-direction: column; gap: 4px; padding: 6px 0; border-top: 1px solid var(--wf-divider); }
+.pantry-row:first-child { border-top: 0; padding-top: 0; }
+.pantry-name { font-weight: 600; }
+.pantry-status { padding: 3px; }
+.pantry-status button { font-size: 13.5px; min-height: 32px; }
+.pantry-row .icon-btn { width: 36px; height: 36px; }
+.pantry-status button[data-status='low'][aria-pressed='true'] { background: var(--wf-pantry-low); color: var(--wf-text); }
+.pantry-status button[data-status='out'][aria-pressed='true'] { background: var(--wf-pantry-out); color: var(--wf-text); }

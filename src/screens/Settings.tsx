@@ -17,6 +17,7 @@ import { Sheet } from '../ui/Sheet';
 import { AddProductSheet } from './AddProduct';
 import { CatalogRequestSheet } from '../ui/CatalogRequestSheet';
 import { BarcodeSettings } from '../ui/BarcodeSettings';
+import { MemorySettings } from '../ui/Memory';
 import { BodyFields, HabitFields, RestrictionFields, TargetFields } from './ProfileForm';
 import { APP_VERSION, BUILD_DATE, CHANGELOG, COMMIT } from '../app/about';
 
@@ -144,6 +145,7 @@ export function Settings({ onBack }: { onBack: () => void }) {
         <button className="btn ghost small" onClick={() => { const prev = data.prefs; update((d) => ({ ...d, prefs: resetLearning(d.prefs) })); toast('Обучение сброшено. Любимое и «Не предлагать» остались', () => update((d) => ({ ...d, prefs: prev }))); }}>Сбросить обучение</button>
       </details>
 
+      <MemorySettings />
       <details className="card"><summary>Мои продукты ({data.userProducts.length})</summary>
         {data.userProducts.map((up) => (
           <div key={up.id} className="list-row"><span className="grow">{up.name}<br /><span className="small muted">{up.packageWeight} {unitLabel(up)} · {up.per100.kcal} ккал/100 {unitLabel(up)}</span></span>

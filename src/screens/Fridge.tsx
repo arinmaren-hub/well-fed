@@ -25,6 +25,7 @@ import { useScrollRestore, useSessionState } from '../ui/useSessionState';
 import { useSwipeBack } from '../ui/SwipeBack';
 import { fridgeCategories, fridgeCategoryOf, groupStock, groupUnits, orderItems, searchFridge, showCategories, type StockGroup } from '../domain/fridgeView';
 import { MultiEatSheet } from '../ui/MultiEatSheet';
+import { PantrySection } from '../ui/Pantry';
 import { householdGrams, householdUnits } from '../domain/householdUnits';
 import { HouseholdPicker, type HouseholdAmount } from '../ui/HouseholdPicker';
 import { plural } from '../domain/naturalUnits';
@@ -131,6 +132,8 @@ export function Fridge({ goShop }: { goShop: () => void }) {
 
 
       {items.length > 0 && <SearchBox value={q} onChange={setQ} placeholder="Найти дома: йогурт, мандарин…" />}
+      {/* 1.27.0: «Всегда дома» — сразу под поиском, виден всегда (и пустой) */}
+      {!q.trim() && <PantrySection />}
       {!found && withCats && (
         <div className="chips" role="group" aria-label="Категории">
           <button className="chip" aria-pressed={!activeCat} onClick={() => setCat('')}>Все · {allGroups.length}</button>

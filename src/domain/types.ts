@@ -328,6 +328,8 @@ export interface AppData {
   portionPrefs?: Record<string, { optId: string; count: number }>;
   /** Сколько ломтиков или штук в упаковке, если человек один раз подсказал (id → число) */
   packCounts?: Record<string, number>;
+  /** 1.27.0: «Всегда дома» — что должно быть дома всегда. Это отметки, не запасы: холодильник (fridge) не трогают */
+  pantry?: PantryItem[];
 }
 
 export interface Personal { hints?: Record<string, string>; said?: Record<string, string>; arina?: { at: string; last?: number; /** Висит до «Спасибо» */ pending?: boolean; thanked?: string }; /** День приложения, когда его последний раз открывали */ seenAt?: string }
@@ -342,6 +344,9 @@ export interface HomeState { dismissed: Record<string, string>; askedOn?: string
 export interface Availability { scope: string; since: string; ids: string[] }
 
 export interface MealDraft { lines: { itemId: string; v: number }[]; meal: MealType; updatedAt: string }
+
+export type PantryStatus = 'have' | 'low' | 'out';
+export interface PantryItem { productId: string; status: PantryStatus; addedAt: string }
 
 export interface CartLine { key: string; productId: string; packs: number; grams: number }
 
