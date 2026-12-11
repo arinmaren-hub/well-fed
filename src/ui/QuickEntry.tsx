@@ -14,7 +14,7 @@ import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
 import type { AppData, DiaryEntry, MealType, Product } from '../domain/types';
 import { AddProductSheet } from '../screens/AddProduct';
 import { Icon } from './Icon';
-import { ProductSearchSheet, SearchBox } from './ProductSearch';
+import { SearchBox } from './ProductSearch';
 import { Sheet } from './Sheet';
 
 /** Круглая «+» над навигацией. Прячется при клавиатуре и открытом окне (класс sheet-hide). */
@@ -55,17 +55,16 @@ const amountText = (d: DraftItem) => {
   return `${fmtCount(d.count)} ${plural(k, o.forms)}${size}`;
 };
 
-export function QuickEntrySheet({ onClose }: { onClose: () => void }) {
+export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onList?: () => void }) {
   const { data, products, product, commit } = useStore();
   const [text, setText] = useState('');
   const [draft, setDraft] = useState<DraftItem[] | null>(null);
   const [meal, setMeal] = useState<MealType>(currentMeal());
-  const [listOpen, setListOpen] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const ctx: ResolveCtx = useMemo(() => ({ products: products.filter((p) => p.availability !== 'discontinued' || data.fridge.some((f) => f.productId === p.id)), reference: referenceProducts(), data }), [products, data]);
   const recents = useMemo(() => recentMeals(data.diary), [data.diary]);
 
-  const next = () => { if (text.trim()) setDraft(resolveText(text, ctx)); };
+  const next = () => { if (!text.trim()) return; setDraft(resolveText(text, ctx)); inputRef.current?.blur(); };
   const fromRecent = (items: { productId: string; grams: number }[]) => {
     setDraft(items.map((i): DraftItem | null => {
       const p = product(i.productId);
@@ -75,8 +74,6 @@ export function QuickEntrySheet({ onClose }: { onClose: () => void }) {
       return { ...d, alternatives: [] as Product[] };
     }).filter((x): x is DraftItem => !!x));
   };
-
-  if (listOpen) return <ProductSearchSheet title="Отметить съеденное" mode="eat" onClose={() => { setListOpen(false); onClose(); }} />;
 
   return (
     <Sheet title="Что съедено?" onClose={onClose}>
@@ -94,7 +91,8 @@ export function QuickEntrySheet({ onClose }: { onClose: () => void }) {
               onChange={(e) => setText(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); next(); } }} />
           </label>
-          <button className="btn block" disabled={!text.trim()} onClick={next}>Дальше</button>
+          {/* Нажатие не снимает фокус с поля до разбора: иначе клавиатура закрывается, окно меняет высоту и касание «теряется» */}
+          <button className="btn block" disabled={!text.trim()} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={next}>Дальше</button>
           {recents.length > 0 && (
             <>
               <div className="small muted">Недавнее</div>
@@ -113,7 +111,7 @@ export function QuickEntrySheet({ onClose }: { onClose: () => void }) {
               }}>{l}</button>
             ))}
           </div>
-          <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setListOpen(true)}>Выбрать из списка</button>
+          {onList && <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={onList}>Выбрать из списка</button>}
         </div>
       )}
     </Sheet>
@@ -148,7 +146,7 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
     <div className="stack">
       {draft.length === 0 && <p className="empty">Ничего не осталось. Вернись и напиши заново.</p>}
       {draft.map((d) => (
-        <div key={d.key} className="card" data-testid="quick-item" style={{ padding: 12 }}>
+        <div key={d.key} className="card quick-item" data-testid="quick-item" style={{ padding: 12 }}>
           <div className="row between" style={{ alignItems: 'flex-start', gap: 8 }}>
             <div className="grow">
               {d.product ? (
@@ -185,7 +183,12 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
                   </div>
                 );
               })()}
-              {d.opts.filter((o) => !o.sizeOf && o.id !== d.optId && o.id !== (itemOpt(d).sizeOf ?? '')).slice(0, 3).map((o) => (
+              {(() => {
+                // Не больше двух переключателей меры: одна другая мера и граммы — без нагромождения кнопок
+                const other = d.opts.filter((o) => !o.sizeOf && o.id !== d.optId && o.id !== (itemOpt(d).sizeOf ?? ''));
+                const alt = other.find((o) => o.id !== 'g' && o.id !== 'ml');
+                return [alt, other.find((o) => o.id === 'g' || o.id === 'ml')].filter((o): o is NonNullable<typeof o> => !!o);
+              })().map((o) => (
                 <button key={o.id} className="chip" onClick={() => set(d.key, (x) => {
                   const g = itemGrams(x);
                   const gram = o.id === 'g' || o.id === 'ml';
@@ -195,7 +198,9 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
               {(() => {
                 const o = itemOpt(d);
                 const base = o.sizeOf ?? o.id;
-                const vs = d.opts.filter((x) => x.sizeOf === base || (x.id === base && d.opts.some((y) => y.sizeOf === base)));
+                const order = ['Тонкий', 'Без горки', 'Обычный', 'Толстый', 'С горкой', 'Щедрый'];
+                const vs = d.opts.filter((x) => x.sizeOf === base || (x.id === base && d.opts.some((y) => y.sizeOf === base)))
+                  .sort((a, b) => order.indexOf(a.sizeLabel ?? 'Обычный') - order.indexOf(b.sizeLabel ?? 'Обычный'));
                 return vs.length > 1 && (
                   <div className="segmented" role="group" aria-label="Размер" style={{ flex: '1 1 100%' }}>
                     {vs.map((v) => <button key={v.id} aria-pressed={v.id === d.optId} onClick={() => set(d.key, (x) => ({ ...x, optId: v.id }))}>{v.sizeLabel ?? 'Обычный'}</button>)}

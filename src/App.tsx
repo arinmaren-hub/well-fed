@@ -16,6 +16,7 @@ import { WhatToEat } from './screens/WhatToEat';
 import { Icon } from './ui/Icon';
 import { UpdatePrompt } from './ui/UpdatePrompt';
 import { QuickAddButton, QuickEntrySheet } from './ui/QuickEntry';
+import { ProductSearchSheet } from './ui/ProductSearch';
 import { useKeyboardLayout } from './ui/keyboard';
 import { arinaPending, thankArina } from './domain/personal';
 
@@ -47,6 +48,7 @@ export function App() {
   const [route, go] = useRoute();
   const [situation, setSituation] = useState<Situation | undefined>();
   const [quickOpen, setQuickOpen] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
   useClockTick();
   useKeyboardLayout();
 
@@ -98,7 +100,9 @@ export function App() {
         </ul>
       </nav>
       <QuickAddButton onOpen={() => setQuickOpen(true)} />
-      {quickOpen && <QuickEntrySheet onClose={() => setQuickOpen(false)} />}
+      {/* «Выбрать из списка»: прежнее окно поиска открывается после закрытия окна быстрого ввода (счётчик вложенных окон) */}
+      {quickOpen && <QuickEntrySheet onClose={() => setQuickOpen(false)} onList={() => { setQuickOpen(false); setTimeout(() => setListOpen(true), 0); }} />}
+      {listOpen && <ProductSearchSheet title="Отметить съеденное" mode="eat" onClose={() => setListOpen(false)} />}
       <Toasts />
       <UpdatePrompt />
     </>

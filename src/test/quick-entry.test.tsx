@@ -61,8 +61,12 @@ describe('Разбор фразы', () => {
     expect(d[0].product?.store).toBe('azbuka');
     expect(itemOpt(d[0]).id).toBe('pack');
     expect(d[0].count).toBe(1);
-    // точного «отварного языка» нет — нашлось похожее, строка помечена «проверь»
-    expect(d[1].approx).toBe(true);
+    expect(d[1].product?.name).toMatch(/[Яя]зык/);
+    expect(itemGrams(d[1])).toBeGreaterThan(40);
+    expect(itemGrams(d[1])).toBeLessThan(250);
+    // Нет точного совпадения → похожее с пометкой «проверь»
+    const e = one('3 ломтика отварного квазиязыка говяжьего');
+    expect(e[0].product == null || e[0].approx === true).toBe(true);
   });
   it('названное кафе не подменяется другим кафе', () => {
     const r = one('Скуратов большой капучино');

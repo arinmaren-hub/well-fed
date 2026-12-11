@@ -256,3 +256,5 @@ input[type="checkbox"]:focus-visible { outline: 2px solid var(--wf-accent); outl
 body:has(.bottom-bar) .quick-add { bottom: calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 80px); }
 /* Последние строки страницы не уходят под «+» */
 .app:has(~ .quick-add) { padding-bottom: calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 80px); }
+.quick-item .chip, .quick-item .segmented { background: var(--wf-surface-raised); }
+.quick-item .segmented button[aria-pressed='true'] { background: var(--wf-accent); color: var(--wf-on-accent); box-shadow: none; }

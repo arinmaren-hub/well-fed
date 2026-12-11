@@ -6,7 +6,7 @@ import { StoreProvider, useStore } from '../app/store';
 import { catalogProducts } from '../data/catalog';
 import { addToFridge, addProduce } from '../domain/fridge';
 import { fridgeCategories, fridgeCategoryOf, orderItems, searchFridge, showCategories } from '../domain/fridgeView';
-import { todayISO } from '../domain/dates';
+import { addDays, todayISO } from '../domain/dates';
 import { Fridge } from '../screens/Fridge';
 import { testData } from './fixtures';
 import type { AppData, FridgeItem, Product } from '../domain/types';
@@ -50,7 +50,8 @@ describe('Категории и порядок', () => {
     expect(showCategories(stock(), byId, today)).toBe(true);
   });
   it('скоро истекающее — первым, остальное по алфавиту', () => {
-    const soonDate = today; // истекает сегодня — «скоро»
+    // Завтра — «скоро» в любое время суток (срок считается по календарю, а «сегодня» приложения начинается в 5:00)
+    const soonDate = addDays(today, 1);
     let f = addToFridge([], soup, 1, today, far);
     f = addToFridge(f, yogurt, 1, today, far);
     f = addToFridge(f, cheese, 1, today, soonDate);
