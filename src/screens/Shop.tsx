@@ -9,6 +9,7 @@ import { nutrientsFor, portionLabel } from '../domain/nutrition';
 import { edibleFromGross, naturalPurchase, plural, produceAmount, produceModel } from '../domain/naturalUnits';
 import { norm, searchProducts, wordScore } from '../domain/search';
 import { referenceProducts } from '../data/reference';
+import everydayArt from '../assets/everyday-foods.svg';
 import { sortByName } from '../domain/sort';
 import { MEAL_LABEL } from '../domain/targets';
 import type { CartLine, ComboItem, MealType, Product } from '../domain/types';
@@ -54,6 +55,13 @@ const DEPTS: { name: string; icon: string; cats: string[] }[] = [
   { name: 'Чипсы и снеки', icon: 'sparkle', cats: ['Чипсы и снеки'] },
   { name: 'Напитки', icon: 'drop', cats: ['Напитки'] },
 ];
+/** Вход в общий справочник (не ассортимент магазина): плитка «Обычные продукты» рядом с отделами. */
+export const REF_DEPT = 'Обычные продукты';
+/** Только по названию и синонимам: слово «мёд» в названии отдела не должно находить оливковое масло */
+const namedMatch = (q: string) => {
+  const words = norm(q).split(' ').filter(Boolean);
+  return (p: Product) => { const hay = norm(`${p.name} ${p.synonyms?.join(' ') ?? ''}`); const tokens = hay.split(' '); return words.every((x) => wordScore(x, hay, tokens) > 0); };
+};
 const FILTERS: { id: Filter; label: string }[] = [
   { id: 'now', label: 'Можно съесть сразу' },
   { id: 'togo', label: 'Можно взять с собой' },
@@ -97,7 +105,17 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
     toast(`${shortName(p)} в корзине. Когда закончишь, открой корзину внизу`);
   };
 
+  const refMode = dept === REF_DEPT;
+  // Разделы справочника в порядке первого появления (овощи, фрукты, зелень…)
+  const refCats = useMemo(() => (refMode ? [...new Set(referenceProducts().map((p) => p.category))] : []), [refMode]);
+
   const list = useMemo(() => {
+    if (refMode) {
+      // «Обычные продукты»: только общий справочник, отдельно от товаров магазина
+      let base = q ? searchProducts(referenceProducts(), q).filter(namedMatch(q)) : referenceProducts();
+      if (category) base = base.filter((p) => p.category === category);
+      return q ? base : sortByName(base);
+    }
     let base = q ? searchProducts(products, q) : products;
     if (category) base = base.filter((p) => p.category === category);
     if (dept && !q) { const d = DEPTS.find((x) => x.name === dept); if (d) base = base.filter((p) => d.cats.includes(p.category) || (d.name === 'Готовая еда' && !DEPTS.some((o) => o.cats.includes(p.category)))); }
@@ -121,19 +139,16 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
     // По умолчанию А–Я. При поиске — по релевантности; «Недавно купленные» и «Часто беру» — в своём порядке
     if (q || filter === 'recent' || filter === 'frequent') return base;
     return sortByName(base);
-  }, [q, filter, category, dept, products, data.prefs, data.purchases, data.diary]);
+  }, [q, filter, category, dept, refMode, products, data.prefs, data.purchases, data.diary]);
 
   // Общий справочник — только запасной вариант поиска: если у магазина нет подходящего товара (нет совпадения по началу названия)
   const refHits = useMemo(() => {
-    if (!q || filter !== 'all' || category) return [];
+    if (!q || filter !== 'all' || category || refMode) return [];
     const w = norm(q).split(' ')[0] ?? '';
     const exact = list.some((p) => norm(p.name).startsWith(w));
     if (exact) return [];
-    // Только по названию и синонимам: слово «мёд» в названии отдела не должно находить оливковое масло
-    const words = norm(q).split(' ').filter(Boolean);
-    const named = (p: Product) => { const hay = norm(`${p.name} ${p.synonyms?.join(' ') ?? ''}`); const tokens = hay.split(' '); return words.every((x) => wordScore(x, hay, tokens) > 0); };
-    return searchProducts(referenceProducts(), q).filter(named).slice(0, list.length ? 2 : 4);
-  }, [q, filter, category, list]);
+    return searchProducts(referenceProducts(), q).filter(namedMatch(q)).slice(0, list.length ? 2 : 4);
+  }, [q, filter, category, list, refMode]);
 
   const pairs = useMemo(() => {
     if (filter !== 'pairs') return [];
@@ -163,7 +178,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
       <button className="card tap row" style={{ border: 0, textAlign: 'left', color: 'inherit', width: '100%' }} onClick={() => go('list')}>
         <Icon name="cart" /><span className="grow"><b>Мой список покупок</b><br /><span className="small muted">{shopping.length ? (shoppingLeft ? `Осталось взять: ${shoppingLeft} из ${shopping.length}` : 'Всё отмечено') : 'Пока пуст'}</span></span><Icon name="chevron" />
       </button>
-      <SearchBox value={q} onChange={setQ} placeholder="Сырники, лосось, лазанья…" />
+      <SearchBox value={q} onChange={setQ} placeholder={refMode ? 'Хурма, гречка, укроп…' : 'Сырники, лосось, лазанья…'} />
       {(() => { const n = unavailableSet(data).size; return n > 0 && (
         <div className="row between small muted" style={{ gap: 8 }}>
           <span>Не предлагаю {n} {n % 10 === 1 && n % 100 !== 11 ? 'товар' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'товара' : 'товаров'}, которых сейчас нет в магазине.</span>
@@ -174,13 +189,19 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
         <div className="chips">{MINE.map((f) => <button key={f.id} className="chip" onClick={() => setFilter(f.id)}>{f.label}</button>)}</div>
       ) : (
         <>
-          {!q && (
+          {(!q || refMode) && (
             <div className="row" style={{ gap: 8, alignItems: 'center' }}>
               <button className="icon-btn" aria-label="Назад к отделам" onClick={toDepts}><Icon name="back" /></button>
               <h2 style={{ margin: 0 }}>{dept ?? MINE.find((m) => m.id === filter)?.label ?? 'Все товары'}</h2>
             </div>
           )}
-          {filter !== 'pairs' && !MINE.some((m) => m.id === filter) && (
+          {refMode && (
+            <>
+              <p className="small muted" style={{ margin: 0 }} data-testid="reference-note">Без привязки к магазину: не товары «Азбуки вкуса», без цен, брендов и наличия. Цифры усреднённые, из открытых баз USDA и CoFID.</p>
+              <div className="chips">{refCats.map((c) => <button key={c} className="chip" aria-pressed={category === c} onClick={() => setCategory(category === c ? '' : c)}>{c}</button>)}</div>
+            </>
+          )}
+          {!refMode && filter !== 'pairs' && !MINE.some((m) => m.id === filter) && (
             <div className="chips">{FILTERS.map((f) => <button key={f.id} className="chip" aria-pressed={filter === f.id} onClick={() => setFilter(filter === f.id ? 'all' : f.id)}>{f.label}</button>)}</div>
           )}
         </>
@@ -193,6 +214,10 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
             if (!n) return null;
             return <button key={d.name} className="dept" onClick={() => setDept(d.name)}><Icon name={d.icon} /><span>{d.name}</span><span className="tiny muted">{n}</span></button>;
           })}
+          <button className="dept dept-art" data-testid="reference-tile" onClick={() => setDept(REF_DEPT)}>
+            <img src={everydayArt} alt="" aria-hidden="true" draggable={false} />
+            <span>{REF_DEPT}</span><span className="tiny muted">Без привязки к магазину</span>
+          </button>
         </div>
       )}
       {filter === 'heat' && !canHeat(data.profile!) && <p className="note">В настройках не отмечено оборудование для разогрева. Эти блюда обычно едят тёплыми.</p>}
@@ -243,7 +268,7 @@ export function Shop({ sub, go }: { sub?: string; go: (sub?: string) => void }) 
         </div>
       )}
 
-      <p className="center small muted" style={{ margin: 0 }}>Нужного блюда нет? <button className="link-btn" onClick={() => setRequestOpen(true)}>Попросить добавить в каталог</button></p>
+      {!refMode && <p className="center small muted" style={{ margin: 0 }}>Нужного блюда нет? <button className="link-btn" onClick={() => setRequestOpen(true)}>Попросить добавить в каталог</button></p>}
 
       {lines.length > 0 && (
         <div className="bottom-bar kb-hide" style={{ position: 'sticky', bottom: 'calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 10px)', zIndex: 5 }}>
