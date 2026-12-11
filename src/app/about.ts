@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.25.1',
+    date: '2026-12-11',
+    items: [
+      'Зимняя иконка приложения на праздники. Данные и настройки не меняются, переустанавливать ничего не нужно',
+    ],
+  },
+  {
     version: '1.25.0',
     date: '2026-12-11',
     items: [
