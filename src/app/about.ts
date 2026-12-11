@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.34.0',
+    date: '2026-12-11',
+    items: [
+      'Зимнее оформление: немного снега на карточках, снежинки и золотые звёздочки у заголовков. Включается само с 1 декабря по 15 января и исчезает 16 января; на кнопки, данные и подсказки не влияет',
+    ],
+  },
+  {
     version: '1.33.0',
     date: '2026-12-11',
     items: [

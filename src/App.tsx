@@ -19,6 +19,7 @@ import { QuickAddButton, QuickEntrySheet } from './ui/QuickEntry';
 import { ProductSearchSheet } from './ui/ProductSearch';
 import { useKeyboardLayout } from './ui/keyboard';
 import { arinaPending, thankArina } from './domain/personal';
+import { WinterLayer } from './winter/WinterLayer'; // зимнее оформление 1.12–15.01, удаляется вместе с src/winter
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
   { id: 'today', label: 'Сегодня', icon: 'today' },
@@ -105,6 +106,7 @@ export function App() {
       {listOpen && <ProductSearchSheet title="Отметить съеденное" mode="eat" onClose={() => setListOpen(false)} />}
       <Toasts />
       <UpdatePrompt />
+      <WinterLayer tab={route.tab} sub={route.sub} />
     </>
   );
 
