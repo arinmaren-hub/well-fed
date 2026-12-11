@@ -77,7 +77,8 @@ export function Fridge({ goShop }: { goShop: () => void }) {
               ? `Дома: ${units != null && m ? `${fmtCount(Math.round(units * 2) / 2)} ${plural(Math.round(units * 2) / 2, m.forms)}` : produceAmount(p, f.remainingGrams)}`
               : many
                 ? `${g.items.length} ${plural(g.items.length, ['упаковка', 'упаковки', 'упаковок'])}${g.items.some((x) => x.opened) ? ', одна открыта' : ''} · всего ${Math.round(g.remainingGrams)} ${unitLabel(f)}`
-                : f.opened ? `Открыто, осталось ${Math.round(f.remainingGrams)} из ${f.packageWeight} ${unitLabel(f)}` : `${f.packageWeight} ${unitLabel(f)}`;
+                : p?.prepared ? `Осталось ≈ ${Math.round(f.remainingGrams)} ${unitLabel(f)}, ${p.prepared.storage}`
+                  : f.opened ? `Открыто, осталось ${Math.round(f.remainingGrams)} из ${f.packageWeight} ${unitLabel(f)}` : `${f.packageWeight} ${unitLabel(f)}`;
             // Свежим фруктам и овощам значок «без разогрева» не нужен: и так понятно
             const fresh = p ? isFreshProduce(p) : false;
             return (
@@ -87,7 +88,7 @@ export function Fridge({ goShop }: { goShop: () => void }) {
                 <div className="grow">
                   <div className="name">{label}</div>
                   <div className="meta">
-                    {amount}{!many && <> · куплено {humanDate(f.purchasedAt, today)}</>}
+                    {amount}{!many && <> · {p?.prepared ? 'приготовлено' : 'куплено'} {humanDate(f.purchasedAt, today)}</>}
                   </div>
                   <div className="row wrap" style={{ marginTop: 6, gap: 6 }}>
                     {st === 'ok' && <span className="badge">{f.expiresApprox ? 'примерно до' : 'годен до'} {humanDate(f.expiresAt!, today)}</span>}
@@ -276,7 +277,7 @@ function Lots({ g, onEdit }: { g: StockGroup; onEdit: (f: FridgeItem) => void })
             return (
               <li key={f.id} className="row between" data-testid="fridge-lot" style={{ gap: 8 }}>
                 <span className="small">
-                  {amount} · куплено {humanDate(f.purchasedAt, today)}
+                  {amount} · {p?.prepared ? 'приготовлено' : 'куплено'} {humanDate(f.purchasedAt, today)}
                   {f.expiresAt ? ` · ${f.expiresApprox ? 'примерно до' : 'до'} ${humanDate(f.expiresAt, today)}` : ''}
                   {p && g.items.some((x) => x.productId !== f.productId) ? <><br /><span className="tiny muted">{shortName(p)}</span></> : null}
                 </span>

@@ -154,6 +154,23 @@ describe('Интерфейс', () => {
     expect(store.data.diary).toHaveLength(2);
     await act(() => Promise.resolve());
   });
+  it('«Отменить» после записи убирает и записи, и то, что запись запомнила (название блюда, слова, порции)', async () => {
+    render(<StoreProvider initial={testData()}><Probe /><QuickEntrySheet onClose={() => undefined} /></StoreProvider>);
+    fireEvent.change(screen.getByTestId('quick-text'), { target: { value: 'хурма и ложка мёда' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Дальше' }));
+    fireEvent.click(screen.getByTestId('dish-name-link'));
+    fireEvent.change(screen.getByLabelText('Название блюда'), { target: { value: 'Мой перекус' } });
+    fireEvent.click(screen.getByTestId('quick-record'));
+    await act(async () => { await new Promise((r) => setTimeout(r, 400)); });
+    expect(store.data.dishes).toHaveLength(1);
+    expect(Object.keys(store.data.quickMap ?? {}).length).toBeGreaterThan(0);
+    act(() => store.toasts.find((t) => t.text.startsWith('Записала'))!.undo!());
+    await act(async () => { await new Promise((r) => setTimeout(r, 400)); });
+    expect(store.data.diary).toHaveLength(0);
+    expect(store.data.dishes ?? []).toHaveLength(0);
+    expect(store.data.quickMap ?? {}).toEqual({});
+    expect(store.data.portionPrefs ?? {}).toEqual({});
+  });
   it('правка блюда в проверке: галочка «Сохранить изменения» появляется только при изменении', () => {
     const d = saveDish(testData(), 'Мой перекус', [{ productId: 'ref-persimmon-raw', optId: 'piece', count: 1, grams: 168 }, { productId: 'ref-honey', optId: 'tsp', count: 1, grams: 7 }]);
     render(<StoreProvider initial={d}><Probe /><QuickEntrySheet onClose={() => undefined} /></StoreProvider>);

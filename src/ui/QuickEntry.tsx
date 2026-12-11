@@ -13,6 +13,8 @@ import { householdLabel } from '../domain/householdUnits';
 import { displayName, nutrientsFor } from '../domain/nutrition';
 import { candidates, draftAlive, draftFromStored, draftToStored, itemGrams, itemOpt, needsPackCount, resolveText, switchProduct, type DraftItem, type ResolveCtx } from '../domain/quickResolve';
 import { norm } from '../domain/search';
+import { FRACTIONS } from '../domain/prepared';
+import { prepareDish } from '../domain/prepared';
 import { declineName, dishItemsOf, expandDish, sameAsDish, saveDish, shouldOfferName, updateDishItems } from '../domain/dishes';
 import { artFor, VisualChoice } from './PortionArt';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
@@ -159,13 +161,16 @@ export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onLi
 /** Записать черновик: найденное — как обычно (со списанием из холодильника), ненайденное — с неизвестной калорийностью.
  *  Заодно запоминается подтверждённое: «как называю» → продукт и порция этого продукта (мера и сколько). */
 /** Что сделать с твоими блюдами при записи: дать название, сохранить правку в блюдо, не предлагать название. */
-export interface DishIntent { name?: string; updateDish?: string; decline?: boolean }
+export interface DishIntent { name?: string; updateDish?: string; decline?: boolean; fraction?: number; keep?: { name: string } }
 
 export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: MealType, find: (id: string) => Product | undefined, today = todayISO(), dish: DishIntent = {}): AppData {
   void all;
   const known = items.filter((i) => i.product && itemGrams(i) > 0).map((i) => ({ productId: i.product!.id, grams: itemGrams(i) }));
   const local = new Map(items.filter((i) => i.product).map((i) => [i.product!.id, i.product!]));
-  let next = logCombo(d, known, meal, (id) => find(id) ?? local.get(id), today);
+  const look = (id: string) => find(id) ?? local.get(id);
+  // Приготовлено больше, съедена доля: ингредиенты — целиком из холодильника, в дневник — доля, остаток — по подтверждению
+  const part = dish.fraction != null && dish.fraction < 1;
+  let next = part ? prepareDish(d, known, meal, look, today, { fraction: dish.fraction!, keep: dish.keep }) : logCombo(d, known, meal, look, today);
   const unknown: DiaryEntry[] = items.filter((i) => !i.product).map((i) => ({
     id: uid(), date: today, time: nowTime(), meal, productId: null, name: i.missing ?? i.raw, grams: null,
     nutrients: { kcal: 0, kcalUnknown: true, protein: 0, proteinUnknown: true, fat: null, carbs: null, fiber: null },
@@ -176,7 +181,7 @@ export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: M
   const portionPrefs = { ...(next.portionPrefs ?? {}) };
   for (const i of items) {
     // Строки из твоего блюда — порции блюда, а не новый выбор порции продукта
-    if (!i.product || i.dish) continue;
+    if (!i.product || i.dish || part) continue;
     const q = norm(i.query ?? '');
     if (q) quickMap[q] = i.product.id;
     if (i.optId !== 'g' && i.optId !== 'ml' && i.optId !== 'pack') portionPrefs[i.product.id] = { optId: i.optId, count: i.count };
@@ -204,6 +209,10 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
   const offer = useMemo(() => shouldOfferName(data, draft, todayISO()), [draft.map((i) => i.product?.id).join()]); // eslint-disable-line react-hooks/exhaustive-deps
   const [naming, setNaming] = useState<string | null>(null);
   const [declined, setDeclined] = useState(false);
+  // Съедено не всё приготовленное: по ссылке, не для каждой еды
+  const [share, setShare] = useState<number | null>(null);
+  const [keepLeft, setKeepLeft] = useState(true);
+  const [leftName, setLeftName] = useState('');
   // Одна строка раскрыта для правки; остальные — компактные: название, порция, ккал, «Изменить»
   const [open, setOpen] = useState<string | null>(null);
   const [own, setOwn] = useState<string | null>(null);
@@ -272,12 +281,35 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
       ) : (
         <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setNaming('')} data-testid="dish-name-link">Дать название этому блюду</button>
       ))}
+      {products >= 2 && (share == null ? (
+        <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setShare(0.5)} data-testid="share-link">Приготовлено больше — съедено не всё</button>
+      ) : (
+        <div className="card stack" style={{ gap: 8 }} data-testid="share">
+          <div className="row" style={{ alignItems: 'center', gap: 8 }}>
+            <span className="small grow">Сколько съедено от всего блюда</span>
+            <button className="link-btn" onClick={() => setShare(null)}>Всё съедено</button>
+          </div>
+          <div className="segmented" role="group" aria-label="Съедено">
+            {FRACTIONS.map(([v, l]) => <button key={v} aria-pressed={share === v} onClick={() => setShare(v)}>{l}</button>)}
+          </div>
+          {share < 1 && (
+            <>
+              <label className="row small" style={{ gap: 8, alignItems: 'center' }}>
+                <input type="checkbox" checked={keepLeft} onChange={(e) => setKeepLeft(e.target.checked)} data-testid="share-keep" />
+                <span>Остаток — в холодильник, одним блюдом (≈ {Math.round(draft.reduce((s2, d) => s2 + itemGrams(d), 0) * (1 - share))} г, 2 дня)</span>
+              </label>
+              {keepLeft && <input className="input" autoComplete="off" aria-label="Как назвать остаток" placeholder={naming?.trim() || fromDish?.name || 'Например: Салат с курицей'} maxLength={60} value={leftName} onChange={(e) => setLeftName(e.target.value)} />}
+              <span className="tiny muted">Ингредиенты всего блюда спишутся из холодильника, в дневник — только съеденное. Доля от неоднородного блюда — примерная.</span>
+            </>
+          )}
+        </div>
+      ))}
       <div className="segmented" role="group" aria-label="Приём пищи">
         {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <button key={m} aria-pressed={meal === m} onClick={() => setMeal(m)}>{MEAL_LABEL[m]}</button>)}
       </div>
       {draft.length > 0 && (
         <p className="small muted" style={{ margin: 0 }} data-testid="quick-total">
-          Итого ≈ {Math.round(total)} ккал{unknown.length ? `, без учёта: ${unknown.map((u) => u.missing ?? u.raw).join(', ')}` : ''}
+          {share != null && share < 1 ? `Съедено ≈ ${Math.round(total * share)} ккал из ≈ ${Math.round(total)} на всё блюдо` : `Итого ≈ ${Math.round(total)} ккал`}{unknown.length ? `, без учёта: ${unknown.map((u) => u.missing ?? u.raw).join(', ')}` : ''}
         </p>
       )}
       <div className="grid2">
@@ -286,6 +318,7 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
           // Поле названия в фокусе: касание не должно сперва убрать клавиатуру (окно меняет высоту, и нажатие теряется)
           onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => onDone(draft, draft, {
           ...(naming?.trim() ? { name: naming } : {}), ...(fromDish && changed && keep ? { updateDish: fromDish.id } : {}), ...(declined ? { decline: true } : {}),
+          ...(share != null && share < 1 ? { fraction: share, ...(keepLeft ? { keep: { name: leftName.trim() || naming?.trim() || fromDish?.name || 'Приготовленное блюдо' } } : {}) } : {}),
         })}><Icon name="check" />Записать</button>
       </div>
       {own && <AddProductSheet onClose={() => setOwn(null)} onSaved={(p) => { set(own, (x) => switchProduct({ ...x, raw: x.missing ?? x.raw }, p, ctx)); setOwn(null); }} />}
