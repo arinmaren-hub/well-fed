@@ -321,6 +321,13 @@ export interface AppData {
   personal?: Personal;
   /** Штрихкоды, подтверждённые на этом устройстве или загруженные из CSV (src/domain/barcodes.ts). Только на устройстве и в резервной копии. */
   barcodes?: BarcodeMapping[];
+  // ---- 1.25.1: личная память быстрого ввода (только на устройстве и в резервной копии) ----
+  /** Подтверждённые соответствия «как называю» → продукт: «хлеб» → id твоего хлеба */
+  quickMap?: Record<string, string>;
+  /** Подтверждённая порция продукта: мера и сколько («2 толстых ломтика»). Порция — не вкус: в подбор не идёт */
+  portionPrefs?: Record<string, { optId: string; count: number }>;
+  /** Сколько ломтиков или штук в упаковке, если человек один раз подсказал (id → число) */
+  packCounts?: Record<string, number>;
 }
 
 export interface Personal { hints?: Record<string, string>; said?: Record<string, string>; arina?: { at: string; last?: number; /** Висит до «Спасибо» */ pending?: boolean; thanked?: string }; /** День приложения, когда его последний раз открывали */ seenAt?: string }

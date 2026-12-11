@@ -33,7 +33,7 @@ describe('Меры по виду продукта', () => {
   });
   it('орехи — половина горсти, горсть и штуки по виду; семечки — ложка без горки и с горкой', () => {
     const w = householdUnits(all.find((p) => p.id === 'av-021096')!); // Орехи грецкие
-    expect(w.map((u) => u.id)).toEqual(['half_handful', 'handful', 'nut']);
+    expect(w.map((u) => u.id)).toEqual(['half_handful', 'handful', 'few', 'nut']);
     expect(householdLabel(w[0], 1)).toBe('половина горсти');
     const seeds = householdUnits(all.find((p) => p.id === 'av-360383')!);
     expect(sizeVariants(seeds, 'tbsp').map((u) => u.grams)).toEqual([9, 14]);
@@ -61,9 +61,10 @@ describe('Карточка товара: мерами вместо доли уп
     render(<StoreProvider initial={testData()}><ProductSheet p={bread} mode="eat" onClose={() => undefined} /></StoreProvider>);
     const box = screen.getByTestId('household');
     expect(box.textContent).toContain('1 ломтик');
-    expect(screen.getByText(/≈ 30 г/)).toBeTruthy();
-    fireEvent.click(within(screen.getByRole('group', { name: 'Размер' })).getByRole('button', { name: 'Толстый' }));
-    expect(screen.getByText(/≈ 45 г/)).toBeTruthy();
+    expect(screen.getByText(/≈ 30 г ·/)).toBeTruthy();
+    expect(screen.getAllByRole('radio')).toHaveLength(3);
+    fireEvent.click(within(screen.getByTestId('portion-visual')).getByRole('radio', { name: /Толстый/ }));
+    expect(screen.getByText(/≈ 45 г ·/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Больше' }));
     expect(box.textContent).toContain('1,5 толстых ломтика');
     fireEvent.click(screen.getByRole('button', { name: 'Долей упаковки' }));
