@@ -13,6 +13,7 @@ import { householdLabel } from '../domain/householdUnits';
 import { displayName, nutrientsFor } from '../domain/nutrition';
 import { candidates, draftAlive, draftFromStored, draftToStored, itemGrams, itemOpt, needsPackCount, resolveText, switchProduct, type DraftItem, type ResolveCtx } from '../domain/quickResolve';
 import { norm } from '../domain/search';
+import { declineName, dishItemsOf, expandDish, sameAsDish, saveDish, shouldOfferName, updateDishItems } from '../domain/dishes';
 import { artFor, VisualChoice } from './PortionArt';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
 import type { AppData, DiaryEntry, MealType, Product } from '../domain/types';
@@ -98,9 +99,10 @@ export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onLi
   return (
     <Sheet title="Что съедено?" onClose={onClose}>
       {draft ? (
-        <Review draft={draft} setDraft={setDraft} meal={meal} setMeal={setMeal} ctx={ctx} onBack={() => setDraft(null)} onDone={(d, items) => {
+        <Review draft={draft} setDraft={setDraft} meal={meal} setMeal={setMeal} ctx={ctx} onBack={() => setDraft(null)} onDone={(d, items, intent) => {
           done.current = true;
-          commit((s) => ({ ...record(s, d, items, meal, product), quickDraft: undefined }), items.length > 1 ? `Записала ${items.length} ${plural(items.length, ['продукт', 'продукта', 'продуктов'])}` : 'Записала', `quick:${meal}:${items.map((i) => `${i.product?.id ?? i.raw}x${itemGrams(i)}`).join(',')}`);
+          const msg = intent.name?.trim() ? `Записала и запомнила «${intent.name.trim()}»` : intent.updateDish ? 'Записала и обновила блюдо' : items.length > 1 ? `Записала ${items.length} ${plural(items.length, ['продукт', 'продукта', 'продуктов'])}` : 'Записала';
+          commit((s) => ({ ...record(s, d, items, meal, product, todayISO(), intent), quickDraft: undefined }), msg, `quick:${meal}:${items.map((i) => `${i.product?.id ?? i.raw}x${itemGrams(i)}`).join(',')}`);
           onClose();
         }} />
       ) : (
@@ -120,6 +122,14 @@ export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onLi
           </label>
           {/* Нажатие не снимает фокус с поля до разбора: иначе клавиатура закрывается, окно меняет высоту и касание «теряется» */}
           <button className="btn block" disabled={!text.trim()} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={next}>Дальше</button>
+          {(data.dishes ?? []).length > 0 && (
+            <>
+              <div className="small muted">Твои блюда</div>
+              <div className="chips wrap" data-testid="dish-chips">
+                {(data.dishes ?? []).slice(0, 8).map((x) => <button key={x.id} className="chip long" onClick={() => setDraft(expandDish(x, product, { data }))}>{x.name}</button>)}
+              </div>
+            </>
+          )}
           {recents.length > 0 && (
             <>
               <div className="small muted">Недавнее</div>
@@ -148,7 +158,10 @@ export function QuickEntrySheet({ onClose, onList }: { onClose: () => void; onLi
 
 /** Записать черновик: найденное — как обычно (со списанием из холодильника), ненайденное — с неизвестной калорийностью.
  *  Заодно запоминается подтверждённое: «как называю» → продукт и порция этого продукта (мера и сколько). */
-export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: MealType, find: (id: string) => Product | undefined, today = todayISO()): AppData {
+/** Что сделать с твоими блюдами при записи: дать название, сохранить правку в блюдо, не предлагать название. */
+export interface DishIntent { name?: string; updateDish?: string; decline?: boolean }
+
+export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: MealType, find: (id: string) => Product | undefined, today = todayISO(), dish: DishIntent = {}): AppData {
   void all;
   const known = items.filter((i) => i.product && itemGrams(i) > 0).map((i) => ({ productId: i.product!.id, grams: itemGrams(i) }));
   const local = new Map(items.filter((i) => i.product).map((i) => [i.product!.id, i.product!]));
@@ -162,19 +175,35 @@ export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: M
   const quickMap = { ...(next.quickMap ?? {}) };
   const portionPrefs = { ...(next.portionPrefs ?? {}) };
   for (const i of items) {
-    if (!i.product) continue;
+    // Строки из твоего блюда — порции блюда, а не новый выбор порции продукта
+    if (!i.product || i.dish) continue;
     const q = norm(i.query ?? '');
     if (q) quickMap[q] = i.product.id;
     if (i.optId !== 'g' && i.optId !== 'ml' && i.optId !== 'pack') portionPrefs[i.product.id] = { optId: i.optId, count: i.count };
   }
-  return { ...next, quickMap, portionPrefs };
+  next = { ...next, quickMap, portionPrefs };
+  const parts = dishItemsOf(items);
+  if (dish.name?.trim()) next = saveDish(next, dish.name, parts);
+  else if (dish.updateDish) next = updateDishItems(next, dish.updateDish, parts);
+  if (dish.decline) next = declineName(next, items.filter((i) => i.product).map((i) => i.product!.id));
+  return next;
 }
 
 function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
   draft: DraftItem[]; setDraft: (d: DraftItem[]) => void; meal: MealType; setMeal: (m: MealType) => void; ctx: ResolveCtx;
-  onBack: () => void; onDone: (all: DraftItem[], items: DraftItem[]) => void;
+  onBack: () => void; onDone: (all: DraftItem[], items: DraftItem[], dish: DishIntent) => void;
 }) {
-  const { update } = useStore();
+  const { update, data } = useStore();
+  // Твоё блюдо: правка — только для этой записи; сохранить её в блюдо — явной галочкой
+  const fromDish = (data.dishes ?? []).find((x) => draft.some((i) => i.dish === x.id));
+  const dishRows = fromDish ? draft.filter((i) => i.dish === fromDish.id) : [];
+  const changed = !!fromDish && (draft.length !== dishRows.length || !sameAsDish(fromDish, dishRows));
+  const [keep, setKeep] = useState(false);
+  // Дать название: само предлагается, если похожее уже записывалось в другой день; иначе — тихая ссылка
+  const products = draft.filter((i) => i.product).length;
+  const offer = useMemo(() => shouldOfferName(data, draft, todayISO()), [draft.map((i) => i.product?.id).join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [naming, setNaming] = useState<string | null>(null);
+  const [declined, setDeclined] = useState(false);
   // Одна строка раскрыта для правки; остальные — компактные: название, порция, ккал, «Изменить»
   const [open, setOpen] = useState<string | null>(null);
   const [own, setOwn] = useState<string | null>(null);
@@ -224,6 +253,25 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
           onChange={(e) => setMore(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addMore(); } }} />
         <button className="btn secondary" disabled={!more.trim()} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={addMore}><Icon name="plus" />Ещё</button>
       </div>
+      {fromDish && (
+        <div className="small muted" data-testid="dish-note">
+          {changed ? <label className="row" style={{ gap: 8, alignItems: 'center' }}><input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} data-testid="dish-keep" />
+            <span>Сохранить изменения в «{fromDish.name}»</span></label>
+            : <>«{fromDish.name}»: правка здесь меняет только эту запись</>}
+        </div>
+      )}
+      {!fromDish && products >= 2 && !declined && (naming !== null || offer ? (
+        <div className="card stack" style={{ gap: 8 }} data-testid="dish-name">
+          {offer && naming === null && <p className="small" style={{ margin: 0 }}>Хочешь дать этому блюду название? В следующий раз достаточно будет написать только его.</p>}
+          <input className="input" autoComplete="off" aria-label="Название блюда" placeholder="Например: Мой бутерброд" maxLength={60} value={naming ?? ''} onChange={(e) => setNaming(e.target.value)} />
+          <div className="row" style={{ gap: 12 }}>
+            <span className="tiny muted grow">Запомню при записи. Порции можно будет поменять в любой раз.</span>
+            <button className="link-btn" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => { setNaming(null); if (offer) setDeclined(true); }}>{offer ? 'Не надо' : 'Отмена'}</button>
+          </div>
+        </div>
+      ) : (
+        <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setNaming('')} data-testid="dish-name-link">Дать название этому блюду</button>
+      ))}
       <div className="segmented" role="group" aria-label="Приём пищи">
         {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <button key={m} aria-pressed={meal === m} onClick={() => setMeal(m)}>{MEAL_LABEL[m]}</button>)}
       </div>
@@ -234,7 +282,11 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
       )}
       <div className="grid2">
         <button className="btn secondary" onClick={onBack}>Назад</button>
-        <button className="btn" data-testid="quick-record" disabled={!draft.length} onClick={() => onDone(draft, draft)}><Icon name="check" />Записать</button>
+        <button className="btn" data-testid="quick-record" disabled={!draft.length}
+          // Поле названия в фокусе: касание не должно сперва убрать клавиатуру (окно меняет высоту, и нажатие теряется)
+          onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => onDone(draft, draft, {
+          ...(naming?.trim() ? { name: naming } : {}), ...(fromDish && changed && keep ? { updateDish: fromDish.id } : {}), ...(declined ? { decline: true } : {}),
+        })}><Icon name="check" />Записать</button>
       </div>
       {own && <AddProductSheet onClose={() => setOwn(null)} onSaved={(p) => { set(own, (x) => switchProduct({ ...x, raw: x.missing ?? x.raw }, p, ctx)); setOwn(null); }} />}
     </div>

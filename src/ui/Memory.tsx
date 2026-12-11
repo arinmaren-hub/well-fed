@@ -4,6 +4,8 @@ import { displayName } from '../domain/nutrition';
 import { amountOpts } from '../domain/quickResolve';
 import { householdLabel } from '../domain/householdUnits';
 import { PantryList } from './Pantry';
+import { deleteDish, renameDish } from '../domain/dishes';
+import { useState } from 'react';
 
 export function MemorySettings() {
   const { data, product, commit } = useStore();
@@ -18,10 +20,35 @@ export function MemorySettings() {
     const o = p ? amountOpts(p, { data }).find((x) => x.id === v.optId) : undefined;
     return o ? householdLabel(o, v.count) : '';
   };
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null);
+  const dishes = data.dishes ?? [];
+  const short = (id: string) => name(id).split(',')[0];
   return (
     <details className="card" data-testid="memory"><summary>Память</summary>
       <div className="stack" style={{ marginTop: 10 }}>
-        <h3 style={{ margin: 0 }}>Всегда дома</h3>
+        <h3 style={{ margin: 0 }}>Твои блюда</h3>
+        {!dishes.length && <p className="small muted" style={{ margin: 0 }}>Пока нет. В «Что съедено?» можно дать название сочетанию: «Мой бутерброд» — и дальше писать только его.</p>}
+        {dishes.length > 0 && <p className="tiny muted" style={{ margin: 0 }}>Чтобы поменять состав, напиши название в «Что съедено?», поправь и отметь «Сохранить изменения». Прошлые записи не меняются.</p>}
+        {dishes.map((x) => (
+          <div key={x.id} className="list-row" data-testid="memory-dish">
+            {renaming?.id === x.id ? (
+              <>
+                <input className="input grow" aria-label="Новое название" value={renaming.name} maxLength={60} onChange={(e) => setRenaming({ id: x.id, name: e.target.value })} />
+                <button className="btn ghost small" disabled={!renaming.name.trim()} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => { commit((d) => renameDish(d, x.id, renaming.name), 'Переименовала'); setRenaming(null); }}>Готово</button>
+              </>
+            ) : (
+              <div className="grow stack" style={{ gap: 6 }}>
+                <span>{x.name}<br /><span className="small muted">{x.items.map((i) => short(i.productId)).join(', ')}</span></span>
+                <div className="row" style={{ gap: 8 }}>
+                  <button className="btn ghost small" onClick={() => setRenaming({ id: x.id, name: x.name })}>Название</button>
+                  <button className="btn ghost small" onClick={() => commit((d) => deleteDish(d, x.id), `Удалила «${x.name}»`)}>Удалить</button>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+
+        <h3 style={{ margin: '8px 0 0' }}>Всегда дома</h3>
         <p className="tiny muted" style={{ margin: 0 }}>Тот же список, что в «Холодильнике». Убрать отсюда — не значит убрать продукт из холодильника.</p>
         <PantryList />
 

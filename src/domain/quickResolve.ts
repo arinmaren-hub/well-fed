@@ -6,6 +6,7 @@ import { householdUnits, sizeVariants, type HouseholdUnit } from './householdUni
 import { knownPieces, produceModel, type Forms } from './naturalUnits';
 import { parsePart, softSplit, splitParts, type QuickPart, type QuickSize } from './quickParse';
 import { norm, wordScore } from './search';
+import { expandDish, findDish } from './dishes';
 import type { QuickDraft, QuickDraftItem, AppData, Product } from './types';
 
 /** Мера количества в черновике: штука, ломтик, ложка, упаковка, граммы. */
@@ -28,6 +29,8 @@ export interface DraftItem {
   query?: string;
   /** Несколько равноценных продуктов и своего выбора ещё нет: короткое «Уточни» */
   choose?: Product[];
+  /** Строка пришла из твоего блюда (id блюда): правка здесь не меняет сохранённое блюдо */
+  dish?: string;
 }
 
 const G: AmountOpt = { id: 'g', forms: ['г', 'г', 'г'], grams: 1 };
@@ -94,7 +97,7 @@ const SIZE_LABEL: Record<QuickSize, string[]> = {
 
 /** Какую меру и сколько взять по фразе; без количества — привычная порция или одна мера. */
 /** Примерный вес меры, когда у продукта своей такой меры нет. */
-const UNIT_GUESS: Partial<Record<string, number>> = { slice: 25, tsp: 7, tbsp: 15, spoon: 10, handful: 30, half_handful: 15, glass: 200, cup: 200, sprig: 1, bunch: 30, cube: 10, layer: 8 };
+const UNIT_GUESS: Partial<Record<string, number>> = { slice: 25, tsp: 7, tbsp: 15, spoon: 10, handful: 30, half_handful: 15, glass: 200, cup: 200, sprig: 1, bunch: 30, cube: 10, layer: 8, leaf: 10 };
 
 export function pickAmount(p: Product, part: QuickPart, opts: AmountOpt[], lastGrams?: number, pref?: { optId: string; count: number }): { optId: string; count: number; guess?: boolean } {
   const find = (ids: string[]) => opts.find((o) => ids.includes(o.id) && !o.sizeOf);
@@ -117,6 +120,7 @@ export function pickAmount(p: Product, part: QuickPart, opts: AmountOpt[], lastG
     case 'handful': case 'half_handful': { const o = find([part.unit, 'handful']); if (o) return { optId: o.id, count }; break; }
     case 'glass': case 'cup': { const o = find(['glass', 'cup']); if (o) return { optId: o.id, count }; if (p.unit === 'ml') return { optId: 'ml', count: 200 * count }; break; }
     case 'layer': { const o = find(['layer']); if (o) return { optId: withSize(o).id, count }; break; }
+    case 'leaf': { const o = find(['leaf']); if (o) return { optId: o.id, count }; break; }
     default: break;
   }
   if (!part.unit || part.unit === 'piece' || part.unit === 'portion') {
@@ -152,7 +156,7 @@ export function pickAmount(p: Product, part: QuickPart, opts: AmountOpt[], lastG
 export interface ResolveCtx {
   products: Product[];
   reference: Product[];
-  data: Pick<AppData, 'fridge' | 'diary'> & Partial<Pick<AppData, 'quickMap' | 'portionPrefs' | 'packCounts'>>;
+  data: Pick<AppData, 'fridge' | 'diary'> & Partial<Pick<AppData, 'quickMap' | 'portionPrefs' | 'packCounts' | 'dishes'>>;
 }
 
 /** Кандидаты на запрос (лучшие первыми). */
@@ -334,6 +338,14 @@ function draftFor(part: QuickPart, ctx: ResolveCtx): DraftItem {
   return { key: key(), raw: part.raw, query: part.query, product: p, alternatives: list.slice(1, 6), opts, optId: a.optId, count: a.count, ...(approx || a.guess ? { approx: true } : {}), ...(choose ? { choose } : {}) };
 }
 
+const finders = new WeakMap<object, (id: string) => Product | undefined>();
+/** Продукт по id среди того, что видит быстрый ввод (каталог, свои, кафе, справочник). */
+function finder(ctx: ResolveCtx): (id: string) => Product | undefined {
+  let f = finders.get(ctx);
+  if (!f) { const m = new Map([...ctx.reference, ...ctx.products].map((p) => [p.id, p])); f = (id) => m.get(id); finders.set(ctx, f); }
+  return f;
+}
+
 /** Вся фраза → черновик. «с» и «и» делят кусок, если целиком он не находится одним продуктом («творог с изюмом»). */
 export function resolveText(text: string, ctx: ResolveCtx): DraftItem[] {
   const out: DraftItem[] = [];
@@ -341,6 +353,10 @@ export function resolveText(text: string, ctx: ResolveCtx): DraftItem[] {
   for (const chunk of splitParts(text)) {
     // Магазин из фразы относится только к своей части («Азбука гречка…, 4 ломтика языка» — язык любой)
     place = undefined;
+    // Твоё блюдо по названию — раньше всего («Мой бутерброд без масла», «два моих бутерброда»)
+    const named = parsePart(chunk);
+    const dish = findDish(named.query, ctx.data.dishes);
+    if (dish) { out.push(...expandDish(dish, finder(ctx), ctx, { without: named.without, times: named.count, raw: chunk })); continue; }
     const soft = softSplit(chunk);
     if (soft.length > 1) {
       const whole = parsePart(chunk);
@@ -355,6 +371,8 @@ export function resolveText(text: string, ctx: ResolveCtx): DraftItem[] {
       const part = parsePart(s);
       place = part.place ?? place;
       if (!part.query) continue;
+      const own = findDish(part.query, ctx.data.dishes);
+      if (own) { out.push(...expandDish(own, finder(ctx), ctx, { without: part.without, times: part.count, raw: s })); continue; }
       const d = draftFor({ ...part, place: part.place ?? place }, ctx);
       // «огурцы помидоры» без запятой: целиком не нашлось, а каждое слово — отдельный продукт → две строки
       const ws = words(part.query);
@@ -414,7 +432,7 @@ export const itemGrams = (item: DraftItem) => (item.product ? Math.max(0, Math.r
 /** Строки разбора → компактная запись для хранения (только id продуктов, без самих карточек). */
 export function draftToStored(items: DraftItem[]): QuickDraftItem[] {
   return items.map((i) => ({ raw: i.raw, ...(i.query ? { query: i.query } : {}), productId: i.product?.id ?? null, optId: i.optId, count: i.count,
-    ...(i.missing ? { missing: i.missing } : {}), ...(i.approx ? { approx: true } : {}), ...(i.choose?.length ? { chooseIds: i.choose.map((c) => c.id) } : {}) }));
+    ...(i.missing ? { missing: i.missing } : {}), ...(i.approx ? { approx: true } : {}), ...(i.choose?.length ? { chooseIds: i.choose.map((c) => c.id) } : {}), ...(i.dish ? { dish: i.dish } : {}) }));
 }
 /** Обратно: продукт по id, меры заново; пропавший из каталога продукт становится «не нашлось», а не исчезает. */
 export function draftFromStored(items: QuickDraftItem[], find: (id: string) => Product | undefined, ctx?: Pick<ResolveCtx, 'data'>): DraftItem[] {
@@ -426,7 +444,7 @@ export function draftFromStored(items: QuickDraftItem[], find: (id: string) => P
     const ok = opts.some((o) => o.id === s.optId);
     const choose = (s.chooseIds ?? []).map(find).filter((x): x is Product => !!x);
     return { key: k, raw: s.raw, query: s.query, product: p, alternatives: [], opts, optId: ok ? s.optId : opts[0].id, count: ok ? s.count : 1,
-      ...(s.approx ? { approx: true } : {}), ...(choose.length > 1 ? { choose } : {}) };
+      ...(s.approx ? { approx: true } : {}), ...(choose.length > 1 ? { choose } : {}), ...(s.dish ? { dish: s.dish } : {}) };
   });
 }
 export const DRAFT_TTL_MS = 12 * 3600 * 1000;
