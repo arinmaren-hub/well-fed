@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#23392F"/>
+  <!-- миска -->
+  <path d="M112 262h288c0 79.5-64.5 144-144 144s-144-64.5-144-144z" fill="#F4F0E6"/>
+  <rect x="196" y="410" width="120" height="18" rx="9" fill="#F4F0E6"/>
+  <!-- лист -->
+  <path d="M262 236c-6-62 30-112 102-124 8 70-32 118-102 124z" fill="#A8B99A"/>
+  <path d="M262 236c18-34 44-62 80-86" stroke="#23392F" stroke-width="8" stroke-linecap="round" fill="none"/>
+</svg>
