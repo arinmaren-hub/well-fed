@@ -132,6 +132,22 @@ const shopCheck = async (mode) => {
 };
 await shopCheck('safari');      // Safari: клавиатура накрывает низ, окно не меняется
 await shopCheck('pwa');         // приложение на экране «Домой»: окно укорачивается
+// Крестик «×»: касание очищает запрос, фокус (клавиатура) остаётся в поле, крестик справа внутри поля
+await search.focus();
+await search.fill('суп');
+const clear = page.getByRole('button', { name: 'Очистить поиск' }).first();
+const cb = await clear.boundingBox(), fb = await search.boundingBox();
+if (!cb || !fb || cb.x + cb.width > fb.x + fb.width + 1 || cb.x < fb.x + fb.width - 60 || cb.width < 40 || cb.height < 40) errors.push('крестик не у правого края поля или зона касания меньше 40 px');
+await clear.tap();
+await page.waitForTimeout(150);
+const cleared = await search.inputValue();
+const focused = await search.evaluate((el) => document.activeElement === el);
+log('крестик: поле', JSON.stringify(cleared), 'фокус в поле', focused, 'крестик скрыт', !(await clear.count()));
+if (cleared !== '' || !focused || await clear.count()) errors.push('крестик: запрос не очищен, фокус потерян или крестик не скрылся');
+if (!(await basket.textContent())?.includes('1 товар')) errors.push('крестик изменил корзину');
+await page.evaluate(() => document.activeElement?.blur?.());
+await page.waitForTimeout(100);
+
 const scrollAfter = await page.evaluate(() => scrollY);
 if (Math.abs(scrollAfter - scrollBefore) > 2) errors.push(`прокрутка страницы изменилась: ${scrollBefore} → ${scrollAfter}`);
 

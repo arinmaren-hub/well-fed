@@ -13,6 +13,7 @@ import { MEAL_LABEL } from '../domain/targets';
 import type { ComboItem, MealType } from '../domain/types';
 import { markUnavailable } from '../recommend/complete';
 import { CompleteSheet } from '../ui/CompleteSheet';
+import { SearchBox } from '../ui/ProductSearch';
 import {
   chainStore, comboTips, itemAllowed, lineInfo, venueAllergyNote, mealTarget, productFor, suggestOrders, totals, variantLabel, variantNut,
   type ChainItem, type ChainVenue, type Line, type LineInfo,
@@ -220,7 +221,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
 
       <label className="field">
         <span className="visually-hidden">Поиск по меню</span>
-        <input className="input" type="search" name="wf-menu-search" autoComplete="off" enterKeyHint="search" placeholder={`Найти в меню «${venue.name}»`} value={q} onChange={(e) => { setQ(e.target.value); setItem(null); }} />
+        <SearchBox name="wf-menu-search" placeholder={`Найти в меню «${venue.name}»`} value={q} onChange={(v) => { setQ(v); setItem(null); }} />
       </label>
       {!q.trim() && (
         <div className="chips" role="group" aria-label="Раздел меню">
