@@ -330,6 +330,9 @@ export interface AppData {
   packCounts?: Record<string, number>;
   /** 1.27.0: «Всегда дома» — что должно быть дома всегда. Это отметки, не запасы: холодильник (fridge) не трогают */
   pantry?: PantryItem[];
+  /** 1.27.2: какая версия приложения последней записала эти данные. Если данные открывает более старая версия
+   * (старый кэш установленного приложения), она сначала сохраняет их нетронутую копию — новые поля не пропадут. */
+  writtenBy?: string;
 }
 
 export interface Personal { hints?: Record<string, string>; said?: Record<string, string>; arina?: { at: string; last?: number; /** Висит до «Спасибо» */ pending?: boolean; thanked?: string }; /** День приложения, когда его последний раз открывали */ seenAt?: string }

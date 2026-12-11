@@ -1,6 +1,7 @@
 // Локальное хранилище: IndexedDB (основные данные) + localStorage (только тема — для запуска без вспышки).
 import { openDB, type IDBPDatabase } from 'idb';
-import { emptyData, migrate, SCHEMA_VERSION } from '../domain/data';
+import { emptyData, isNewerVersion, migrate, SCHEMA_VERSION, stampVersion } from '../domain/data';
+import { APP_VERSION } from '../app/about';
 import { todayISO } from '../domain/dates';
 import type { AppData, ThemeMode } from '../domain/types';
 
@@ -59,6 +60,14 @@ export async function loadData(): Promise<AppData> {
     if (v < SCHEMA_VERSION) await (await db()).put(STORE, raw, `appdata-pre-v${SCHEMA_VERSION}`).catch(() => undefined);
     // Данные от более новой версии (например, после отката сайта) — сохраняем оригинал, поля не теряются
     if (v > SCHEMA_VERSION) await (await db()).put(STORE, raw, `appdata-from-v${v}`).catch(() => undefined);
+    // 1.27.2: данные записаны более новой версией приложения (например, установленное приложение ещё не обновилось):
+    // до первой записи сохраняем их нетронутыми — если эта версия чего-то не знает, оно не пропадёт насовсем
+    const by = (raw as { writtenBy?: unknown }).writtenBy;
+    if (isNewerVersion(by, APP_VERSION)) {
+      const conn = await db();
+      const k = `${NEWER_PREFIX}${String(by)}`;
+      if (!(await conn.get(STORE, k).catch(() => undefined))) await conn.put(STORE, raw, k).catch(() => undefined);
+    }
     const d = migrate(raw);
     const lists = [d.diary, d.fridge, d.weights, d.userProducts, d.purchases, d.shoppingExtra] as unknown[];
     if (lists.some((x) => x != null && !Array.isArray(x))) throw new Error('bad shape');
@@ -76,6 +85,8 @@ export async function loadRaw(): Promise<unknown> {
 }
 
 const SNAP_PREFIX = 'snap-';
+/** Нетронутые данные более новой версии приложения (см. loadData) */
+export const NEWER_PREFIX = 'appdata-from-app-';
 const SNAP_KEEP = 3;
 const WEEK_PREFIX = 'week-';
 const WEEK_KEEP = 4;
@@ -109,11 +120,12 @@ export async function listSnapshots(): Promise<string[]> {
   const keys = (await (await db()).getAllKeys(STORE)).map(String);
   const days = keys.filter((k) => k.startsWith(SNAP_PREFIX)).sort().reverse();
   const weeks = keys.filter((k) => k.startsWith(WEEK_PREFIX)).sort().reverse();
-  return [...keys.filter((k) => k === 'before-import'), ...days, ...weeks];
+  const newer = keys.filter((k) => k.startsWith(NEWER_PREFIX)).sort().reverse();
+  return [...keys.filter((k) => k === 'before-import'), ...newer, ...days, ...weeks];
 }
 
 export async function loadSnapshot(key: string): Promise<AppData | null> {
-  if (!key.startsWith(SNAP_PREFIX) && !key.startsWith(WEEK_PREFIX) && key !== 'before-import') return null;
+  if (!key.startsWith(SNAP_PREFIX) && !key.startsWith(WEEK_PREFIX) && !key.startsWith(NEWER_PREFIX) && key !== 'before-import') return null;
   const raw = await (await db()).get(STORE, key);
   return raw ? migrate(raw) : null;
 }
@@ -137,13 +149,15 @@ export async function saveData(d: AppData, opts: { force?: boolean } = {}): Prom
     await tx.done;
     throw new ConflictError(`rev ${cur} != ${baseRev}`);
   }
-  await tx.store.put(d, KEY);
+  // Отмечаем, какая версия записала данные (версию новее своей не понижаем)
+  const rec = stampVersion(d, APP_VERSION);
+  await tx.store.put(rec, KEY);
   await tx.store.put(cur + 1, REV_KEY);
   await tx.done;
   baseRev = cur + 1;
   try { channel?.postMessage({ type: 'saved', rev: baseRev }); } catch { /* */ }
   try { localStorage.setItem(THEME_KEY, d.settings.theme); } catch { /* приватный режим */ }
-  try { await dailySnapshot(d); } catch { /* автокопия не должна мешать сохранению */ }
+  try { await dailySnapshot(rec); } catch { /* автокопия не должна мешать сохранению */ }
 }
 
 /** «Удалить все мои данные» удаляет и автокопии: на телефоне не остаётся ничего. */

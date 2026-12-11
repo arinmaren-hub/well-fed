@@ -1,7 +1,7 @@
 {
   "name": "well-fed",
   "private": true,
-  "version": "1.27.1",
+  "version": "1.27.2",
   "description": "Well Fed — персональный помощник по питанию. Good food. Less thinking.",
   "type": "module",
   "scripts": {

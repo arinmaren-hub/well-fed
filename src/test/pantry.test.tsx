@@ -57,8 +57,9 @@ describe('«Всегда дома»: правила', () => {
     expect(d.fridge).toBe(fridge);
   });
   it('migrate чистит мусор и повторы', () => {
-    const m = migrate({ ...testData(), pantry: [{ productId: 'a', status: 'low', addedAt: 'x' }, { productId: 'a', status: 'have' }, { productId: 5 }, { productId: 'b', status: 'bad' }] });
-    expect(m.pantry).toEqual([{ productId: 'a', status: 'low', addedAt: 'x' }]);
+    const m = migrate({ ...testData(), pantry: [{ productId: 'a', status: 'low', addedAt: 'x' }, { productId: 'a', status: 'have' }, { productId: 5 }, { productId: 'c', status: 7 }, { productId: 'b', status: 'later' }] });
+    // 1.27.2: незнакомый статус-строка — возможно, из более новой версии: сохраняем (1.27.0 так теряла «не отмечено» из 1.27.1)
+    expect(m.pantry).toEqual([{ productId: 'a', status: 'low', addedAt: 'x' }, { productId: 'b', status: 'later', addedAt: '' }]);
   });
 });
 

@@ -214,7 +214,10 @@ export function sanitizeMappings(raw: unknown): BarcodeMapping[] {
     if (!Number.isFinite(w) || w < 0 || (w === 0 && !removedAt)) continue;
     const source = BARCODE_SOURCES.includes(x.source as BarcodeSource) ? (x.source as BarcodeSource) : null;
     if (!source) continue;
+    // Поля, которых эта версия не знает (из более новой), сохраняем; известные — только проверенные значения
+    const { code: _c, productId: _p, packageWeight: _w, source: _s, at: _a, origin: _o, note: _n, removedAt: _r, ...rest } = x;
     const m: BarcodeMapping = {
+      ...rest,
       code: c.code, productId: x.productId, packageWeight: w, source, at: typeof x.at === 'string' ? x.at : '',
       ...(x.origin === 'device' || x.origin === 'import' || x.origin === 'bundled' ? { origin: x.origin } : {}),
       ...(typeof x.note === 'string' && x.note ? { note: x.note.slice(0, 200) } : {}),
