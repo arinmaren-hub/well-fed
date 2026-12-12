@@ -1,0 +1,64 @@
+/* Winter refinement: replace the previous snow strip, not a second decoration layer. */
+.app[data-wf-winter-today] .topbar .logo { position: relative; }
+.app[data-wf-winter-today] .topbar .logo::after {
+  content: ''; position: absolute; width: 15px; height: 15px;
+  top: -4px; left: calc(100% + 5px);
+  background: url('./art/gold-star.png') center / contain no-repeat;
+  pointer-events: none;
+}
+.app[data-wf-winter-today] .hero,
+.app[data-wf-winter-today] .actions > .action.primary {
+  position: relative;
+  background-image: url('./art/snow-edge.png');
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: min(58%, 210px) auto;
+}
+.app[data-wf-winter-today] .hero {
+  background-image: url('./art/snow-edge.png'), url('./art/frost-corner.png');
+  background-position: right top, right bottom;
+  background-size: min(58%, 210px) auto, min(29%, 100px) auto;
+}
+/* Branch has cropped transparent margins and a natural aspect ratio.
+   No old fixed-height contain box: it made the illustration too small. */
+.app[data-wf-winter-today] .hero::after {
+  content: ''; position: absolute;
+  width: min(36%, 124px); aspect-ratio: 470 / 266; /* интеграция: 152px при нашей шапке задевал либо кнопки, либо первую строку списка */
+  right: 0; top: -18px; /* интеграция: -27px задевал кнопки темы и настроек в нашей шапке */
+  background: url('./art/fir-branch.png') center / 100% auto no-repeat;
+  pointer-events: none; user-select: none;
+}
+/* Short headings have free space at the right. For longer headings, smaller
+   viewports or unusual hero states, prefer hiding this ornament to overlap. */
+@media (max-width: 360px) {
+  .app[data-wf-winter-today] .hero::after { display: none; }
+}
+html[data-kb] .app[data-wf-winter-today] .hero::after { display: none; }
+/* Подсказки «Что поесть дома» и «Скоро истекает срок»: длинный заголовок во всю ширину — места для веточки нет */
+.app[data-wf-winter-today] .hero[data-card='fridge']::after,
+.app[data-wf-winter-today] .hero[data-card='soon']::after { display: none; }
+/* Тёмная тема (просьба Арины 12.12): на светлых салатовых карточках белый иней не виден —
+   переносим его на тёмные плитки «Я в магазине», «Что есть дома?», «Я в кафе». Веточка остаётся.
+   Карточку калорий не трогаем: цифры стоят в её правых углах. */
+html[data-theme='dark'] .app[data-wf-winter-today] .hero,
+html[data-theme='dark'] .app[data-wf-winter-today] .actions > .action.primary { background-image: none; }
+html[data-theme='dark'] .app[data-wf-winter-today] .actions > .action:not(.primary) {
+  position: relative;
+  background-image: url('./art/snow-edge.png');
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: min(58%, 210px) auto;
+}
+html[data-theme='dark'] .app[data-wf-winter-today] .actions > .action.wide {
+  background-image: url('./art/snow-edge.png'), url('./art/frost-corner.png');
+  background-position: right top, right bottom;
+  background-size: min(58%, 210px) auto, min(29%, 100px) auto;
+}
+/* Счётчик калорий в тёмной теме (просьба Арины 12.12): иней по верхнему краю, узкой полосой над цифрами, не задевая их. */
+html[data-theme='dark'] .app[data-wf-winter-today] .stack-l > section.card:not(.alt) {
+  position: relative;
+  background-image: url('./art/snow-edge.png');
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: min(40%, 140px) auto;
+}
