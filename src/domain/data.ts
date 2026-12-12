@@ -126,6 +126,8 @@ export function migrate(raw: any): AppData {
     ...(d.tastePairs !== undefined ? { tastePairs: cleanMap(d.tastePairs, (v: any) => v && Number.isInteger(v.n) && v.n > 0 && typeof v.at === 'string') } : {}),
     ...(d.dishPromptOff !== undefined ? { dishPromptOff: Array.isArray(d.dishPromptOff) ? d.dishPromptOff.filter((x: any) => typeof x === 'string') : [] } : {}),
     ...(d.packCounts !== undefined ? { packCounts: cleanMap(d.packCounts, (v) => Number.isInteger(v) && (v as number) > 0 && (v as number) < 200) } : {}),
+    // 1.39.0: замеры талии — битые записи отбрасываются, лишние поля (из более новой версии) сохраняются
+    ...(d.waist !== undefined ? { waist: Array.isArray(d.waist) ? d.waist.filter((x: any) => x && typeof x.id === 'string' && typeof x.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(x.date) && Number.isFinite(x.cm) && x.cm > 0) : [] } : {}),
     schemaVersion: SCHEMA_VERSION,
   };
 }

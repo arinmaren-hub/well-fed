@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.39.0',
+    date: '2026-12-12',
+    items: [
+      '«Прогресс»: замеры талии рядом с весом. Видно последний замер и изменение с прошлого и с первого; история с удалением. Замеры попадают в резервную копию',
+    ],
+  },
+  {
     version: '1.38.0',
     date: '2026-12-12',
     items: [

@@ -145,7 +145,11 @@ await page.getByRole('button', { name: /Закрыть/ }).first().click({ timeo
 
 await page.getByRole('button', { name: 'Прогресс' }).click();
 await page.getByLabel('Вес сегодня, кг').fill('99,4');
-await page.getByRole('button', { name: 'Записать' }).click();
+await page.locator('label', { hasText: 'Вес сегодня, кг' }).getByRole('button', { name: 'Записать' }).click();
+// 1.39.0: замер талии рядом с весом
+await page.getByLabel('Талия сегодня, см').fill('104,5');
+await page.getByTestId('waist-card').getByRole('button', { name: 'Записать' }).click();
+if (!(await page.getByTestId('waist-card').getByText(/Последний замер: 104,5 см/).isVisible())) errors.push('Замер талии не записался');
 await shot('08-progress-dark');
 
 // Светлая тема через настройки

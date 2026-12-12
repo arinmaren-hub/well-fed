@@ -2,7 +2,7 @@ import { parseDecimal } from '../domain/input';
 import { useState } from 'react';
 import { useStore } from '../app/store';
 import { humanDate, todayISO, uid } from '../domain/dates';
-import { goalReview, movingAverage, progressSummary, sortedWeights, weekSummary } from '../domain/progress';
+import { goalReview, movingAverage, progressSummary, sortedWaist, sortedWeights, WAIST_MAX, WAIST_MIN, waistSummary, weekSummary } from '../domain/progress';
 import { suggestTargets } from '../domain/targets';
 import type { WeightEntry } from '../domain/types';
 import { Bar } from '../ui/common';
@@ -10,6 +10,8 @@ import { Icon } from '../ui/Icon';
 import { Sheet } from '../ui/Sheet';
 
 const fmt = (n: number | null, unit = 'кг') => (n == null ? '—' : `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(1).replace('.', ',')} ${unit}`);
+
+const num = (n: number) => n.toString().replace('.', ',');
 
 function WeightChart({ weights, goal }: { weights: WeightEntry[]; goal: number }) {
   const s = sortedWeights(weights).slice(-90);
@@ -42,6 +44,9 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
   const [kg, setKg] = useState('');
   const [whoop, setWhoop] = useState('');
   const [history, setHistory] = useState(false);
+  const [cm, setCm] = useState('');
+  const [waistHistory, setWaistHistory] = useState(false);
+  const waist = waistSummary(data.waist);
   const sum = progressSummary(profile, data.weights, today);
   const review = goalReview(profile, data.weights, data.settings, today);
   const closeReview = (apply: boolean) => {
@@ -63,6 +68,14 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
     });
     setKg('');
     toast('Вес записан');
+  };
+
+  const addWaist = () => {
+    const v = parseDecimal(cm) ?? NaN;
+    if (!(v >= WAIST_MIN && v <= WAIST_MAX)) return toast('Проверь значение талии');
+    update((d) => ({ ...d, waist: [...(d.waist ?? []).filter((w) => w.date !== today), { id: uid(), date: today, cm: Math.round(v * 10) / 10 }] }));
+    setCm('');
+    toast('Талия записана');
   };
 
   const switchMode = (mode: 'lose' | 'maintain') => {
@@ -89,6 +102,23 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
           </div>
         </label>
         <p className="tiny muted" style={{ margin: '8px 0 0' }}>Лучше взвешиваться утром, до еды, в похожих условиях. Ежедневно не обязательно.</p>
+      </section>
+
+      <section className="card" data-testid="waist-card">
+        <label className="field">Талия сегодня, см
+          <div className="row">
+            <input autoComplete="off" className="input" inputMode="decimal" value={cm} onChange={(e) => setCm(e.target.value)} placeholder={waist.last ? String(waist.last.cm).replace('.', ',') : 'например, 102'} />
+            <button className="btn" onClick={addWaist}>Записать</button>
+          </div>
+        </label>
+        {waist.last && (
+          <p className="small" style={{ margin: '8px 0 0' }}>
+            Последний замер: <b>{num(waist.last.cm)} см</b>, {humanDate(waist.last.date, today)}
+            {waist.sincePrev != null && <>. С прошлого замера: {fmt(waist.sincePrev, 'см')}</>}
+            {waist.sinceFirst != null && waist.first && <>, с {humanDate(waist.first.date, today)}: {fmt(waist.sinceFirst, 'см')}</>}
+          </p>
+        )}
+        <p className="tiny muted" style={{ margin: '8px 0 0' }}>Мерить лентой на уровне пупка, стоя, на спокойном выдохе. Достаточно раза в одну-две недели.</p>
       </section>
 
       {review && !sum.goalReached && (
@@ -183,6 +213,7 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
 
       <section className="stack">
         <button className="btn ghost block" onClick={() => setHistory(true)}>История взвешиваний</button>
+        {!!data.waist?.length && <button className="btn ghost block" onClick={() => setWaistHistory(true)}>История замеров талии</button>}
         <button className="btn ghost block" onClick={openSettings}>Изменить цель и калорийность</button>
         {profile.mode === 'maintain'
           ? <button className="btn ghost block" onClick={() => switchMode('lose')}>Вернуться к снижению веса</button>
@@ -198,6 +229,17 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
             <div key={w.id} className="list-row">
               <span className="grow">{humanDate(w.date, today)} · <b>{w.kg.toString().replace('.', ',')} кг</b></span>
               <button className="icon-btn" aria-label="Удалить" onClick={() => { update((d) => ({ ...d, weights: d.weights.filter((x) => x.id !== w.id) })); toast('Удалено', () => update((d) => ({ ...d, weights: [...d.weights, w] }))); }}><Icon name="trash" /></button>
+            </div>
+          ))}
+        </Sheet>
+      )}
+      {waistHistory && (
+        <Sheet title="История замеров талии" onClose={() => setWaistHistory(false)}>
+          {!data.waist?.length && <p className="empty">Пока нет записей.</p>}
+          {[...sortedWaist(data.waist)].reverse().map((w) => (
+            <div key={w.id} className="list-row">
+              <span className="grow">{humanDate(w.date, today)} · <b>{num(w.cm)} см</b></span>
+              <button className="icon-btn" aria-label="Удалить" onClick={() => { update((d) => ({ ...d, waist: (d.waist ?? []).filter((x) => x.id !== w.id) })); toast('Удалено', () => update((d) => ({ ...d, waist: [...(d.waist ?? []), w] }))); }}><Icon name="trash" /></button>
             </div>
           ))}
         </Sheet>

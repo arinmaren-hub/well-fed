@@ -76,6 +76,7 @@ describe('резервная копия: полный круг без потер
     expect(d.userProducts.find((p) => p.id === 'prep-salad-1')?.prepared).toEqual(FULL.userProducts.find((p) => p.id === 'prep-salad-1')!.prepared);
     expect(d.fridge.find((f) => f.id === 'f5')).toEqual(FULL.fridge.find((f) => f.id === 'f5'));
     expect(d.weights).toEqual(FULL.weights);
+    expect(d.waist).toEqual(FULL.waist);
     expect(d.profile).toEqual(FULL.profile);
     expect(d.settings).toEqual(FULL.settings);
   });
@@ -84,15 +85,16 @@ describe('резервная копия: полный круг без потер
 // Поля по версиям: копия, сделанная старой версией, не содержит полей, появившихся позже.
 // Схема данных: v1 (до 1.3) → v2. Остальные поля добавлялись как необязательные без смены номера схемы.
 const LATER_FIELDS: [string, (keyof AppData)[]][] = [
-  ['1.35 → без забытых привычек', ['habitsOff']],
-  ['1.31 → без вкусов в контексте', ['tastePairs', 'habitsOff']],
-  ['1.29 → без своих блюд', ['habitsOff', 'dishes', 'dishPromptOff', 'tastePairs']],
-  ['1.28 → без черновика быстрого ввода', ['habitsOff', 'quickDraft', 'dishes', 'dishPromptOff', 'tastePairs']],
-  ['1.27 → без «Всегда дома»', ['habitsOff', 'pantry', 'quickDraft', 'dishes', 'dishPromptOff']],
-  ['1.26 → без памяти быстрого ввода', ['habitsOff', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'quickDraft', 'dishes', 'dishPromptOff']],
-  ['1.24 → без штрихкодов', ['habitsOff', 'quickDraft', 'dishes', 'dishPromptOff', 'tastePairs', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes']],
-  ['1.21 → без пропусков в магазине и «Остальное дома?»', ['habitsOff', 'quickDraft', 'dishes', 'dishPromptOff', 'tastePairs', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes', 'missingHistory', 'leftoverAsked', 'personal']],
-  ['1.15 → без заведений и наличия', ['habitsOff', 'quickDraft', 'dishes', 'dishPromptOff', 'tastePairs', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes', 'missingHistory', 'leftoverAsked', 'personal', 'availability', 'venuePrefs', 'drinkConfigs', 'recentTx', 'mealDrafts', 'home', 'shoppingRemoved', 'cart']],
+  ['1.38 → без замеров талии', ['waist']],
+  ['1.35 → без забытых привычек', ['waist', 'habitsOff']],
+  ['1.31 → без вкусов в контексте', ['waist', 'tastePairs', 'habitsOff']],
+  ['1.29 → без своих блюд', ['waist', 'habitsOff', 'dishes', 'dishPromptOff', 'tastePairs']],
+  ['1.28 → без черновика быстрого ввода', ['waist', 'habitsOff', 'quickDraft', 'dishes', 'dishPromptOff', 'tastePairs']],
+  ['1.27 → без «Всегда дома»', ['waist', 'habitsOff', 'pantry', 'quickDraft', 'dishes', 'dishPromptOff']],
+  ['1.26 → без памяти быстрого ввода', ['waist', 'habitsOff', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'quickDraft', 'dishes', 'dishPromptOff']],
+  ['1.24 → без штрихкодов', ['waist', 'habitsOff', 'quickDraft', 'dishes', 'dishPromptOff', 'tastePairs', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes']],
+  ['1.21 → без пропусков в магазине и «Остальное дома?»', ['waist', 'habitsOff', 'quickDraft', 'dishes', 'dishPromptOff', 'tastePairs', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes', 'missingHistory', 'leftoverAsked', 'personal']],
+  ['1.15 → без заведений и наличия', ['waist', 'habitsOff', 'quickDraft', 'dishes', 'dishPromptOff', 'tastePairs', 'pantry', 'quickMap', 'portionPrefs', 'packCounts', 'barcodes', 'missingHistory', 'leftoverAsked', 'personal', 'availability', 'venuePrefs', 'drinkConfigs', 'recentTx', 'mealDrafts', 'home', 'shoppingRemoved', 'cart']],
 ];
 
 describe('совместимость: копии из прошлых версий', () => {
@@ -163,6 +165,7 @@ describe('вперёд-совместимость: данные из более 
     d.personal.futureCounter = 3;
     d.barcodes[0].futureConfidence = 0.9;
     d.prefs.futurePref = { x: 1 };
+    d.waist[0].futureSite = 'navel';
     d.writtenBy = '9.0.0';
     return d;
   };
@@ -178,7 +181,7 @@ describe('вперёд-совместимость: данные из более 
     if (!r.ok) return;
     expect(r.newerApp).toBe('9.0.0');
     expect(r.data.writtenBy).toBe('9.0.0');
-    for (const k of ['futureSection', 'settings', 'profile', 'diary', 'fridge', 'userProducts', 'pantry', 'personal', 'barcodes', 'prefs']) expect(asFile(r.data)[k], k).toEqual(f[k]);
+    for (const k of ['futureSection', 'settings', 'profile', 'diary', 'fridge', 'userProducts', 'pantry', 'personal', 'barcodes', 'prefs', 'waist']) expect(asFile(r.data)[k], k).toEqual(f[k]);
   });
   it('копия своей или старой версии — без предупреждения', () => {
     const r = roundTrip(FULL);

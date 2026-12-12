@@ -72,7 +72,7 @@ const weightShown = async (p) => {
 const addWeight = async (p, kg) => {
   await p.getByRole('button', { name: 'Прогресс', exact: true }).click();
   await p.locator('input[inputmode=decimal]').first().fill(kg);
-  await p.getByRole('button', { name: 'Записать', exact: true }).click();
+  await p.getByRole('button', { name: 'Записать', exact: true }).first().click();
   await p.waitForTimeout(600);
 };
 const entries = (p) => p.evaluate(() => new Promise((res) => {

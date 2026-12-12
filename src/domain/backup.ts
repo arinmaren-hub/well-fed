@@ -1,6 +1,7 @@
 import { APP_VERSION } from '../app/about';
 import { isNewerVersion, migrate, SCHEMA_VERSION, stampVersion } from './data';
 import type { AppData } from './types';
+import { WAIST_MAX, WAIST_MIN } from './progress';
 
 export interface BackupFile {
   app: 'well-fed';
@@ -34,7 +35,7 @@ export function parseBackup(text: string): { ok: true; data: AppData; skipped: s
   const d = json.data as Record<string, unknown>;
   const errors: string[] = [];
   if (Number(json.schemaVersion) > SCHEMA_VERSION) errors.push('Копия создана более новой версией приложения. Обнови приложение и попробуй снова.');
-  for (const k of ['diary', 'fridge', 'weights']) if (d[k] != null && !isArr(d[k])) errors.push(`Раздел «${k}» повреждён.`);
+  for (const k of ['diary', 'fridge', 'weights', 'waist']) if (d[k] != null && !isArr(d[k])) errors.push(`Раздел «${k}» повреждён.`);
   // Отдельные повреждённые записи не блокируют всё восстановление: пропускаем их и сообщаем, что пропущено.
   const skipped: string[] = [];
   const keep = (k: string, ok: (e: any) => boolean, label: (i: number) => string) => {
@@ -43,6 +44,7 @@ export function parseBackup(text: string): { ok: true; data: AppData; skipped: s
   };
   keep('diary', (e) => isDate(e?.date) && isObj(e?.nutrients) && isNum(e.nutrients.kcal) && e.nutrients.kcal >= 0 && isNum(e.nutrients.protein), (i) => `запись дневника №${i + 1}`);
   keep('weights', (e) => isDate(e?.date) && isNum(e?.kg) && e.kg >= 30 && e.kg <= 400, (i) => `взвешивание №${i + 1}`);
+  keep('waist', (e) => typeof e?.id === 'string' && isDate(e?.date) && isNum(e?.cm) && e.cm >= WAIST_MIN && e.cm <= WAIST_MAX, (i) => `замер талии №${i + 1}`);
   keep('fridge', (e) => typeof e?.productId === 'string' && isNum(e?.remainingGrams), (i) => `продукт холодильника №${i + 1}`);
   if (d.profile != null) {
     const p = d.profile as any;
@@ -51,7 +53,7 @@ export function parseBackup(text: string): { ok: true; data: AppData; skipped: s
   if (d.userProducts != null && !isArr(d.userProducts)) errors.push('Раздел «свои продукты» повреждён.');
   keep('userProducts', (p: any) => { const k = p?.per100?.kcal; const w = p?.packageWeight; return isObj(p) && typeof p.id === 'string' && typeof p.name === 'string' && isObj(p.per100) && isNum(k) && k >= 0 && k <= 900 && isNum(w) && w > 0; }, (i) => `свой продукт №${i + 1}`);
   // Если повреждено всё или большинство записей, это не та копия: не восстанавливаем
-  const kept = ['diary', 'weights', 'fridge', 'userProducts'].reduce((n, k) => n + (isArr(d[k]) ? (d[k] as unknown[]).length : 0), 0);
+  const kept = ['diary', 'weights', 'waist', 'fridge', 'userProducts'].reduce((n, k) => n + (isArr(d[k]) ? (d[k] as unknown[]).length : 0), 0);
   if (skipped.length && skipped.length >= kept) errors.push(`Повреждены записи: ${skipped.slice(0, 3).join(', ')}${skipped.length > 3 ? ` и ещё ${skipped.length - 3}` : ''}. Похоже, файл испорчен.`);
   if (d.prefs != null && (!isObj(d.prefs) || (d.prefs as any).scores != null && !isObj((d.prefs as any).scores))) errors.push('Настройки подбора повреждены.');
   if (d.cart != null && !isArr(d.cart)) errors.push('Корзина повреждена.');

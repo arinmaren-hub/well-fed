@@ -220,6 +220,13 @@ export interface WeightEntry {
   kg: number;
 }
 
+/** 1.39.0: замер талии, см (раздел «Прогресс») */
+export interface WaistEntry {
+  id: string;
+  date: string;
+  cm: number;
+}
+
 export interface WhoopEntry {
   id: string;
   date: string;
@@ -293,6 +300,8 @@ export interface AppData {
   diary: DiaryEntry[];
   fridge: FridgeItem[];
   weights: WeightEntry[];
+  /** 1.39.0: замеры талии. Необязательное поле без смены схемы: в старых данных его нет */
+  waist?: WaistEntry[];
   whoop: WhoopEntry[];
   prefs: Preferences;
   userProducts: Product[];

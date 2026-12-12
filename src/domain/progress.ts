@@ -1,6 +1,24 @@
 import { addDays, daysBetween } from './dates';
-import type { DiaryEntry, Profile, Settings, WeightEntry } from './types';
+import type { DiaryEntry, Profile, Settings, WaistEntry, WeightEntry } from './types';
 import { suggestTargets } from './targets';
+
+/** 1.39.0: допустимые замеры талии, см */
+export const WAIST_MIN = 40;
+export const WAIST_MAX = 250;
+
+export function sortedWaist(w: WaistEntry[] | undefined) {
+  return [...(w ?? [])].sort((a, b) => a.date.localeCompare(b.date));
+}
+
+/** Последний замер талии и изменения: с прошлого замера и с первого. */
+export function waistSummary(w: WaistEntry[] | undefined) {
+  const s = sortedWaist(w);
+  const last = s.at(-1) ?? null;
+  const prev = s.length > 1 ? s[s.length - 2] : null;
+  const first = s.length > 1 ? s[0] : null;
+  const r = (n: number) => Math.round(n * 10) / 10;
+  return { last, sincePrev: last && prev ? r(last.cm - prev.cm) : null, sinceFirst: last && first ? r(last.cm - first.cm) : null, first };
+}
 
 export function sortedWeights(w: WeightEntry[]) {
   return [...w].sort((a, b) => a.date.localeCompare(b.date));
