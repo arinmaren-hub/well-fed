@@ -54,3 +54,11 @@ html[data-theme='dark'] .app[data-wf-winter-today] .actions > .action.wide {
   background-position: right top, right bottom;
   background-size: min(58%, 210px) auto, min(29%, 100px) auto;
 }
+/* Счётчик калорий в тёмной теме (просьба Арины 12.12): иней по верхнему краю, узкой полосой над цифрами, не задевая их. */
+html[data-theme='dark'] .app[data-wf-winter-today] .stack-l > section.card:not(.alt) {
+  position: relative;
+  background-image: url('./art/snow-edge.png');
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: min(40%, 140px) auto;
+}
