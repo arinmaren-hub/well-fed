@@ -129,7 +129,7 @@ const inspect = (page) => page.evaluate(() => {
     for (const c of topControls) if (hit(d, c)) problems.push(`${name} задевает кнопку шапки «${c.what}»`);
     if (d.r > document.documentElement.clientWidth + 0.5) problems.push(`${name} выходит за край экрана`);
   }
-  const cards = [hero, document.querySelector('.actions > .action.primary')].filter(Boolean);
+  const cards = [hero, ...document.querySelectorAll('.actions > .action'), ...document.querySelectorAll('.stack-l > section.card')].filter(Boolean);
   const areas = [];
   for (const c of cards) for (const a of bgAreas(c)) areas.push(a.name);
   const targets = [...topControls, ...cards.flatMap((c) => textRects(c))];
