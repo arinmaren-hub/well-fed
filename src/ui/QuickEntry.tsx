@@ -2,7 +2,7 @@
 // Пишешь как говоришь («2 хурмы, творог с ложкой мёда»), приложение раскладывает фразу на продукты и количества,
 // каждую строку можно поправить, и только после «Записать» всё попадает в дневник (с отменой).
 // Без микрофона, диктовки и распознавания голоса: только текст. Ничего не отправляется наружу.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { currentMeal, logCombo, quickEstimate } from '../app/actions';
 import { useStore } from '../app/store';
 import { referenceProducts } from '../data/reference';
@@ -11,18 +11,20 @@ import { nowTime, todayISO, uid } from '../domain/dates';
 import { plural, fmtCount } from '../domain/naturalUnits';
 import { householdLabel } from '../domain/householdUnits';
 import { displayName, nutrientsFor } from '../domain/nutrition';
-import { candidates, draftAlive, draftFromStored, draftToStored, itemGrams, itemOpt, needsPackCount, resolveText, switchProduct, type DraftItem, type ResolveCtx } from '../domain/quickResolve';
+import { candidates, draftAlive, suggest, draftFromStored, draftToStored, itemGrams, itemOpt, needsPackCount, resolveText, switchProduct, type DraftItem, type ResolveCtx } from '../domain/quickResolve';
 import { norm } from '../domain/search';
 import { FRACTIONS } from '../domain/prepared';
 import { prepareDish } from '../domain/prepared';
 import { declineName, dishItemsOf, expandDish, sameAsDish, saveDish, shouldOfferName, updateDishItems } from '../domain/dishes';
 import { artFor, VisualChoice } from './PortionArt';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
-import type { AppData, DiaryEntry, MealType, Product } from '../domain/types';
+import type { AppData, DiaryEntry, MealType, Product, SavedDish } from '../domain/types';
 import { AddProductSheet } from '../screens/AddProduct';
 import { Icon } from './Icon';
 import { SearchBox } from './ProductSearch';
 import { Sheet } from './Sheet';
+import { ProductSheet } from './ProductSheet';
+import { storeName } from '../data/catalog';
 
 /** Круглая «+» над навигацией. Прячется при клавиатуре и открытом окне (класс sheet-hide). */
 export function QuickAddButton({ onOpen }: { onOpen: () => void }) {
@@ -87,6 +89,19 @@ export function QuickEntrySheet({ onClose, onList, initial }: { onClose: () => v
   }, [text, draft, meal]); // eslint-disable-line react-hooks/exhaustive-deps
   const clearDraft = () => { setText(''); setDraft(null); setRestored(false); update((d) => ({ ...d, quickDraft: undefined })); };
   const recents = useMemo(() => recentMeals(data.diary), [data.diary]);
+  // 1.40.0: одно название — сразу подходящие продукты под полем (как раньше в поиске); фраза с количеством — «Дальше»
+  const typed = useDeferredValue(text);
+  const hints = useMemo(() => (draft ? null : suggest(typed, ctx)), [typed, ctx, draft]);
+  const [picked, setPicked] = useState<Product | null>(null);
+  // Записано из карточки продукта: черновик больше не нужен, окно закрывается; передумали — текст на месте
+  const pickedAt = useRef<number | null>(null);
+  const pick = (p: Product) => { inputRef.current?.blur(); pickedAt.current = data.diary.length; setPicked(p); };
+  useEffect(() => {
+    if (pickedAt.current == null || done.current || data.diary.length <= pickedAt.current) return;
+    done.current = true;
+    update((d) => ({ ...d, quickDraft: undefined }));
+    onClose();
+  }, [data.diary.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const next = () => { if (!text.trim()) return; setDraft(resolveText(text, ctx)); inputRef.current?.blur(); };
   const fromRecent = (items: { productId: string; grams: number }[]) => {
@@ -117,15 +132,17 @@ export function QuickEntrySheet({ onClose, onList, initial }: { onClose: () => v
             </div>
           )}
           <label className="field">
-            <span className="small muted">Напиши, как обычно говоришь: что и сколько</span>
-            <textarea ref={inputRef} className="input" data-testid="quick-text" rows={2} autoComplete="off" autoCorrect="on" enterKeyHint="go" value={text}
+            {/* Пока пишешь, подсказка над полем уступает место списку продуктов (маленький экран с клавиатурой) */}
+            {!text.trim() && <span className="small muted">Напиши, как обычно говоришь: что и сколько</span>}
+            <textarea ref={inputRef} className="input" data-testid="quick-text" rows={hints ? 1 : 2} aria-label="Что съедено: что и сколько" autoComplete="off" autoCorrect="on" enterKeyHint="go" value={text}
               placeholder="Например: 2 хурмы, творог с ложкой мёда"
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => { pickedAt.current = null; setText(e.target.value); }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); next(); } }} />
           </label>
+          {hints && <Suggestions s={hints} onProduct={pick} onDish={(x) => setDraft(expandDish(x, product, { data }))} />}
           {/* Нажатие не снимает фокус с поля до разбора: иначе клавиатура закрывается, окно меняет высоту и касание «теряется» */}
           <button className="btn block" disabled={!text.trim()} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={next}>Дальше</button>
-          {(data.dishes ?? []).length > 0 && (
+          {!hints && (data.dishes ?? []).length > 0 && (
             <>
               <div className="small muted">Твои блюда</div>
               <div className="chips wrap" data-testid="dish-chips">
@@ -133,7 +150,7 @@ export function QuickEntrySheet({ onClose, onList, initial }: { onClose: () => v
               </div>
             </>
           )}
-          {recents.length > 0 && (
+          {!hints && recents.length > 0 && (
             <>
               <div className="small muted">Недавнее</div>
               <div className="chips wrap">
@@ -141,7 +158,7 @@ export function QuickEntrySheet({ onClose, onList, initial }: { onClose: () => v
               </div>
             </>
           )}
-          <div className="row wrap small muted" style={{ gap: 6, alignItems: 'center' }}>
+          {!hints && <div className="row wrap small muted" style={{ gap: 6, alignItems: 'center' }}>
             <span>Не помню точно:</span>
             {([['Лёгкий', 0.7], ['Обычный', 1], ['Плотный', 1.4]] as const).map(([l, k]) => (
               <button key={l} className="chip" onClick={() => {
@@ -151,11 +168,38 @@ export function QuickEntrySheet({ onClose, onList, initial }: { onClose: () => v
                 onClose();
               }}>{l}</button>
             ))}
-          </div>
+          </div>}
           {onList && <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={onList}>Выбрать из списка</button>}
         </div>
       )}
+      {picked && <ProductSheet p={picked} mode="eat" onClose={() => setPicked(null)} />}
     </Sheet>
+  );
+}
+
+/** Подсказки под полем: твои блюда, затем продукты. Касание открывает обычную карточку с выбором порции — ничего не записывается само. */
+function Suggestions({ s, onProduct, onDish }: { s: { dishes: SavedDish[]; products: Product[] }; onProduct: (p: Product) => void; onDish: (d: SavedDish) => void }) {
+  const keep = (e: { preventDefault: () => void }) => e.preventDefault();
+  const where = (p: Product) => (p.store === 'reference' ? 'справочник' : p.store === 'user' ? 'мой продукт' : p.venue ? (p.manufacturer ?? storeName(p.store)) : storeName(p.store));
+  const per = (p: Product) => {
+    if (p.store === 'reference') return p.piece ? `1 ${p.piece.unit} ≈ ${Math.round(nutrientsFor(p, p.piece.grams).kcal)} ккал` : `${Math.round(p.per100.kcal ?? 0)} ккал/100 г`;
+    return `${p.packageWeight} ${p.unit === 'ml' ? 'мл' : 'г'} · ${Math.round(nutrientsFor(p, p.packageWeight).kcal)} ккал`;
+  };
+  return (
+    <div className="card quick-suggest" style={{ padding: 0 }} data-testid="quick-suggest" role="list" aria-label="Подходящие продукты">
+      {s.dishes.map((d) => (
+        <button key={d.id} role="listitem" className="quick-row qs-row" onPointerDown={keep} onMouseDown={keep} onClick={() => onDish(d)} data-testid="suggest-dish">
+          <span className="grow" style={{ minWidth: 0 }}><span className="q-name">{d.name}</span><span className="q-meta">твоё блюдо · {d.items.length} {plural(d.items.length, ['продукт', 'продукта', 'продуктов'])}</span></span>
+          <Icon name="chevron" />
+        </button>
+      ))}
+      {s.products.map((p) => (
+        <button key={p.id} role="listitem" className="quick-row qs-row" onPointerDown={keep} onMouseDown={keep} onClick={() => onProduct(p)} data-testid="suggest-product">
+          <span className="grow" style={{ minWidth: 0 }}><span className="q-name">{rowName(p)}</span><span className="q-meta">{where(p)} · {per(p)}</span></span>
+          <Icon name="chevron" />
+        </button>
+      ))}
+    </div>
   );
 }
 

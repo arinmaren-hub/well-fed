@@ -279,6 +279,13 @@ body:has(.bottom-bar) .quick-add { bottom: calc(var(--wf-nav-h) + env(safe-area-
 .quick-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; }
 .quick-row .q-name { font-weight: 600; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .quick-row .q-meta { font-size: 13.5px; color: var(--wf-text-2); }
+/* 1.40.0: подсказки под полем быстрого ввода */
+.qs-row { width: 100%; background: none; border: 0; color: inherit; text-align: left; font: inherit; cursor: pointer; min-height: 48px; padding: 7px 12px; }
+.qs-row + .qs-row { border-top: 1px solid var(--wf-divider); }
+.qs-row .q-name, .qs-row .q-meta { display: block; }
+.qs-row .q-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qs-row svg { flex: none; width: 18px; height: 18px; color: var(--wf-text-2); }
+.qs-row:active { background: var(--wf-surface-raised); }
 .chip.long { white-space: normal; height: auto; min-height: 38px; padding: 8px 14px; text-align: left; max-width: 100%; line-height: 1.25; }
 
 /* 1.27.0: «Всегда дома» */
