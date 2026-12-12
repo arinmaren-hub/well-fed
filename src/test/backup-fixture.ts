@@ -97,6 +97,7 @@ export const FULL: Required<AppData> = {
   weights: [
     { id: 'w1', date: '2026-10-01', kg: 104.2 }, { id: 'w2', date: '2026-11-01', kg: 99.85 }, { id: 'w3', date: '2026-12-10', kg: 96.4 },
   ],
+  waist: [{ id: 'wa1', date: '2026-11-01', cm: 108 }, { id: 'wa2', date: '2026-12-10', cm: 104.5 }],
   whoop: [{ id: 'wh1', date: '2026-12-09', kcal: 2710 }],
   prefs: prefsFull,
   userProducts: [custom, customDrink, customUnknownProtein, preparedSalad],

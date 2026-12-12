@@ -52,15 +52,21 @@ describe('чужие и несовместимые файлы', () => {
     if (!r.ok) expect(r.errors.join()).toMatch(/Обнови приложение/);
   });
   it('разделы неверного типа', () => {
-    for (const patch of [{ diary: {} }, { fridge: 'x' }, { weights: 5 }, { userProducts: {} }, { prefs: [] }, { prefs: { scores: [] } }, { cart: {} }, { profile: { calorieTarget: 'много' } }]) refused(withData(patch));
+    for (const patch of [{ diary: {} }, { fridge: 'x' }, { weights: 5 }, { waist: 5 }, { waist: { a: 1 } }, { userProducts: {} }, { prefs: [] }, { prefs: { scores: [] } }, { cart: {} }, { profile: { calorieTarget: 'много' } }]) refused(withData(patch));
   });
   it('все записи испорчены — это не та копия', () => {
-    refused(withData({ diary: [{ date: 'вчера' }], weights: [{ date: '2026-01-01', kg: 'сто' }], fridge: [{}], userProducts: [{}] }));
+    refused(withData({ diary: [{ date: 'вчера' }], weights: [{ date: '2026-01-01', kg: 'сто' }], waist: [{ id: 'x', date: '2026-01-01', cm: 'много' }], fridge: [{}], userProducts: [{}] }));
   });
   it('отдельные испорченные записи пропускаются, остальное восстанавливается и сообщается', () => {
     const r = parseBackup(withData({ diary: [...FULL.diary, { date: 'вчера' }] }));
     expect(r.ok).toBe(true);
     if (r.ok) { expect(r.data.diary).toHaveLength(FULL.diary.length); expect(r.skipped).toEqual([`запись дневника №${FULL.diary.length + 1}`]); }
+  });
+  it('1.39.0: испорченный или невозможный замер талии пропускается, остальные восстанавливаются', () => {
+    const bad = [{ id: 'b1', date: '2026-12-11', cm: 5 }, { id: 'b2', date: 'вчера', cm: 100 }, { id: 'b3', date: '2026-12-11', cm: 'сто' }, null];
+    const r = parseBackup(withData({ waist: [...FULL.waist, ...bad] }));
+    expect(r.ok).toBe(true);
+    if (r.ok) { expect(r.data.waist).toEqual(FULL.waist); expect(r.skipped).toHaveLength(bad.length); expect(r.skipped[0]).toMatch(/замер талии/); }
   });
   it('ключ __proto__ в файле не меняет объекты приложения', () => {
     const evil = good.replace('"diary":', '"__proto__": {"polluted": true}, "diary":');
