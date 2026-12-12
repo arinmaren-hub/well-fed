@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.38.0',
+    date: '2026-12-12',
+    items: [
+      'Зимнее оформление и на других вкладках: золотая звёздочка у заголовка и тонкий иней на одной карточке в «Магазине», «Холодильнике», «Рационе» и «Прогрессе»',
+    ],
+  },
+  {
     version: '1.37.0',
     date: '2026-12-11',
     items: [
