@@ -122,7 +122,8 @@ const inspect = (page) => page.evaluate(() => {
   const logo = document.querySelector('.topbar .logo');
   const star = logo && pseudo(logo, '::after');
   const hero = document.querySelector('.hero');
-  const branch = hero && pseudo(hero, '::after');
+  const primary = document.querySelector('.actions > .action.primary');
+  const branch = (hero && pseudo(hero, '::after')) || (primary && pseudo(primary, '::after'));
   const topControls = [...document.querySelectorAll('.topbar button')].map((b) => ({ ...R(b.getBoundingClientRect()), what: b.getAttribute('aria-label') ?? b.textContent }));
   for (const [name, d] of [['звёздочка', star], ['веточка', branch]]) {
     if (!d) continue;
@@ -206,15 +207,18 @@ for (const [w, h, scale, shots] of [[390, 844, 2, true], [430, 932, 2, false], [
     }
     // без карточки рекомендации («Скрыть»)
     await goTab(page, 'Сегодня');
-    const hide = page.locator('.hero').getByRole('button', { name: 'Скрыть' });
-    if (await hide.count()) {
+    // скрываем карточки по очереди, пока их не останется: веточка должна оставаться (на «Что мне поесть?»)
+    for (let k = 0; k < 4; k++) {
+      const hide = page.locator('.hero').getByRole('button', { name: 'Скрыть' });
+      if (!(await hide.count())) break;
       await hide.click(); await page.waitForTimeout(300);
       const r = await inspect(page); const l = await layoutSame(page);
-      log(`${w}px ${theme} без карточки рекомендации: карточка ${r.hero}, снег: ${r.areas.join(', ') || 'нет'}`);
+      log(`${w}px ${theme} после «Скрыть» ×${k + 1}: карточка ${r.hero}, веточка ${r.branch}, снег: ${r.areas.join(', ') || 'нет'}`);
+      if (w > 360 && !r.branch) fail(`${w}px ${theme} после «Скрыть» ×${k + 1}: веточки нет`);
       r.problems.forEach((p) => fail(`${w}px ${theme} без карточки: ${p}`));
       (await pixelOverlap(page, r.targets)).forEach((p) => fail(`${w}px ${theme} без карточки: украшение заходит на «${p}»`));
       if (!l.same) fail(`${w}px ${theme} без карточки: сдвиг раскладки`);
-      if (shots) await page.screenshot({ path: join(OUT, `today-${theme}-no-hero.png`) });
+      if (shots) await page.screenshot({ path: join(OUT, `today-${theme}-no-hero${k ? '-' + (k + 1) : ''}.png`) });
     }
     // «Что мне поесть?» внутри «Сегодня» — уже другой экран
     await page.getByRole('button', { name: 'Что мне поесть?' }).click(); await page.waitForTimeout(300);

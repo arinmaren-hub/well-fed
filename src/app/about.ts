@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.40.1',
+    date: '2026-12-12',
+    items: [
+      'Еловая веточка на «Сегодня» теперь видна всегда: если карточка подсказки скрыта или на ней нет места, веточка лежит на «Что мне поесть?»',
+    ],
+  },
+  {
     version: '1.40.0',
     date: '2026-12-12',
     items: [

@@ -86,3 +86,14 @@ html[data-theme='dark'] .app[data-wf-winter-today] .stack-l > section.card:not(.
 @media (max-width: 360px) {
   .app[data-wf-winter-tab='shop'] .topbar .logo::after { display: none; }
 }
+/* Если карточки рекомендации нет (скрыта) или на ней веточке нет места (длинная подсказка),
+   веточка переходит на «Что мне поесть?», чтобы на «Сегодня» она была всегда.
+   Без поддержки :has (iOS < 15.4) правило не применяется — просто нет второй веточки. */
+.app[data-wf-winter-today]:not(:has(.hero:not([data-card='fridge']):not([data-card='soon']))) .actions > .action.primary::after {
+  content: ''; position: absolute;
+  width: min(36%, 124px); aspect-ratio: 470 / 266;
+  right: 0; top: -18px;
+  background: url('./art/fir-branch.png') center / 100% auto no-repeat;
+  pointer-events: none; user-select: none;
+}
+html[data-kb] .app[data-wf-winter-today] .actions > .action.primary::after { display: none; }
