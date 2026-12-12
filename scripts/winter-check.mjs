@@ -37,6 +37,8 @@ const assets = readdirSync(join(DIST, 'assets'));
 const sw = readFileSync(join(DIST, 'sw.js'), 'utf8');
 for (const a of ART) {
   const f = assets.find((x) => x.startsWith(a) && x.endsWith('.png'));
+  // маленькие картинки (< 4 КБ) Vite встраивает прямо в CSS — они тоже работают офлайн
+  if (!f && assets.some((x) => x.endsWith('.css') && readFileSync(join(DIST, 'assets', x), 'utf8').includes('data:image/png'))) continue;
   if (!f) fail(`нет картинки ${a} в сборке`);
   else if (!sw.includes(f)) fail(`${f} нет в офлайн-кэше`);
 }
@@ -100,18 +102,18 @@ const inspect = (page) => page.evaluate(() => {
     return { l: left, t: host.top + top, r: left + w, b: host.top + top + h };
   };
   // Видимая область фоновых картинок внутри карточки — по правилам из src/winter/winter.css
-  // (снег: min(52%, 190px), right -4px top -13px; иней: min(29%, 105px), правый нижний угол)
+  // (иней сверху: min(58%, 210px), правый верхний угол; снизу: min(29%, 100px), правый нижний угол)
   const bgAreas = (el) => {
     const cs = getComputedStyle(el);
     if (cs.backgroundImage === 'none') return [];
     const host = el.getBoundingClientRect();
     const out = [];
     if (cs.backgroundImage.includes('snow-edge')) {
-      const w = Math.min(host.width * 0.52, 190), h = w * 150 / 525;
-      out.push({ name: 'snow-edge', l: host.right + 4 - w, t: host.top, r: host.right, b: host.top - 13 + h });
+      const w = Math.min(host.width * 0.58, 210);
+      out.push({ name: 'snow-edge', l: host.right - w, t: host.top, r: host.right, b: host.top + w * 84 / 660 });
     }
-    if (cs.backgroundImage.includes('frost-corner')) {
-      const w = Math.min(host.width * 0.29, 105), h = w * 301 / 373;
+    if (cs.backgroundImage.includes('frost-corner') || (cs.backgroundImage.match(/url\(/g) || []).length > 1) {
+      const w = Math.min(host.width * 0.29, 100), h = w * 225 / 315;
       out.push({ name: 'frost-corner', l: host.right - w, t: host.bottom - h, r: host.right, b: host.bottom });
     }
     return out;
@@ -176,7 +178,7 @@ async function pixelOverlap(page, targets) {
 
 const WINTER = new Date('2026-12-11T12:00:00');
 
-for (const [w, h, scale, shots] of [[390, 844, 2, true], [375, 667, 2, false], [320, 568, 2, false]]) {
+for (const [w, h, scale, shots] of [[390, 844, 2, true], [430, 932, 2, false], [375, 667, 2, false], [320, 568, 2, false]]) {
   for (const theme of ['light', 'dark']) {
     const { ctx, page } = await open({ theme, width: w, height: h, scale, time: WINTER });
     for (const [id, label] of TABS) {
