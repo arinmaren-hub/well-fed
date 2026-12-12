@@ -56,6 +56,7 @@ jobs:
           URL="$U" node scripts/offline-swap-swipe-check.mjs
           URL="$U" node scripts/meal-completion-check.mjs
           URL="$U" node scripts/keyboard-sheet-check.mjs
+          URL="$U" node scripts/quick-suggest-check.mjs
       - name: Резервная копия — полный круг и испорченные файлы (без неё публикации не будет)
         run: |
           node --experimental-strip-types -e "import('./src/test/backup-fixture.ts').then(m=>require('fs').writeFileSync('/tmp/fixture.json',JSON.stringify(m.FULL)))"

@@ -7,7 +7,7 @@ import { knownPieces, produceModel, type Forms } from './naturalUnits';
 import { parsePart, softSplit, splitParts, type QuickPart, type QuickSize } from './quickParse';
 import { norm, wordScore } from './search';
 import { expandDish, findDish } from './dishes';
-import type { QuickDraft, QuickDraftItem, AppData, Product } from './types';
+import type { QuickDraft, QuickDraftItem, AppData, Product, SavedDish } from './types';
 
 /** Мера количества в черновике: штука, ломтик, ложка, упаковка, граммы. */
 export interface AmountOpt { id: string; forms: Forms; grams: number; sizeLabel?: string; sizeOf?: string }
@@ -221,7 +221,7 @@ export function headOf(name: string): string[] {
 type Tier = 0 | 1 | 2; // 0 — сам продукт, 1 — упоминание в составе блюда, 2 — только похоже (начало слова, опечатка)
 
 /** Ранжирование с уровнями. ident — кандидаты, у которых все слова запроса в «голове» названия. */
-export function rankTiered(ws: string[], ctx: ResolveCtx, place?: string): { list: Product[]; tier: Tier | null; ident: Product[]; personal: boolean; typo?: boolean; placeMiss?: boolean } {
+export function rankTiered(ws: string[], ctx: ResolveCtx, place?: string, allTiers = false): { list: Product[]; mine?: Set<string>; tiers?: Map<string, Tier>; tier: Tier | null; ident: Product[]; personal: boolean; typo?: boolean; placeMiss?: boolean } {
   if (!ws.length) return { list: [], tier: null, ident: [], personal: false };
   const home = new Set(ctx.data.fridge.filter((f) => f.remainingGrams > 0).map((f) => f.productId));
   const eaten = new Map<string, number>();
@@ -283,11 +283,13 @@ export function rankTiered(ws: string[], ctx: ResolveCtx, place?: string): { lis
   const best = Math.min(...scored.map((x) => x.tier)) as Tier;
   if (!scored.length) return { list: [], tier: null, ident: [], personal: false };
   // Есть сам продукт — блюда, где он лишь упомянут, не предлагаем вовсе
-  let pool = scored.filter((x) => x.tier === best);
+  // allTiers (подсказки при наборе): блюда с этим продуктом не прячем, а ставим после самого продукта
+  // (только похожее — «похлёбка» на «хлеб» — не показываем, если есть сам продукт или блюдо с ним)
+  let pool = allTiers ? scored.filter((x) => x.tier <= Math.max(1, best)) : scored.filter((x) => x.tier === best);
   if (place && pool.some((x) => x.p.store === place)) pool = pool.filter((x) => x.p.store === place);
-  pool.sort((a, b) => b.s - a.s);
+  pool.sort((a, b) => a.tier - b.tier || b.s - a.s);
   const placeMiss = !!place && !pool.some((x) => x.p.store === place);
-  return { list: pool.map((x) => x.p), tier: best, ident: best <= 1 ? pool.map((x) => x.p) : [], personal: pool[0]?.mine ?? false, typo: !!pool[0]?.typo, placeMiss };
+  return { list: pool.map((x) => x.p), mine: new Set(pool.filter((x) => x.mine || x.p.store === 'user').map((x) => x.p.id)), tiers: new Map(pool.map((x) => [x.p.id, x.tier])), tier: best, ident: best <= 1 ? pool.map((x) => x.p) : [], personal: pool[0]?.mine ?? false, typo: !!pool[0]?.typo, placeMiss };
 }
 
 /** Каждое слово похоже на слово «головы» названия: «картошка пюре» ≈ «Картофельное пюре». */
@@ -449,3 +451,34 @@ export function draftFromStored(items: QuickDraftItem[], find: (id: string) => P
 }
 export const DRAFT_TTL_MS = 12 * 3600 * 1000;
 export const draftAlive = (d: QuickDraft | undefined, now = Date.now()): d is QuickDraft => !!d && (d.text.trim() !== '' || !!d.items?.length) && now - Date.parse(d.at) < DRAFT_TTL_MS;
+
+// ---------- 1.40.0: подсказки продуктов прямо под полем быстрого ввода ----------
+export interface QuickSuggest { dishes: SavedDish[]; products: Product[] }
+
+/**
+ * Пока человек печатает одно название («хлеб», «скуратов капуч», «мой бутерб»), под полем — подходящие продукты:
+ * сначала твои блюда, затем сам продукт (общий справочник для общего слова, свои и уже съеденные — выше),
+ * блюда, где он только упомянут, — ниже. Фраза из нескольких продуктов или с количеством («2 хурмы, творог») —
+ * null: её, как и раньше, разбирает «Дальше». Ничего не записывается — это только список для выбора.
+ */
+export function suggest(text: string, ctx: ResolveCtx, limit = 7): QuickSuggest | null {
+  const chunks = splitParts(text);
+  if (chunks.length !== 1) return null;
+  const part = parsePart(chunks[0]);
+  if (part.count != null || part.unit || part.packShare != null || part.without?.length || part.base) return null;
+  const ws = words(part.query);
+  if (!ws.length || ws.join('').length < 2) return null;
+  const hayD = (n: string) => norm(n);
+  const dishes = (ctx.data.dishes ?? []).filter((d) => { const h = hayD(d.name); const t = h.split(' '); return ws.filter((w) => !['мой', 'моя', 'мое', 'мои', 'моих', 'моего'].includes(w)).every((w) => wordMatch(w, h, t)); }).slice(0, 3);
+  const r = rankTiered(ws, ctx, part.place, true);
+  // «Творог с изюмом»: если такого продукта целиком нет, это фраза из нескольких продуктов — решает «Дальше»
+  if (softSplit(chunks[0]).length > 1 && (r.tier == null || r.tier > 0) && !dishes.length) return null;
+  // Общий справочник — не больше трёх строк: под ним должны быть видны и товары магазина, и свои продукты
+  // Своё (свои продукты, что дома, что уже ел) — выше на своём уровне: сам продукт всё равно выше блюд с ним
+  const t = (p: Product) => (r.tiers?.get(p.id) ?? 2) * 2 + (r.mine?.has(p.id) ? 0 : 1);
+  const ordered = [...r.list].sort((a, b) => t(a) - t(b));
+  let refs = 0;
+  const products = ordered.filter((p) => p.store !== 'reference' || ++refs <= 3).slice(0, limit);
+  if (!products.length && !dishes.length) return null;
+  return { dishes, products };
+}
