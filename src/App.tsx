@@ -79,7 +79,7 @@ export function App() {
 
   return (
     <>
-      <main className="app" data-wf-winter-today={winter && route.tab === 'today' && !route.sub ? '' : undefined}>
+      <main className="app" data-wf-winter-today={winter && route.tab === 'today' && !route.sub ? '' : undefined} data-wf-winter-tab={winter && route.tab !== 'today' && !route.sub ? route.tab : undefined}>
         {saveError && <p className="note" role="alert">{saveError === 'quota' ? 'Не хватает места на устройстве: последние изменения не сохранены. Освободи место, и приложение попробует сохранить снова.' : 'Не удалось сохранить данные на устройстве: последние изменения не сохранены. Проверь свободное место и не используй приватный режим браузера.'}</p>}
         {conflict && (
           <div className="note" role="alert">

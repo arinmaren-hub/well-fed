@@ -77,7 +77,7 @@ const goTab = async (page, label) => {
 /** Геометрия украшений и проверка пересечений с кнопками и текстом. */
 const inspect = (page) => page.evaluate(() => {
   const main = document.querySelector('main.app');
-  const on = main.hasAttribute('data-wf-winter-today');
+  const on = main.hasAttribute('data-wf-winter-today'); const onTab = main.getAttribute('data-wf-winter-tab');
   const R = (r) => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
   const hit = (a, b) => a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
   // текст и кнопки: непустые текстовые узлы и интерактивные элементы
@@ -129,11 +129,11 @@ const inspect = (page) => page.evaluate(() => {
     for (const c of topControls) if (hit(d, c)) problems.push(`${name} задевает кнопку шапки «${c.what}»`);
     if (d.r > document.documentElement.clientWidth + 0.5) problems.push(`${name} выходит за край экрана`);
   }
-  const cards = [hero, ...document.querySelectorAll('.actions > .action'), ...document.querySelectorAll('.stack-l > section.card')].filter(Boolean);
+  const cards = [...document.querySelectorAll('main.app .hero, main.app .action, main.app .card')].filter((e) => getComputedStyle(e).backgroundImage !== 'none');
   const areas = [];
   for (const c of cards) for (const a of bgAreas(c)) areas.push(a.name);
   const targets = [...topControls, ...cards.flatMap((c) => textRects(c))];
-  return { targets, on, star: !!star, branch: !!branch, hero: !!hero, areas, problems, logoAfter: logo ? getComputedStyle(logo, '::after').content : 'none' };
+  return { targets, onTab, on, star: !!star, branch: !!branch, hero: !!hero, areas, problems, logoAfter: logo ? getComputedStyle(logo, '::after').content : 'none' };
 });
 
 /** Положение всех элементов с оформлением и без него — должно совпадать. */
@@ -142,10 +142,10 @@ const layoutSame = (page) => page.evaluate(() => {
   const els = [...document.querySelectorAll('main.app *, nav.nav *')];
   const snap = () => els.map((e) => { const r = e.getBoundingClientRect(); return `${r.x.toFixed(1)},${r.y.toFixed(1)},${r.width.toFixed(1)},${r.height.toFixed(1)}`; }).join('|') + `#${document.documentElement.scrollWidth}x${document.documentElement.scrollHeight}`;
   const a = snap();
-  const had = main.hasAttribute('data-wf-winter-today');
-  main.removeAttribute('data-wf-winter-today');
+  const had = main.hasAttribute('data-wf-winter-today'); const tab = main.getAttribute('data-wf-winter-tab');
+  main.removeAttribute('data-wf-winter-today'); main.removeAttribute('data-wf-winter-tab');
   const b = snap();
-  if (had) main.setAttribute('data-wf-winter-today', '');
+  if (had) main.setAttribute('data-wf-winter-today', ''); if (tab) main.setAttribute('data-wf-winter-tab', tab);
   return { same: a === b, overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth };
 });
 
@@ -153,9 +153,9 @@ const layoutSame = (page) => page.evaluate(() => {
 async function pixelOverlap(page, targets) {
   const shot = async () => (await page.screenshot({ type: 'png' })).toString('base64');
   const on = await shot();
-  await page.evaluate(() => document.querySelector('main.app').removeAttribute('data-wf-winter-today'));
+  const saved = await page.evaluate(() => { const m = document.querySelector('main.app'); const s = [m.getAttribute('data-wf-winter-today'), m.getAttribute('data-wf-winter-tab')]; m.removeAttribute('data-wf-winter-today'); m.removeAttribute('data-wf-winter-tab'); return s; });
   const off = await shot();
-  await page.evaluate(() => document.querySelector('main.app').setAttribute('data-wf-winter-today', ''));
+  await page.evaluate(([t, tab]) => { const m = document.querySelector('main.app'); if (t != null) m.setAttribute('data-wf-winter-today', t); if (tab != null) m.setAttribute('data-wf-winter-tab', tab); }, saved);
   return page.evaluate(async ({ on, off, targets }) => {
     const load = (b) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = 'data:image/png;base64,' + b; });
     const [a, b] = await Promise.all([load(on), load(off)]);
@@ -191,9 +191,14 @@ for (const [w, h, scale, shots] of [[390, 844, 2, true], [430, 932, 2, false], [
         if (!r.on || !r.star) fail(`${tag}: оформление не включилось`);
         if (w > 360 && !r.branch) fail(`${tag}: нет веточки`);
         if (w <= 360 && r.branch) fail(`${tag}: веточка на узком экране должна быть скрыта`);
-      } else if (r.on || r.logoAfter !== 'none' || r.areas.length) fail(`${tag}: оформление на другой вкладке`);
+      } else {
+        log(`${tag}: звёздочка ${r.star}, иней на карточках: ${r.areas.length}`);
+        if (r.on || r.branch) fail(`${tag}: украшения «Сегодня» на другой вкладке`);
+        if (r.onTab !== id || (!r.star && !(id === 'shop' && w <= 360))) fail(`${tag}: нет звёздочки у заголовка`);
+        if (!r.areas.length) fail(`${tag}: нет инея на карточке`);
+      }
       r.problems.forEach((p) => fail(`${tag}: ${p}`));
-      if (id === 'today') (await pixelOverlap(page, r.targets)).forEach((p) => fail(`${tag}: украшение заходит на «${p}»`));
+      (await pixelOverlap(page, r.targets)).forEach((p) => fail(`${tag}: украшение заходит на «${p}»`));
       if (!l.same) fail(`${tag}: оформление сдвигает раскладку`);
       if (l.overflowX) fail(`${tag}: горизонтальная прокрутка`);
       if (shots) await page.screenshot({ path: join(OUT, `${id}-${theme}.png`) });
@@ -233,7 +238,7 @@ for (const [w, h, scale, shots] of [[390, 844, 2, true], [430, 932, 2, false], [
 {
   const { ctx, page } = await open({ theme: 'dark', width: 390, height: 844, scale: 1, time: new Date('2027-02-01T12:00:00') });
   const r = await inspect(page);
-  if (r.on || r.star || r.branch || r.areas.length) fail('1 февраля оформление всё ещё видно');
+  if (r.on || r.onTab || r.star || r.branch || r.areas.length) fail('1 февраля оформление всё ещё видно');
   log('1 февраля оформления нет:', !r.on);
   await ctx.close();
 }

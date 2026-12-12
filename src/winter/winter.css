@@ -62,3 +62,27 @@ html[data-theme='dark'] .app[data-wf-winter-today] .stack-l > section.card:not(.
   background-position: right top;
   background-size: min(40%, 140px) auto;
 }
+
+/* Остальные главные вкладки (выбор Арины 12.12: «звёздочка и иней везде», без веточки).
+   Только главный экран вкладки (без подэкранов вроде Настроек или списка покупок). */
+.app[data-wf-winter-tab] .topbar .logo { position: relative; }
+.app[data-wf-winter-tab] .topbar .logo::after {
+  content: ''; position: absolute; width: 15px; height: 15px;
+  top: -4px; left: calc(100% + 5px);
+  background: url('./art/gold-star.png') center / contain no-repeat;
+  pointer-events: none;
+}
+.app[data-wf-winter-tab='shop'] .topbar + .card.tap,
+.app[data-wf-winter-tab='fridge'] [data-testid='pantry'],
+.app[data-wf-winter-tab='plan'] .chips + .card,
+.app[data-wf-winter-tab='progress'] .topbar + section.card {
+  position: relative;
+  background-image: url('./art/snow-edge.png');
+  background-repeat: no-repeat;
+  background-position: right top;
+  background-size: min(40%, 140px) auto;
+}
+/* Узкий экран: в «Магазине» звёздочка упирается в кнопку «Я в кафе» — не показываем */
+@media (max-width: 360px) {
+  .app[data-wf-winter-tab='shop'] .topbar .logo::after { display: none; }
+}
