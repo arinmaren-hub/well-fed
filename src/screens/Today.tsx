@@ -7,6 +7,7 @@ import { nextTheme, THEME_LABEL } from '../app/theme';
 import { dayBudget, entriesFor } from '../domain/day';
 import { addDays, daysBetween, dayHour, nowTime, todayISO, uid } from '../domain/dates';
 import { PHRASES } from '../domain/personal';
+import { usualMealEntries } from '../domain/usualMeal';
 import { backupDue, backupOutcomeText, backupSaved, isIOS, isStandalone, saveBackup } from '../domain/backup';
 import { fmtG, nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
 import { candidates } from '../domain/quickResolve';
@@ -24,6 +25,7 @@ import { Sheet } from '../ui/Sheet';
 import { SearchBox } from '../ui/ProductSearch';
 
 /** Винительный падеж для «Посмотреть …» */
+const plural = (n: number) => (n % 10 === 1 && n % 100 !== 11 ? 'запись' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'записи' : 'записей');
 const MEAL_ACC: Record<MealType, string> = { breakfast: 'завтрак', lunch: 'обед', dinner: 'ужин', snack: 'перекус' };
 
 export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (tab: 'today' | 'shop' | 'fridge' | 'plan' | 'progress', sub?: string) => void }) {
@@ -42,12 +44,10 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
   const nextCombo = useMemo(() => generateCombos(c, { situation: nextMeal, meal: nextMeal, limit: 1 })[0], [data.diary, data.fridge, data.prefs]); // eslint-disable-line react-hooks/exhaustive-deps
   const entries = entriesFor(data.diary, today).filter((e) => e.source !== 'skip');
   const proteinMid = (profile.proteinMin + profile.proteinMax) / 2;
-  // «Как обычно»: последний такой же приём пищи за 7 дней (не обязательно вчера), если сегодня его ещё нет
-  const repeatFrom = data.diary.some((e) => e.date === today && e.meal === nextMeal) ? undefined
-    : data.diary.filter((e) => e.meal === nextMeal && e.source !== 'skip' && e.date < today && e.date >= addDays(today, -7)).reduce<string | undefined>((m, e) => (!m || e.date > m ? e.date : m), undefined);
-  const repeatMeal: MealType | undefined = repeatFrom ? nextMeal : undefined;
+  // «Как обычно»: последний обычный такой же приём пищи за 7 дней, если сегодня его ещё нет (1.41.1: не огромный «ужин» из 15 блюд)
+  const repeatAll = usualMealEntries(data.diary, nextMeal, today, profile.calorieTarget);
+  const repeatMeal: MealType | undefined = repeatAll.length ? nextMeal : undefined;
   // Аудит 03 (P0): повтор тоже проходит фильтры (если с тех пор добавили аллергию или ограничение)
-  const repeatAll = repeatMeal ? data.diary.filter((e) => e.date === repeatFrom && e.meal === repeatMeal && e.source !== 'skip') : [];
   const repeatEntries = repeatAll.every((e) => { const p = e.productId ? productIndex(c.products).get(e.productId) : undefined; return !e.productId || (p && safety(p, c.profile, c.prefs).ok); }) ? repeatAll : [];
   const repeatKcal = repeatEntries.reduce((s, e) => s + e.nutrients.kcal, 0);
   const showBackup = backupDue(data, today);
@@ -154,6 +154,10 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
     return <section className="hero" aria-live="polite" data-card={card.kind}>{body}</section>;
   };
 
+  /** Убрать все записи одного приёма за сегодня. Только дневник: холодильник, покупки и другие дни не трогаем. Есть «Отменить». */
+  const removeMeal = (m: MealType) => {
+    commit((d) => ({ ...d, diary: d.diary.filter((x) => !(x.date === today && x.meal === m)) }), `${MEAL_LABEL[m]} убран`);
+  };
   const removeEntry = (e: DiaryEntry) => {
     update((d) => ({ ...d, diary: d.diary.filter((x) => x.id !== e.id) }));
     toast('Запись удалена', () => update((d) => ({ ...d, diary: [...d.diary, e] })));
@@ -215,7 +219,17 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
           : <button className="btn ghost small" onClick={() => setFixing(true)}><Icon name="edit" />Исправить</button>)}</div>
         {!entries.length ? <p className="empty card">Пока ничего не записано. Нажми «+» внизу и напиши, что съедено.</p> : (
           <div className="card" style={{ padding: '4px 16px' }}>
-            {(['breakfast', 'lunch', 'snack', 'dinner'] as MealType[]).flatMap((m) => entries.filter((e) => e.meal === m)).map((e) => (
+            {(['breakfast', 'lunch', 'snack', 'dinner'] as MealType[]).flatMap((m) => {
+              const list = entries.filter((e) => e.meal === m);
+              // 1.41.1: в режиме «Исправить» — убрать весь приём одним нажатием (с отменой), если записей несколько
+              const all = fixing && list.length >= 2 ? [{ meal: m, list }] : [];
+              return [...all, ...list];
+            }).map((e) => ('list' in e ? (
+              <div key={`all-${e.meal}`} className="list-row">
+                <div className="grow small muted">{MEAL_LABEL[e.meal]}: {e.list.length} {plural(e.list.length)} · {Math.round(e.list.reduce((s, x) => s + x.nutrients.kcal, 0))} ккал</div>
+                <button className="btn ghost small" onClick={() => removeMeal(e.meal)}><Icon name="trash" />Убрать весь {MEAL_ACC[e.meal]}</button>
+              </div>
+            ) : (
               <div key={e.id} className="list-row">
                 <div className="grow">
                   <div style={{ fontWeight: 600, fontSize: 15 }}>{entryName(e)}</div>
@@ -224,7 +238,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
                 {fixing && <button className="icon-btn" aria-label="Изменить" onClick={() => setEdit(e)}><Icon name="edit" /></button>}
                 {fixing && <button className="icon-btn" aria-label="Удалить" onClick={() => removeEntry(e)}><Icon name="trash" /></button>}
               </div>
-            ))}
+            )))}
           </div>
         )}
       </section>
