@@ -20,6 +20,8 @@ import { ProductSearchSheet } from './ui/ProductSearch';
 import { useKeyboardLayout } from './ui/keyboard';
 import { arinaPending, thankArina } from './domain/personal';
 import { useWinterTheme } from './winter/useWinterTheme';
+import { WinterDecor } from './winter/WinterDecor';
+import { chooseWinterGuest } from './winter/winterGuest';
 import './winter/winter.css';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -55,6 +57,11 @@ export function App() {
   useKeyboardLayout();
 
   const winter = useWinterTheme();
+  // Один гость на сессию (снегирь / снеговик / белка / никого), не хранится в данных. __wfWinterGuestRandom — только для проверок.
+  const [winterGuest] = useState(() => {
+    const r = (globalThis as { __wfWinterGuestRandom?: unknown }).__wfWinterGuestRandom;
+    return chooseWinterGuest(typeof r === 'number' ? () => r : Math.random);
+  });
 
   if (!data.settings.onboarded || !data.profile) return <><Onboarding /><Toasts /></>;
 
@@ -91,6 +98,7 @@ export function App() {
           </div>
         )}
         {screen}
+        {winter && route.tab === 'today' && !route.sub && <WinterDecor guest={winterGuest} />}
       </main>
       <nav className="nav" aria-label="Разделы">
         <ul>

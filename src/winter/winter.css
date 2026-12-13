@@ -19,24 +19,6 @@
   background-position: right top, right bottom;
   background-size: min(58%, 210px) auto, min(29%, 100px) auto;
 }
-/* Branch has cropped transparent margins and a natural aspect ratio.
-   No old fixed-height contain box: it made the illustration too small. */
-.app[data-wf-winter-today] .hero::after {
-  content: ''; position: absolute;
-  width: min(36%, 124px); aspect-ratio: 470 / 266; /* интеграция: 152px при нашей шапке задевал либо кнопки, либо первую строку списка */
-  right: 0; top: -18px; /* интеграция: -27px задевал кнопки темы и настроек в нашей шапке */
-  background: url('./art/fir-branch.png') center / 100% auto no-repeat;
-  pointer-events: none; user-select: none;
-}
-/* Short headings have free space at the right. For longer headings, smaller
-   viewports or unusual hero states, prefer hiding this ornament to overlap. */
-@media (max-width: 360px) {
-  .app[data-wf-winter-today] .hero::after { display: none; }
-}
-html[data-kb] .app[data-wf-winter-today] .hero::after { display: none; }
-/* Подсказки «Что поесть дома» и «Скоро истекает срок»: длинный заголовок во всю ширину — места для веточки нет */
-.app[data-wf-winter-today] .hero[data-card='fridge']::after,
-.app[data-wf-winter-today] .hero[data-card='soon']::after { display: none; }
 /* Тёмная тема (просьба Арины 12.12): на светлых салатовых карточках белый иней не виден —
    переносим его на тёмные плитки «Я в магазине», «Что есть дома?», «Я в кафе». Веточка остаётся.
    Карточку калорий не трогаем: цифры стоят в её правых углах. */
@@ -86,14 +68,10 @@ html[data-theme='dark'] .app[data-wf-winter-today] .stack-l > section.card:not(.
 @media (max-width: 360px) {
   .app[data-wf-winter-tab='shop'] .topbar .logo::after { display: none; }
 }
-/* Если карточки рекомендации нет (скрыта) или на ней веточке нет места (длинная подсказка),
-   веточка переходит на «Что мне поесть?», чтобы на «Сегодня» она была всегда.
-   Без поддержки :has (iOS < 15.4) правило не применяется — просто нет второй веточки. */
-.app[data-wf-winter-today]:not(:has(.hero:not([data-card='fridge']):not([data-card='soon']))) .actions > .action.primary::after {
-  content: ''; position: absolute;
-  width: min(36%, 124px); aspect-ratio: 470 / 266;
-  right: 0; top: -18px;
-  background: url('./art/fir-branch.png') center / 100% auto no-repeat;
-  pointer-events: none; user-select: none;
-}
-html[data-kb] .app[data-wf-winter-today] .actions > .action.primary::after { display: none; }
+/* Ветка и гости (пакет «winter guests», 13.12): отдельный слой поверх «Сегодня», не зависит от карточки
+   рекомендации. Позиции считает src/winter/WinterDecor.tsx по настоящей раскладке. */
+.app[data-wf-winter-today] { position: relative; }
+.wf-winter-deco { position: absolute; left: 0; top: 0; width: 0; height: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.wf-winter-deco img { position: absolute; display: block; max-width: none; pointer-events: none; -webkit-touch-callout: none; }
+.app:not([data-wf-winter-today]) .wf-winter-deco { display: none; }
+html[data-kb] .wf-winter-deco img[data-wf-winter-art='snowman'] { display: none; }

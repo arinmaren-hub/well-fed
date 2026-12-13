@@ -18,7 +18,7 @@ const errors = [];
 const log = (...a) => console.log('•', ...a);
 const fail = (m) => { errors.push(m); console.log('✗', m); };
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.wasm': 'application/wasm' };
 const server = createServer((req, res) => {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (!p.startsWith('/well-fed/')) { res.writeHead(404).end(); return; }
@@ -32,7 +32,13 @@ await new Promise((r) => server.listen(0, r));
 const URL_ = `http://localhost:${server.address().port}/well-fed/`;
 
 // Картинки должны попасть в сборку и в список офлайн-кэша
-const ART = ['fir-branch', 'frost-corner', 'gold-star', 'snow-edge'];
+const ART = ['frost-corner', 'gold-star', 'snow-edge'];
+const WEBP = ['fir-branch', 'bullfinch', 'snowman', 'squirrel'];
+for (const a of WEBP) {
+  const f = readdirSync(join(DIST, 'assets')).find((x) => x.startsWith(a + '-') && x.endsWith('.webp'));
+  if (!f) fail(`нет картинки ${a}.webp в сборке`);
+  else if (!readFileSync(join(DIST, 'sw.js'), 'utf8').includes(f)) fail(`${f} нет в офлайн-кэше`);
+}
 const assets = readdirSync(join(DIST, 'assets'));
 const sw = readFileSync(join(DIST, 'sw.js'), 'utf8');
 for (const a of ART) {
@@ -42,7 +48,7 @@ for (const a of ART) {
   if (!f) fail(`нет картинки ${a} в сборке`);
   else if (!sw.includes(f)) fail(`${f} нет в офлайн-кэше`);
 }
-log('Картинки в сборке и в офлайн-кэше:', ART.length);
+log('Картинки в сборке и в офлайн-кэше:', ART.length + WEBP.length);
 
 const writeDb = (page, data) => page.evaluate((d) => new Promise((res, rej) => {
   const o = indexedDB.open('well-fed');
@@ -52,11 +58,13 @@ const writeDb = (page, data) => page.evaluate((d) => new Promise((res, rej) => {
 const TABS = [['today', 'Сегодня'], ['shop', 'Магазин'], ['fridge', 'Холодильник'], ['plan', 'Рацион'], ['progress', 'Прогресс']];
 const browser = await chromium.launch({ channel: process.env.CHANNEL ?? 'chrome' });
 
-async function open({ theme, width, height, scale, time }) {
+async function open({ theme, width, height, scale, time, guest = 0.9 }) {
   const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: scale, locale: 'ru-RU', hasTouch: true, isMobile: true, colorScheme: theme });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => fail(`pageerror ${theme} ${width}: ${e.message}`));
   await page.clock.install({ time });
+  // детерминированный «бросок» гостя: 0.05 снегирь, 0.2 снеговик, 0.35 белка, 0.9 никого
+  await page.addInitScript((r) => { globalThis.__wfWinterGuestRandom = r; }, guest);
   await page.goto(URL_);
   await page.getByRole('button', { name: 'Дальше' }).waitFor();
   await writeDb(page, { ...FULL, settings: { ...FULL.settings, theme } });
@@ -89,7 +97,8 @@ const inspect = (page) => page.evaluate(() => {
       const rg = document.createRange(); rg.selectNodeContents(n);
       for (const r of rg.getClientRects()) out.push({ ...R(r), what: n.textContent.trim().slice(0, 24) });
     }
-    root.querySelectorAll('button, a, input, svg').forEach((e) => { if (e !== root) { const r = e.getBoundingClientRect(); if (r.width) out.push({ ...R(r), what: e.tagName + ' ' + (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 20) }); } });
+    // кнопки целиком, кроме больших плиток (у них проверяются текст и значок; иней на плитках — фон, он разрешён)
+    root.querySelectorAll('button, a, input, svg').forEach((e) => { if (e !== root && !e.closest('.wf-winter-deco')) { const r = e.getBoundingClientRect(); if (r.width && !e.classList.contains('action') && !(e.tagName !== 'svg' && e.tagName !== 'INPUT' && r.width * r.height > 200 * 80)) out.push({ ...R(r), what: e.tagName + ' ' + (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 20) }); } });
     return out;
   };
   const pseudo = (el, which) => {
@@ -122,10 +131,16 @@ const inspect = (page) => page.evaluate(() => {
   const logo = document.querySelector('.topbar .logo');
   const star = logo && pseudo(logo, '::after');
   const hero = document.querySelector('.hero');
-  const primary = document.querySelector('.actions > .action.primary');
-  const branch = (hero && pseudo(hero, '::after')) || (primary && pseudo(primary, '::after'));
+  const vis = (el) => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
+  const branchEl = document.querySelector('img[data-wf-winter-art="fir-branch"]');
+  const branch = vis(branchEl) ? R(branchEl.getBoundingClientRect()) : null;
+  const guests = [...document.querySelectorAll('img[data-wf-winter-art]:not([data-wf-winter-art="fir-branch"])')].filter(vis).map((e) => e.dataset.wfWinterArt);
+  const decoOk = [...document.querySelectorAll('.wf-winter-deco, .wf-winter-deco img')].every((e) => getComputedStyle(e).pointerEvents === 'none')
+    && [...document.querySelectorAll('.wf-winter-deco')].every((e) => e.getAttribute('aria-hidden') === 'true')
+    && [...document.querySelectorAll('.wf-winter-deco img')].every((e) => e.getAttribute('alt') === '');
   const topControls = [...document.querySelectorAll('.topbar button')].map((b) => ({ ...R(b.getBoundingClientRect()), what: b.getAttribute('aria-label') ?? b.textContent }));
-  for (const [name, d] of [['звёздочка', star], ['веточка', branch]]) {
+  if (!decoOk) problems.push('украшения должны быть aria-hidden, alt="" и не ловить касания');
+  for (const [name, d] of [['звёздочка', star]]) {
     if (!d) continue;
     for (const c of topControls) if (hit(d, c)) problems.push(`${name} задевает кнопку шапки «${c.what}»`);
     if (d.r > document.documentElement.clientWidth + 0.5) problems.push(`${name} выходит за край экрана`);
@@ -133,14 +148,18 @@ const inspect = (page) => page.evaluate(() => {
   const cards = [...document.querySelectorAll('main.app .hero, main.app .action, main.app .card')].filter((e) => getComputedStyle(e).backgroundImage !== 'none');
   const areas = [];
   for (const c of cards) for (const a of bgAreas(c)) areas.push(a.name);
-  const targets = [...topControls, ...cards.flatMap((c) => textRects(c))];
-  return { targets, onTab, on, star: !!star, branch: !!branch, hero: !!hero, areas, problems, logoAfter: logo ? getComputedStyle(logo, '::after').content : 'none' };
+  // весь текст и все кнопки экрана, плюс «+» и нижнее меню (ветка и гости — картинки поверх, им туда нельзя)
+  const fixed = [...document.querySelectorAll('.quick-add, nav.nav')].map((e) => ({ ...R(e.getBoundingClientRect()), what: e.className }));
+  const targets = [...topControls, ...textRects(main), ...fixed].filter((t) => t.b > 0 && t.t < innerHeight);
+  if (branch && branch.r > document.documentElement.clientWidth + 0.5) problems.push('веточка выходит за край экрана');
+  if (guests.length > 1) problems.push(`два гостя сразу: ${guests.join(', ')}`);
+  return { targets, onTab, on, star: !!star, branch: !!branch, guests, hero: !!hero, areas, problems, logoAfter: logo ? getComputedStyle(logo, '::after').content : 'none' };
 });
 
 /** Положение всех элементов с оформлением и без него — должно совпадать. */
 const layoutSame = (page) => page.evaluate(() => {
   const main = document.querySelector('main.app');
-  const els = [...document.querySelectorAll('main.app *, nav.nav *')];
+  const els = [...document.querySelectorAll('main.app *, nav.nav *')].filter((e) => !e.closest('.wf-winter-deco'));
   const snap = () => els.map((e) => { const r = e.getBoundingClientRect(); return `${r.x.toFixed(1)},${r.y.toFixed(1)},${r.width.toFixed(1)},${r.height.toFixed(1)}`; }).join('|') + `#${document.documentElement.scrollWidth}x${document.documentElement.scrollHeight}`;
   const a = snap();
   const had = main.hasAttribute('data-wf-winter-today'); const tab = main.getAttribute('data-wf-winter-tab');
@@ -190,8 +209,7 @@ for (const [w, h, scale, shots] of [[390, 844, 2, true], [430, 932, 2, false], [
       if (id === 'today') {
         log(`${tag}: звёздочка ${r.star}, веточка ${r.branch}, снег/иней: ${r.areas.join(', ') || 'нет'}`);
         if (!r.on || !r.star) fail(`${tag}: оформление не включилось`);
-        if (w > 360 && !r.branch) fail(`${tag}: нет веточки`);
-        if (w <= 360 && r.branch) fail(`${tag}: веточка на узком экране должна быть скрыта`);
+        if (!r.branch) fail(`${tag}: нет веточки`);
       } else {
         log(`${tag}: звёздочка ${r.star}, иней на карточках: ${r.areas.length}`);
         if (r.on || r.branch) fail(`${tag}: украшения «Сегодня» на другой вкладке`);
@@ -211,20 +229,84 @@ for (const [w, h, scale, shots] of [[390, 844, 2, true], [430, 932, 2, false], [
     for (let k = 0; k < 4; k++) {
       const hide = page.locator('.hero').getByRole('button', { name: 'Скрыть' });
       if (!(await hide.count())) break;
-      await hide.click(); await page.waitForTimeout(300);
+      await hide.click(); await page.waitForTimeout(800); // новая карточка появляется с анимацией
       const r = await inspect(page); const l = await layoutSame(page);
       log(`${w}px ${theme} после «Скрыть» ×${k + 1}: карточка ${r.hero}, веточка ${r.branch}, снег: ${r.areas.join(', ') || 'нет'}`);
-      if (w > 360 && !r.branch) fail(`${w}px ${theme} после «Скрыть» ×${k + 1}: веточки нет`);
+      if (!r.branch) fail(`${w}px ${theme} после «Скрыть» ×${k + 1}: веточки нет`);
       r.problems.forEach((p) => fail(`${w}px ${theme} без карточки: ${p}`));
       (await pixelOverlap(page, r.targets)).forEach((p) => fail(`${w}px ${theme} без карточки: украшение заходит на «${p}»`));
       if (!l.same) fail(`${w}px ${theme} без карточки: сдвиг раскладки`);
-      if (shots) await page.screenshot({ path: join(OUT, `today-${theme}-no-hero${k ? '-' + (k + 1) : ''}.png`) });
+      if (shots) { await page.clock.runFor(10_000); await page.waitForTimeout(200); await page.screenshot({ path: join(OUT, `today-${theme}-no-hero${k ? '-' + (k + 1) : ''}.png`) }); }
     }
     // «Что мне поесть?» внутри «Сегодня» — уже другой экран
     await page.getByRole('button', { name: 'Что мне поесть?' }).click(); await page.waitForTimeout(300);
     if ((await inspect(page)).on) fail(`${w}px ${theme}: оформление на экране «Что мне поесть?»`);
     await ctx.close();
   }
+}
+
+// Гости: один на сессию, только на «Сегодня»; сверху и внизу страницы ничего не перекрывают; не меняются при
+// переходах по вкладкам и смене темы; ветка на месте при любом госте и без карточки рекомендации
+const GUESTS = [['bullfinch', 0.05], ['snowman', 0.2], ['squirrel', 0.35], [null, 0.9]];
+const seen = {};
+for (const [w, h] of [[390, 844], [320, 568], [430, 932]]) {
+  for (const theme of ['light', 'dark']) {
+    for (const [g, r] of GUESTS) {
+      const { ctx, page } = await open({ theme, width: w, height: h, scale: 2, time: WINTER, guest: r });
+      const tag = `${w}px ${theme} гость ${g ?? 'нет'}`;
+      const check = async (where) => {
+        for (const y of [0, 1e6]) {
+          await page.evaluate((yy) => scrollTo(0, yy), y); await page.waitForTimeout(250);
+          const x = await inspect(page); const l = await layoutSame(page);
+          if (!x.branch && y === 0) fail(`${tag} ${where}: нет веточки`);
+          for (const gg of x.guests) if (gg !== g) fail(`${tag} ${where}: показан чужой гость ${gg}`);
+          x.problems.forEach((p) => fail(`${tag} ${where}: ${p}`));
+          (await pixelOverlap(page, x.targets)).forEach((p) => fail(`${tag} ${where}${y ? ' (низ)' : ''}: украшение заходит на «${p}»`));
+          if (!l.same) fail(`${tag} ${where}: сдвиг раскладки`);
+          if (l.overflowX) fail(`${tag} ${where}: горизонтальная прокрутка`);
+          if (x.guests.length) (seen[tag] ??= new Set()).add(where);
+          if (w === 390) await page.screenshot({ path: join(OUT, `guest-${g ?? 'none'}-${theme}-${where}${y ? '-bottom' : ''}.png`) });
+        }
+        await page.evaluate(() => scrollTo(0, 0));
+      };
+      await check('hero');
+      // вкладки туда-обратно и смена темы — гость тот же (новый «бросок» не делается)
+      for (const [, label] of TABS.slice(1)) { await goTab(page, label); if ((await inspect(page)).guests.length) fail(`${tag}: гость на вкладке «${label}»`); }
+      await goTab(page, 'Сегодня');
+      await page.getByRole('button', { name: /^Тема:/ }).click(); await page.waitForTimeout(250);
+      await page.getByRole('button', { name: /^Тема:/ }).click(); await page.waitForTimeout(250);
+      for (let k = 0; k < 4; k++) {
+        const hide = page.locator('.hero').getByRole('button', { name: 'Скрыть' });
+        if (!(await hide.count())) break;
+        await hide.click(); await page.waitForTimeout(800); // новая карточка появляется с анимацией
+      }
+      await page.clock.runFor(10_000); await page.waitForTimeout(200);
+      await check('no-hero');
+      log(`${tag}: виден ${[...(seen[tag] ?? [])].join(', ') || 'нигде'}`);
+      // клавиатура: снеговик прячется вместе с меню
+      if (g === 'snowman') {
+        await page.evaluate(() => document.documentElement.setAttribute('data-kb', '')); await page.waitForTimeout(250);
+        if ((await inspect(page)).guests.length) fail(`${tag}: снеговик виден при открытой клавиатуре`);
+        await page.evaluate(() => document.documentElement.removeAttribute('data-kb'));
+      }
+      // окно быстрого ввода (+) открывается поверх украшений
+      await page.locator('.quick-add').click(); await page.waitForTimeout(300);
+      const topEl = await page.evaluate(() => { const s = document.querySelector('.sheet'); if (!s) return 'нет окна'; const r = s.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width - 30, r.top + 30); return e && s.contains(e) ? 'ok' : (e?.outerHTML.slice(0, 60) ?? 'null'); });
+      if (topEl !== 'ok') fail(`${tag}: окно «+» перекрыто: ${topEl}`);
+      await ctx.close();
+    }
+  }
+}
+for (const [g] of GUESTS.slice(0, 3)) if (!Object.keys(seen).some((k) => k.startsWith('390px') && k.endsWith(g))) fail(`гость ${g} ни разу не поместился на 390 px`);
+
+// Вероятности: 15 / 15 / 15 / 55 %
+{
+  const counts = { bullfinch: 0, snowman: 0, squirrel: 0, null: 0 };
+  const src = readFileSync(new URL('../src/winter/winterGuest.ts', import.meta.url), 'utf8');
+  const choose = new Function('random', src.replace(/export /g, '').replace(/: WinterGuest|: \(\) => number = Math\.random|type WinterGuest[^;]*;/g, '').replace(/^/, '') + '; return chooseWinterGuest(random);');
+  for (let i = 0; i < 1000; i++) counts[String(choose(() => i / 1000))]++;
+  log('Распределение гостей на 1000 равномерных значениях:', JSON.stringify(counts));
+  if (counts.bullfinch !== 150 || counts.snowman !== 150 || counts.squirrel !== 150 || counts.null !== 550) fail('неверные вероятности гостей');
 }
 
 // Касания: кнопки шапки и карточки нажимаются как обычно
