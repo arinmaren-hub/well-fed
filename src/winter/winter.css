@@ -74,11 +74,16 @@ html[data-theme='dark'] .app[data-wf-winter-today] .stack-l > section.card:not(.
    Гость: <main data-wf-winter-guest="bullfinch|snowman|squirrel">, картинка загружается только у выбранного. */
 .app[data-wf-winter-today] {
   position: relative;
-  --wf-wb: clamp(150px, 43vw, 230px);            /* ширина картинки ветки */
+  --wf-wb: clamp(150px, 41vw, 230px);            /* ширина картинки ветки */
   --wf-wh: calc(var(--wf-wb) * 296 / 490);       /* её высота */
-  --wf-wtop: calc(env(safe-area-inset-top) + 8px + 48px + 14px); /* под шапкой: отступ main + высота шапки + зазор */
+  /* верх ветки относительно низа шапки: −10 px — сразу под значками темы и настроек (13.12: «дырка» под шапкой
+     была слишком большой); со снегирём ветка на 20 px ниже, чтобы птица не задевала значки */
+  --wf-woff: -10px;
+  --wf-wtop: calc(env(safe-area-inset-top) + 8px + 48px + var(--wf-woff));
 }
-.app[data-wf-winter-today] .topbar { position: relative; margin-bottom: calc(var(--wf-wh) - 16px); }
+.app[data-wf-winter-guest='bullfinch'] { --wf-woff: 10px; }
+/* место под ветку: низ ветки заходит на 18 px в верхний отступ первой карточки (у карточек он 20 px) */
+.app[data-wf-winter-today] .topbar { position: relative; margin-bottom: calc(var(--wf-woff) + var(--wf-wh) - 18px - 16px); }
 .app[data-wf-winter-today]::before {
   content: ''; position: absolute; z-index: 1;
   right: 0; top: var(--wf-wtop);
@@ -89,7 +94,7 @@ html[data-theme='dark'] .app[data-wf-winter-today] .stack-l > section.card:not(.
 /* Снегирь сидит на снегу ветки (точка 29 % / 33 % картинки ветки), смотрит к центру */
 .app[data-wf-winter-guest='bullfinch'] .topbar::after {
   content: ''; position: absolute; z-index: 1;
-  top: calc(100% + 14px + var(--wf-wh) * 0.335 - var(--wf-wb) * 0.282);
+  top: calc(100% + var(--wf-woff) + var(--wf-wh) * 0.335 - var(--wf-wb) * 0.282);
   right: calc(var(--wf-wb) * 0.38 - 16px);
   width: calc(var(--wf-wb) * 0.371); height: calc(var(--wf-wb) * 0.30);
   background: url('./art/bullfinch.webp') center / contain no-repeat;

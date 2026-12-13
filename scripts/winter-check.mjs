@@ -98,7 +98,7 @@ const inspect = (page) => page.evaluate(() => {
       for (const r of rg.getClientRects()) out.push({ ...R(r), what: n.textContent.trim().slice(0, 24) });
     }
     // кнопки целиком, кроме больших плиток (у них проверяются текст и значок; иней на плитках — фон, он разрешён)
-    root.querySelectorAll('button, a, input, svg').forEach((e) => { if (e !== root && !e.closest('.wf-winter-deco')) { const r = e.getBoundingClientRect(); if (r.width && !e.classList.contains('action') && !(e.tagName !== 'svg' && e.tagName !== 'INPUT' && r.width * r.height > 200 * 80)) out.push({ ...R(r), what: e.tagName + ' ' + (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 20) }); } });
+    root.querySelectorAll('button, a, input, svg').forEach((e) => { if (e !== root && !e.closest('.wf-winter-deco')) { const r = e.getBoundingClientRect(); if (r.width && !e.classList.contains('action') && !(e.tagName === 'BUTTON' && e.closest('.topbar')) && !(e.tagName !== 'svg' && e.tagName !== 'INPUT' && r.width * r.height > 200 * 80)) out.push({ ...R(r), what: e.tagName + ' ' + (e.textContent || e.getAttribute('aria-label') || '').trim().slice(0, 20) }); } });
     return out;
   };
   const pseudo = (el, which) => {
@@ -145,7 +145,8 @@ const inspect = (page) => page.evaluate(() => {
   ].filter(Boolean);
   const decoOk = [[main, '::before'], [main, '::after'], [document.querySelector('.topbar'), '::after'], [document.querySelector('.actions > .action.primary'), '::after']]
     .every(([e, w]) => !e || getComputedStyle(e, w).content === 'none' || getComputedStyle(e, w).pointerEvents === 'none');
-  const topControls = [...document.querySelectorAll('.topbar button')].map((b) => ({ ...R(b.getBoundingClientRect()), what: b.getAttribute('aria-label') ?? b.textContent }));
+  // у кнопок шапки фон прозрачный: проверяем сам значок (ветка может касаться пустого края области нажатия)
+  const topControls = [...document.querySelectorAll('.topbar button')].map((b) => ({ ...R((b.querySelector('svg') ?? b).getBoundingClientRect()), what: b.getAttribute('aria-label') ?? b.textContent }));
   if (!decoOk) problems.push('украшения не должны ловить касания');
   for (const [name, d] of [['звёздочка', star]]) {
     if (!d) continue;
