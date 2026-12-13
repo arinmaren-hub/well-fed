@@ -19,24 +19,6 @@
   background-position: right top, right bottom;
   background-size: min(58%, 210px) auto, min(29%, 100px) auto;
 }
-/* Branch has cropped transparent margins and a natural aspect ratio.
-   No old fixed-height contain box: it made the illustration too small. */
-.app[data-wf-winter-today] .hero::after {
-  content: ''; position: absolute;
-  width: min(36%, 124px); aspect-ratio: 470 / 266; /* интеграция: 152px при нашей шапке задевал либо кнопки, либо первую строку списка */
-  right: 0; top: -18px; /* интеграция: -27px задевал кнопки темы и настроек в нашей шапке */
-  background: url('./art/fir-branch.png') center / 100% auto no-repeat;
-  pointer-events: none; user-select: none;
-}
-/* Short headings have free space at the right. For longer headings, smaller
-   viewports or unusual hero states, prefer hiding this ornament to overlap. */
-@media (max-width: 360px) {
-  .app[data-wf-winter-today] .hero::after { display: none; }
-}
-html[data-kb] .app[data-wf-winter-today] .hero::after { display: none; }
-/* Подсказки «Что поесть дома» и «Скоро истекает срок»: длинный заголовок во всю ширину — места для веточки нет */
-.app[data-wf-winter-today] .hero[data-card='fridge']::after,
-.app[data-wf-winter-today] .hero[data-card='soon']::after { display: none; }
 /* Тёмная тема (просьба Арины 12.12): на светлых салатовых карточках белый иней не виден —
    переносим его на тёмные плитки «Я в магазине», «Что есть дома?», «Я в кафе». Веточка остаётся.
    Карточку калорий не трогаем: цифры стоят в её правых углах. */
@@ -86,3 +68,56 @@ html[data-theme='dark'] .app[data-wf-winter-today] .stack-l > section.card:not(.
 @media (max-width: 360px) {
   .app[data-wf-winter-tab='shop'] .topbar .logo::after { display: none; }
 }
+/* Ветка и гости (пакет «winter guests», правки Арины 13.12): фиксированные места, только CSS.
+   Ветка прижата к правому краю экрана, срез ветки уходит за край; под шапкой — небольшое постоянное место для неё,
+   одинаковое с карточкой подсказки и без. Карточки не двигаются и не меняют размер — только начинаются ниже.
+   Гость: <main data-wf-winter-guest="bullfinch|snowman|squirrel">, картинка загружается только у выбранного. */
+.app[data-wf-winter-today] {
+  position: relative;
+  --wf-wb: clamp(150px, 41vw, 230px);            /* ширина картинки ветки */
+  --wf-wh: calc(var(--wf-wb) * 296 / 490);       /* её высота */
+  /* верх ветки относительно низа шапки: −10 px — сразу под значками темы и настроек (13.12: «дырка» под шапкой
+     была слишком большой); со снегирём ветка на 20 px ниже, чтобы птица не задевала значки */
+  --wf-woff: -10px;
+  --wf-wtop: calc(env(safe-area-inset-top) + 8px + 48px + var(--wf-woff));
+}
+.app[data-wf-winter-guest='bullfinch'] { --wf-woff: 10px; }
+/* место под ветку: низ ветки заходит на 18 px в верхний отступ первой карточки (у карточек он 20 px) */
+.app[data-wf-winter-today] .topbar { position: relative; margin-bottom: calc(var(--wf-woff) + var(--wf-wh) - 18px - 16px); }
+.app[data-wf-winter-today]::before {
+  content: ''; position: absolute; z-index: 1;
+  right: 0; top: var(--wf-wtop);
+  width: calc(var(--wf-wb) * 0.93); height: var(--wf-wh); /* правые 7 % (срез) обрезаны краем экрана */
+  background: url('./art/fir-branch.webp') left top / var(--wf-wb) auto no-repeat;
+  pointer-events: none;
+}
+/* Снегирь сидит на снегу ветки (точка 29 % / 33 % картинки ветки), смотрит к центру */
+.app[data-wf-winter-guest='bullfinch'] .topbar::after {
+  content: ''; position: absolute; z-index: 1;
+  top: calc(100% + var(--wf-woff) + var(--wf-wh) * 0.335 - var(--wf-wb) * 0.282);
+  right: calc(var(--wf-wb) * 0.38 - 16px);
+  width: calc(var(--wf-wb) * 0.371); height: calc(var(--wf-wb) * 0.30);
+  background: url('./art/bullfinch.webp') center / contain no-repeat;
+  pointer-events: none;
+}
+/* Белка — правый нижний угол «Что мне поесть?» */
+.app[data-wf-winter-guest='squirrel'] .actions > .action.primary::after {
+  content: ''; position: absolute;
+  right: 10px; bottom: 4px; height: 96px; aspect-ratio: 277 / 300;
+  background: url('./art/squirrel.webp') center / contain no-repeat;
+  pointer-events: none;
+}
+/* Снеговик — справа над нижним меню, виден без прокрутки (как кнопка «+» слева); внизу страницы место под него */
+.app[data-wf-winter-guest='snowman']::after {
+  content: ''; position: fixed; z-index: 18;
+  right: max(4px, calc(50% - 280px + 4px));
+  bottom: calc(var(--wf-nav-h) + env(safe-area-inset-bottom) - 4px); /* снежная горка чуть уходит под меню */
+  height: 104px; aspect-ratio: 267 / 300;
+  background: url('./art/snowman.webp') center / contain no-repeat;
+  pointer-events: none;
+}
+.app[data-wf-winter-guest='snowman']:has(~ .quick-add) { padding-bottom: calc(var(--wf-nav-h) + env(safe-area-inset-bottom) + 120px); }
+/* Низкий экран (iPhone SE и т. п.): над меню стоят цифры калорий и белка — снеговика не показываем */
+@media (max-height: 700px) { .app[data-wf-winter-guest='snowman']::after { display: none; } }
+html[data-kb] .app[data-wf-winter-guest='snowman']::after,
+html[data-sheet] .app[data-wf-winter-guest='snowman']::after { display: none; }

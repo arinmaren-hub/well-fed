@@ -54,3 +54,14 @@ describe('useWinterTheme', () => {
     expect(getByTestId('w').textContent).toBe('off');
   });
 });
+
+describe('зимний гость (один бросок на сессию)', () => {
+  it('границы: 15 % снегирь, 15 % снеговик, 15 % белка, 55 % никого', async () => {
+    const { chooseWinterGuest } = await import('../winter/winterGuest');
+    const n = { bullfinch: 0, snowman: 0, squirrel: 0, none: 0 };
+    for (let i = 0; i < 10_000; i++) n[chooseWinterGuest(() => i / 10_000) ?? 'none']++;
+    expect(n).toEqual({ bullfinch: 1500, snowman: 1500, squirrel: 1500, none: 5500 });
+    expect(chooseWinterGuest(() => 0.15)).toBe('snowman');
+    expect(chooseWinterGuest(() => 0.45)).toBeNull();
+  });
+});

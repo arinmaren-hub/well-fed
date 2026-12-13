@@ -20,6 +20,7 @@ import { ProductSearchSheet } from './ui/ProductSearch';
 import { useKeyboardLayout } from './ui/keyboard';
 import { arinaPending, thankArina } from './domain/personal';
 import { useWinterTheme } from './winter/useWinterTheme';
+import { chooseWinterGuest } from './winter/winterGuest';
 import './winter/winter.css';
 
 const TABS: { id: Tab; label: string; icon: string }[] = [
@@ -55,6 +56,11 @@ export function App() {
   useKeyboardLayout();
 
   const winter = useWinterTheme();
+  // Один гость на сессию (снегирь / снеговик / белка / никого), не хранится в данных. __wfWinterGuestRandom — только для проверок.
+  const [winterGuest] = useState(() => {
+    const r = (globalThis as { __wfWinterGuestRandom?: unknown }).__wfWinterGuestRandom;
+    return chooseWinterGuest(typeof r === 'number' ? () => r : Math.random);
+  });
 
   if (!data.settings.onboarded || !data.profile) return <><Onboarding /><Toasts /></>;
 
@@ -79,7 +85,7 @@ export function App() {
 
   return (
     <>
-      <main className="app" data-wf-winter-today={winter && route.tab === 'today' && !route.sub ? '' : undefined} data-wf-winter-tab={winter && route.tab !== 'today' && !route.sub ? route.tab : undefined}>
+      <main className="app" data-wf-winter-today={winter && route.tab === 'today' && !route.sub ? '' : undefined} data-wf-winter-guest={winter && route.tab === 'today' && !route.sub && winterGuest ? winterGuest : undefined} data-wf-winter-tab={winter && route.tab !== 'today' && !route.sub ? route.tab : undefined}>
         {saveError && <p className="note" role="alert">{saveError === 'quota' ? 'Не хватает места на устройстве: последние изменения не сохранены. Освободи место, и приложение попробует сохранить снова.' : 'Не удалось сохранить данные на устройстве: последние изменения не сохранены. Проверь свободное место и не используй приватный режим браузера.'}</p>}
         {conflict && (
           <div className="note" role="alert">

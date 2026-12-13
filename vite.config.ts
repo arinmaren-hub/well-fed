@@ -70,7 +70,7 @@ export default defineConfig({
       },
       workbox: {
         // .wasm — декодер штрихкодов: сканер работает без интернета
-        globPatterns: ['**/*.{js,css,html,png,svg,json,webmanifest,wasm}'],
+        globPatterns: ['**/*.{js,css,html,png,webp,svg,json,webmanifest,wasm}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
       },
