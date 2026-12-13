@@ -132,14 +132,21 @@ const inspect = (page) => page.evaluate(() => {
   const star = logo && pseudo(logo, '::after');
   const hero = document.querySelector('.hero');
   const vis = (el) => el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
-  const branchEl = document.querySelector('img[data-wf-winter-art="fir-branch"]');
-  const branch = vis(branchEl) ? R(branchEl.getBoundingClientRect()) : null;
-  const guests = [...document.querySelectorAll('img[data-wf-winter-art]:not([data-wf-winter-art="fir-branch"])')].filter(vis).map((e) => e.dataset.wfWinterArt);
-  const decoOk = [...document.querySelectorAll('.wf-winter-deco, .wf-winter-deco img')].every((e) => getComputedStyle(e).pointerEvents === 'none')
-    && [...document.querySelectorAll('.wf-winter-deco')].every((e) => e.getAttribute('aria-hidden') === 'true')
-    && [...document.querySelectorAll('.wf-winter-deco img')].every((e) => e.getAttribute('alt') === '');
+  // ветка и гости — псевдоэлементы с картинками (фиксированные места в src/winter/winter.css)
+  const art = (el, which, name) => { if (!el) return null; const cs = getComputedStyle(el, which); return cs.content !== 'none' && cs.display !== 'none' && cs.backgroundImage.includes(name) ? cs : null; };
+  const mr = main.getBoundingClientRect();
+  const bcs = art(main, '::before', 'fir-branch');
+  const branch = bcs ? { l: mr.right - parseFloat(bcs.right) - parseFloat(bcs.width), t: mr.top + parseFloat(bcs.top), r: mr.right - parseFloat(bcs.right), b: mr.top + parseFloat(bcs.top) + parseFloat(bcs.height) } : null;
+  const branchTop = branch ? branch.t + scrollY : null;
+  const guests = [
+    art(document.querySelector('.topbar'), '::after', 'bullfinch') && 'bullfinch',
+    art(main, '::after', 'snowman') && 'snowman',
+    art(document.querySelector('.actions > .action.primary'), '::after', 'squirrel') && 'squirrel',
+  ].filter(Boolean);
+  const decoOk = [[main, '::before'], [main, '::after'], [document.querySelector('.topbar'), '::after'], [document.querySelector('.actions > .action.primary'), '::after']]
+    .every(([e, w]) => !e || getComputedStyle(e, w).content === 'none' || getComputedStyle(e, w).pointerEvents === 'none');
   const topControls = [...document.querySelectorAll('.topbar button')].map((b) => ({ ...R(b.getBoundingClientRect()), what: b.getAttribute('aria-label') ?? b.textContent }));
-  if (!decoOk) problems.push('украшения должны быть aria-hidden, alt="" и не ловить касания');
+  if (!decoOk) problems.push('украшения не должны ловить касания');
   for (const [name, d] of [['звёздочка', star]]) {
     if (!d) continue;
     for (const c of topControls) if (hit(d, c)) problems.push(`${name} задевает кнопку шапки «${c.what}»`);
@@ -151,31 +158,42 @@ const inspect = (page) => page.evaluate(() => {
   // весь текст и все кнопки экрана, плюс «+» и нижнее меню (ветка и гости — картинки поверх, им туда нельзя)
   const fixed = [...document.querySelectorAll('.quick-add, nav.nav')].map((e) => ({ ...R(e.getBoundingClientRect()), what: e.className }));
   const targets = [...topControls, ...textRects(main), ...fixed].filter((t) => t.b > 0 && t.t < innerHeight);
-  if (branch && branch.r > document.documentElement.clientWidth + 0.5) problems.push('веточка выходит за край экрана');
+  if (branch && Math.abs(branch.r - Math.min(document.documentElement.clientWidth, mr.right)) > 0.5) problems.push(`веточка не у правого края экрана (${branch.r})`);
   if (guests.length > 1) problems.push(`два гостя сразу: ${guests.join(', ')}`);
-  return { targets, onTab, on, star: !!star, branch: !!branch, guests, hero: !!hero, areas, problems, logoAfter: logo ? getComputedStyle(logo, '::after').content : 'none' };
+  return { targets, onTab, on, star: !!star, branch: !!branch, branchTop, guests, hero: !!hero, areas, problems, logoAfter: logo ? getComputedStyle(logo, '::after').content : 'none' };
 });
 
 /** Положение всех элементов с оформлением и без него — должно совпадать. */
 const layoutSame = (page) => page.evaluate(() => {
   const main = document.querySelector('main.app');
-  const els = [...document.querySelectorAll('main.app *, nav.nav *')].filter((e) => !e.closest('.wf-winter-deco'));
-  const snap = () => els.map((e) => { const r = e.getBoundingClientRect(); return `${r.x.toFixed(1)},${r.y.toFixed(1)},${r.width.toFixed(1)},${r.height.toFixed(1)}`; }).join('|') + `#${document.documentElement.scrollWidth}x${document.documentElement.scrollHeight}`;
+  const els = [...document.querySelectorAll('main.app *, nav.nav *')].filter((e) => !e.querySelector('.topbar')); // кроме контейнера экрана: он выше на место под ветку
+  const snap = () => els.map((e) => { const r = e.getBoundingClientRect(); return `${r.x.toFixed(1)},${r.width.toFixed(1)},${r.height.toFixed(1)}`; }).join('|') + `#${document.documentElement.scrollWidth}`;
+  // по вертикали карточки «Сегодня» сдвигаются на постоянное место под ветку (разрешено Ариной 13.12) — сравниваем только ширину, высоту и x
   const a = snap();
-  const had = main.hasAttribute('data-wf-winter-today'); const tab = main.getAttribute('data-wf-winter-tab');
+  const had = main.hasAttribute('data-wf-winter-today'); const tab = main.getAttribute('data-wf-winter-tab'); const y0 = scrollY;
   main.removeAttribute('data-wf-winter-today'); main.removeAttribute('data-wf-winter-tab');
   const b = snap();
   if (had) main.setAttribute('data-wf-winter-today', ''); if (tab) main.setAttribute('data-wf-winter-tab', tab);
+  scrollTo({ top: y0, behavior: 'instant' }); // без места под ветку страница короче — прокрутка могла сместиться
   return { same: a === b, overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth };
 });
 
 /** Пиксельная проверка: сравниваем снимок с оформлением и без него внутри каждого текста и кнопки. */
-async function pixelOverlap(page, targets) {
+// «Выключено» для пиксельной проверки: на «Сегодня» убираем ветку и гостей (иней проверен отдельно, на верху экрана);
+// на других вкладках — всё зимнее
+const OFF_CSS = `main.app[data-wf-winter-today]::before, main.app::after, main.app .topbar::after, main.app .action.primary::after { background-image: none !important; }
+main.app:not([data-wf-winter-today]) *, main.app:not([data-wf-winter-today]) *::before, main.app:not([data-wf-winter-today]) *::after { background-image: none !important; }`;
+const OFF_ALL = 'main.app *, main.app *::before, main.app *::after, main.app::before, main.app::after { background-image: none !important; }';
+async function pixelOverlap(page, targets, { noSnowman = true, all = false } = {}) {
+  // Снеговик закреплён над меню (как кнопка «+»): при прокрутке содержимое проходит под ним — его проверяем отдельно
+  const hideSnow = async (on) => page.evaluate((on) => { const id = 'wf-nosnow'; if (on) { const st = document.createElement('style'); st.id = id; st.textContent = 'main.app::after { display: none !important; }'; document.head.append(st); } else document.getElementById(id)?.remove(); }, on);
+  if (noSnowman) await hideSnow(true);
   const shot = async () => (await page.screenshot({ type: 'png' })).toString('base64');
   const on = await shot();
-  const saved = await page.evaluate(() => { const m = document.querySelector('main.app'); const s = [m.getAttribute('data-wf-winter-today'), m.getAttribute('data-wf-winter-tab')]; m.removeAttribute('data-wf-winter-today'); m.removeAttribute('data-wf-winter-tab'); return s; });
+  // «без оформления» = те же места, но все картинки зимы убраны (раскладка с местом под ветку не меняется)
+  await page.evaluate((css) => { const st = document.createElement('style'); st.id = 'wf-off'; st.textContent = css; document.head.append(st); }, all ? OFF_ALL : OFF_CSS);
   const off = await shot();
-  await page.evaluate(([t, tab]) => { const m = document.querySelector('main.app'); if (t != null) m.setAttribute('data-wf-winter-today', t); if (tab != null) m.setAttribute('data-wf-winter-tab', tab); }, saved);
+  await page.evaluate(() => document.getElementById('wf-off')?.remove());
   return page.evaluate(async ({ on, off, targets }) => {
     const load = (b) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.src = 'data:image/png;base64,' + b; });
     const [a, b] = await Promise.all([load(on), load(off)]);
@@ -193,7 +211,7 @@ async function pixelOverlap(page, targets) {
       if (total && n / total > 0.01) out.push(`${t.what} (${Math.round((n / total) * 100)} %)`);
     }
     return out;
-  }, { on, off, targets });
+  }, { on, off, targets }).finally(() => noSnowman && hideSnow(false));
 }
 
 const WINTER = new Date('2026-12-11T12:00:00');
@@ -217,7 +235,7 @@ for (const [w, h, scale, shots] of [[390, 844, 2, true], [430, 932, 2, false], [
         if (!r.areas.length) fail(`${tag}: нет инея на карточке`);
       }
       r.problems.forEach((p) => fail(`${tag}: ${p}`));
-      (await pixelOverlap(page, r.targets)).forEach((p) => fail(`${tag}: украшение заходит на «${p}»`));
+      (await pixelOverlap(page, r.targets, { all: true })).forEach((p) => fail(`${tag}: украшение заходит на «${p}»`));
       if (!l.same) fail(`${tag}: оформление сдвигает раскладку`);
       if (l.overflowX) fail(`${tag}: горизонтальная прокрутка`);
       if (shots) await page.screenshot({ path: join(OUT, `${id}-${theme}.png`) });
@@ -234,7 +252,7 @@ for (const [w, h, scale, shots] of [[390, 844, 2, true], [430, 932, 2, false], [
       log(`${w}px ${theme} после «Скрыть» ×${k + 1}: карточка ${r.hero}, веточка ${r.branch}, снег: ${r.areas.join(', ') || 'нет'}`);
       if (!r.branch) fail(`${w}px ${theme} после «Скрыть» ×${k + 1}: веточки нет`);
       r.problems.forEach((p) => fail(`${w}px ${theme} без карточки: ${p}`));
-      (await pixelOverlap(page, r.targets)).forEach((p) => fail(`${w}px ${theme} без карточки: украшение заходит на «${p}»`));
+      (await pixelOverlap(page, r.targets, { all: true })).forEach((p) => fail(`${w}px ${theme} без карточки: украшение заходит на «${p}»`));
       if (!l.same) fail(`${w}px ${theme} без карточки: сдвиг раскладки`);
       if (shots) { await page.clock.runFor(10_000); await page.waitForTimeout(200); await page.screenshot({ path: join(OUT, `today-${theme}-no-hero${k ? '-' + (k + 1) : ''}.png`) }); }
     }
@@ -254,17 +272,25 @@ for (const [w, h] of [[390, 844], [320, 568], [430, 932]]) {
     for (const [g, r] of GUESTS) {
       const { ctx, page } = await open({ theme, width: w, height: h, scale: 2, time: WINTER, guest: r });
       const tag = `${w}px ${theme} гость ${g ?? 'нет'}`;
+      let top0 = null;
       const check = async (where) => {
         for (const y of [0, 1e6]) {
-          await page.evaluate((yy) => scrollTo(0, yy), y); await page.waitForTimeout(250);
+          await page.evaluate((yy) => scrollTo({ top: yy, behavior: 'instant' }), y); await page.waitForTimeout(400);
           const x = await inspect(page); const l = await layoutSame(page);
           if (!x.branch && y === 0) fail(`${tag} ${where}: нет веточки`);
+          if (x.branch) { top0 ??= x.branchTop; if (Math.abs(x.branchTop - top0) > 0.5) fail(`${tag} ${where}: ветка сдвинулась (${x.branchTop} ≠ ${top0})`); }
+          // снеговик на низких экранах (≤ 700 px) не показывается: над меню там цифры калорий
+          const expectGuest = g && !(g === 'snowman' && h <= 700);
+          if (expectGuest && y === 0 && !x.guests.includes(g)) fail(`${tag} ${where}: гостя ${g} не видно`);
+          if (g === 'snowman' && !expectGuest && x.guests.length) fail(`${tag} ${where}: снеговик на низком экране`);
+          if (g === 'snowman') { const t = await pixelOverlap(page, x.targets, { noSnowman: false }); if (t.length) log(`  ${tag} ${where}${y ? ' (низ)' : ''}: снеговик над «${t.join('», «')}» (закреплён над меню, содержимое проходит под ним)`); }
           for (const gg of x.guests) if (gg !== g) fail(`${tag} ${where}: показан чужой гость ${gg}`);
           x.problems.forEach((p) => fail(`${tag} ${where}: ${p}`));
           (await pixelOverlap(page, x.targets)).forEach((p) => fail(`${tag} ${where}${y ? ' (низ)' : ''}: украшение заходит на «${p}»`));
           if (!l.same) fail(`${tag} ${where}: сдвиг раскладки`);
           if (l.overflowX) fail(`${tag} ${where}: горизонтальная прокрутка`);
           if (x.guests.length) (seen[tag] ??= new Set()).add(where);
+          if (w === 390 && y === 0) await page.screenshot({ path: join(OUT, `full-${theme}-${g ?? 'none'}-${where}.png`), fullPage: true });
           if (w === 390) await page.screenshot({ path: join(OUT, `guest-${g ?? 'none'}-${theme}-${where}${y ? '-bottom' : ''}.png`) });
         }
         await page.evaluate(() => scrollTo(0, 0));
@@ -297,7 +323,7 @@ for (const [w, h] of [[390, 844], [320, 568], [430, 932]]) {
     }
   }
 }
-for (const [g] of GUESTS.slice(0, 3)) if (!Object.keys(seen).some((k) => k.startsWith('390px') && k.endsWith(g))) fail(`гость ${g} ни разу не поместился на 390 px`);
+for (const [g] of GUESTS.slice(0, 3)) if (!Object.keys(seen).some((k) => k.startsWith('390px') && k.endsWith(g))) fail(`гость ${g} не виден на 390 px`);
 
 // Вероятности: 15 / 15 / 15 / 55 %
 {

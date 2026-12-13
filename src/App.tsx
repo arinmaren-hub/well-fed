@@ -20,7 +20,6 @@ import { ProductSearchSheet } from './ui/ProductSearch';
 import { useKeyboardLayout } from './ui/keyboard';
 import { arinaPending, thankArina } from './domain/personal';
 import { useWinterTheme } from './winter/useWinterTheme';
-import { WinterDecor } from './winter/WinterDecor';
 import { chooseWinterGuest } from './winter/winterGuest';
 import './winter/winter.css';
 
@@ -86,7 +85,7 @@ export function App() {
 
   return (
     <>
-      <main className="app" data-wf-winter-today={winter && route.tab === 'today' && !route.sub ? '' : undefined} data-wf-winter-tab={winter && route.tab !== 'today' && !route.sub ? route.tab : undefined}>
+      <main className="app" data-wf-winter-today={winter && route.tab === 'today' && !route.sub ? '' : undefined} data-wf-winter-guest={winter && route.tab === 'today' && !route.sub && winterGuest ? winterGuest : undefined} data-wf-winter-tab={winter && route.tab !== 'today' && !route.sub ? route.tab : undefined}>
         {saveError && <p className="note" role="alert">{saveError === 'quota' ? 'Не хватает места на устройстве: последние изменения не сохранены. Освободи место, и приложение попробует сохранить снова.' : 'Не удалось сохранить данные на устройстве: последние изменения не сохранены. Проверь свободное место и не используй приватный режим браузера.'}</p>}
         {conflict && (
           <div className="note" role="alert">
@@ -98,7 +97,6 @@ export function App() {
           </div>
         )}
         {screen}
-        {winter && route.tab === 'today' && !route.sub && <WinterDecor guest={winterGuest} />}
       </main>
       <nav className="nav" aria-label="Разделы">
         <ul>
