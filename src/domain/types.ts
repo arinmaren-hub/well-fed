@@ -137,6 +137,10 @@ export interface Profile {
   equipment: Equipment;
   milestones: number[];
   whoopAvgKcal: number | null;
+  /** 1.45: версия формулы, по которой рассчитаны цели. Нет поля — цели настроены раньше и автоматически не меняются. */
+  targetsFormula?: 1 | 2;
+  /** 1.45: человек отметил, что ему нужно особое питание по медицинским причинам. Какое именно — не спрашиваем и не храним. */
+  specialNutrition?: boolean;
 }
 
 export interface Equipment {

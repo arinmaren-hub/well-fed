@@ -189,10 +189,8 @@ const DIET_RULES: Record<string, RegExp> = {
 };
 
 /** В строгий пост белка из разрешённых продуктов меньше — не гонимся за полной нормой, иначе подбор упирается в 1–2 блюда. */
-export function fastingProteinFactor(profile: Profile): number {
-  if (profile.diet.includes('пост')) return 0.6;
-  // С рыбой и морепродуктами полной нормы белка достичь можно (Аудит 02, P05): не занижаем цель
-  if (profile.diet.includes('пост, рыба можно')) return 1;
+// 1.45 (решение Арины): пост меняет допустимые источники белка, а не потребность в нём — множитель ×0,6 убран.
+export function fastingProteinFactor(_profile: Profile): number {
   return 1;
 }
 export function isFasting(profile: Profile): boolean {

@@ -1,7 +1,7 @@
 import { parseDecimal } from '../domain/input';
 import { useEffect } from 'react';
 import { ALLERGENS } from '../domain/allergens';
-import { ACTIVITY_LABEL, carbsTarget, defaultMilestones, suggestTargets } from '../domain/targets';
+import { ACTIVITY_HINT, ACTIVITY_LABEL, BLOCK_TEXT, carbsTarget, defaultMilestones, EER_SEE, formulaOf, LOSE_BLOCK_TEXT, suggestTargets, targetsBlock, type TargetSuggestion } from '../domain/targets';
 import type { Activity, Equipment, Profile } from '../domain/types';
 
 export const DIETS = ['без свинины', 'вегетарианское', 'без алкоголя', 'пост', 'пост, рыба можно'];
@@ -13,7 +13,7 @@ const EQUIPMENT_LABEL: Record<keyof Equipment, string> = {
 export function emptyProfile(): Profile {
   return {
     name: '', sex: 'male', age: 0, heightCm: 0, startWeight: 0, currentWeight: 0, goalWeight: 0, activity: 'high', mode: 'lose',
-    calorieTarget: 0, proteinMin: 0, proteinMax: 0, fatTarget: 0, fiberTarget: 30, mealsPerDay: 3, snacks: true,
+    calorieTarget: 0, proteinMin: 0, proteinMax: 0, fatTarget: 0, fiberTarget: 25, mealsPerDay: 3, snacks: true,
     allergies: [], dislikes: [], diet: [], milestones: [], whoopAvgKcal: null,
     equipment: { fridge: true, airfryer: true, microwave: false, stove: false, oven: false, freezer: false },
   };
@@ -47,28 +47,49 @@ export function BodyFields({ p, set }: { p: Profile; set: (p: Partial<Profile>) 
         <select className="input" value={p.activity} onChange={(e) => set({ activity: e.target.value as Activity })}>
           {(Object.keys(ACTIVITY_LABEL) as Activity[]).map((a) => <option key={a} value={a}>{ACTIVITY_LABEL[a]}</option>)}
         </select>
+        <span className="tiny muted">{ACTIVITY_HINT[p.activity]}</span>
       </label>
       <NumField label="Средний расход по WHOOP или другому трекеру, ккал" value={p.whoopAvgKcal ?? 0} onChange={(v) => set({ whoopAvgKcal: v || null })}
-        hint="Необязательно. Если пользуешься WHOOP, укажи среднее значение «Calories» за последние 1–2 недели. Нет трекера, оставь пустым." />
+        hint="Необязательно. Показываю рядом с расчётом для сравнения, в расчёт автоматически не входит: трекеры тоже ошибаются. Нет трекера, оставь пустым." />
+      {/* 1.45: необязательный вопрос без подробностей. Отметка — только признак «цифры сам не подставлять» */}
+      <label className="check"><input autoComplete="off" type="checkbox" checked={!!p.specialNutrition} onChange={(e) => set({ specialNutrition: e.target.checked || undefined })} />Мне нужно особое питание по медицинским причинам</label>
+      <span className="tiny muted" style={{ marginTop: -4 }}>Необязательно. Например: беременность или кормление грудью, расстройство пищевого поведения сейчас или в прошлом, болезнь почек, диабет на инсулине или таблетках, снижающих сахар, диета от врача. Что именно, не спрашиваю. С этой отметкой цифры не подставляются сами: впиши те, что назвал врач или диетолог.</span>
     </div>
   );
 }
 
+const applyValues = (s: TargetSuggestion) => ({ calorieTarget: s.calorieTarget, proteinMin: s.proteinMin, proteinMax: s.proteinMax, fatTarget: s.fatTarget, fiberTarget: s.fiberTarget, targetsFormula: s.formula });
+
 export function TargetFields({ p, set }: { p: Profile; set: (p: Partial<Profile>) => void }) {
   const ready = p.age > 0 && p.heightCm > 0 && p.currentWeight > 0 && p.goalWeight > 0;
+  const block = ready ? targetsBlock(p) : null;
   const s = ready ? suggestTargets(p) : null;
-  // Рекомендованные значения подставляются сами — разбираться в цифрах не обязательно
+  // 1.45: рассчитанные значения подставляются сами только при первой настройке. Уже настроенные цели не меняются:
+  // новый расчёт применяется, только если человек сам нажмёт кнопку.
+  // Режим (цель человека) не меняем: если снижение не рассчитывается, подставлено поддержание и рядом объяснение почему
+  const apply = (x: TargetSuggestion) => set(applyValues(x));
   useEffect(() => {
-    if (s && !p.calorieTarget) set({ calorieTarget: s.calorieTarget, proteinMin: s.proteinMin, proteinMax: s.proteinMax, fatTarget: s.fatTarget, fiberTarget: s.fiberTarget });
+    if (s && !p.calorieTarget) apply(s);
   }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  const differs = s && (p.calorieTarget !== s.calorieTarget || p.proteinMin !== s.proteinMin || p.proteinMax !== s.proteinMax || p.fatTarget !== s.fatTarget);
+  const legacy = !!p.calorieTarget && formulaOf(p) === 1;
+  const differs = s && (p.calorieTarget !== s.calorieTarget || p.proteinMin !== s.proteinMin || p.proteinMax !== s.proteinMax || p.fatTarget !== s.fatTarget || p.fiberTarget !== s.fiberTarget);
   return (
     <div className="stack">
+      {block && <div className="tip small">{BLOCK_TEXT[block]}</div>}
       {s && (
         <div className="tip small">
-          <b>Значения уже рассчитаны, менять ничего не обязательно.</b> Расчёт по росту, весу, возрасту и активности{p.whoopAvgKcal ? ' с учётом трекера' : ''}: расход около {s.tdee} ккал в сутки, для плавного снижения веса: примерно на 15–20 % меньше.
-          Если врач или диетолог уже назвал тебе цифры, просто впиши их.
-          {differs && <div style={{ marginTop: 8 }}><button className="btn small secondary" onClick={() => set({ calorieTarget: s.calorieTarget, proteinMin: s.proteinMin, proteinMax: s.proteinMax, fatTarget: s.fatTarget, fiberTarget: s.fiberTarget })}>Вернуть рекомендованные ({s.calorieTarget} ккал)</button></div>}
+          <b>Значения уже рассчитаны, менять ничего не обязательно.</b> Расчёт по росту, весу, возрасту и активности: расход около {s.tdee} ккал в сутки. Это оценка: у конкретного человека расход может отличаться примерно на {EER_SEE[p.sex]} ккал в ту или другую сторону.
+          {s.mode === 'lose' && <> Для плавного снижения веса: примерно на {s.tdee - s.calorieTarget} ккал меньше.</>}
+          {s.loseBlocked && <> {LOSE_BLOCK_TEXT[s.loseBlocked]}</>}
+          {s.adviseDoctor && <> При таком весе формулы ошибаются сильнее, а цель лучше обсудить с врачом.</>}
+          {p.whoopAvgKcal ? <> Трекер показывает в среднем {p.whoopAvgKcal} ккал: это для сравнения, в расчёт не входит.</> : null}
+          {' '}Если врач или диетолог уже назвал тебе цифры, просто впиши их.
+          {differs && (
+            <div style={{ marginTop: 8 }}>
+              {legacy && <p className="tiny" style={{ margin: '0 0 6px' }}>Твои цели настроены по прежнему расчёту и сами не меняются. Новый расчёт точнее учитывает активность, возраст и вес; перейти на него можно кнопкой ниже.</p>}
+              <button className="btn small secondary" onClick={() => apply(s)}>{legacy ? `Перейти на новый расчёт (${s.calorieTarget} ккал)` : `Вернуть рекомендованные (${s.calorieTarget} ккал)`}</button>
+            </div>
+          )}
         </div>
       )}
       <NumField label="Калорийность, ккал в сутки" value={p.calorieTarget} onChange={(calorieTarget) => set({ calorieTarget })}
@@ -77,20 +98,20 @@ export function TargetFields({ p, set }: { p: Profile; set: (p: Partial<Profile>
         <NumField label="Белок от, г" value={p.proteinMin} onChange={(proteinMin) => set({ proteinMin })} />
         <NumField label="Белок до, г" value={p.proteinMax} onChange={(proteinMax) => set({ proteinMax })} />
       </div>
-      <span className="tiny muted" style={{ marginTop: -4 }}>Белок помогает дольше оставаться сытым и сохранять мышцы при снижении веса. Обычно 1,6–1,9 г на кг целевого веса.</span>
+      <span className="tiny muted" style={{ marginTop: -4 }}>Белок помогает дольше оставаться сытым и сохранять мышцы. Обычно 1,0–1,2 г на кг веса; при активной жизни или снижении веса 1,2–1,6 г. При заметном лишнем весе считаю от скорректированного веса.</span>
       {/* 1.21.1: жиры и клетчатка — необязательные тонкие настройки, заполнены сами; на первом экране не нужны */}
       <details>
         <summary className="small">Жиры и клетчатка (необязательно)</summary>
         <div className="grid2" style={{ marginTop: 8 }}>
-          <NumField label="Жиры, г" value={p.fatTarget} onChange={(fatTarget) => set({ fatTarget })} hint="Около 0,8 г на кг." />
-          <NumField label="Клетчатка, г" value={p.fiberTarget} onChange={(fiberTarget) => set({ fiberTarget })} hint="Овощи, крупы, хлеб. Обычно 25–35 г." />
+          <NumField label="Жиры, г" value={p.fatTarget} onChange={(fatTarget) => set({ fatTarget })} hint="Около 0,8 г на кг, в пределах 20–35 % калорий." />
+          <NumField label="Клетчатка, г" value={p.fiberTarget} onChange={(fiberTarget) => set({ fiberTarget })} hint="Овощи, крупы, бобовые, фрукты. Около 14 г на 1000 ккал, обычно 25–35 г. Больше тоже можно." />
         </div>
         <span className="tiny muted">Углеводы считаются сами из остатка калорий: ≈ {p.calorieTarget ? carbsTarget(p) : '—'} г.</span>
       </details>
       {p.calorieTarget > 0 && p.calorieTarget < (p.sex === 'male' ? 1500 : 1200) && (
         <p className="note" style={{ margin: 0 }}>Это очень мало. Без наблюдения врача не стоит опускаться так низко. Well Fed не рекомендует экстремальный дефицит.</p>
       )}
-      <p className="tiny muted" style={{ margin: 0 }}>Нормы указаны для человека без медицинских противопоказаний. При заболеваниях почек или других ограничениях согласуй цели с врачом. Всё можно поменять позже в настройках.</p>
+      <p className="tiny muted" style={{ margin: 0 }}>Нормы рассчитаны для взрослых от 19 лет без медицинских ограничений в питании. Это стартовые ориентиры, а не назначение врача. Не подходят при беременности и кормлении грудью, расстройствах пищевого поведения, болезнях почек, диабете на лекарствах, снижающих сахар. В этих случаях согласуй цели с врачом. Всё можно поменять позже в настройках.</p>
     </div>
   );
 }
