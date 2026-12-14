@@ -79,6 +79,11 @@ export interface Product {
   shelfLife?: { unopenedHours?: number; openedHours?: number; storage?: string; source: VerificationSource; date: string };
   /** На что приходится вес упаковки: с костью, с жидкостью, весовой товар, вес упаковки неизвестен */
   weightBasis?: 'bone_in' | 'with_liquid' | 'variable' | 'package_unknown';
+  /**
+   * 1.44.0: съедобная доля веса (без костей, головы). КБЖУ на 100 г относятся к съедобной части, а вес упаковки —
+   * брутто: nutrientsFor считает по съедобной части. source 'estimate' — оценка, не с этикетки.
+   */
+  edibleShare?: { share: number; source: VerificationSource; note: string };
   /** Часть белка — из желатина (студень): в оценке подбора он считается не полностью */
   gelatinProtein?: boolean;
   // ---- 1.23.0: общий справочник продуктов (store = 'reference'): без цены, упаковки, бренда и наличия ----
@@ -190,7 +195,19 @@ export interface DiaryEntry {
   source: 'catalog' | 'user' | 'restaurant' | 'estimate' | 'fridge' | 'skip';
   /** Действие, которым создана запись (для точной отмены) */
   txId?: string;
+  /**
+   * 1.44.0: откуда взялся выбор (отдельно от source — откуда цифры и запас). Нет поля — происхождение неизвестно
+   * (записи до 1.44.0): его не придумываем. Привычку подтверждают только собственные выборы.
+   */
+  origin?: EntryOrigin;
 }
+
+/**
+ * Происхождение записи дневника:
+ * independent — человек выбрал и записал сам; recommended — принял предложенное приложением (вариант, план, подборка);
+ * usual — записано кнопкой «Как обычно» (повтор, не новое наблюдение); saved — своё сохранённое блюдо.
+ */
+export type EntryOrigin = 'independent' | 'recommended' | 'usual' | 'saved';
 
 export interface FridgeItem {
   id: string;
@@ -209,6 +226,8 @@ export interface FridgeItem {
   expiresOriginal?: string | null;
   /** Когда остаток последний раз подтвердили («Что ещё осталось дома?», «Изменить количество») */
   checkedAt?: string;
+  /** 1.44.0: когда человек сам указал или подтвердил срок («Сохранить срок»): для открытого скоропортящегося — подтверждение после вскрытия */
+  expiryCheckedAt?: string;
   txId?: string;
   /** 1.31.0: не настоящая партия, а отметка «Всегда дома: Есть» — для подбора «есть дома»; в холодильнике не показывается */
   pantry?: true;

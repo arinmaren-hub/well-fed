@@ -96,7 +96,7 @@ export function VenueMenu({ venue, onDone }: { venue: VenueData; onDone: () => v
       ...(cfg ? { drinkConfigs: { ...(d.drinkConfigs ?? {}), [cfgKey(item)]: cfg } } : {}),
       diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name, grams: null,
         nutrients: { kcal: r0(total.kcal), protein: total.protein == null ? 0 : r0(total.protein), ...(total.protein == null ? { proteinUnknown: true } : {}), fat: total.fat == null ? null : r0(total.fat), carbs: total.carbs == null ? null : r0(total.carbs), fiber: null },
-        approximate: !exact, source: 'restaurant' }],
+        approximate: !exact, source: 'restaurant', origin: 'independent' }],
     }), exact ? 'Записала по данным кофейни' : 'Записала как примерную оценку', `venue:${venue.id}:${name}:${meal}`);
     onDone();
   };

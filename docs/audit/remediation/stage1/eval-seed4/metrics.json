@@ -1,0 +1,44 @@
+{
+ "shown_variants": 1211,
+ "first_variants": 424,
+ "flag_counts_all_shown": {
+  "portion-large": 229,
+  "veg-dish+veg-redundant": 56,
+  "meal-kcal-small": 46,
+  "protein-heavy": 40,
+  "plate+extra-veg": 25,
+  "heavy-veg-breakfast": 18,
+  "meal-food-as-snack": 12,
+  "salad+main-protein": 11,
+  "protein-dense": 3,
+  "veg-maybe": 3,
+  "meal-kcal-large": 1
+ },
+ "flag_counts_first": {
+  "portion-large": 77,
+  "veg-dish+veg-redundant": 24,
+  "protein-heavy": 16,
+  "plate+extra-veg": 15,
+  "salad+main-protein": 6,
+  "meal-kcal-small": 3,
+  "protein-dense": 3,
+  "heavy-veg-breakfast": 2,
+  "veg-maybe": 2,
+  "meal-food-as-snack": 2,
+  "meal-kcal-large": 1
+ },
+ "first_flagged_w2_share": 0.13,
+ "first_flagged_w2_new": 0.133,
+ "first_flagged_w2_new_n": "22/166",
+ "first_flagged_w2_established": 0.119,
+ "first_flagged_w2_established_n": "16/135",
+ "first_flagged_w2_legacy": 0.138,
+ "first_flagged_w2_legacy_n": "17/123",
+ "first_flagged_w2_n": "55/424",
+ "items_per_first_variant": {
+  "2": 306,
+  "3": 100,
+  "1": 18
+ },
+ "first_day1_new_flagged": 0.185
+}

@@ -15,6 +15,7 @@ interface Overlay {
   availability?: SaleStatus;
   availabilityNote?: string;
   weightBasis?: Product['weightBasis'];
+  edibleShare?: Product['edibleShare'];
   gelatinProtein?: boolean;
   verification?: Partial<Record<VerificationField, VerificationRecord[]>>;
 }
@@ -82,11 +83,15 @@ export const CATALOG_INTEGRITY: Record<string, Overlay> = {
   'av-468652': { // Ножка кролика: на кости, на что приходится КБЖУ — неизвестно
     ingredients: { text: 'кролик, томаты, лук, белое вино, сульфиты', complete: false },
     weightBasis: 'bone_in',
+    // 1.44.0: КБЖУ на 100 г похожи на мясо без кости (Б 20,9) — считаем по съедобной части. Доля — оценка (кость голени), не с этикетки
+    edibleShare: { share: 0.8, source: 'estimate', note: 'кость ножки ≈ 20 % веса; оценка, на упаковке не указано' },
     verification: { nutrition: [appNutrition('244,2 ккал, Б 20,9, Ж 15,4, У 5,5 — совпадает')], edible: [{ source: 'unknown', date: APP, note: 'вес с костью; съедобная часть не указана' }] },
   },
   'av-238049': { // Окунь жареный, 2 шт., 650 г — брутто, рыба целиком
     ingredients: { text: 'окунь, масло подсолнечное рафинированное, мука пшеничная, соль', complete: false },
     weightBasis: 'bone_in',
+    // 1.44.0: Б 20,1 на 100 г — это состав мякоти жареной рыбы, а 650 г — две рыбы целиком. Считаем по съедобной части (оценка)
+    edibleShare: { share: 0.55, source: 'estimate', note: 'голова, кости, плавники ≈ 45 % веса целой жареной рыбы; оценка, на упаковке не указано' },
     verification: { nutrition: [appNutrition('164,7 ккал, Б 20,1, Ж 8,7, У 1,5 — совпадает')], edible: [{ source: 'unknown', date: APP, note: 'две рыбы целиком; вес без костей неизвестен' }] },
   },
   'av-267294': { // Горбуша натуральная, консервы 245 г: масса с жидкостью

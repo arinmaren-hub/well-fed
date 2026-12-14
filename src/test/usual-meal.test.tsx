@@ -31,10 +31,10 @@ describe('«Как обычно» — только обычный приём', (
   it('повторы одного блюда — не обычный приём', () => {
     expect(isOrdinaryMeal(dinner(TODAY, 2, true), 5000)).toBe(false);
   });
-  it('если вчерашний ужин огромный, берётся последний обычный за неделю', () => {
-    const ok = dinner(addDays(TODAY, -3), 1);
-    const got = usualMealEntries([...ok, ...dinner(addDays(TODAY, -1), 15)], 'dinner', TODAY, 2000);
-    expect(got.map((e) => e.id)).toEqual(ok.map((e) => e.id));
+  it('если вчерашний ужин огромный, берётся привычный обычный (3 своих дня), последний из них', () => {
+    const ok = [5, 4, 3].map((n) => dinner(addDays(TODAY, -n), 1));
+    const got = usualMealEntries([...ok.flat(), ...dinner(addDays(TODAY, -1), 15)], 'dinner', TODAY, 2000);
+    expect(got.map((e) => e.id)).toEqual(ok[2].map((e) => e.id));
   });
   it('на главной нет «Как обычно» для огромного ужина, и сегодня ничего не записывается само', async () => {
     mount(testData({ diary: dinner(addDays(TODAY, -1), 15) }));

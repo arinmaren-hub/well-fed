@@ -1,4 +1,5 @@
-// Pre-Beta audit: точечные проверки известных слабостей на коде 1.42.0. Ничего не утверждают — пишут факты в probes.json.
+// Pre-Beta audit: точечные проверки известных слабостей (базовый замер — 1.42.0). Пишут факты в probes.json;
+// с 1.44.0 в конце — список p0_checks (ok: true/false) для подтверждённых P0-багов аудита: повторяться они не должны.
 // SIM=1 TZ=Europe/Moscow OUT=docs/audit/pre-beta/raw npx vitest run audit/beta/probes
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { it, vi } from 'vitest';
@@ -9,7 +10,11 @@ import { emptyData } from '../../src/domain/data';
 import { addDays, uid } from '../../src/domain/dates';
 import { dayBudget, dayTotals, mealBudget } from '../../src/domain/day';
 import { saveDish } from '../../src/domain/dishes';
-import { addToFridge } from '../../src/domain/fridge';
+import { addToFridge, lotSafety } from '../../src/domain/fridge';
+import { recommendationStock } from '../../src/domain/pantry';
+import { logUsual } from '../../src/app/actions';
+import { usualMeal } from '../../src/domain/usualMeal';
+import pkg from '../../package.json';
 import { nutrientsFor, sumNutrients } from '../../src/domain/nutrition';
 import { emptyPrefs } from '../../src/domain/prefs';
 import { suggestTargets, estimateTdee } from '../../src/domain/targets';
@@ -51,7 +56,7 @@ it('probes', () => {
   // 4. Привычка «забыта» в «Памяти» (habitsOff на сочетание и продукты) — «Как обычно» на главном её всё равно предлагает
   const forgotDiary = [-5, -4, -3, -2, -1].map((k) => addDays(T, k)).flatMap((dd) => [entry('av-410039', 270, dd, 'lunch'), entry('av-304562', 140, dd, 'lunch')]);
   const off = { 'c:av-304562|av-410039': T, 'p:av-410039': T, 'p:av-304562': T };
-  R.usual_after_forget = { habitsAfterForget: comboHabits(forgotDiary, T, undefined, undefined, undefined, off).length, usualOffered: usualMealEntries(forgotDiary, 'lunch', T, profile.calorieTarget).map((e) => e.name) };
+  R.usual_after_forget = { habitsAfterForget: comboHabits(forgotDiary, T, undefined, undefined, undefined, off).length, usualOffered: usualMealEntries(forgotDiary, 'lunch', T, profile.calorieTarget, off).map((e) => e.name) };
   // 5. Принято из подсказки приложения один раз — неотличимо от своего обеда (в записи нет признака происхождения)
   {
     let d: AppData = { ...emptyData(), profile, prefs: emptyPrefs() } as AppData;
@@ -105,7 +110,11 @@ it('probes', () => {
     fr = fr.map((f) => ({ ...f, remainingGrams: 90, opened: true, openedAt: addDays(T, -12) }));
     const m = fridgeMap(fr, T);
     const snack = generateVariants(ctxOf([], fr, profile, 16), { situation: 'snack', meal: 'snack' }).variants;
-    R.opened_dairy_without_date = { expiresAt: fr[0].expiresAt, inFridgeMap: m.has(yog.id), suggestedFromFridge: snack.filter((v) => v.fromFridge.includes(yog.id)).map((v) => v.items.map((i) => find(i.productId)!.name)) };
+    // 1.44.0: подсказки видят запасы через recommendationStock (как store.tsx)
+    const safe = recommendationStock({ fridge: fr, pantry: [] }, find, T);
+    const snackSafe = generateVariants(ctxOf([], safe, profile, 16), { situation: 'snack', meal: 'snack' }).variants;
+    R.opened_dairy_without_date = { expiresAt: fr[0].expiresAt, inFridgeMap: m.has(yog.id), suggestedFromFridgeRawStock: snack.filter((v) => v.fromFridge.includes(yog.id)).map((v) => v.items.map((i) => find(i.productId)!.name)),
+      lotSafety: lotSafety(fr[0], yog, T), inRecommendationStock: safe.length, suggestedFromFridge: snackSafe.filter((v) => v.fromFridge.includes(yog.id)).map((v) => v.items.map((i) => find(i.productId)!.name)) };
     const meal = find('av-497908')!; // готовое блюдо: примерный срок 3 дня от покупки
     let fm = addToFridge([], meal, 1, addDays(T, -2));
     fm = fm.map((f) => ({ ...f, remainingGrams: 135, opened: true, openedAt: addDays(T, -2) }));
@@ -124,6 +133,46 @@ it('probes', () => {
       grid.push({ sex, age, h, w, activity, mode, bmi: Math.round(w / (h / 100) ** 2 * 10) / 10, tdee: Math.round(tdee), kcal: t.calorieTarget, deficitPct: Math.round((1 - t.calorieTarget / tdee) * 100), proteinMin: t.proteinMin, proteinMax: t.proteinMax, proteinPerKgActual: Math.round(t.proteinMin / w * 100) / 100, proteinKcalShare: Math.round(((t.proteinMin + t.proteinMax) / 2 * 4) / t.calorieTarget * 100), fiber: t.fiberTarget });
     }
     R.targets_grid = grid;
+  }
+  // ---------- P0 после аудита: каждый подтверждённый баг — проверка «больше не повторяется» ----------
+  {
+    const P = R as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+    const checks: { id: string; bug: string; ok: boolean; detail: unknown }[] = [];
+    const add = (id: string, bug: string, ok: boolean, detail: unknown) => checks.push({ id, bug, ok, detail });
+    add('usual-single-yesterday', 'один приём вчера предлагался как «Как обычно»', P.usual_single_meal_yesterday.length === 0, P.usual_single_meal_yesterday);
+    add('usual-single-6d', 'один приём 6 дней назад предлагался', P.usual_single_meal_6_days_ago.length === 0, P.usual_single_meal_6_days_ago);
+    add('usual-habit-displaced', 'настоящая привычка (8 дней) вытеснялась разовым обедом вчера',
+      P.usual_habit_vs_one_off.offered.length > 0 && !P.usual_habit_vs_one_off.offered.some((n: string) => /пельмен/i.test(n)) && P.usual_habit_vs_one_off.offered.length === 2, P.usual_habit_vs_one_off.offered);
+    add('usual-after-forget', '«Забыть» не убирало «Как обычно»', P.usual_after_forget.usualOffered.length === 0, P.usual_after_forget);
+    add('usual-from-app-rec', 'принятая один раз подсказка приложения предлагалась как «обычно»', P.usual_from_app_recommendation.offeredToday.length === 0, P.usual_from_app_recommendation);
+    add('app-rec-becomes-habit', '4 принятия подсказки становились «Твоим привычным сочетанием» (+14)',
+      P.app_recommendation_becomes_habit.comboHabits.length === 0 && !(P.app_recommendation_becomes_habit.reasons ?? []).some((r: string) => /привычн/i.test(r)), P.app_recommendation_becomes_habit);
+    // неизвестная калорийность в «Как обычно»: привычка из 3 дней с шаурмой — карточка знает, что ккал неизвестны
+    {
+      const unk = (n: number): DiaryEntry => ({ id: uid(), date: addDays(T, -n), time: '20:00', meal: 'dinner', productId: null, name: 'шаурма большая', grams: null, nutrients: { kcal: 0, kcalUnknown: true, protein: 0, proteinUnknown: true, fat: null, carbs: null, fiber: null }, approximate: true, source: 'user', origin: 'independent' });
+      const list = [6, 4, 2].flatMap((n) => [unk(n), { ...entry('av-582126', 150, addDays(T, -n), 'dinner'), time: '20:00', origin: 'independent' as const }]);
+      const u = usualMeal(list, 'dinner', T, profile.calorieTarget);
+      add('usual-unknown-kcal', '«Как обычно» показывал 178 ккал за приём с неизвестной калорийностью', !!u && u.kcalUnknown === true, u ? { kcalKnownPart: Math.round(u.kcal), kcalUnknown: u.kcalUnknown } : null);
+    }
+    const ub = P.unknown_kcal_budget;
+    add('unknown-kcal-enlarges-dinner', 'после обеда с неизвестной калорийностью цель ужина росла (738 при 615 без записей)',
+      ub.unknownLunch.dinnerTarget <= ub.nothingLogged.dinnerTarget, { nothingLogged: ub.nothingLogged.dinnerTarget, unknownLunch: ub.unknownLunch.dinnerTarget, knownLunch: ub.knownLunch1073kcal.dinnerTarget });
+    add('opened-dairy-recommended', 'открытый йогурт 12 дней без даты предлагался из холодильника', P.opened_dairy_without_date.suggestedFromFridge.length === 0 && P.opened_dairy_without_date.lotSafety !== 'ok', { lotSafety: P.opened_dairy_without_date.lotSafety });
+    // «Как обычно» списывает запасы и отменяется одним действием
+    {
+      const lot = addToFridge([], find('av-410039')!, 1, addDays(T, -1), addDays(T, 2));
+      let dd: AppData = { ...emptyData(), profile, prefs: emptyPrefs(), fridge: lot } as AppData;
+      const hist = [6, 4, 2].flatMap((n) => [{ ...entry('av-410039', 270, addDays(T, -n), 'lunch'), origin: 'independent' as const }]);
+      dd = { ...dd, diary: hist };
+      const u = usualMeal(dd.diary, 'lunch', T, profile.calorieTarget)!;
+      const after = logUsual(dd, u.entries, 'lunch', find, T);
+      const left = after.fridge.filter((f) => f.productId === 'av-410039').reduce((s2, f) => s2 + f.remainingGrams, 0);
+      add('usual-no-fridge-deduction', '«Как обычно» не списывал продукты из холодильника', left < lot[0].remainingGrams, { before: lot[0].remainingGrams, after: left, origin: after.diary.filter((e) => e.date === T).map((e) => e.origin) });
+    }
+    const perch = find('av-238049')!;
+    const np = nutrientsFor(perch, 325);
+    add('bone-in-protein', 'окунь 325 г брутто показывал белок по весу с костями (65 г)', np.protein < 40, { protein325g: Math.round(np.protein), edibleShare: perch.edibleShare ?? null });
+    R.p0_checks = { version: pkg.version, passed: checks.filter((c) => c.ok).length, total: checks.length, checks };
   }
   writeFileSync(`${OUT}/probes.json`, JSON.stringify(R, null, 1));
   vi.useRealTimers();

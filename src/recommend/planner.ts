@@ -1,3 +1,4 @@
+import { unknownAllowance } from '../domain/day';
 import { naturalPurchase } from '../domain/naturalUnits';
 import { productIndex } from './engine';
 // Генератор рациона: приём пищи, день, завтра, 3 дня, неделя.
@@ -96,8 +97,10 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
     let daySlots = slots;
     if (d === 0 && opts.respectEaten) {
       const eaten = sumNutrients(ctx.diary.filter((e) => e.date === date).map((e) => e.nutrients));
-      kcalLeft -= eaten.kcal;
-      protLeft = Math.max(0, protLeft - eaten.protein);
+      // 1.44.0: записи с неизвестной калорийностью — не ноль (приём не меньше обычной доли)
+      const unk = unknownAllowance(ctx.profile, ctx.diary, date);
+      kcalLeft -= eaten.kcal + unk.kcal;
+      protLeft = Math.max(0, protLeft - eaten.protein - unk.protein);
       const logged = new Set(ctx.diary.filter((e) => e.date === date).map((e) => e.meal));
       daySlots = slots.filter((m) => !logged.has(m));
     }

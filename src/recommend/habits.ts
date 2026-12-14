@@ -1,6 +1,6 @@
 // Привычки (сводная спецификация §4): только подтверждённые записи «съел», не покупки и не планы.
 // Привычка — не меньше 3 разных дней за последние 30. В любимое ничего само не добавляется.
-import { dayTimeKey, daysBetween } from '../domain/dates';
+import { dayMinutes, dayTimeKey, daysBetween } from '../domain/dates';
 import type { DiaryEntry } from '../domain/types';
 
 export const HABIT_MIN_DAYS = 3;
@@ -16,11 +16,50 @@ export const comboOffKey = (keys: string[]) => `c:${comboKey(keys)}`;
 
 export interface Habit { key: string; days: number; lastDate: string; last: DiaryEntry }
 
+/**
+ * 1.44.0: что может подтверждать привычку. Принятое предложение приложения (recommended) и повтор «Как обычно» (usual) —
+ * не самостоятельный выбор: иначе приложение учится на своих же подсказках. Записи без origin (до 1.44.0) —
+ * происхождение неизвестно; их не переименовываем и считаем как раньше.
+ */
+export const isHabitEvidence = (e: Pick<DiaryEntry, 'origin' | 'source'>) => e.source !== 'skip' && e.origin !== 'recommended' && e.origin !== 'usual';
+
+/** Записи одного приёма дальше этого по времени — разные поводы (перекус в 11:00 и в 17:00), а не одна трапеза */
+export const OCCASION_GAP_MIN = 90;
+
+/**
+ * 1.44.0: трапезы (поводы) из записей: один день и один приём пищи, записанные одним действием или близко по времени.
+ * Совпадения даты и названия приёма недостаточно, чтобы объединять несвязанные записи.
+ */
+export function occasions(entries: DiaryEntry[]): DiaryEntry[][] {
+  const by = new Map<string, DiaryEntry[]>();
+  for (const e of entries) {
+    if (e.source === 'skip') continue;
+    const k = `${e.date}|${e.meal}`;
+    const list = by.get(k);
+    if (list) list.push(e); else by.set(k, [e]);
+  }
+  const out: DiaryEntry[][] = [];
+  for (const list of by.values()) {
+    const sorted = [...list].sort((a, b) => (dayMinutes(a.time) ?? 0) - (dayMinutes(b.time) ?? 0));
+    let cur: DiaryEntry[] = [];
+    let lastMin: number | null = null;
+    for (const e of sorted) {
+      const m = dayMinutes(e.time);
+      const sameTx = !!e.txId && cur.some((x) => x.txId === e.txId);
+      if (cur.length && !sameTx && m != null && lastMin != null && m - lastMin > OCCASION_GAP_MIN) { out.push(cur); cur = []; }
+      cur.push(e);
+      if (m != null) lastMin = m;
+    }
+    if (cur.length) out.push(cur);
+  }
+  return out;
+}
+
 export function habits(diary: DiaryEntry[], today: string, filter: (e: DiaryEntry) => boolean = () => true,
   minDays = HABIT_MIN_DAYS, windowDays = HABIT_WINDOW_DAYS, off?: HabitsOff): Habit[] {
   const by = new Map<string, { days: Set<string>; last: DiaryEntry }>();
   for (const e of diary) {
-    if (e.source === 'skip' || e.date > today || daysBetween(e.date, today) >= windowDays || !filter(e)) continue;
+    if (!isHabitEvidence(e) || e.date > today || daysBetween(e.date, today) >= windowDays || !filter(e)) continue;
     const k = entryKey(e);
     const o = off?.[singleOffKey(k)];
     if (o && e.date <= o) continue;
@@ -49,18 +88,15 @@ export function comboHabits(diary: DiaryEntry[], today: string, filter?: (e: Dia
   const cacheKey = `${today}:${minDays}:${windowDays}`;
   const useCache = !filter && !(off && Object.keys(off).length);
   if (useCache) { const c = comboCache.get(diary)?.get(cacheKey); if (c) return c; }
-  const meals = new Map<string, DiaryEntry[]>();
-  for (const e of diary) {
-    if (e.source === 'skip' || e.date > today || daysBetween(e.date, today) >= windowDays || (filter && !filter(e))) continue;
-    const k = `${e.date}|${e.meal}`;
-    meals.set(k, [...(meals.get(k) ?? []), e]);
-  }
+  const recent = diary.filter((e) => e.source !== 'skip' && e.date <= today && daysBetween(e.date, today) < windowDays && (!filter || filter(e)));
   const by = new Map<string, { days: Set<string>; last: DiaryEntry[]; lastDate: string; meal: DiaryEntry['meal']; keys: string[] }>();
-  for (const [k, es] of meals) {
+  for (const es of occasions(recent)) {
+    // 1.44.0: трапеза, где есть принятое предложение или повтор «Как обычно», сочетание как привычку не подтверждает
+    if (!es.every(isHabitEvidence)) continue;
     const keys = [...new Set(es.map(entryKey))];
     if (keys.length < 2) continue;
     const ck = comboKey(keys);
-    const date = k.split('|')[0];
+    const date = es[0].date;
     const o = off?.[`c:${ck}`];
     if (o && date <= o) continue;
     const x = by.get(ck) ?? { days: new Set<string>(), last: es, lastDate: date, meal: es[0].meal, keys: keys.sort() };
