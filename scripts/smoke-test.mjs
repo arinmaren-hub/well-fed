@@ -304,6 +304,18 @@ const afterKar = await diaryCount();
 log('Караваевы: записей в дневнике', afterVit, '→', afterKar);
 if (afterKar !== afterVit + karItems) errors.push('Караваевы: ужин записался не полностью');
 
+// «М2 Органик Клуб»: меню открывается, у блюд примерные калории, подбор обеда есть
+await page.getByRole('button', { name: /Я в кафе/ }).click();
+await page.getByRole('button', { name: /^М2 Органик Клуб/ }).click();
+await page.getByText('Сырники со сметаной').first().waitFor();
+await shot('17-m2-menu-light');
+await page.getByRole('button', { name: 'Помоги выбрать' }).click();
+await page.getByRole('button', { name: 'Обед', exact: true }).click();
+await page.locator('.sheet article.card').first().waitFor();
+log('М2, обед: вариантов', await page.locator('.sheet article.card').count());
+await shot('18-m2-lunch-light');
+await page.goto(URL);
+
 // Блюд заведений нет в «Магазине»
 await page.goto(URL + '#/shop');
 await page.getByRole('searchbox').first().fill('Биг Спешиал');
