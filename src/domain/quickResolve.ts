@@ -293,6 +293,8 @@ export function rankTiered(ws: string[], ctx: ResolveCtx, place?: string, allTie
 }
 
 /** Каждое слово похоже на слово «головы» названия: «картошка пюре» ≈ «Картофельное пюре». */
+/** «Салат огурец капуста» → «Салат из капусты с огурцом»: первое слово — блюдо и начало названия, остальные слова тоже в названии. */
+const allWordsOfDish = (p: Product, ws: string[]) => ws.length >= 2 && /^(салат|суп|каш|рагу|омлет|запеканк|рулет|плов)/.test(ws[0]) && exactWord(ws[0], headOf(p.name).slice(0, 1)) && ws.every((w) => words(p.name).some((t) => lemmaEq(w, t) || typoEq(w, t)));  // «огурец» = «огурцом» (беглая гласная)
 const fuzzyHead = (p: Product, ws: string[]) => ws.every((w) => headOf(p.name).some((h) => lemmaEq(w, h) || (w.length >= 5 && h.slice(0, 5) === w.slice(0, 5))));
 
 let seq = 0;
@@ -305,7 +307,7 @@ function draftFor(part: QuickPart, ctx: ResolveCtx): DraftItem {
   // Самого продукта нет: пробуем без одного из слов («лёгкого сыра» → «сыра»), но помечаем «проверь»
   // Все слова нашлись в названии (пусть и не в начале) — это лучше, чем выбросить слово («сыр … нарезка», а не «ветчина нарезка»)
   if (r.tier === 1 && r.list[0] && exactWord(ws[0], headOf(r.list[0].name))) approx = false;
-  if (r.tier !== 0 && r.tier !== 1 && ws.length > 1 && !(r.list[0] && fuzzyHead(r.list[0], ws))) {
+  if (r.tier !== 0 && r.tier !== 1 && ws.length > 1 && !(r.list[0] && (fuzzyHead(r.list[0], ws) || allWordsOfDish(r.list[0], ws)))) {
     // Сначала выбрасываем последние слова: первое обычно и есть сам продукт («овсянка на молоке» → «овсянка»)
     // …а прилагательные («лёгкого сыра» → «сыра») — раньше всего: само слово продукта важнее признака
     const adj = (w: string) => /(ого|его|ый|ий|ой|ая|яя|ое|ее|ые|ие|ых|их|ую|юю)$/.test(w) && w.length > 4;
@@ -381,7 +383,9 @@ export function resolveText(text: string, ctx: ResolveCtx): DraftItem[] {
       const ws = words(part.query);
       // …но не если найденное целиком и есть оно («картошка пюре» → «Картофельное пюре»)
       const whole = d.product && fuzzyHead(d.product, ws);
-      if (!whole && (d.approx || !d.product) && ws.length >= 2 && ws.length <= 4 && part.count == null && part.packShare == null && !part.unit) {
+      // «салат огурец капуста» — это одно блюдо «Салат из капусты с огурцом», если в его названии есть все слова
+      const dishAll = !!d.product && allWordsOfDish(d.product, ws);
+      if (!whole && !dishAll && (d.approx || !d.product) && ws.length >= 2 && ws.length <= 4 && part.count == null && part.packShare == null && !part.unit) {
         const each = ws.map((w) => draftFor({ ...part, raw: w, query: w, place: part.place ?? place }, ctx));
         // Блюдо заведения по одному слову («тарелка» → «Сырная тарелка») без названного места — не отдельная строка
         if (each.every((x) => x.product && !x.approx && !(x.product.venue && !(part.place ?? place)))) { out.push(...each); continue; }
@@ -474,7 +478,8 @@ export function suggest(text: string, ctx: ResolveCtx, limit = 7): QuickSuggest 
   const dishes = (ctx.data.dishes ?? []).filter((d) => { const h = hayD(d.name); const t = h.split(' '); return ws.filter((w) => !['мой', 'моя', 'мое', 'мои', 'моих', 'моего'].includes(w)).every((w) => wordMatch(w, h, t)); }).slice(0, 3);
   const r = rankTiered(ws, ctx, part.place, true);
   // «Творог с изюмом»: если такого продукта целиком нет, это фраза из нескольких продуктов — решает «Дальше»
-  if (softSplit(chunks[0]).length > 1 && (r.tier == null || r.tier > 0) && !dishes.length) return null;
+  // …кроме блюда, где есть все слова («салат из огурца и капусты» → «Салат из капусты с огурцом»)
+  if (softSplit(chunks[0]).length > 1 && (r.tier == null || r.tier > 0) && !dishes.length && !(r.list[0] && allWordsOfDish(r.list[0], ws))) return null;
   // Общий справочник — не больше трёх строк: под ним должны быть видны и товары магазина, и свои продукты
   // Своё (свои продукты, что дома, что уже ел) — выше на своём уровне: сам продукт всё равно выше блюд с ним
   const t = (p: Product) => (r.tiers?.get(p.id) ?? 2) * 2 + (r.mine?.has(p.id) ? 0 : 1);
