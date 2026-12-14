@@ -34,8 +34,9 @@ const ALL_MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
  */
 function mealsOf(f: ReferenceFood, role: Role): MealType[] {
   if (role === 'breakfast') return ['breakfast', 'snack'];
+  if (f.group === 'prepared') return role === 'snack' ? ['snack'] : role === 'sandwich' ? ALL_MEALS : role === 'salad' ? ['lunch', 'dinner', 'snack'] : ['lunch', 'dinner'];
   switch (f.group) {
-    case 'prepared': case 'meat': case 'poultry': case 'offal': case 'fish': case 'seafood': case 'grain': case 'pasta': case 'legume':
+    case 'meat': case 'poultry': case 'offal': case 'fish': case 'seafood': case 'grain': case 'pasta': case 'legume':
       return ['lunch', 'dinner'];
     case 'sausage': return ['breakfast', 'lunch', 'dinner'];
     case 'cereal': return f.state === 'dry' ? ALL_MEALS : ['breakfast', 'lunch', 'dinner'];
