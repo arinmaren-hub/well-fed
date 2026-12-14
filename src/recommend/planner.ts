@@ -41,7 +41,7 @@ type Leftovers = Map<string, { grams: number; day: number }>;
 const INTERCHANGEABLE = new Set(['Сыры', 'Молочные продукты', 'Фрукты и ягоды', 'Орехи', 'Хумус', 'Чипсы и снеки']);
 export const shopFamily = (p: Product) => (INTERCHANGEABLE.has(p.category) ? `${p.category}:${p.role}` : nameStem(p.name));
 
-function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, usedCount: Map<string, number>, exclude: Set<string>, seed: number, history?: HistoryEntry[], leftovers?: Leftovers, day = 0): PlannedMeal | null {
+function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, usedCount: Map<string, number>, exclude: Set<string>, seed: number, history?: HistoryEntry[], leftovers?: Leftovers, day = 0, homeOnly?: Map<string, number>): PlannedMeal | null {
   const combos = generateCombos(ctx, {
     history,
     situation: meal,
@@ -57,9 +57,13 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
   const openFamilies = new Map<string, string>();
   for (const [id, lo] of leftovers ?? []) { const p = idx.get(id); if (p && lo.grams > 0 && day - lo.day <= 2) openFamilies.set(shopFamily(p), id); }
   // Разнообразие внутри плана
-  let best = combos[0];
+  const overHome = (c: (typeof combos)[number]) => !!homeOnly && c.items.some((i) => homeOnly.has(i.productId) && i.grams > (homeOnly.get(i.productId) ?? 0) + 1);
+  let best = combos.find((c) => !overHome(c));
+  if (!best) return null;
   let bestScore = -Infinity;
   for (const c of combos) {
+    // 1.46.0: товар магазина, где человек не покупает, — только сколько осталось дома (докупать там нельзя)
+    if (overHome(c)) continue;
     // Повтор продукта в плане — минус (разнообразие), но доесть открытую упаковку в ближайшие 2 дня — плюс (компактная корзина)
     let rep = 0, reuse = 0, twin = 0;
     for (const i of c.items) {
@@ -104,6 +108,14 @@ export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; proble
   /** Уже запланированное в этом рационе: следующий приём дополняет его, а не повторяет */
   let history: HistoryEntry[] = [];
   const leftovers: Leftovers = new Map();
+  // 1.46.0: остаток дома по товарам магазинов, где человек не покупает
+  const pidx0 = productIndex(ctx.products);
+  const homeOnly = ctx.shopStores ? new Map<string, number>() : undefined;
+  if (homeOnly) for (const f of ctx.fridge) {
+    const p = pidx0.get(f.productId);
+    if (p && !p.venue && !['user', 'reference', 'generic'].includes(p.store) && !ctx.shopStores!.includes(p.store)) homeOnly.set(p.id, (homeOnly.get(p.id) ?? 0) + (f.pantry ? Infinity : f.remainingGrams));
+  }
+  const spendHome = (pm: PlannedMeal) => { if (homeOnly) for (const i of pm.items) if (homeOnly.has(i.productId)) homeOnly.set(i.productId, Math.max(0, homeOnly.get(i.productId)! - i.grams)); };
   for (let d = 0; d < opts.days; d++) {
     const date = addDays(opts.startDate, d);
     const dayCtx: Ctx = { ...ctx, today: date, hour: d === 0 && opts.respectEaten ? ctx.hour : 7, diary: d === 0 && opts.respectEaten ? ctx.diary : ctx.diary.filter((e) => e.date < opts.startDate) };
@@ -126,9 +138,10 @@ export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; proble
       const shareSum = rest.reduce((s, x) => s + MEAL_SHARE[x], 0);
       const kcal = Math.max(ctx.profile.calorieTarget * MEAL_SHARE[m] * 0.65, kcalLeft * (MEAL_SHARE[m] / shareSum));
       const prot = Math.max(m === 'snack' ? 8 : 20, protLeft * (MEAL_SHARE[m] / shareSum));
-      const pm = buildMeal(dayCtx, m, kcal, prot, usedCount, new Set(), d * 31 + k + 1, history, leftovers, d);
+      const pm = buildMeal(dayCtx, m, kcal, prot, usedCount, new Set(), d * 31 + k + 1, history, leftovers, d, homeOnly);
       if (!pm) { problems.push(`Не удалось подобрать ${m === 'snack' ? 'перекус' : 'приём пищи'} на ${date} с учётом ограничений.`); continue; }
       meals.push(pm);
+      spendHome(pm);
       history = [...history, ...planHistory(ctx, date, [pm])];
       for (const i of pm.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
       for (const i of pm.items) {
@@ -150,11 +163,12 @@ export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; proble
       let t = mealsTotals(ctx, meals);
       for (let tries = 0; tries < 3 && (t.kcal < target * 0.9 || t.protein < protMin); tries++) {
         const used = new Set(meals.flatMap((m) => m.items.map((i) => i.productId)));
-        const extra = buildMeal(dayCtx, 'snack', Math.max(120, target - t.kcal), Math.max(8, protMin - t.protein), usedCount, used, d * 31 + 17 + tries, history, leftovers, d);
+        const extra = buildMeal(dayCtx, 'snack', Math.max(120, target - t.kcal), Math.max(8, protMin - t.protein), usedCount, used, d * 31 + 17 + tries, history, leftovers, d, homeOnly);
         if (!extra) break;
         const et = mealsTotals(ctx, [extra]);
         if (t.kcal + et.kcal > target * 1.08) break;
         meals.push(extra);
+        spendHome(extra);
         history = [...history, ...planHistory(ctx, date, [extra])];
         for (const i of extra.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
         t = mealsTotals(ctx, meals);
@@ -166,11 +180,12 @@ export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; proble
           .filter(({ m }) => m.meal !== 'snack' && !m.locked)
           .sort((a, b) => a.t.protein / Math.max(1, a.t.kcal) - b.t.protein / Math.max(1, b.t.kcal))[0];
         if (!cand) break;
-        const better = buildMeal(dayCtx, cand.m.meal, cand.t.kcal, cand.t.protein + (protMin - t.protein), usedCount, new Set(cand.m.items.map((i) => i.productId)), d * 31 + 41 + tries, history.filter((h) => !(h.date === date && h.meal === cand.m.meal)));
+        const better = buildMeal(dayCtx, cand.m.meal, cand.t.kcal, cand.t.protein + (protMin - t.protein), usedCount, new Set(cand.m.items.map((i) => i.productId)), d * 31 + 41 + tries, history.filter((h) => !(h.date === date && h.meal === cand.m.meal)), undefined, d, homeOnly);
         if (!better) break;
         const bt = mealsTotals(ctx, [better]);
         if (bt.protein <= cand.t.protein || t.kcal - cand.t.kcal + bt.kcal > target * 1.12) break;
         meals[cand.k] = better;
+        spendHome(better);
         history = [...history.filter((h) => !(h.date === date && h.meal === cand.m.meal)), ...planHistory(ctx, date, [better])];
         for (const i of better.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
         t = mealsTotals(ctx, meals);

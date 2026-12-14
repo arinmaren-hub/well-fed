@@ -300,7 +300,7 @@ for pl in P:
   shop = pl['shopping']
   plan_summary.append(dict(persona=pid, variant=pl['variant'], problems=pl['problems'], kcal_per_day=[round(x) for x in dk], app_target=t['kcal'], oracle_need=NEED[pid]['kcal'], protein_per_day=[round(x) for x in dp], app_protein=f"{t['protMin']}–{t['protMax']}",
     oracle_protein=f"{NEED[pid]['protLo']}–{NEED[pid]['protHi']}", distinct_items=len(c), repeated_3plus={k: v for k, v in c.items() if v >= 3}, shopping_lines=len(shop), packs=sum(l['packs'] for l in shop),
-    cost_known_rub=sum(l['cost'] or 0 for l in shop), lines_price_unknown=sum(1 for l in shop if l['packs'] and l['price'] is None), azbuka_lines=sum(1 for l in shop if l['store'] == 'azbuka' and l['packs']), venue_items_in_plan=sum(1 for d in pl['days'] for m in d['meals'] for i in m['items'] if i['store'] not in ('azbuka', 'generic'))))
+    cost_known_rub=sum(l['cost'] or 0 for l in shop), lines_price_unknown=sum(1 for l in shop if l['packs'] and l['price'] is None), azbuka_lines=sum(1 for l in shop if l['store'] == 'azbuka' and l['packs']), venue_items_in_plan=sum(1 for d in pl['days'] for m in d['meals'] for i in m['items'] if i['store'] not in ('azbuka', 'generic', 'reference', 'user')), reference_items_in_plan=sum(1 for d in pl['days'] for m in d['meals'] for i in m['items'] if i['store'] == 'reference'), reference_lines=sum(1 for l in shop if l['store'] == 'reference')))
 json.dump(plan_summary, open(f'{out}/plan-summary.json', 'w'), ensure_ascii=False, indent=1)
 json.dump(persona_summary, open(f'{out}/persona-summary.json', 'w'), ensure_ascii=False, indent=1)
 for x in plan_summary: print(json.dumps(x, ensure_ascii=False))
