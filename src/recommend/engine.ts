@@ -39,6 +39,11 @@ export interface Ctx {
    * Товары других магазинов предлагаются, только если уже есть дома.
    */
   shopStores?: string[];
+  /**
+   * 1.46.0: план на несколько дней для того, кто не покупает в магазинах каталога: готовое к еде из общего справочника
+   * можно «купить в своём магазине» (без цены и упаковки), а не только доесть из дома.
+   */
+  planReference?: boolean;
 }
 
 /** Магазин каталога (а не заведение, свой продукт или общий справочник): из него предлагают купить */
@@ -833,7 +838,7 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
     // 1.46.0: магазин, где человек не покупает, — только то, что уже дома
     if (ctx.shopStores && isRetailStore(p) && !ctx.shopStores.includes(p.store) && !fridgeIds.has(p.id)) return false;
     // Общий справочник — только то, что есть дома (купить «где-то» с выдуманной упаковкой и ценой не предлагаем)
-    if (p.store === 'reference' && !fridgeIds.has(p.id)) return false;
+    if (p.store === 'reference' && !fridgeIds.has(p.id) && !ctx.planReference) return false;
     if (meal === 'snack' && role === 'veg' && !simpleFresh(p)) return false; // на перекус — только простые свежие овощи
     if (opts.excludeProducts?.has(p.id)) return false;
     if (ctx.unavailable?.has(p.id)) return false; // «нет в магазине» на этот визит
@@ -890,7 +895,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
   const portionsFor = (p: Product, learnedG: number | undefined): number[] => {
     const opts0 = servingOptions(p, learnedG, opts.situation === 'hungry', opts.meal === 'snack' && opts.intent !== 'meal');
     if (p.store !== 'reference') return opts0;
-    const cap = homeGrams.get(p.id) ?? 0;
+    const cap = homeGrams.get(p.id) ?? (ctx.planReference ? Infinity : 0);
     // Этап 2: у блюда из справочника «упаковка» — одна единица (1 голубец 120 г, 1 порция тефтелей 129 г). Для приёма пищи
     // предлагаем 1–N единиц в пределах обычной порции и того, что есть дома, а не только одну единицу.
     const c = courseOf(p);

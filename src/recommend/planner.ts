@@ -8,6 +8,7 @@ import { MEAL_SHARE, mealSlots } from '../domain/targets';
 import type { ComboItem, FridgeItem, MealType, Plan, PlanDay, PlannedMeal, Product } from '../domain/types';
 import { fastingProteinFactor, generateCombos, nameStem, type Ctx } from './engine';
 import type { HistoryEntry } from '../domain/foodGroups';
+import { homeReadyReferenceIds, referenceProducts } from '../data/reference';
 
 /** Запланированные приёмы как «уже съеденное» для баланса дня и недели (клетчатка, типы блюд, источники белка). */
 function planHistory(ctx: Ctx, date: string, meals: PlannedMeal[]): HistoryEntry[] {
@@ -74,13 +75,28 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
       }
     }
     // Аудит 02: недобор белка в приёме плана штрафуется явно — иначе к концу дня белка не хватает (пост с рыбой)
-    const s = c.score - rep * 14 + reuse * 12 - twin * 10 - Math.max(0, protein - c.protein) * 1.5;
+    // 1.46.0: план «из своего магазина» — блюда кафе только изредка, а не основа недели
+    const venueN = ctx.planReference ? c.items.filter((i) => idx.get(i.productId)?.venue).length : 0;
+    const s = c.score - venueN * 15 - rep * 14 + reuse * 12 - twin * 10 - Math.max(0, protein - c.protein) * 1.5;
     if (s > bestScore) { bestScore = s; best = c; }
   }
   return { meal, items: best.items };
 }
 
-export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problems: string[] } {
+/**
+ * 1.46.0: человек не покупает ни в одном магазине каталога (Settings.shopStores пуст) — план строится из того, что дома,
+ * и из обычной готовой еды справочника «в своём магазине», а не из блюд кафе на всю неделю.
+ */
+function planCtx(ctx: Ctx): Ctx {
+  if (!ctx.shopStores || ctx.shopStores.length) return ctx;
+  const have = new Set(ctx.products.map((p) => p.id));
+  const ready = homeReadyReferenceIds();
+  const extra = referenceProducts().filter((p) => ready.has(p.id) && !have.has(p.id));
+  return { ...ctx, products: [...ctx.products, ...extra], planReference: true };
+}
+
+export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; problems: string[] } {
+  const ctx = planCtx(ctx0);
   const slots = mealSlots(opts.mealsPerDay ?? ctx.profile.mealsPerDay, opts.snacks ?? ctx.profile.snacks);
   const usedCount = new Map<string, number>();
   const problems: string[] = [];
@@ -168,7 +184,8 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
 }
 
 /** Заменить приём пищи и перестроить следующие незакреплённые приёмы этого дня. */
-export function replaceMeal(ctx: Ctx, plan: Plan, dayIndex: number, mealIndex: number, seed: number, forceChange = true): Plan {
+export function replaceMeal(ctx0: Ctx, plan: Plan, dayIndex: number, mealIndex: number, seed: number, forceChange = true): Plan {
+  const ctx = planCtx(ctx0);
   const day = plan.days[dayIndex];
   const proteinMid = ctx.profile.proteinMin; // 1.21.0: от нижней границы, как в generatePlan
   const usedCount = new Map<string, number>();
@@ -263,8 +280,9 @@ export function shoppingList(products: Product[], plan: Plan, fridge: FridgeItem
   // Прошедшие дни плана не покупаем (у «дополнительного» дня даты нет)
   for (const d of plan.days) if (!d.date || d.date >= today) for (const m of d.meals) if (!m.away) for (const i of m.items) need.set(i.productId, (need.get(i.productId) ?? 0) + i.grams);
   const out: ShoppingLine[] = [];
+  const pidx = productIndex(products); // включает общий справочник (план «из своего магазина»)
   for (const [id, g] of need) {
-    const p = products.find((x) => x.id === id);
+    const p = pidx.get(id);
     if (!p || p.venue) continue; // блюда кафе не покупают в магазине
     if (p.availability === 'discontinued') continue; // 1.19.5: снятое с продажи не покупаем (дома может остаться)
     const have = fridge.filter((f) => f.productId === id && !(f.expiresAt && f.expiresAt < expiryRef(today))).reduce((s, f) => s + f.remainingGrams, 0);

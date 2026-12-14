@@ -117,3 +117,18 @@ describe('Справочник: честные подписи порций и р
     expect(byName('Картофельное пюре').role).toBe('side');
   });
 });
+
+import { generatePlan } from '../recommend/planner';
+describe('План на неделю без «Азбуки»: из дома и своего магазина, а не из кафе', () => {
+  it('B8: блюд кафе в плане немного, покупок в «Азбуке» нет, в списке — справочник «в своём магазине»', () => {
+    const ctx = ctxWith(homeStock(B8_STOCK), 9, []);
+    const { plan } = generatePlan(ctx, { startDate: TODAY, days: 7 });
+    const items = plan.days.flatMap((d) => d.meals.flatMap((m) => m.items));
+    const all = [...catalogProducts(), ...referenceProducts()];
+    const venue = items.filter((i) => all.find((p) => p.id === i.productId)?.venue).length;
+    expect(venue / items.length).toBeLessThan(0.15);
+    const lines = shoppingList(ctx.products, plan, ctx.fridge, TODAY);
+    expect(lines.filter((l) => catalogProducts().find((p) => p.id === l.productId)?.store === 'azbuka')).toEqual([]);
+    for (const l of lines.filter((x) => x.productId.startsWith('ref-'))) expect(l.price).toBeNull();
+  }, 120_000);
+});
