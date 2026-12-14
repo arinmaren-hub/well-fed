@@ -737,7 +737,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // 10. Удобство: меньше позиций — проще купить
   score -= (products.length - 1) * 2;
   // 1.19.0: клетчатку добираем заменой гарнира и порциями, а не третьей покупкой: три позиции — только если заметно лучше
-  if (products.length >= 3 && situation !== 'hungry' && !fixed?.size) score -= 9;
+  // Этап 3: при голоде тоже — голод увеличивает порции, а не добавляет обязательное третье блюдо
+  if (products.length >= 3 && !fixed?.size) score -= 9;
 
   // Неопределённость данных
   const approximate = products.some((p) => p.reliability !== 'verified');

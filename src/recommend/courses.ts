@@ -207,11 +207,14 @@ export function venueOversized(p: Product): boolean {
   return ['main', 'side', 'salad', 'starter'].includes(c) && range != null && p.packageWeight > range[1] * 1.3;
 }
 
-/** «Очень голоден»: основное и суп — всей упаковкой до 700 г, гарнир и салат — увеличенная порция до 300 г. */
+/** «Очень голоден»: основное и суп — верхняя граница обычной порции, гарнир и салат — увеличенная порция до 300 г. */
 function hungryServing(p: Product): number[] {
   const w = p.packageWeight;
   const c = courseOf(p);
-  if ((c === 'main' || c === 'soup') && w <= 700) return [w];
+  // Этап 3 (Pre-Beta Remediation): голод увеличивает порцию разумно — до верхней границы обычной порции
+  // (основное 400 г, суп 350 г, гарнир и салат до 300 г), а не целая многопорционная упаковка (лакедра 500 г = 1437 ккал).
+  const range = servingRange(p);
+  if (c === 'main' || c === 'soup') return range ? [Math.min(w, range[1])] : [];
   if (c === 'side' || c === 'salad') return [Math.min(w, 300)];
   return [];
 }
@@ -272,7 +275,7 @@ function servingOptionsMeal(p: Product, learned?: number, hungry = false): numbe
   if (kp && !wholeFishPiece(p) && ['main', 'breakfast', 'snack', 'side'].includes(courseOf(p))) {
     if (learned && learned > 0 && learned <= w) return [Math.round(learned)];
     const range = servingRange(p);
-    const cap = hungry ? w : Math.max(kp.grams, range ? range[1] * 1.1 : w);
+    const cap = Math.max(kp.grams, range ? range[1] * (hungry ? 1.4 : 1.1) : w);
     const opts: number[] = [];
     for (let k = 1; k <= kp.count; k++) if (kp.grams * k <= cap + 1) opts.push(Math.round(kp.grams * k));
     return opts.length ? opts : [w];

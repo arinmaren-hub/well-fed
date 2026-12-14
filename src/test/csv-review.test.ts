@@ -75,3 +75,12 @@ describe('Кулинарная связность: регрессии из ра�
     expect(coherencePenalty(ps, { fixed: new Set(ps.map((p) => p.id)) }).reasons).not.toContain('soup+full-plate');
   });
 });
+
+import { servingOptions } from '../recommend/courses';
+describe('Голод: порция больше, но не вся многопорционная упаковка', () => {
+  it('лакедра 500 г: при голоде не больше 400 г; обычно — меньше', () => {
+    const p = byId('av-561569');
+    expect(Math.max(...servingOptions(p, undefined, true))).toBeLessThanOrEqual(400);
+    expect(Math.max(...servingOptions(p, undefined, true))).toBeGreaterThanOrEqual(Math.max(...servingOptions(p, undefined, false)));
+  });
+});
