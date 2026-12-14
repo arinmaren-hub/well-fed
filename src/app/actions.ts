@@ -5,13 +5,28 @@ import { produceModel } from '../domain/naturalUnits';
 import { addDays, expiryRef, nowTime, todayISO, uid } from '../domain/dates';
 import { hotLearning, learnEaten, type LearnSource } from '../domain/prefs';
 import { mealByTime } from '../domain/targets';
-import type { AppData, ComboItem, DiaryEntry, MealType, Product } from '../domain/types';
+import type { AppData, ComboItem, DiaryEntry, EntryOrigin, MealType, Product } from '../domain/types';
 
 export const currentMeal = (): MealType => mealByTime(new Date().getHours());
 
-export function logEaten(d: AppData, p: Product, grams: number, meal: MealType, date = todayISO(), source: LearnSource = 'independent'): AppData {
-  const entry = diaryEntryFor(p, grams, date, meal);
-  return { ...d, diary: [...d.diary, entry], prefs: hotLearning(learnEaten(d.prefs, [p.id], source, date), p.serve === 'hot') };
+/**
+ * 1.44.0: чем вызвана запись. 'usual' — повтор «Как обычно»: не новое наблюдение, вкус и привычки не обучает.
+ * Остальное — как раньше (сам выбрал / принял предложенное приложением).
+ */
+export type LogSource = LearnSource | 'usual';
+export const originOf = (s: LogSource): EntryOrigin => (s === 'accepted' ? 'recommended' : s === 'usual' ? 'usual' : 'independent');
+const learn = (prefs: AppData['prefs'], id: string, s: LogSource, date: string) => (s === 'usual' ? prefs : learnEaten(prefs, [id], s, date));
+
+/** Пометить происхождение у новых записей дневника (тех, которых не было в before). Уже помеченные не трогаем. */
+export function tagOrigin(before: AppData, after: AppData, origin: EntryOrigin): AppData {
+  const had = new Set(before.diary.map((e) => e.id));
+  if (after.diary.every((e) => had.has(e.id) || e.origin)) return after;
+  return { ...after, diary: after.diary.map((e) => (had.has(e.id) || e.origin ? e : { ...e, origin })) };
+}
+
+export function logEaten(d: AppData, p: Product, grams: number, meal: MealType, date = todayISO(), source: LogSource = 'independent', origin: EntryOrigin = originOf(source)): AppData {
+  const entry: DiaryEntry = { ...diaryEntryFor(p, grams, date, meal), origin };
+  return { ...d, diary: [...d.diary, entry], prefs: source === 'usual' ? d.prefs : hotLearning(learnEaten(d.prefs, [p.id], source, date), p.serve === 'hot') };
 }
 
 /** Партия для списания: непросроченная, с ближайшим сроком (FIFO по сроку годности). */
@@ -23,7 +38,7 @@ export function pickLot(fridge: AppData['fridge'], productId: string, today: str
 }
 
 /** source: откуда выбор (сам выбрал / предложило приложение); доедание открытой упаковки учится слабее в любом случае */
-export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (id: string) => Product | undefined, today = todayISO(), source: LearnSource = 'independent'): AppData {
+export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (id: string) => Product | undefined, today = todayISO(), source: LogSource = 'independent', origin: EntryOrigin = originOf(source)): AppData {
   let next = d;
   for (const i of items) {
     const p = find(i.productId);
@@ -39,7 +54,7 @@ export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (
         const lp = f && find(f.productId);
         if (!f || !lp || f.remainingGrams <= 0 || (f.expiresAt && f.expiresAt < ref)) continue;
         const r = consumeFromFridge(next.fridge, f.id, rest, lp, today, meal);
-        next = { ...next, fridge: r.fridge, diary: [...next.diary, r.entry], prefs: learnEaten(next.prefs, [lp.id], f.opened ? 'leftover' : source, today) };
+        next = { ...next, fridge: r.fridge, diary: [...next.diary, r.entry], prefs: learn(next.prefs, lp.id, source !== 'usual' && f.opened ? 'leftover' : source, today) };
         rest -= r.entry.grams ?? rest;
       }
     }
@@ -47,12 +62,28 @@ export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (
       const f = pickLot(next.fridge, p.id, today);
       if (!f) break;
       const r = consumeFromFridge(next.fridge, f.id, rest, p, today, meal);
-      next = { ...next, fridge: r.fridge, diary: [...next.diary, r.entry], prefs: learnEaten(next.prefs, [p.id], f.opened ? 'leftover' : source, today) };
+      next = { ...next, fridge: r.fridge, diary: [...next.diary, r.entry], prefs: learn(next.prefs, p.id, source !== 'usual' && f.opened ? 'leftover' : source, today) };
       rest -= r.entry.grams ?? rest;
     }
-    if (rest > 1) next = logEaten(next, p, rest, meal, today, source);
+    if (rest > 1) next = logEaten(next, p, rest, meal, today, source, origin);
   }
-  return next;
+  return tagOrigin(d, next, origin);
+}
+
+/**
+ * 1.44.0: «Как обычно» — повторить записи привычного приёма одним действием (одна «Отменить»).
+ * Продукты каталога записываются как обычно: если они есть дома, списываются из запасов (с ближайшим сроком),
+ * а не копируются. Оценки без продукта (кафе, «своё блюдо») копируются как есть. Вкус и привычки повтор не обучает.
+ */
+export function logUsual(d: AppData, entries: DiaryEntry[], meal: MealType, find: (id: string) => Product | undefined, today = todayISO()): AppData {
+  let next = d;
+  const items: ComboItem[] = [];
+  for (const e of entries) {
+    const p = e.productId ? find(e.productId) : undefined;
+    if (p && e.grams && e.grams > 0 && (e.source === 'catalog' || e.source === 'fridge' || e.source === 'user')) items.push({ productId: p.id, grams: e.grams });
+    else next = { ...next, diary: [...next.diary, { ...e, id: uid(), date: today, time: nowTime(), meal, txId: undefined, origin: 'usual', source: e.source === 'fridge' ? 'catalog' : e.source }] };
+  }
+  return items.length ? logCombo(next, items, meal, find, today, 'usual') : next;
 }
 
 export function recordPurchase(d: AppData, p: Product, packs: number): AppData {
@@ -110,7 +141,7 @@ export function quickEstimate(d: AppData, meal: MealType, kcal: number, label: s
   const entry: DiaryEntry = {
     id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name: label, grams: null,
     nutrients: { kcal, protein: Math.round(kcal * 0.05), fat: null, carbs: null, fiber: null },
-    approximate: true, source: 'estimate',
+    approximate: true, source: 'estimate', origin: 'independent',
   };
   return { ...d, diary: [...d.diary, entry] };
 }

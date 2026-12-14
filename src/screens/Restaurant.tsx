@@ -113,7 +113,7 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
     const name = `${dish.name}${addons.length ? ' + ' + addons.map((id) => ADDONS.find((a) => a.id === id)!.name.toLowerCase()).join(', ') : ''}${part ? `, ${part.label.toLowerCase()}` : ''} (ресторан, оценка)`;
     commit((d) => ({
       ...d,
-      diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name, grams: null, nutrients: { kcal: Math.round(range.kmid), protein: Math.round(range.pmid), fat: null, carbs: null, fiber: null }, approximate: true, source: 'restaurant' }],
+      diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name, grams: null, nutrients: { kcal: Math.round(range.kmid), protein: Math.round(range.pmid), fat: null, carbs: null, fiber: null }, approximate: true, source: 'restaurant', origin: 'independent' }],
     }), 'Записала как примерную оценку', `rest:${name}:${meal}`);
     onClose();
   };
@@ -124,7 +124,7 @@ export function RestaurantSheet({ onClose }: { onClose: () => void }) {
     const protein = customProtein ? Number(customProtein) : null;
     commit((d) => ({
       ...d,
-      diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name: `${customName.trim()} (своё блюдо, оценка)`, grams: null, nutrients: { kcal: Math.round(kcal), protein: protein ?? 0, fat: null, carbs: null, fiber: null, ...(protein == null ? { proteinUnknown: true } : {}) }, approximate: true, source: 'restaurant' }],
+      diary: [...d.diary, { id: uid(), date: todayISO(), time: nowTime(), meal, productId: null, name: `${customName.trim()} (своё блюдо, оценка)`, grams: null, nutrients: { kcal: Math.round(kcal), protein: protein ?? 0, fat: null, carbs: null, fiber: null, ...(protein == null ? { proteinUnknown: true } : {}) }, approximate: true, source: 'restaurant', origin: 'independent' }],
     }), 'Записала своё блюдо', `custom:${customName.trim()}:${kcal}:${meal}`);
     onClose();
   };

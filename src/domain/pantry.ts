@@ -3,6 +3,7 @@
 // «На исходе» и «Закончилось» кладут продукт в общую корзину (без повторов); покупка возвращает «Есть».
 import type { AppData, FridgeItem, PantryStatus, Product } from './types';
 import { todayISO, uid } from './dates';
+import { recommendableStock } from './fridge';
 
 export const PANTRY_LABEL: Record<PantryStatus, string> = { unknown: 'Не отмечено', have: 'Есть', low: 'На исходе', out: 'Закончилось' };
 
@@ -61,4 +62,12 @@ export function homeStock(d: Pick<AppData, 'fridge' | 'pantry'>, find: (id: stri
 export function restorePantry(d: AppData, productId: string): AppData {
   if (!(d.pantry ?? []).some((x) => x.productId === productId && x.status !== 'have')) return d;
   return { ...d, pantry: d.pantry!.map((x) => (x.productId === productId ? { ...x, status: 'have' } : x)) };
+}
+
+/**
+ * 1.44.0: запасы для всех подсказок (подбор, рацион, сборка, карточки главного): «Всегда дома» + холодильник,
+ * без просроченного и без скоропортящегося с неизвестным сроком после вскрытия (см. lotSafety).
+ */
+export function recommendationStock(d: Pick<AppData, 'fridge' | 'pantry'>, find: (id: string) => Product | undefined, today = todayISO()): FridgeItem[] {
+  return recommendableStock(homeStock(d, find, today), find, today);
 }

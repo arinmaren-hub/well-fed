@@ -3,7 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { catalogProducts } from '../data/catalog';
 import { referenceProducts } from '../data/reference';
 import { cafeProducts } from '../data/cafeProducts';
-import { homeStock } from '../domain/pantry';
+import { recommendationStock } from '../domain/pantry';
 import { portionGrams } from '../recommend/portions';
 import { loadVenueData, onVenueData, venueData } from '../data/venueRegistry';
 import { setDayStartHour, todayISO, uid } from '../domain/dates';
@@ -153,7 +153,7 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
   // «Всегда дома» → «Закончилось»: остаток в холодильнике для подсказок не считаем (человек сказал, что дома нет)
   const ctx = useCallback((): Ctx => {
     const now = new Date();
-    return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: homeStock(data, (id) => map.get(id), todayISO(now)), portions: portionGrams(data.portionPrefs, (id) => map.get(id), data), habitsOff: data.habitsOff, today: todayISO(now), hour: now.getHours(), unavailable: unavailableSet(data, now), missing: missingPenalties(data, todayISO(now)) };
+    return { products, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: recommendationStock(data, (id) => map.get(id), todayISO(now)), portions: portionGrams(data.portionPrefs, (id) => map.get(id), data), habitsOff: data.habitsOff, today: todayISO(now), hour: now.getHours(), unavailable: unavailableSet(data, now), missing: missingPenalties(data, todayISO(now)) };
   }, [products, data]);
   const toast = useCallback((text: string, undo?: () => void, undoLabel?: string) => {
     const t = { id: Date.now() + Math.random(), text, undo, undoLabel };

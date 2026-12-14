@@ -3,7 +3,7 @@
 // каждую строку можно поправить, и только после «Записать» всё попадает в дневник (с отменой).
 // Без микрофона, диктовки и распознавания голоса: только текст. Ничего не отправляется наружу.
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { currentMeal, logCombo, quickEstimate } from '../app/actions';
+import { currentMeal, logCombo, quickEstimate, tagOrigin } from '../app/actions';
 import { useStore } from '../app/store';
 import { referenceProducts } from '../data/reference';
 import { cafeProducts } from '../data/cafeProducts';
@@ -18,7 +18,7 @@ import { prepareDish } from '../domain/prepared';
 import { declineName, dishItemsOf, expandDish, sameAsDish, saveDish, shouldOfferName, updateDishItems } from '../domain/dishes';
 import { artFor, VisualChoice } from './PortionArt';
 import { MEAL_LABEL, MEAL_SHARE } from '../domain/targets';
-import type { AppData, DiaryEntry, MealType, Product, SavedDish } from '../domain/types';
+import type { AppData, DiaryEntry, EntryOrigin, MealType, Product, SavedDish } from '../domain/types';
 import { AddProductSheet } from '../screens/AddProduct';
 import { Icon } from './Icon';
 import { SearchBox } from './ProductSearch';
@@ -67,7 +67,7 @@ const amountText = (d: DraftItem) => {
 };
 
 /** initial — готовые строки (сборка «из того, что есть»): сразу экран проверки; taste — выбранные добавки для памяти вкуса. */
-export function QuickEntrySheet({ onClose, onList, initial }: { onClose: () => void; onList?: () => void; initial?: { items: DraftItem[]; taste?: string[]; meal?: MealType } }) {
+export function QuickEntrySheet({ onClose, onList, initial }: { onClose: () => void; onList?: () => void; initial?: { items: DraftItem[]; taste?: string[]; meal?: MealType; origin?: EntryOrigin } }) {
   const { data, products, product, commit, update } = useStore();
   // 1.28.0: недописанное не теряется — ни при закрытии окна, ни если телефон выгрузил приложение
   const saved = useMemo(() => (!initial && draftAlive(data.quickDraft) ? data.quickDraft : undefined), []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -120,7 +120,7 @@ export function QuickEntrySheet({ onClose, onList, initial }: { onClose: () => v
         <Review draft={draft} setDraft={setDraft} meal={meal} setMeal={setMeal} ctx={ctx} onBack={() => setDraft(null)} onDone={(d, items, intent) => {
           done.current = true;
           const msg = intent.name?.trim() ? `Записала и запомнила «${intent.name.trim()}»` : intent.updateDish ? 'Записала и обновила блюдо' : items.length > 1 ? `Записала ${items.length} ${plural(items.length, ['продукт', 'продукта', 'продуктов'])}` : 'Записала';
-          commit((s) => ({ ...record(s, d, items, meal, product, todayISO(), { ...intent, ...(initial?.taste?.length ? { taste: initial.taste } : {}) }), quickDraft: undefined }), msg, `quick:${meal}:${items.map((i) => `${i.product?.id ?? i.raw}x${itemGrams(i)}`).join(',')}`);
+          commit((s) => ({ ...record(s, d, items, meal, product, todayISO(), { ...intent, ...(initial?.taste?.length ? { taste: initial.taste } : {}), ...(initial?.origin ? { origin: initial.origin } : {}) }), quickDraft: undefined }), msg, `quick:${meal}:${items.map((i) => `${i.product?.id ?? i.raw}x${itemGrams(i)}`).join(',')}`);
           onClose();
         }} />
       ) : (
@@ -206,7 +206,7 @@ function Suggestions({ s, onProduct, onDish }: { s: { dishes: SavedDish[]; produ
 /** Записать черновик: найденное — как обычно (со списанием из холодильника), ненайденное — с неизвестной калорийностью.
  *  Заодно запоминается подтверждённое: «как называю» → продукт и порция этого продукта (мера и сколько). */
 /** Что сделать с твоими блюдами при записи: дать название, сохранить правку в блюдо, не предлагать название. */
-export interface DishIntent { name?: string; updateDish?: string; decline?: boolean; fraction?: number; keep?: { name: string }; taste?: string[] }
+export interface DishIntent { /** 1.44.0: откуда выбор (по умолчанию: свой; строки из сохранённого блюда — saved) */ origin?: EntryOrigin; name?: string; updateDish?: string; decline?: boolean; fraction?: number; keep?: { name: string }; taste?: string[] }
 
 export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: MealType, find: (id: string) => Product | undefined, today = todayISO(), dish: DishIntent = {}): AppData {
   void all;
@@ -215,7 +215,8 @@ export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: M
   const look = (id: string) => find(id) ?? local.get(id);
   // Приготовлено больше, съедена доля: ингредиенты — целиком из холодильника, в дневник — доля, остаток — по подтверждению
   const part = dish.fraction != null && dish.fraction < 1;
-  let next = part ? prepareDish(d, known, meal, look, today, { fraction: dish.fraction!, keep: dish.keep }) : logCombo(d, known, meal, look, today);
+  const origin: EntryOrigin = dish.origin ?? (items.length > 0 && items.every((i) => i.dish) ? 'saved' : 'independent');
+  let next = part ? prepareDish(d, known, meal, look, today, { fraction: dish.fraction!, keep: dish.keep }) : logCombo(d, known, meal, look, today, origin === 'recommended' ? 'accepted' : 'independent', origin);
   const unknown: DiaryEntry[] = items.filter((i) => !i.product).map((i) => ({
     id: uid(), date: today, time: nowTime(), meal, productId: null, name: i.missing ?? i.raw, grams: null,
     nutrients: { kcal: 0, kcalUnknown: true, protein: 0, proteinUnknown: true, fat: null, carbs: null, fiber: null },
@@ -245,7 +246,7 @@ export function record(d: AppData, all: DraftItem[], items: DraftItem[], meal: M
     next = { ...next, tastePairs: tp };
   }
   if (dish.decline) next = declineName(next, items.filter((i) => i.product).map((i) => i.product!.id));
-  return next;
+  return tagOrigin(d, next, origin);
 }
 
 function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {

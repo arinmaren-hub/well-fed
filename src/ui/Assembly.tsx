@@ -7,7 +7,7 @@ import { expandDish } from '../domain/dishes';
 import { itemGrams, itemOpt } from '../domain/quickResolve';
 import { householdLabel } from '../domain/householdUnits';
 import { nutrientsFor } from '../domain/nutrition';
-import type { MealType } from '../domain/types';
+import type { EntryOrigin, MealType } from '../domain/types';
 import { assemblyDraft, assemblyIdeas, dishIdea, type AssemblyIdea } from '../recommend/assembly';
 import { QuickEntrySheet } from './QuickEntry';
 import type { DraftItem } from '../domain/quickResolve';
@@ -20,7 +20,7 @@ export function AssemblySection({ meal }: { meal: MealType }) {
   const stock = useMemo(() => ctx().fridge, [data.fridge, data.pantry]); // eslint-disable-line react-hooks/exhaustive-deps
   const ideas = useMemo(() => assemblyIdeas(stock, product, meal, today, data.tastePairs), [stock, meal, today, data.tastePairs, product]);
   const dish = useMemo(() => dishIdea(stock, data.dishes, today), [stock, data.dishes, today]);
-  const [open, setOpen] = useState<{ items: DraftItem[]; taste?: string[] } | null>(null);
+  const [open, setOpen] = useState<{ items: DraftItem[]; taste?: string[]; origin?: EntryOrigin } | null>(null);
   if (!ideas.length && !dish) return null;
   return (
     <section className="stack" data-testid="assembly">
@@ -33,7 +33,8 @@ export function AssemblySection({ meal }: { meal: MealType }) {
           <button className="btn small" style={{ alignSelf: 'flex-start' }} onClick={() => setOpen({ items: expandDish(dish, product, { data }) })}>Съедено</button>
         </div>
       )}
-      {ideas.map((idea) => <IdeaCard key={idea.tpl.id} idea={idea} onEat={(items, taste) => setOpen({ items, taste })} />)}
+      {/* 1.44.0: сборка — идея приложения (принятое предложение); своё сохранённое блюдо помечается как saved по строкам блюда */}
+      {ideas.map((idea) => <IdeaCard key={idea.tpl.id} idea={idea} onEat={(items, taste) => setOpen({ items, taste, origin: 'recommended' })} />)}
       {open && <QuickEntrySheet initial={{ ...open, meal }} onClose={() => setOpen(null)} />}
     </section>
   );

@@ -2,7 +2,7 @@ import { Hint } from '../ui/Hint';
 import { arinaNote, isSweet, markHint, PHRASES } from '../domain/personal';
 import { SWEET_NAME } from '../recommend/intent';
 import { useMemo, useState } from 'react';
-import { currentMeal, logEaten } from '../app/actions';
+import { currentMeal, logEaten, originOf } from '../app/actions';
 import { useStore } from '../app/store';
 import { Sheet } from '../ui/Sheet';
 import { nowTime, todayISO, uid } from '../domain/dates';
@@ -127,7 +127,10 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
   /** Убрать одну порцию этой позиции (последнюю добавленную). */
   const removeOne = (l: Line) => { const k = lines.map((x) => x.itemId === l.itemId && x.v === l.v).lastIndexOf(true); if (k >= 0) saveDraft(lines.filter((_, j) => j !== k)); };
 
-  const logAll = (src: LineInfo[], clearDraft: boolean, usualOrder = false) => {
+  /** origin (1.44.0): suggested — из готовой подборки (принятое предложение); usualOrder — «Как обычно» (повтор, не новое наблюдение) */
+  const logAll = (src: LineInfo[], clearDraft: boolean, usualOrder = false, suggested = false) => {
+    const source = usualOrder ? 'usual' as const : suggested ? 'accepted' as const : 'independent' as const;
+    const origin = originOf(source);
     const list = src.filter((l) => l.known && l.variant.status !== 'review');
     if (!list.length) return;
     commit((d) => {
@@ -135,12 +138,12 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
       for (const l of list) {
         const p = productFor(products, l.variant);
         // Позиция есть в каталоге — записываем через него (учитываются предпочтения); иначе — оценкой из меню
-        if (p && l.variant.status !== 'conflict') next = logEaten(next, p, p.packageWeight, meal);
+        if (p && l.variant.status !== 'conflict') next = logEaten(next, p, p.packageWeight, meal, todayISO(), source);
         else next = { ...next, diary: [...next.diary, {
           id: uid(), date: todayISO(), time: nowTime(), meal, productId: p?.id ?? null,
           name: `${l.item.name}${l.variant.label ? `, ${l.variant.label}` : ''} (${venue.name})`, grams: l.variant.size,
           nutrients: { kcal: r0(l.kcal), protein: l.protein ?? 0, ...(l.protein == null ? { proteinUnknown: true } : {}), fat: l.fat, carbs: l.carbs, fiber: null },
-          approximate: true, source: 'restaurant' as const }], prefs: p ? learnEaten(next.prefs, [p.id], 'independent') : next.prefs };
+          approximate: true, source: 'restaurant' as const, origin }], prefs: p && source !== 'usual' ? learnEaten(next.prefs, [p.id], source) : next.prefs };
       }
       if (clearDraft && next.mealDrafts?.[venue.id]) {
         const drafts = { ...next.mealDrafts };
@@ -191,7 +194,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
                 <div className="row between"><b>{kcalText(t.kmin, t.kmax)}</b><span className="small muted">белок ≈ {r0(t.protein)} г</span></div>
                 {v.reasons[0] && <div className="tiny muted">{v.reasons.filter((x) => !x.startsWith('Можно взять'))[0] ?? ''}</div>}
                 <div className="grid2">
-                  <button className="btn" onClick={() => logAll(li, false)}>Съедено</button>
+                  <button className="btn" onClick={() => logAll(li, false, false, true)}>Съедено</button>
                   <button className="btn secondary" onClick={() => { saveDraft(ls); setHelp(false); setTrayOpen(true); }}>Изменить</button>
                 </div>
               </article>
