@@ -119,6 +119,8 @@ export function parsePart(raw: string): QuickPart {
     if (size) { part.size = size[1]; continue; }
     const unit = UNITS.find(([re]) => re.test(w));
     if (unit) {
+      // «120 гр упаковка»: вес уже назван, «упаковка» только поясняет — не умножаем 120 упаковок
+      if (unit[1] === 'pack' && (part.unit === 'g' || part.unit === 'ml')) continue;
       if (unit[1] === 'pack' && (part.packShare != null || part.count == null)) { part.packShare = part.packShare ?? 1; continue; }
       // «чайная ложка» / «столовая ложка»: уточнение ложки
       if (unit[1] === 'spoon' && (part.unit === 'tsp' || part.unit === 'tbsp')) continue;
@@ -131,6 +133,8 @@ export function parsePart(raw: string): QuickPart {
     if (FILLER.has(w)) continue;
     rest.push(w);
   }
+  // «упаковка 120 г», «вся пачка 200 г»: названный вес точнее доли упаковки
+  if ((part.unit === 'g' || part.unit === 'ml') && part.count != null && part.packShare === 1) part.packShare = undefined;
   part.query = rest.join(' ');
   return part;
 }
