@@ -36,7 +36,9 @@
   "cost_known_rub": 18810.5,
   "lines_price_unknown": 6,
   "azbuka_lines": 49,
-  "venue_items_in_plan": 3
+  "venue_items_in_plan": 3,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B1-ready-lose",
@@ -75,7 +77,9 @@
   "cost_known_rub": 16521.3,
   "lines_price_unknown": 10,
   "azbuka_lines": 45,
-  "venue_items_in_plan": 3
+  "venue_items_in_plan": 3,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B1-ready-lose",
@@ -113,7 +117,9 @@
   "cost_known_rub": 16411.6,
   "lines_price_unknown": 7,
   "azbuka_lines": 48,
-  "venue_items_in_plan": 0
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B2-female-maintain",
@@ -152,7 +158,9 @@
   "cost_known_rub": 14792.05,
   "lines_price_unknown": 6,
   "azbuka_lines": 43,
-  "venue_items_in_plan": 0
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B2-female-maintain",
@@ -191,7 +199,9 @@
   "cost_known_rub": 13483.3,
   "lines_price_unknown": 7,
   "azbuka_lines": 41,
-  "venue_items_in_plan": 0
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B2-female-maintain",
@@ -228,7 +238,9 @@
   "cost_known_rub": 13391.5,
   "lines_price_unknown": 9,
   "azbuka_lines": 47,
-  "venue_items_in_plan": 0
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B3-active-maintain",
@@ -267,7 +279,9 @@
   "cost_known_rub": 20894.5,
   "lines_price_unknown": 12,
   "azbuka_lines": 54,
-  "venue_items_in_plan": 4
+  "venue_items_in_plan": 4,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B3-active-maintain",
@@ -307,7 +321,9 @@
   "cost_known_rub": 19010.100000000002,
   "lines_price_unknown": 10,
   "azbuka_lines": 51,
-  "venue_items_in_plan": 0
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B3-active-maintain",
@@ -346,7 +362,9 @@
   "cost_known_rub": 19783.3,
   "lines_price_unknown": 11,
   "azbuka_lines": 56,
-  "venue_items_in_plan": 1
+  "venue_items_in_plan": 1,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B4-low-activity",
@@ -381,7 +399,9 @@
   "cost_known_rub": 14166.349999999999,
   "lines_price_unknown": 8,
   "azbuka_lines": 44,
-  "venue_items_in_plan": 0
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B4-low-activity",
@@ -418,7 +438,9 @@
   "cost_known_rub": 13515.4,
   "lines_price_unknown": 5,
   "azbuka_lines": 44,
-  "venue_items_in_plan": 0
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B4-low-activity",
@@ -455,7 +477,9 @@
   "cost_known_rub": 13990.3,
   "lines_price_unknown": 6,
   "azbuka_lines": 45,
-  "venue_items_in_plan": 0
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B5-vegetarian",
@@ -493,7 +517,9 @@
   "cost_known_rub": 9479.8,
   "lines_price_unknown": 11,
   "azbuka_lines": 41,
-  "venue_items_in_plan": 2
+  "venue_items_in_plan": 2,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B5-vegetarian",
@@ -532,7 +558,9 @@
   "cost_known_rub": 10069.5,
   "lines_price_unknown": 10,
   "azbuka_lines": 38,
-  "venue_items_in_plan": 1
+  "venue_items_in_plan": 1,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B5-vegetarian",
@@ -570,7 +598,9 @@
   "cost_known_rub": 10629.4,
   "lines_price_unknown": 10,
   "azbuka_lines": 39,
-  "venue_items_in_plan": 2
+  "venue_items_in_plan": 2,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B6-cafe-goer",
@@ -605,7 +635,9 @@
   "cost_known_rub": 17586.1,
   "lines_price_unknown": 8,
   "azbuka_lines": 55,
-  "venue_items_in_plan": 0
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B6-cafe-goer",
@@ -644,7 +676,9 @@
   "cost_known_rub": 15455.6,
   "lines_price_unknown": 9,
   "azbuka_lines": 49,
-  "venue_items_in_plan": 0
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B6-cafe-goer",
@@ -684,7 +718,9 @@
   "cost_known_rub": 14789.199999999999,
   "lines_price_unknown": 10,
   "azbuka_lines": 47,
-  "venue_items_in_plan": 0
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
  },
  {
   "persona": "B7-home-assembly",
@@ -722,7 +758,9 @@
   "cost_known_rub": 14695.8,
   "lines_price_unknown": 7,
   "azbuka_lines": 39,
-  "venue_items_in_plan": 7
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 7,
+  "reference_lines": 5
  },
  {
   "persona": "B7-home-assembly",
@@ -760,7 +798,9 @@
   "cost_known_rub": 14111.199999999999,
   "lines_price_unknown": 3,
   "azbuka_lines": 43,
-  "venue_items_in_plan": 4
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 4,
+  "reference_lines": 4
  },
  {
   "persona": "B7-home-assembly",
@@ -799,121 +839,123 @@
   "cost_known_rub": 13027.699999999999,
   "lines_price_unknown": 4,
   "azbuka_lines": 38,
-  "venue_items_in_plan": 4
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 4,
+  "reference_lines": 4
  },
  {
   "persona": "B8-no-azbuka",
   "variant": "new",
   "problems": [],
   "kcal_per_day": [
-   2458,
-   2436,
-   2564,
-   2391,
-   2364,
-   2405,
-   2475
+   2370,
+   2274,
+   2307,
+   2268,
+   2320,
+   2311,
+   2222
   ],
   "app_target": 2350,
   "oracle_need": 2856,
   "protein_per_day": [
-   137,
-   141,
-   132,
-   148,
-   146,
-   147,
-   125
+   140,
+   176,
+   170,
+   149,
+   211,
+   155,
+   197
   ],
   "app_protein": "140–165",
   "oracle_protein": "69–103",
-  "distinct_items": 42,
-  "repeated_3plus": {
-   "Яйца куриные варёные": 3,
-   "Кефир 1%, ≈ 1%": 3
-  },
-  "shopping_lines": 10,
-  "packs": 10,
+  "distinct_items": 55,
+  "repeated_3plus": {},
+  "shopping_lines": 54,
+  "packs": 97,
   "cost_known_rub": 0,
-  "lines_price_unknown": 6,
+  "lines_price_unknown": 50,
   "azbuka_lines": 0,
-  "venue_items_in_plan": 46
+  "venue_items_in_plan": 1,
+  "reference_items_in_plan": 50,
+  "reference_lines": 47
  },
  {
   "persona": "B8-no-azbuka",
   "variant": "established",
   "problems": [],
   "kcal_per_day": [
-   2346,
-   2486,
-   2231,
-   2443,
-   2432,
-   2480,
-   2508
+   2205,
+   2396,
+   2321,
+   2336,
+   2309,
+   2334,
+   2236
   ],
   "app_target": 2350,
   "oracle_need": 2856,
   "protein_per_day": [
-   140,
-   127,
-   138,
-   135,
-   148,
-   140,
-   139
+   146,
+   178,
+   172,
+   165,
+   201,
+   170,
+   202
   ],
   "app_protein": "140–165",
   "oracle_protein": "69–103",
-  "distinct_items": 43,
+  "distinct_items": 53,
   "repeated_3plus": {
-   "Яйца куриные варёные": 3,
-   "Мандарины (около 3 шт.)": 3,
-   "Банан": 3,
-   "Курица запечённая (с кожей), мясо с кожей": 3
+   "Банан": 3
   },
-  "shopping_lines": 10,
-  "packs": 12,
+  "shopping_lines": 53,
+  "packs": 100,
   "cost_known_rub": 0,
-  "lines_price_unknown": 8,
+  "lines_price_unknown": 49,
   "azbuka_lines": 0,
-  "venue_items_in_plan": 48
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 52,
+  "reference_lines": 47
  },
  {
   "persona": "B8-no-azbuka",
   "variant": "legacy",
-  "problems": [
-   "2026-12-17: в плане ≈ 2251 ккал и 114 г белка, меньше нормы (2350 ккал, от 140 г белка). Можно добавить перекус или заменить блюдо."
-  ],
+  "problems": [],
   "kcal_per_day": [
-   2210,
-   2443,
-   2566,
-   2251,
-   2447,
-   2262,
-   2529
+   2217,
+   2285,
+   2212,
+   2318,
+   2183,
+   2233,
+   2171
   ],
   "app_target": 2350,
   "oracle_need": 2856,
   "protein_per_day": [
-   148,
-   140,
-   133,
-   114,
-   133,
-   140,
-   138
+   146,
+   204,
+   175,
+   141,
+   144,
+   210,
+   146
   ],
   "app_protein": "140–165",
   "oracle_protein": "69–103",
-  "distinct_items": 40,
-  "repeated_3plus": {},
-  "shopping_lines": 5,
-  "packs": 6,
+  "distinct_items": 53,
+  "repeated_3plus": {
+   "Банан": 3
+  },
+  "shopping_lines": 52,
+  "packs": 95,
   "cost_known_rub": 0,
-  "lines_price_unknown": 4,
+  "lines_price_unknown": 48,
   "azbuka_lines": 0,
-  "venue_items_in_plan": 44
+  "venue_items_in_plan": 1,
+  "reference_items_in_plan": 46,
+  "reference_lines": 43
  }
 ]
