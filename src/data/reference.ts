@@ -33,6 +33,27 @@ const PIECE_GROUPS = new Set<ReferenceGroup>(['fruit', 'berry', 'vegetable', 'mu
 const NEEDS_COOKING = new Set(['raw']);
 const RAW_ANIMAL = new Set<ReferenceGroup>(['meat', 'poultry', 'offal', 'fish', 'seafood', 'egg']);
 
+/** 1.45.0: каша (сваренная крупа или хлопья) — завтрак, а не гарнир */
+const PORRIDGE = /каш/i;
+function roleOf(f: ReferenceFood): Role {
+  if ((f.group === 'cereal' || f.group === 'grain') && PORRIDGE.test(f.name) && f.state !== 'dry') return 'breakfast';
+  return ROLE[f.group];
+}
+
+/**
+ * 1.45.0: можно ли предлагать этот продукт справочника в обычном подборе, когда он есть дома.
+ * Только готовое к еде: без сырого мяса, рыбы, яиц и круп, без сухих круп и макарон, без заморозки;
+ * масла, соусы, специи, подсластители и зелень — добавки к блюду, а не еда сами по себе.
+ */
+const NOT_A_DISH = new Set<ReferenceGroup>(['oil', 'butter', 'spread', 'sauce', 'condiment', 'spice', 'sweetener', 'herb']);
+export function homeReady(f: ReferenceFood): boolean {
+  if (NOT_A_DISH.has(f.group)) return false;
+  if (f.state === 'frozen') return false;
+  if (f.state === 'raw' && !['vegetable', 'fruit', 'berry', 'greens', 'nut', 'seed'].includes(f.group)) return false;
+  if (f.state === 'dry' && !['bread', 'nut', 'seed'].includes(f.group)) return false;
+  return true;
+}
+
 /** Запись справочника → продукт приложения. Ничего магазинного не добавляем: цена null, упаковки нет. */
 export function referenceProduct(f: ReferenceFood, datasetVersion = ''): Product {
   const def = f.units.find((x) => x.default) ?? f.units[0];
@@ -45,7 +66,7 @@ export function referenceProduct(f: ReferenceFood, datasetVersion = ''): Product
     brand: null,
     manufacturer: null,
     category: CATEGORY[f.group],
-    role: ROLE[f.group],
+    role: roleOf(f),
     meals: ALL_MEALS,
     cuisine: null,
     serve: f.state === 'raw' || f.state === 'fresh' || f.group === 'drink' ? 'cold' : 'hot',
@@ -84,9 +105,27 @@ export function referenceProducts(): Product[] {
 
 export const isReferenceProduct = (p: { store: string }) => p.store === REFERENCE_STORE;
 
+let readyCache: Set<string> | null = null;
+/** 1.45.0: id продуктов справочника, готовых к еде (homeReady) */
+export function homeReadyReferenceIds(): Set<string> {
+  if (!readyCache) readyCache = new Set(foods.filter(homeReady).map((f) => f.id));
+  return readyCache;
+}
+
+/**
+ * 1.45.0: продукты справочника, которые сейчас есть дома и готовы к еде, — для обычного подбора.
+ * Купить их приложение не предлагает (нет ни цены, ни упаковки, ни магазина): только то, что уже дома.
+ */
+export function homeReferenceProducts(stock: { productId: string; remainingGrams: number }[]): Product[] {
+  const ids = new Set(stock.filter((f) => f.remainingGrams > 0).map((f) => f.productId));
+  const ready = homeReadyReferenceIds();
+  return referenceProducts().filter((p) => ids.has(p.id) && ready.has(p.id));
+}
+
 /** Для тестов: подменить выпуск справочника. */
 export function setReferenceFoods(next: ReferenceFood[], v = 'test') {
   foods = next;
   version = v;
   cache = null;
+  readyCache = null;
 }

@@ -197,6 +197,12 @@ export function Settings({ onBack }: { onBack: () => void }) {
           Обновление каталога не меняет историю: пищевая ценность съеденного сохраняется в момент записи.
         </p>
         <button className="btn secondary" onClick={() => setRequestOpen(true)}>Попросить добавить товары</button>
+        {/* 1.45.0: где человек покупает. Не покупает в «Азбуке» — подсказки из того, что дома, и из заведений, без покупок там */}
+        <label className="row" style={{ gap: 10, alignItems: 'flex-start' }}>
+          <input type="checkbox" data-testid="shop-azbuka" checked={!data.settings.shopStores || data.settings.shopStores.includes('azbuka')}
+            onChange={(e) => { const on = e.target.checked; update((d) => ({ ...d, settings: { ...d.settings, shopStores: on ? ['azbuka'] : [] } })); }} />
+          <span>Покупаю в «Азбуке вкуса»<span className="tiny muted" style={{ display: 'block' }}>Если нет, буду предлагать еду из того, что есть дома, и не буду советовать покупки там.</span></span>
+        </label>
       </section>
 
       <section className="card stack">

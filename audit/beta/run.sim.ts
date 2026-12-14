@@ -7,7 +7,7 @@ import { it, vi } from 'vitest';
 import { buy, buyNatural, logCombo, logUsual } from '../../src/app/actions';
 import { catalogProducts } from '../../src/data/catalog';
 import { cafeProducts } from '../../src/data/cafeProducts';
-import { referenceProducts } from '../../src/data/reference';
+import { homeReferenceProducts, referenceProducts } from '../../src/data/reference';
 import { emptyData } from '../../src/domain/data';
 import { addDays, daysBetween, uid } from '../../src/domain/dates';
 import { saveDish } from '../../src/domain/dishes';
@@ -63,6 +63,8 @@ it('Pre-beta audit simulation', () => {
     const first = variant === 'new' ? 0 : -HISTORY;
     let d: AppData = { ...emptyData(), profile: persona.profile, settings: { theme: 'system', onboarded: true, dayStartHour: 5, startedAt: addDays(START, first) } } as AppData;
     d = { ...d, prefs: emptyPrefs() };
+    // Персона, которая не покупает в «Азбуке», отмечает это в настройках (1.45.0: «Покупаю в «Азбуке вкуса»» — нет)
+    if (!persona.shopsAzbuka && process.env.SHOP_SETTING !== 'off') d = { ...d, settings: { ...d.settings, shopStores: [] } };
     const prov = new Map<string, Prov>();
     const stockAdd = (items: [string, number, number | null][], date: string) => {
       for (const [id, g, exp] of items) {
@@ -76,7 +78,12 @@ it('Pre-beta audit simulation', () => {
     setClock(addDays(START, first), 7, 0);
     stockAdd(persona.startStock, addDays(START, first));
     // Как store.tsx: подсказки видят только безопасные запасы (1.44.0: recommendationStock)
-    const ctxOf = (today: string, hour: number): Ctx => ({ products, profile: d.profile!, prefs: d.prefs, diary: d.diary, fridge: recommendationStock(d, find, today), habitsOff: d.habitsOff, today, hour });
+    // 1.45.0 (как store.tsx): готовое к еде из справочника, что есть дома, — в подборе; магазины, где человек покупает
+    const ctxOf = (today: string, hour: number): Ctx => {
+      const stock = recommendationStock(d, find, today);
+      const homeRef = homeReferenceProducts(stock);
+      return { products: homeRef.length ? [...products, ...homeRef] : products, shopStores: d.settings.shopStores, profile: d.profile!, prefs: d.prefs, diary: d.diary, fridge: stock, habitsOff: d.habitsOff, today, hour };
+    };
 
     let historyStats = { app: 0, own: 0, usual: 0, venueApp: 0, venueOwn: 0, assembly: 0, skipped: 0 };
     const forgotten: { date: string; keys: string[] }[] = [];
@@ -212,7 +219,7 @@ it('Pre-beta audit simulation', () => {
             }
           } else {
             const stock = ctx.fridge;
-            const ideas = persona.assembles ? assemblyIdeas(stock, find, meal, today, d.tastePairs) : [];
+            const ideas = persona.assembles ? assemblyIdeas(stock, find, meal, today, d.tastePairs, 2, { diary: d.diary, prefs: d.prefs }) : [];
             const dish = persona.assembles ? dishIdea(stock, d.dishes, today) : null;
             if (ideas.length || dish) row.assemblyShown = { ideas: ideas.map((x) => ({ template: x.tpl.name, base: x.base.map((b) => ({ id: b.p.id, name: b.p.name, grams: b.slot.grams })), adds: x.adds.map((a) => a.add.label), soon: x.soon })), dish: dish ? { name: dish.name, items: dish.items.map((i) => ({ id: i.productId, grams: i.grams })) } : null };
             if (persona.assembles && (dish || ideas.length) && rand() < 0.5) {
@@ -304,7 +311,7 @@ it('Pre-beta audit simulation', () => {
         const ctx = ctxOf(today, 8);
         const before = Date.now();
         const { plan, problems } = generatePlan(ctx, { startDate: today, days: 7 });
-        const list = shoppingList(products, plan, ctx.fridge, today);
+        const list = shoppingList(ctx.products, plan, ctx.fridge, today);
         plans.push({ persona: persona.id, variant, ms: Date.now() - before, problems,
           days: plan.days.map((pd) => ({ date: pd.date, meals: pd.meals.map((m) => ({ meal: m.meal, items: m.items.map((i) => { const p = find(i.productId)!; const n = nutrientsFor(p, i.grams); return { id: p.id, name: p.name, store: p.store, grams: i.grams, portion: portionLabel(p, i.grams), kcal: r1(n.kcal), protein: r1(n.protein), fiber: r1(n.fiber) }; }) })) })),
           shopping: list.map((l) => ({ id: l.productId, name: l.name, neededGrams: Math.round(l.neededGrams), haveGrams: Math.round(l.haveGrams), packs: l.packs, price: l.price, cost: l.price != null ? l.price * l.packs : null, natural: l.natural, store: find(l.productId)?.store })),

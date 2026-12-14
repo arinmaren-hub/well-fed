@@ -34,7 +34,15 @@ export interface Ctx {
   portions?: Map<string, number>;
   /** 1.36.0: забытые в «Памяти» привычки */
   habitsOff?: Record<string, string>;
+  /**
+   * 1.45.0: в каких магазинах каталога человек покупает (Settings.shopStores). Нет поля — как раньше (все).
+   * Товары других магазинов предлагаются, только если уже есть дома.
+   */
+  shopStores?: string[];
 }
+
+/** Магазин каталога (а не заведение, свой продукт или общий справочник): из него предлагают купить */
+const isRetailStore = (p: Product) => !p.venue && p.store !== 'user' && p.store !== 'reference' && p.store !== 'generic';
 
 export type Situation =
   | 'breakfast' | 'lunch' | 'dinner' | 'snack' | 'sweet' | 'hungry' | 'hot' | 'tasty' | 'quick' | 'fridge' | 'surprise';
@@ -290,6 +298,35 @@ export function shownPenalty(prefs: Preferences, id: string, today: string): num
   if (age === 1) return Math.min(14, 7 * r.n);
   if (age === 2) return 3;
   return 0;
+}
+
+/**
+ * Pre-Beta Remediation (разбор CSV): штраф за недавнее — одна логика для подбора и для «Собрать самому».
+ * Съедено сегодня/вчера/2–4 дня назад, то же основное блюдо под другим артикулом, недавно показанное.
+ * Открытая упаковка дома — штраф вдвое мягче (доесть естественно). Выбранное человеком (fixed) семейством не штрафуем.
+ */
+export function exposurePenalty(products: Product[], x: { diary: DiaryEntry[]; prefs: Preferences; today: string; recent?: Map<string, number>; idx?: Map<string, Product>; opened?: (id: string) => boolean; fixed?: Set<string> }): number {
+  const recent = x.recent ?? recentProductIds(x.diary, x.today, 5);
+  let pen = 0;
+  for (const p of products) {
+    const age = recent.get(p.id);
+    if (age == null) continue;
+    // 1.21.0: открытая упаковка дома — доесть её на следующий день естественно (большая упаковка на несколько приёмов),
+    // поэтому за «недавно было» штрафуем вдвое мягче
+    const k = x.opened?.(p.id) ? 0.5 : 1;
+    if (age === 0) pen += 18 * k;
+    // 1.22.1: то же основное блюдо, что вчера (не доедание открытой упаковки), — заметно ниже: «филе, опять филе»
+    else if (age === 1 && MAIN_LIKE.has(p.role)) pen += 14 * k;
+    else if (age <= 2) pen += 9 * k;
+    else if (age <= 4) pen += 4 * k;
+  }
+  // 1.22.1: то же блюдо под другим артикулом («Филе куриное, запечённое» и «…запеченное») вчера или сегодня — почти как тот же товар
+  if (x.idx) {
+    const fams = recentMainFamilies(x.diary, x.today, x.idx);
+    for (const p of products) if (MAIN_LIKE.has(p.role) && recent.get(p.id) == null && !x.fixed?.has(p.id) && fams.has(nameStem(p.name))) pen += 10;
+  }
+  for (const p of products) pen += shownPenalty(x.prefs, p.id, x.today);
+  return pen;
 }
 
 const basesCache = new WeakMap<Product, string[]>();
@@ -640,25 +677,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   if (usual) { score += 14; reasons.unshift('Твоё привычное сочетание'); }
   else if (pref >= 4) reasons.push('Ты часто это выбираешь');
 
-  // 8. Разнообразие
-  for (const p of products) {
-    const age = recent.get(p.id);
-    if (age == null) continue;
-    // 1.21.0: открытая упаковка дома — доесть её на следующий день естественно (большая упаковка на несколько приёмов),
-    // поэтому за «недавно было» штрафуем вдвое мягче
-    const k = input.fridgeIds.get(p.id)?.opened ? 0.5 : 1;
-    if (age === 0) score -= 18 * k;
-    // 1.22.1: то же основное блюдо, что вчера (не доедание открытой упаковки), — заметно ниже: «филе, опять филе»
-    else if (age === 1 && MAIN_LIKE.has(p.role)) score -= 14 * k;
-    else if (age <= 2) score -= 9 * k;
-    else if (age <= 4) score -= 4 * k;
-  }
-  // 1.22.1: то же блюдо под другим артикулом («Филе куриное, запечённое» и «…запеченное») вчера или сегодня — почти как тот же товар
-  {
-    const fams = recentMainFamilies(ctx.diary, ctx.today, idx);
-    for (const p of products) if (MAIN_LIKE.has(p.role) && recent.get(p.id) == null && !fixed?.has(p.id) && fams.has(nameStem(p.name))) score -= 10;
-  }
-  for (const p of products) score -= shownPenalty(ctx.prefs, p.id, ctx.today);
+  // 8. Разнообразие (общая логика с «Собрать самому»: exposurePenalty)
+  score -= exposurePenalty(products, { diary: ctx.diary, prefs: ctx.prefs, today: ctx.today, recent, idx, opened: (id) => !!input.fridgeIds.get(id)?.opened, fixed });
   // 1.21.0: семейство блюда за неделю (тартар из лосося трёх разных упаковок — одно и то же для человека).
   // Для перекусов сильнее: там выбор шире (фрукты, ягоды, йогурт, орехи, хумус), и повтор заметнее. Выбранное человеком не трогаем.
   {
@@ -812,6 +832,10 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
     // Выбранное человеком не отсеиваем по приёму пищи и намерению, только по безопасности
     if (opts.locked?.some((l) => l.productId === p.id)) return safety(p, ctx.profile, ctx.prefs).ok;
     if (opts.onlyStores && !opts.onlyStores.includes(p.store)) return false;
+    // 1.45.0: магазин, где человек не покупает, — только то, что уже дома
+    if (ctx.shopStores && isRetailStore(p) && !ctx.shopStores.includes(p.store) && !fridgeIds.has(p.id)) return false;
+    // Общий справочник — только то, что есть дома (купить «где-то» с выдуманной упаковкой и ценой не предлагаем)
+    if (p.store === 'reference' && !fridgeIds.has(p.id)) return false;
     if (meal === 'snack' && role === 'veg' && !simpleFresh(p)) return false; // на перекус — только простые свежие овощи
     if (opts.excludeProducts?.has(p.id)) return false;
     if (ctx.unavailable?.has(p.id)) return false; // «нет в магазине» на этот визит
@@ -862,6 +886,16 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
 
   const out: Combo[] = [];
   const seen = new Set<string>();
+  // 1.45.0: продукты справочника есть дома в конкретном количестве: порция не больше того, что есть
+  const homeGrams = new Map<string, number>();
+  for (const f of ctx.fridge) if (f.remainingGrams > 0) homeGrams.set(f.productId, f.pantry ? Infinity : (homeGrams.get(f.productId) ?? 0) + f.remainingGrams);
+  const portionsFor = (p: Product, learnedG: number | undefined): number[] => {
+    const opts0 = servingOptions(p, learnedG, opts.situation === 'hungry', opts.meal === 'snack' && opts.intent !== 'meal');
+    if (p.store !== 'reference') return opts0;
+    const cap = homeGrams.get(p.id) ?? 0;
+    const fit = opts0.filter((g) => g <= cap + 1);
+    return fit.length ? fit : cap >= Math.min(...opts0) * 0.5 ? [Math.round(cap)] : [];
+  };
   // Общая политика намерений: без явной просьбы никаких десертов и чипсов «для добора»
   for (const tpl of gateTemplates(opts.templates ?? templatesFor(opts.situation, meal), opts.intent ?? situationIntent(opts.situation))) {
     const pools = tpl.map((r) => poolFor(ctx, r, meal, opts, fridgeIds));
@@ -898,7 +932,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
       for (const p of trimmed[i]) {
         if (used.has(p.id)) continue;
         const lockedG = opts.locked?.find((l) => l.productId === p.id)?.grams;
-        for (const g of lockedG != null ? [lockedG] : servingOptions(p, learned.get(p.id), opts.situation === 'hungry', opts.meal === 'snack' && opts.intent !== 'meal')) {
+        for (const g of lockedG != null ? [lockedG] : portionsFor(p, learned.get(p.id))) {
           used.add(p.id);
           walk(i + 1, [...acc, { productId: p.id, grams: g }], used);
           used.delete(p.id);
