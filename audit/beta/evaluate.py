@@ -12,6 +12,7 @@ import csv, json, math, re, sys, collections
 
 days_f, plans_f, hist_f, probes_f, out = sys.argv[1:6]
 import os
+os.makedirs(out, exist_ok=True)
 ROLE = {}
 for f in ('azbuka', 'generic', 'karavaevy', 'm2', 'vkusnoitochka'):
   for pr in json.load(open(os.path.join(os.path.dirname(__file__), '../../src/data/stores', f + '.json')))['products']: ROLE[pr['id']] = pr['role']

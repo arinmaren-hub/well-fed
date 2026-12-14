@@ -8,7 +8,7 @@ D = json.load(open(days_f)); P = json.load(open(plans_f)); H = json.load(open(hi
 os.makedirs(out, exist_ok=True)
 MEAL = {'breakfast': 'Завтрак', 'lunch': 'Обед', 'snack': 'Перекус', 'dinner': 'Ужин'}
 TIER = {'light': 'лёгкий', 'balanced': 'сбалансированный', 'hearty': 'сытный'}
-VAR = {'new': 'новый пользователь, без истории', 'established': 'опытный пользователь, 30 дней истории'}
+VAR = {'new': 'новый пользователь, без истории', 'established': 'опытный пользователь, 30 дней истории', 'legacy': 'данные из старой версии: 30 дней истории без происхождения записей'}
 SRC = {'app': 'принял подсказку приложения', 'own': 'подсказки не подошли — своё', 'usual': 'нажал «Как обычно»', 'venue-app': 'принял подборку заведения', 'venue-own': 'в заведении выбрал сам',
        'assembly': 'собрал по идее «Собрать»', 'dish': '«Моё блюдо»'}
 def short(n): return n.replace('«Уже Готово»', '').replace('«Уже готово»', '').replace(' ,', ',').strip()
