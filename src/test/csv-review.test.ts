@@ -18,7 +18,7 @@ function stock(): FridgeItem[] {
   return fr;
 }
 const eaten = (ids: string[], meal: DiaryEntry['meal'], date = TODAY): DiaryEntry[] =>
-  ids.map((productId, n) => ({ id: `${meal}${n}${date}`, date, time: '08:00', meal, productId, grams: 40, kcal: 100, protein: 5, fat: 3, carbs: 10, source: 'fridge', origin: 'recommended' } as DiaryEntry));
+  ids.map((productId, n) => ({ id: `${meal}${n}${date}`, date, time: '08:00', meal, productId, grams: 40, kcal: 100, protein: 5, fat: 3, carbs: 10, source: 'fridge', origin: 'recommended' } as unknown as DiaryEntry));
 
 describe('«Собрать самому»: та же логика недавнего, что в подборе', () => {
   it('без истории бутерброд предлагается', () => {
