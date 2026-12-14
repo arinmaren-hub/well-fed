@@ -84,3 +84,15 @@ describe('Голод: порция больше, но не вся многопо
     expect(Math.max(...servingOptions(p, undefined, true))).toBeGreaterThanOrEqual(Math.max(...servingOptions(p, undefined, false)));
   });
 });
+
+import { referenceProducts as refs } from '../data/reference';
+describe('Справочник: к какому приёму подходит (контекст, не запрет)', () => {
+  const r = (id: string) => refs().find((p) => p.id === id)!;
+  it('голубцы и варёная гречка — обед и ужин; каша — завтрак; кефир — завтрак и перекус; яйца — когда угодно', () => {
+    expect(r('ref-dish-cabbage-rolls').meals).toEqual(['lunch', 'dinner']);
+    expect(r('ref-buckwheat-boiled').meals).toEqual(['lunch', 'dinner']);
+    expect(r('ref-oatmeal-water').meals).toContain('breakfast');
+    expect(r('ref-kefir-1').meals).toEqual(['breakfast', 'snack']);
+    expect(r('ref-omelet').meals).toHaveLength(4);
+  });
+});

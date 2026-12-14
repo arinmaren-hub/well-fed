@@ -28,6 +28,24 @@ const ROLE: Record<ReferenceGroup, Role> = {
 };
 
 const ALL_MEALS: MealType[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+/**
+ * Этап 3: к какому приёму пищи продукт справочника обычно подходит — как у товаров каталога (там это поле карточки).
+ * Не запрет: человек может записать что угодно когда угодно; это только для подсказок (голубцы не на завтрак, творог не на ужин первым).
+ */
+function mealsOf(f: ReferenceFood, role: Role): MealType[] {
+  if (role === 'breakfast') return ['breakfast', 'snack'];
+  switch (f.group) {
+    case 'prepared': case 'meat': case 'poultry': case 'offal': case 'fish': case 'seafood': case 'grain': case 'pasta': case 'legume':
+      return ['lunch', 'dinner'];
+    case 'sausage': return ['breakfast', 'lunch', 'dinner'];
+    case 'cereal': return f.state === 'dry' ? ALL_MEALS : ['breakfast', 'lunch', 'dinner'];
+    case 'dairy': case 'cheese': case 'fruit': case 'berry': case 'nut': case 'seed': return ['breakfast', 'snack'];
+    case 'sweet': return ['snack'];
+    case 'vegetable': case 'mushroom': case 'greens':
+      return f.state === 'raw' || f.state === 'fresh' ? ALL_MEALS : ['lunch', 'dinner'];
+    default: return ALL_MEALS;
+  }
+}
 /** Свежее, что считают штуками (хурма, авокадо, помидор): учёт как у фруктов и овощей россыпью. */
 const PIECE_GROUPS = new Set<ReferenceGroup>(['fruit', 'berry', 'vegetable', 'mushroom']);
 const NEEDS_COOKING = new Set(['raw']);
@@ -83,7 +101,7 @@ export function referenceProduct(f: ReferenceFood, datasetVersion = ''): Product
     manufacturer: null,
     category: CATEGORY[f.group],
     role: roleOf(f),
-    meals: ALL_MEALS,
+    meals: mealsOf(f, roleOf(f)),
     cuisine: null,
     serve: f.state === 'raw' || f.state === 'fresh' || f.group === 'drink' ? 'cold' : 'hot',
     // Не упаковка: вес одной обычной меры (одна хурма, одна ложка) — шаг покупки и записи
