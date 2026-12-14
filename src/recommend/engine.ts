@@ -894,7 +894,9 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
     // Этап 2: у блюда из справочника «упаковка» — одна единица (1 голубец 120 г, 1 порция тефтелей 129 г). Для приёма пищи
     // предлагаем 1–N единиц в пределах обычной порции и того, что есть дома, а не только одну единицу.
     const c = courseOf(p);
-    const maxG = !p.piece && opts.meal !== 'snack' ? (c === 'main' ? (opts.situation === 'hungry' ? 400 : 330) : c === 'side' || c === 'salad' ? 250 : 0) : 0;
+    // Основное (курица, тефтели) — до ~260 г (при голоде до 330), блюдо с гарниром внутри (голубцы) — до 400 г
+    const hungryK = opts.situation === 'hungry';
+    const maxG = !p.piece && opts.meal !== 'snack' ? (p.role === 'meal' ? (hungryK ? 450 : 400) : c === 'main' ? (hungryK ? 330 : 260) : c === 'side' || c === 'salad' ? 250 : 0) : 0;
     if (maxG) for (let k = 2; k <= 6 && p.packageWeight * k <= maxG; k++) opts0.push(p.packageWeight * k);
     const fit = opts0.filter((g) => g <= cap + 1);
     return fit.length ? fit : cap >= Math.min(...opts0) * 0.5 ? [Math.round(cap)] : [];
