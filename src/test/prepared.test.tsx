@@ -24,9 +24,10 @@ const oil = ref('ref-olive-oil');
 const all: Product[] = [...catalogProducts(), ...referenceProducts()];
 const find = (id: string) => all.find((p) => p.id === id);
 const TODAY = '2026-12-11';
+// Срок курицы — с запасом: UI-тест берёт настоящую дату, и просроченная курица не списывалась бы (тест «сломался» 2026-12-14)
 // Дома: курица 300 г, помидоры 400 г, пармезан 100 г; масла дома нет (не в холодильнике)
 const home = (): AppData => {
-  let fridge = addToFridge([], { ...chicken, packageWeight: 300 }, 1, '2026-12-10', '2026-12-13');
+  let fridge = addToFridge([], { ...chicken, packageWeight: 300 }, 1, '2026-12-10', '2027-12-13');
   fridge = addToFridge(fridge, { ...tomato, packageWeight: 400 }, 1, '2026-12-10', '2026-12-17');
   fridge = addToFridge(fridge, { ...parmesan, packageWeight: 100 }, 1, '2026-12-01', '2027-01-10');
   return testData({ fridge });

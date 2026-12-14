@@ -3,21 +3,23 @@
 // кэширует их вместе с приложением, поэтому после первой загрузки всё работает офлайн.
 import vitStoreUrl from './stores/vkusnoitochka.json?url';
 import karStoreUrl from './stores/karavaevy.json?url';
+import m2StoreUrl from './stores/m2.json?url';
 import vitMenuUrl from './venues/vkusnoitochka-msk.json?url';
 import karMenuUrl from './venues/karavaevy-msk.json?url';
+import m2MenuUrl from './venues/m2-msk.json?url';
 import skuratovMenuUrl from './venues/skuratov-msk.json?url';
 import type { StoreCatalog } from '../domain/types';
 
 export interface VenueFiles {
   /** Блюда заведений как «товары» каталога (участвуют в подборе и рационах) */
   stores: StoreCatalog[];
-  /** Меню сетей («Вкусно — и точка», «Братья Караваевы») */
+  /** Меню сетей и ресторанов («Вкусно — и точка», «Братья Караваевы», «М2 Органик Клуб») */
   chains: unknown[];
   /** Меню кофеен (Skuratov) */
   cafes: unknown[];
 }
 
-export const VENUE_FILE_URLS = { stores: [vitStoreUrl, karStoreUrl], chains: [vitMenuUrl, karMenuUrl], cafes: [skuratovMenuUrl] };
+export const VENUE_FILE_URLS = { stores: [vitStoreUrl, karStoreUrl, m2StoreUrl], chains: [vitMenuUrl, karMenuUrl, m2MenuUrl], cafes: [skuratovMenuUrl] };
 
 let loaded: VenueFiles | null = null;
 let pending: Promise<VenueFiles> | null = null;

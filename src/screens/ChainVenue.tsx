@@ -160,7 +160,7 @@ export function ChainMenu({ venue, onDone }: { venue: ChainVenue; onDone: () => 
   return (
     <div className="stack">
       <div className="tip" style={{ margin: 0 }}>
-        {venue.name}, {venue.city}. КБЖУ взяты со сторонних сайтов, не от сети, поэтому всё записывается как приблизительная оценка. Наличие лучше проверить на месте.
+        {venue.name}, {venue.city}. {venue.about ?? 'КБЖУ взяты со сторонних сайтов, не от сети, поэтому всё записывается как приблизительная оценка.'} Наличие лучше проверить на месте.
       </div>
 
       <button className="btn secondary block" aria-expanded={help} onClick={() => setHelp((h) => !h)}>{help ? 'Скрыть подборку' : 'Помоги выбрать'}</button>

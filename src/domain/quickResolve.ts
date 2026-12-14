@@ -312,7 +312,8 @@ function draftFor(part: QuickPart, ctx: ResolveCtx): DraftItem {
     const order = ws.map((_, i) => i).reverse().sort((a, b) => Number(adj(ws[b])) - Number(adj(ws[a])));
     for (const i of order) {
       const alt = rankTiered(ws.filter((_, j) => j !== i), ctx, part.place);
-      if (alt.tier === 0) { r = alt; approx = true; break; }
+      // Без названного места не подменяем продукт блюдом заведения («тарелка гречки» ≠ «Сырная тарелка»)
+      if (alt.tier === 0 && !(alt.list[0]?.venue && !part.place)) { r = alt; approx = true; break; }
     }
   }
   // Опечатка или названное место без такой позиции — показываем, но с пометкой «проверь»
@@ -382,7 +383,8 @@ export function resolveText(text: string, ctx: ResolveCtx): DraftItem[] {
       const whole = d.product && fuzzyHead(d.product, ws);
       if (!whole && (d.approx || !d.product) && ws.length >= 2 && ws.length <= 4 && part.count == null && part.packShare == null && !part.unit) {
         const each = ws.map((w) => draftFor({ ...part, raw: w, query: w, place: part.place ?? place }, ctx));
-        if (each.every((x) => x.product && !x.approx)) { out.push(...each); continue; }
+        // Блюдо заведения по одному слову («тарелка» → «Сырная тарелка») без названного места — не отдельная строка
+        if (each.every((x) => x.product && !x.approx && !(x.product.venue && !(part.place ?? place)))) { out.push(...each); continue; }
       }
       out.push(d);
       if (part.base && /^(молок|сливк)/.test(part.base)) {

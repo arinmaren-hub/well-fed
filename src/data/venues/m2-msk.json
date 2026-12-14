@@ -1,0 +1,843 @@
+{
+ "id": "m2",
+ "name": "М2 Органик Клуб",
+ "city": "Москва",
+ "source": "Меню ресторана в 2ГИС (КБЖУ на 100 г), вес порций — оценка Well Fed",
+ "about": "КБЖУ на 100 г взяты из меню ресторана, а вес порции мы оценили сами, поэтому калории примерные и всё записывается как оценка.",
+ "officialMenu": "https://2gis.ru/moscow/firm/70000001037170896/tab/prices",
+ "retrieved": "2026-12-14",
+ "items": [
+  {
+   "id": "m2-g1",
+   "name": "Шакшука",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-001",
+     "nutrition": {
+      "kcal": 510.0,
+      "protein": 18.0,
+      "fat": 30.0,
+      "carbs": 45.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Яйца в томатном соусе с перцем, тыквенная бриошь",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 300 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g2",
+   "name": "Классические блины",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 180,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-002",
+     "nutrition": {
+      "kcal": 450.0,
+      "protein": 9.0,
+      "fat": 25.0,
+      "carbs": 47.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 180 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g3",
+   "name": "Оладьи кефирные",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 200,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-003",
+     "nutrition": {
+      "kcal": 440.0,
+      "protein": 12.0,
+      "fat": 20.0,
+      "carbs": 54.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 200 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g4",
+   "name": "Круассан классический",
+   "group": "Завтраки",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 70,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-004",
+     "nutrition": {
+      "kcal": 280.0,
+      "protein": 6.0,
+      "fat": 15.0,
+      "carbs": 32.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 70 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g5",
+   "name": "Овсяная каша на молоке",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 250,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-005",
+     "nutrition": {
+      "kcal": 525.0,
+      "protein": 8.0,
+      "fat": 40.0,
+      "carbs": 35.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Со сливочным маслом и сиропом агавы, без добавок",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 250 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g6",
+   "name": "Яйцо Бенедикт со слабосолёной неркой",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 230,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-006",
+     "nutrition": {
+      "kcal": 690.0,
+      "protein": 25.0,
+      "fat": 32.0,
+      "carbs": 69.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 230 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g7",
+   "name": "Омлет с томатами и зеленью",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 200,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-007",
+     "nutrition": {
+      "kcal": 380.0,
+      "protein": 20.0,
+      "fat": 32.0,
+      "carbs": 4.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Без добавок",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 200 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g8",
+   "name": "Глазунья из зелёных яиц с томатами и зеленью",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 180,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-008",
+     "nutrition": {
+      "kcal": 324.0,
+      "protein": 16.0,
+      "fat": 27.0,
+      "carbs": 2.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Без добавок",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 180 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g9",
+   "name": "Сырники со сметаной",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 220,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-009",
+     "nutrition": {
+      "kcal": 427.0,
+      "protein": 22.0,
+      "fat": 18.0,
+      "carbs": 44.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "С ягодами и миндалём",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 220 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g10",
+   "name": "Скрэмбл с томатами и зеленью",
+   "group": "Завтраки",
+   "role": "breakfast",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 200,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-010",
+     "nutrition": {
+      "kcal": 460.0,
+      "protein": 22.0,
+      "fat": 40.0,
+      "carbs": 2.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Из трёх яиц",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 200 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g11",
+   "name": "Тартар из говядины",
+   "group": "Закуски",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 180,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-011",
+     "nutrition": {
+      "kcal": 434.0,
+      "protein": 22.0,
+      "fat": 25.0,
+      "carbs": 29.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "С картофельными чипсами",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 180 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g12",
+   "name": "Паштет из печени органического цыплёнка",
+   "group": "Закуски",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 150,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-012",
+     "nutrition": {
+      "kcal": 339.0,
+      "protein": 16.0,
+      "fat": 21.0,
+      "carbs": 20.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "С виноградным желе и хлебом",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 150 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g13",
+   "name": "Сырная тарелка",
+   "group": "Закуски",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 200,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-013",
+     "nutrition": {
+      "kcal": 580.0,
+      "protein": 30.0,
+      "fat": 32.0,
+      "carbs": 42.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Фермерские сыры, мёд, виноград, крекеры",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 200 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g14",
+   "name": "Салат овощной",
+   "group": "Закуски",
+   "role": "veg",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 220,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-014",
+     "nutrition": {
+      "kcal": 77.0,
+      "protein": 2.0,
+      "fat": 4.0,
+      "carbs": 7.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Томаты, огурцы, редис, зелень",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 220 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g15",
+   "name": "Фермерский салат",
+   "group": "Закуски",
+   "role": "salad",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 230,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-015",
+     "nutrition": {
+      "kcal": 331.0,
+      "protein": 16.0,
+      "fat": 25.0,
+      "carbs": 7.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Куриная грудка су-вид, томаты, огурцы, яйцо",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 230 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g16",
+   "name": "Куриный бульон",
+   "group": "Супы",
+   "role": "soup",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 350,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-016",
+     "nutrition": {
+      "kcal": 518.0,
+      "protein": 28.0,
+      "fat": 38.0,
+      "carbs": 10.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "С грудкой, домашней лапшой и яйцом",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 350 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g17",
+   "name": "Томлёный борщ",
+   "group": "Супы",
+   "role": "soup",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 350,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-017",
+     "nutrition": {
+      "kcal": 438.0,
+      "protein": 14.0,
+      "fat": 32.0,
+      "carbs": 24.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "С говядиной, вишней и черносливом, брускетта",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 350 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g18",
+   "name": "Котлета из говядины",
+   "group": "Горячие блюда",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-018",
+     "nutrition": {
+      "kcal": 678.0,
+      "protein": 24.0,
+      "fat": 54.0,
+      "carbs": 24.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "С картофельной пеной и салатом из редиса",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 300 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g19",
+   "name": "Котлета из курицы",
+   "group": "Горячие блюда",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-019",
+     "nutrition": {
+      "kcal": 495.0,
+      "protein": 30.0,
+      "fat": 30.0,
+      "carbs": 27.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "С картофельной пеной и салатом из редиса",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 300 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g20",
+   "name": "Пельмени с телятиной и фермерской сметаной",
+   "group": "Горячие блюда",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 280,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-020",
+     "nutrition": {
+      "kcal": 753.0,
+      "protein": 28.0,
+      "fat": 48.0,
+      "carbs": 56.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "В сливочном соусе с капустой",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 280 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g21",
+   "name": "Чизбургер",
+   "group": "Горячие блюда",
+   "role": "sandwich",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-021",
+     "nutrition": {
+      "kcal": 552.0,
+      "protein": 18.0,
+      "fat": 36.0,
+      "carbs": 42.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Фермерская говядина, органический сыр",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 300 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g22",
+   "name": "Бефстроганов с картофельным пюре",
+   "group": "Горячие блюда",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 330,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-022",
+     "nutrition": {
+      "kcal": 716.0,
+      "protein": 23.0,
+      "fat": 56.0,
+      "carbs": 30.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 330 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g23",
+   "name": "Блин с припёком",
+   "group": "Горячие блюда",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 220,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-023",
+     "nutrition": {
+      "kcal": 370.0,
+      "protein": 18.0,
+      "fat": 24.0,
+      "carbs": 20.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "С белой рыбой и тигровыми креветками",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 220 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g24",
+   "name": "Спагетти с цыплёнком",
+   "group": "Горячие блюда",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 320,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-024",
+     "nutrition": {
+      "kcal": 976.0,
+      "protein": 38.0,
+      "fat": 64.0,
+      "carbs": 64.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Со шпинатом в сливочном соусе",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 320 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g25",
+   "name": "Овощи гриль",
+   "group": "Гарниры",
+   "role": "veg",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 180,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-025",
+     "nutrition": {
+      "kcal": 104.0,
+      "protein": 4.0,
+      "fat": 4.0,
+      "carbs": 14.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 180 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g26",
+   "name": "Пюре картофельное",
+   "group": "Гарниры",
+   "role": "side",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 200,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-026",
+     "nutrition": {
+      "kcal": 376.0,
+      "protein": 4.0,
+      "fat": 30.0,
+      "carbs": 24.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 200 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g27",
+   "name": "Брокколи с пармезаном",
+   "group": "Гарниры",
+   "role": "side",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 150,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-027",
+     "nutrition": {
+      "kcal": 148.0,
+      "protein": 6.0,
+      "fat": 10.0,
+      "carbs": 6.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 150 г — оценка Well Fed"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "m2-g28",
+   "name": "Батат фри",
+   "group": "Гарниры",
+   "role": "side",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 180,
+     "unit": "g",
+     "price": null,
+     "status": "estimate",
+     "productId": "m2-028",
+     "nutrition": {
+      "kcal": 288.0,
+      "protein": 2.0,
+      "fat": 14.0,
+      "carbs": 40.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "С карамельным соусом и домашним майонезом",
+      "КБЖУ на 100 г — из меню ресторана; вес порции ≈ 180 г — оценка Well Fed"
+     ]
+    }
+   ]
+  }
+ ]
+}

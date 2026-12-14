@@ -9,6 +9,7 @@ import type { MealType } from '../domain/types';
 
 const vit = chains().find((c) => c.id === 'vkusnoitochka')!;
 const kar = chains().find((c) => c.id === 'karavaevy')!;
+const m2 = chains().find((c) => c.id === 'm2')!;
 
 describe('Заведения: данные', () => {
   it('все категории и варианты сохранены', () => {
@@ -45,13 +46,13 @@ describe('Заведения: данные', () => {
 });
 
 describe('Заведения: подбор и подсказки', () => {
-  for (const [venue, meals] of [[vit, ['breakfast', 'lunch', 'dinner', 'snack']], [kar, ['breakfast', 'lunch', 'dinner']]] as const) {
+  for (const [venue, meals] of [[vit, ['breakfast', 'lunch', 'dinner', 'snack']], [kar, ['breakfast', 'lunch', 'dinner']], [m2, ['breakfast', 'lunch', 'dinner']]] as const) {
     for (const meal of meals as readonly MealType[]) {
       it(`${venue.name}: подбор на «${meal}» только из этого заведения`, () => {
         const ctx = testCtx(testData(), meal === 'breakfast' ? 9 : 14);
         const r = suggestOrders(ctx, venue, meal);
         expect(r.orders.length).toBeGreaterThan(0);
-        for (const o of r.orders) for (const i of o.variant.items) expect(i.productId.startsWith(venue.id === 'vkusnoitochka' ? 'vit-' : 'kar-')).toBe(true);
+        for (const o of r.orders) for (const i of o.variant.items) expect(i.productId.startsWith(venue.id === 'vkusnoitochka' ? 'vit-' : venue.id === 'm2' ? 'm2-' : 'kar-')).toBe(true);
       });
     }
   }
@@ -97,5 +98,21 @@ describe('Заведения: подбор и подсказки', () => {
     const { plan } = generatePlan(ctx, { startDate: ctx.today, days: 7 });
     const list = shoppingList(ctx.products, plan, [], ctx.today);
     for (const l of list) expect(isVenueProduct(ctx.products.find((p) => p.id === l.productId)!)).toBe(false);
+  });
+});
+
+describe('М2 Органик Клуб', () => {
+  it('28 блюд, без цен, все с примерными КБЖУ (оценка веса порции)', () => {
+    expect(m2.items.length).toBe(28);
+    for (const i of m2.items) for (const v of i.variants) {
+      expect(v.price).toBeNull();
+      expect(v.status).toBe('estimate');
+      expect(variantNut(v).known).toBe(true);
+    }
+  });
+  it('блюда есть в каталоге как продукты заведения', () => {
+    const ps = catalogProducts().filter((p) => p.store === 'm2');
+    expect(ps.length).toBe(28);
+    expect(ps.every((p) => isVenueProduct(p) && p.price == null)).toBe(true);
   });
 });

@@ -13,7 +13,9 @@ export interface ChainVariant {
   status: ChainStatus; productId: string | null; nutrition: ChainNut | null; alt: ChainNut | null; kcalRange: number[] | null; notes: string[];
 }
 export interface ChainItem { id: string; name: string; group: string; role: string; kind: 'food' | 'drink'; variants: ChainVariant[] }
-export interface ChainVenue { id: string; name: string; city: string; source: string; officialMenu: string; retrieved: string; items: ChainItem[] }
+export interface ChainVenue { id: string; name: string; city: string; source: string; officialMenu: string; retrieved: string; items: ChainItem[];
+  /** Своя строка об источнике данных для шапки меню (иначе — общая «со сторонних сайтов») */
+  about?: string }
 
 /** Меню сетей; пусто, пока отдельный файл с меню не загружен. */
 export const chains = (): ChainVenue[] => (venueData()?.chains ?? []) as ChainVenue[];
