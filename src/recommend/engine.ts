@@ -35,7 +35,7 @@ export interface Ctx {
   /** 1.36.0: забытые в «Памяти» привычки */
   habitsOff?: Record<string, string>;
   /**
-   * 1.45.0: в каких магазинах каталога человек покупает (Settings.shopStores). Нет поля — как раньше (все).
+   * 1.46.0: в каких магазинах каталога человек покупает (Settings.shopStores). Нет поля — как раньше (все).
    * Товары других магазинов предлагаются, только если уже есть дома.
    */
   shopStores?: string[];
@@ -197,10 +197,8 @@ const DIET_RULES: Record<string, RegExp> = {
 };
 
 /** В строгий пост белка из разрешённых продуктов меньше — не гонимся за полной нормой, иначе подбор упирается в 1–2 блюда. */
-export function fastingProteinFactor(profile: Profile): number {
-  if (profile.diet.includes('пост')) return 0.6;
-  // С рыбой и морепродуктами полной нормы белка достичь можно (Аудит 02, P05): не занижаем цель
-  if (profile.diet.includes('пост, рыба можно')) return 1;
+// 1.45 (решение Арины): пост меняет допустимые источники белка, а не потребность в нём — множитель ×0,6 убран.
+export function fastingProteinFactor(_profile: Profile): number {
   return 1;
 }
 export function isFasting(profile: Profile): boolean {
@@ -832,7 +830,7 @@ function poolFor(ctx: Ctx, role: Role, meal: MealType, opts: GenerateOptions, fr
     // Выбранное человеком не отсеиваем по приёму пищи и намерению, только по безопасности
     if (opts.locked?.some((l) => l.productId === p.id)) return safety(p, ctx.profile, ctx.prefs).ok;
     if (opts.onlyStores && !opts.onlyStores.includes(p.store)) return false;
-    // 1.45.0: магазин, где человек не покупает, — только то, что уже дома
+    // 1.46.0: магазин, где человек не покупает, — только то, что уже дома
     if (ctx.shopStores && isRetailStore(p) && !ctx.shopStores.includes(p.store) && !fridgeIds.has(p.id)) return false;
     // Общий справочник — только то, что есть дома (купить «где-то» с выдуманной упаковкой и ценой не предлагаем)
     if (p.store === 'reference' && !fridgeIds.has(p.id)) return false;
@@ -886,7 +884,7 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
 
   const out: Combo[] = [];
   const seen = new Set<string>();
-  // 1.45.0: продукты справочника есть дома в конкретном количестве: порция не больше того, что есть
+  // 1.46.0: продукты справочника есть дома в конкретном количестве: порция не больше того, что есть
   const homeGrams = new Map<string, number>();
   for (const f of ctx.fridge) if (f.remainingGrams > 0) homeGrams.set(f.productId, f.pantry ? Infinity : (homeGrams.get(f.productId) ?? 0) + f.remainingGrams);
   const portionsFor = (p: Product, learnedG: number | undefined): number[] => {

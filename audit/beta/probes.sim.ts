@@ -130,6 +130,8 @@ it('probes', () => {
       const p = { sex, age, heightCm: h, currentWeight: w, goalWeight: mode === 'maintain' ? w : gw, activity, mode, whoopAvgKcal: null };
       const t = suggestTargets(p);
       const tdee = estimateTdee(p);
+      // 1.45+: для части профилей цель не рассчитывается (недовес, пожилой возраст при обычном весе и т. п.)
+      if (!t) { grid.push({ sex, age, h, w, activity, mode, kcal: null, reason: 'не рассчитывается' }); continue; }
       grid.push({ sex, age, h, w, activity, mode, bmi: Math.round(w / (h / 100) ** 2 * 10) / 10, tdee: Math.round(tdee), kcal: t.calorieTarget, deficitPct: Math.round((1 - t.calorieTarget / tdee) * 100), proteinMin: t.proteinMin, proteinMax: t.proteinMax, proteinPerKgActual: Math.round(t.proteinMin / w * 100) / 100, proteinKcalShare: Math.round(((t.proteinMin + t.proteinMax) / 2 * 4) / t.calorieTarget * 100), fiber: t.fiberTarget });
     }
     R.targets_grid = grid;

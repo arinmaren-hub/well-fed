@@ -80,6 +80,17 @@ function cleanDraft(x: any): AppData['quickDraft'] {
   return { ...x, text: x.text.slice(0, 2000), meal, at: x.at, ...(items ? { items } : {}) };
 }
 
+/**
+ * 1.45: новые необязательные поля профиля. Битое значение отбрасываем (профиль тогда считается настроенным раньше,
+ * цели не меняются), остальные поля, включая неизвестные из более новой версии, сохраняем.
+ */
+function cleanProfile(p: any) {
+  const out = { ...p, equipment: { ...defaultEquipment(), ...(p.equipment ?? {}) } };
+  if (out.targetsFormula !== undefined && !(Number.isInteger(out.targetsFormula) && out.targetsFormula >= 1)) delete out.targetsFormula;
+  if (out.specialNutrition !== undefined && typeof out.specialNutrition !== 'boolean') delete out.specialNutrition;
+  return out;
+}
+
 export function migrate(raw: any): AppData {
   let d = { ...raw };
   // Данные до появления настройки жили по календарным суткам (начало в 0:00): ночные записи переносим во вчерашний день
@@ -99,7 +110,7 @@ export function migrate(raw: any): AppData {
     ...d,
     settings: { ...base.settings, ...(d.settings ?? {}) },
     prefs: { ...base.prefs, ...(d.prefs ?? {}) },
-    profile: d.profile ? { ...d.profile, equipment: { ...defaultEquipment(), ...(d.profile.equipment ?? {}) } } : null,
+    profile: d.profile ? cleanProfile(d.profile) : null,
     // Старое название категории с оценкой еды заменено нейтральным
     userProducts: Array.isArray(d.userProducts) ? d.userProducts.map((p: any) => (p && p.category === 'Вредности' ? { ...p, category: 'Чипсы и снеки' } : p)) : base.userProducts,
     // Убранное из списка покупок: только строки (повреждённое значение не ломает загрузку)

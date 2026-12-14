@@ -154,7 +154,7 @@ export function StoreProvider({ initial, children }: { initial: AppData; childre
   const ctx = useCallback((): Ctx => {
     const now = new Date();
     const stock = recommendationStock(data, (id) => map.get(id), todayISO(now));
-    // 1.45.0: готовое к еде из общего справочника, что есть дома, — тоже в подборе (только из дома, без покупки)
+    // 1.46.0: готовое к еде из общего справочника, что есть дома, — тоже в подборе (только из дома, без покупки)
     const homeRef = homeReferenceProducts(stock);
     return { products: homeRef.length ? [...products, ...homeRef] : products, shopStores: data.settings.shopStores, profile: data.profile!, prefs: data.prefs, diary: data.diary, fridge: stock, portions: portionGrams(data.portionPrefs, (id) => map.get(id), data), habitsOff: data.habitsOff, today: todayISO(now), hour: now.getHours(), unavailable: unavailableSet(data, now), missing: missingPenalties(data, todayISO(now)) };
   }, [products, data]);

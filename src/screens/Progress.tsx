@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useStore } from '../app/store';
 import { humanDate, todayISO, uid } from '../domain/dates';
 import { goalReview, movingAverage, progressSummary, sortedWaist, sortedWeights, WAIST_MAX, WAIST_MIN, waistSummary, weekSummary } from '../domain/progress';
-import { suggestTargets } from '../domain/targets';
+import { LOSE_BLOCK_TEXT, loseBlock, suggestForProfile } from '../domain/targets';
 import type { WeightEntry } from '../domain/types';
 import { Bar } from '../ui/common';
 import { Icon } from '../ui/Icon';
@@ -79,13 +79,18 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
   };
 
   const switchMode = (mode: 'lose' | 'maintain') => {
-    update((d) => {
-      const p = d.profile!;
-      const goalWeight = mode === 'maintain' ? Math.round((sum.avg7 ?? p.currentWeight) * 10) / 10 : p.goalWeight;
-      const t = suggestTargets({ ...p, mode, goalWeight });
-      return { ...d, profile: { ...p, mode, goalWeight, calorieTarget: t.calorieTarget } };
-    });
-    toast(mode === 'maintain' ? 'Режим поддержания веса включён. Калорийность можно поправить в настройках.' : 'Режим снижения веса включён');
+    // 1.45: цель снижения не подставляется автоматически, если расчёт её не предлагает (недовес, 65+ без лишнего веса и т. п.)
+    // или автоматические цифры отключены; калорийность тогда остаётся прежней
+    const p0 = data.profile!;
+    const blocked = mode === 'lose' ? loseBlock(p0) : null;
+    const goalWeight = mode === 'maintain' ? Math.round((sum.avg7 ?? p0.currentWeight) * 10) / 10 : p0.goalWeight;
+    const t = blocked ? null : suggestForProfile({ ...p0, mode, goalWeight });
+    const auto = !!t && t.mode === mode;
+    update((d) => ({ ...d, profile: { ...d.profile!, mode, goalWeight, ...(auto ? { calorieTarget: t!.calorieTarget } : {}) } }));
+    toast(mode === 'maintain'
+      ? 'Режим поддержания веса включён. Калорийность можно поправить в настройках.'
+      : blocked ? `Режим снижения включён, калорийность не менялась. ${LOSE_BLOCK_TEXT[blocked]}`
+      : auto ? 'Режим снижения веса включён' : 'Режим снижения включён, калорийность не менялась: её можно задать в настройках.');
   };
 
   return (

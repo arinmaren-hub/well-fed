@@ -269,7 +269,7 @@ export function shoppingList(products: Product[], plan: Plan, fridge: FridgeItem
     if (p.availability === 'discontinued') continue; // 1.19.5: снятое с продажи не покупаем (дома может остаться)
     const have = fridge.filter((f) => f.productId === id && !(f.expiresAt && f.expiresAt < expiryRef(today))).reduce((s, f) => s + f.remainingGrams, 0);
     const missing = Math.max(0, g - have);
-    // 1.45.0: общий справочник — без упаковки, цены и магазина: только сколько примерно нужно
+    // 1.46.0: общий справочник — без упаковки, цены и магазина: только сколько примерно нужно
     const generic = p.store === 'reference' && missing > 0 ? `около ${Math.max(10, Math.round(missing / 10) * 10)} ${p.unit === 'ml' ? 'мл' : 'г'}, в своём магазине` : null;
     out.push({ productId: id, name: displayName(p), neededGrams: g, haveGrams: have, packs: Math.ceil(missing / p.packageWeight - 1e-6), price: p.store === 'reference' ? null : p.price, natural: generic ?? (missing > 0 ? naturalPurchase(p, missing) : null) });
   }

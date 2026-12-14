@@ -69,7 +69,7 @@ export const FULL: Required<AppData> = {
     mode: 'lose', calorieTarget: 2150, proteinMin: 140, proteinMax: 170, fatTarget: 70, fiberTarget: 30, mealsPerDay: 3, snacks: true,
     allergies: ['орехи'], dislikes: ['грибы', 'творог'], diet: ['без свинины'],
     equipment: { fridge: true, airfryer: true, microwave: true, stove: false, oven: false, freezer: true },
-    milestones: [100, 95, 90, 85], whoopAvgKcal: 2650,
+    milestones: [100, 95, 90, 85], whoopAvgKcal: 2650, targetsFormula: 2, specialNutrition: false,
   },
   diary: [
     diaryFull,

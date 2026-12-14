@@ -33,7 +33,7 @@ const PIECE_GROUPS = new Set<ReferenceGroup>(['fruit', 'berry', 'vegetable', 'mu
 const NEEDS_COOKING = new Set(['raw']);
 const RAW_ANIMAL = new Set<ReferenceGroup>(['meat', 'poultry', 'offal', 'fish', 'seafood', 'egg']);
 
-/** 1.45.0: каша (сваренная крупа или хлопья) — завтрак, а не гарнир */
+/** 1.46.0: каша (сваренная крупа или хлопья) — завтрак, а не гарнир */
 const PORRIDGE = /каш/i;
 function roleOf(f: ReferenceFood): Role {
   if ((f.group === 'cereal' || f.group === 'grain') && PORRIDGE.test(f.name) && f.state !== 'dry') return 'breakfast';
@@ -41,7 +41,7 @@ function roleOf(f: ReferenceFood): Role {
 }
 
 /**
- * 1.45.0: можно ли предлагать этот продукт справочника в обычном подборе, когда он есть дома.
+ * 1.46.0: можно ли предлагать этот продукт справочника в обычном подборе, когда он есть дома.
  * Только готовое к еде: без сырого мяса, рыбы, яиц и круп, без сухих круп и макарон, без заморозки;
  * масла, соусы, специи, подсластители и зелень — добавки к блюду, а не еда сами по себе.
  */
@@ -106,14 +106,14 @@ export function referenceProducts(): Product[] {
 export const isReferenceProduct = (p: { store: string }) => p.store === REFERENCE_STORE;
 
 let readyCache: Set<string> | null = null;
-/** 1.45.0: id продуктов справочника, готовых к еде (homeReady) */
+/** 1.46.0: id продуктов справочника, готовых к еде (homeReady) */
 export function homeReadyReferenceIds(): Set<string> {
   if (!readyCache) readyCache = new Set(foods.filter(homeReady).map((f) => f.id));
   return readyCache;
 }
 
 /**
- * 1.45.0: продукты справочника, которые сейчас есть дома и готовы к еде, — для обычного подбора.
+ * 1.46.0: продукты справочника, которые сейчас есть дома и готовы к еде, — для обычного подбора.
  * Купить их приложение не предлагает (нет ни цены, ни упаковки, ни магазина): только то, что уже дома.
  */
 export function homeReferenceProducts(stock: { productId: string; remainingGrams: number }[]): Product[] {
