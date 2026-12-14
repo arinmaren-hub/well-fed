@@ -53,7 +53,7 @@ export function diaryEntryFor(p: Product, grams: number, date: string, meal: Mea
     id: uid(), date, time: nowTime(), meal, productId: p.id, name: p.name, grams,
     ...(unitOf(p) === 'ml' ? { unit: 'ml' as const } : {}),
     nutrients: nutrientsFor(p, grams),
-    // Вес с костью или с жидкостью: съедобная часть неизвестна, запись примерная (коэффициенты без данных не применяем)
+    // Вес с костью или с жидкостью: запись примерная. 1.44.0: у рыбы и мяса на кости КБЖУ — по оценке съедобной части (Product.edibleShare)
     approximate: p.reliability !== 'verified' || p.weightBasis === 'bone_in' || p.weightBasis === 'with_liquid',
     source,
   };
@@ -149,4 +149,57 @@ export const verifiedSoon = (f: FridgeItem, today: string) => f.remainingGrams >
 /** «Убрать просроченное»: только из запасов, в дневник ничего не попадает и в покупки ничего не добавляется. */
 export function removeExpired(fridge: FridgeItem[], today: string): FridgeItem[] {
   return fridge.filter((f) => !isExpired(f, today));
+}
+
+// ---------- 1.44.0: безопасность запасов для подсказок ----------
+
+/** Скоропортящееся с высоким риском: готовая еда, молочное, мясо, рыба, птица, приготовленные крупы и гарниры. */
+const RISK_CATEGORY = /Молочн|Мяс|Птиц|Рыба|Морепродукт|Горячие|Салат|Суп|Сэндвич|Завтрак|Гарнир|Каши|Сырники|Омлет|Готовые комплекс|Хумус|Протеинов|Закуски/;
+const SOFT_CHEESE = /моцарел|рикотт|буррат|страчат|творожн|маскарпоне|фет[аы]|брынз|сулугуни|адыгейск|халлум/i;
+const COOKED = /вар[её]н|отварн|запеч|жарен|тушен|приготовл|готов/i;
+const SHELF_STABLE_ROLE = new Set(['fruit', 'veg', 'bread', 'treat', 'drink', 'snack']);
+
+export function highRiskPerishable(p: Product): boolean {
+  if (p.category === 'Сыры') return SOFT_CHEESE.test(p.name);
+  if (RISK_CATEGORY.test(p.category)) return true;
+  if (p.needsCooking) return true;
+  if (['meal', 'main', 'soup', 'salad', 'sandwich', 'breakfast', 'dairy'].includes(p.role)) return true;
+  if (p.role === 'dessert') return p.store !== 'reference';
+  if (SHELF_STABLE_ROLE.has(p.role)) return false;
+  // Справочник: крупы, макароны, бобовые — сухие хранятся, приготовленные — нет
+  return COOKED.test(p.name);
+}
+
+/**
+ * Можно ли предлагать эту партию в подсказках («есть дома»):
+ * expired — срок истёк (по дате с упаковки, по сроку после вскрытия от производителя или по примерной оценке);
+ * uncertain — скоропортящееся, а когда открыли или до какого числа хранить — неизвестно: нужно подтверждение человека
+ *   («Сохранить срок» в холодильнике). Единого срока «для молочного» нет: опираемся на данные производителя или на человека;
+ * ok — можно предлагать. Есть продукт вручную можно всегда: это только про автоматические подсказки.
+ */
+export type LotSafety = 'ok' | 'expired' | 'uncertain';
+export const UNDATED_FRESH_DAYS = 2;
+
+export function lotSafety(f: FridgeItem, p: Product | undefined, today: string): LotSafety {
+  if (f.pantry) return 'ok';
+  const ref = expiryRef(today);
+  if (f.expiresAt && f.expiresAt < ref) return 'expired';
+  if (!p || !highRiskPerishable(p)) return 'ok';
+  const userDate = !!f.expiresAt && !f.expiresApprox;
+  if (f.opened) {
+    const h = p.shelfLife?.openedHours;
+    // Срок после вскрытия от производителя (сайт, приложение, этикетка): считаем от даты вскрытия
+    if (h != null && f.openedAt) return addDays(f.openedAt, Math.floor(h / 24)) < ref ? 'expired' : 'ok';
+    // Иначе — только если человек сам указал срок после того, как открыл
+    const confirmed = !!f.expiryCheckedAt && userDate && (!f.openedAt || f.expiryCheckedAt >= f.openedAt);
+    return confirmed ? 'ok' : 'uncertain';
+  }
+  if (f.expiresAt) return 'ok';
+  // Закрытое без даты: только что купленное считаем свежим, дальше — спросить дату с упаковки
+  return f.purchasedAt && daysBetween(f.purchasedAt, today) <= UNDATED_FRESH_DAYS ? 'ok' : 'uncertain';
+}
+
+/** Запасы для подсказок (подбор, рацион, сборка, «есть дома»): без просроченного и без неподтверждённого скоропортящегося. */
+export function recommendableStock(items: FridgeItem[], find: (id: string) => Product | undefined, today: string): FridgeItem[] {
+  return items.filter((f) => lotSafety(f, find(f.productId), today) === 'ok');
 }

@@ -1,13 +1,13 @@
 import { displayName } from '../domain/nutrition';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { logCombo } from '../app/actions';
+import { logCombo, logUsual } from '../app/actions';
 import { useStore } from '../app/store';
 import { AmountInput } from '../ui/AmountInput';
 import { nextTheme, THEME_LABEL } from '../app/theme';
 import { dayBudget, entriesFor } from '../domain/day';
-import { addDays, daysBetween, dayHour, nowTime, todayISO, uid } from '../domain/dates';
+import { addDays, daysBetween, dayHour, todayISO } from '../domain/dates';
 import { PHRASES } from '../domain/personal';
-import { usualMealEntries } from '../domain/usualMeal';
+import { usualMeal } from '../domain/usualMeal';
 import { backupDue, backupOutcomeText, backupSaved, isIOS, isStandalone, saveBackup } from '../domain/backup';
 import { fmtG, nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
 import { candidates } from '../domain/quickResolve';
@@ -44,12 +44,14 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
   const nextCombo = useMemo(() => generateCombos(c, { situation: nextMeal, meal: nextMeal, limit: 1 })[0], [data.diary, data.fridge, data.prefs]); // eslint-disable-line react-hooks/exhaustive-deps
   const entries = entriesFor(data.diary, today).filter((e) => e.source !== 'skip');
   const proteinMid = (profile.proteinMin + profile.proteinMax) / 2;
-  // «Как обычно»: последний обычный такой же приём пищи за 7 дней, если сегодня его ещё нет (1.41.1: не огромный «ужин» из 15 блюд)
-  const repeatAll = usualMealEntries(data.diary, nextMeal, today, profile.calorieTarget);
+  // «Как обычно» (1.44.0): привычный приём — свой выбор не меньше 3 разных дней за 30, не «забытый»; сегодня его ещё нет
+  const usual = usualMeal(data.diary, nextMeal, today, profile.calorieTarget, data.habitsOff);
+  const repeatAll = usual?.entries ?? [];
   const repeatMeal: MealType | undefined = repeatAll.length ? nextMeal : undefined;
   // Аудит 03 (P0): повтор тоже проходит фильтры (если с тех пор добавили аллергию или ограничение)
   const repeatEntries = repeatAll.every((e) => { const p = e.productId ? productIndex(c.products).get(e.productId) : undefined; return !e.productId || (p && safety(p, c.profile, c.prefs).ok); }) ? repeatAll : [];
-  const repeatKcal = repeatEntries.reduce((s, e) => s + e.nutrients.kcal, 0);
+  const repeatKcal = repeatEntries.reduce((s, e) => s + (e.nutrients.kcalUnknown ? 0 : e.nutrients.kcal), 0);
+  const repeatKcalText = usual?.kcalUnknown ? (repeatKcal > 0 ? `не менее ${Math.round(repeatKcal)} ккал, у части калорийность неизвестна` : 'калорийность неизвестна') : `${Math.round(repeatKcal)} ккал`;
   const showBackup = backupDue(data, today);
   const fridgeIdea = insights.find((x) => x.id === 'fridge');
   const soonIdea = insights.find((x) => x.id === 'soon');
@@ -137,10 +139,10 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
       }
       case 'repeat':
         body = <>{title(`${MEAL_LABEL[repeatMeal!]} как обычно?`)}
-          <p className="small muted" style={{ margin: '6px 0 0' }}>{repeatEntries.map((e) => entryName(e)).join(', ')} · {Math.round(repeatKcal)} ккал</p>
+          <p className="small muted" style={{ margin: '6px 0 0' }}>{repeatEntries.map((e) => entryName(e)).join(', ')} · {repeatKcalText}</p>
           <div className="row wrap" style={{ marginTop: 12 }}>
             <button className="btn light small" onClick={() => {
-              commit((d) => ({ ...d, diary: [...d.diary, ...repeatEntries.map((e) => ({ ...e, id: uid(), date: today, time: nowTime(), txId: undefined, source: e.source === 'fridge' ? 'catalog' as const : e.source }))] }), PHRASES.usual, `repeat:${today}:${repeatMeal}`);
+              commit((d) => (d.diary.some((e) => e.date === today && e.meal === repeatMeal) ? d : logUsual(d, repeatEntries, repeatMeal!, product, today)), PHRASES.usual, `repeat:${today}:${repeatMeal}`);
             }}>Как обычно</button><Hide /></div></>;
         break;
       case 'cart': {
@@ -184,14 +186,16 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
         <div className="row between">
           {b.eaten.kcal > profile.calorieTarget
             ? <div className="stat"><b>+{Math.round(b.eaten.kcal - profile.calorieTarget)}</b><span>ккал сверх плана {profile.calorieTarget}</span></div>
-            : <div className="stat"><b>{Math.round(b.kcalLeft)}</b><span>ккал осталось из {profile.calorieTarget}</span></div>}
+            : <div className="stat"><b>{b.kcalUncertain ? '≈ ' : ''}{Math.max(0, Math.round(b.kcalLeft))}</b><span>ккал осталось из {profile.calorieTarget}</span></div>}
           {/* 1.21.0: белок — нейтрально, без «ещё нужно» и без «сверх»: сколько записано и примерный ориентир */}
           <div className="stat" style={{ textAlign: 'right' }}><b>{b.eaten.proteinPartial ? 'от ' : ''}{Math.round(b.eaten.protein)} г</b><span>белок сегодня, ориентир ~{Math.round(proteinMid)} г</span></div>
         </div>
         <div className="stack" style={{ marginTop: 10, gap: 6 }}>
-          <div className="bar-row"><span className="tiny muted">Калории</span><Bar value={b.eaten.kcal} max={profile.calorieTarget} label="Калорийность за день" /><span className="tiny muted">{Math.round(b.eaten.kcal)} / {profile.calorieTarget}</span></div>
+          <div className="bar-row"><span className="tiny muted">Калории</span><Bar value={b.eaten.kcal} max={profile.calorieTarget} label="Калорийность за день" /><span className="tiny muted">{b.eaten.kcalPartial ? 'не менее ' : ''}{Math.round(b.eaten.kcal)} / {profile.calorieTarget}</span></div>
           <div className="bar-row"><span className="tiny muted">Белок</span><Bar value={b.eaten.protein} max={proteinMid} label="Белок за день" /><span className="tiny muted">{b.eaten.proteinPartial ? 'не менее ' : ''}{Math.round(b.eaten.protein)} / {Math.round(proteinMid)} г</span></div>
         </div>
+        {/* 1.44.0: неизвестное — не ноль. Без упрёков и без «доешь»: просто честно, что остаток примерный */}
+        {b.kcalUncertain && !b.over && <p className="tiny muted" style={{ margin: '8px 0 0' }}>У части записей калорийность неизвестна, поэтому остаток примерный: считаю такой приём обычным по размеру.</p>}
         {b.over && <p className="small muted" style={{ marginBottom: 0 }}>Сегодня на {Math.round(b.eaten.kcal - profile.calorieTarget)} ккал больше плана{b.eaten.kcal > profile.calorieTarget * 1.3 ? ` (это примерно +${Math.round((b.eaten.kcal / profile.calorieTarget - 1) * 100)} %)` : ''}. Один такой день на результат почти не влияет: завтра просто едим как обычно, урезать ничего не нужно.</p>}
       </section>
 
@@ -226,7 +230,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
               return [...all, ...list];
             }).map((e) => ('list' in e ? (
               <div key={`all-${e.meal}`} className="list-row">
-                <div className="grow small muted">{MEAL_LABEL[e.meal]}: {e.list.length} {plural(e.list.length)} · {Math.round(e.list.reduce((s, x) => s + x.nutrients.kcal, 0))} ккал</div>
+                <div className="grow small muted">{MEAL_LABEL[e.meal]}: {e.list.length} {plural(e.list.length)} · {e.list.some((x) => x.nutrients.kcalUnknown) ? 'не менее ' : ''}{Math.round(e.list.reduce((s, x) => s + (x.nutrients.kcalUnknown ? 0 : x.nutrients.kcal), 0))} ккал</div>
                 <button className="btn ghost small" onClick={() => removeMeal(e.meal)}><Icon name="trash" />Убрать весь {MEAL_ACC[e.meal]}</button>
               </div>
             ) : (
@@ -256,7 +260,7 @@ export function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose:
   const [swapQ, setSwapQ] = useState<string | null>(null);
   const swapList = useMemo(() => (swapQ && swapQ.trim() ? candidates(swapQ, { products, reference: referenceProducts(), data: { fridge: [], diary: [] } }).slice(0, 6) : []), [swapQ, products]);
   const [grams, setGrams] = useState(String(entry.grams ?? ''));
-  const [kcal, setKcal] = useState(String(Math.round(entry.nutrients.kcal)));
+  const [kcal, setKcal] = useState(entry.nutrients.kcalUnknown ? '' : String(Math.round(entry.nutrients.kcal)));
   const [meal, setMeal] = useState<MealType>(entry.meal);
   const [date, setDate] = useState(entry.date);
   const [time, setTime] = useState(entry.time ?? '');
@@ -282,7 +286,12 @@ export function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose:
           const sc = (x: number | null) => (x == null ? null : x * f);
           return { ...base, grams: Number(grams), nutrients: { ...e.nutrients, kcal: e.nutrients.kcal * f, protein: e.nutrients.protein * f, fat: sc(e.nutrients.fat), carbs: sc(e.nutrients.carbs), fiber: sc(e.nutrients.fiber) } };
         }
-        return { ...base, nutrients: { ...e.nutrients, kcal: Number(kcal) || 0 } };
+        // 1.44.0: введённая калорийность делает её известной; пустое поле у неизвестной — остаётся неизвестной (не ноль)
+        const k = Number(kcal);
+        if (e.nutrients.kcalUnknown && !(k > 0)) return base;
+        const { kcalUnknown: _u, ...known } = e.nutrients;
+        void _u;
+        return { ...base, nutrients: { ...known, kcal: k || 0 } };
       }),
     }), date !== entry.date ? `Перенесла на ${date === yesterday ? 'вчера' : date === today ? 'сегодня' : date.split('-').reverse().join('.')}` : 'Сохранила');
     onClose();

@@ -1,0 +1,73 @@
+{
+ "flags": {
+  "protein-heavy": 23,
+  "portion-large": 22,
+  "meal-food-as-snack": 20,
+  "veg-dish+veg-redundant": 15,
+  "heavy-veg-breakfast": 8,
+  "plate+extra-veg": 5,
+  "salad+main-protein": 4,
+  "veg-maybe": 4,
+  "protein-dense": 3,
+  "meal-kcal-small": 1
+ },
+ "meals": 478,
+ "examples": [
+  {
+   "persona": "B5-vegetarian",
+   "variant": "new",
+   "date": "2026-12-19",
+   "meal": "snack",
+   "items": [
+    "Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г — 40 г",
+    "Груши «Конференс», 500 г — 1 груша, ≈150 г"
+   ],
+   "kcal": 217,
+   "flags": [
+    "возможен животный компонент: Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г"
+   ]
+  },
+  {
+   "persona": "B5-vegetarian",
+   "variant": "established",
+   "date": "2026-12-14",
+   "meal": "snack",
+   "items": [
+    "Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г — 40 г",
+    "Помидоры черри оранжевые медовые, 200 г — около 5 помидоров черри, ≈70 г"
+   ],
+   "kcal": 162,
+   "flags": [
+    "возможен животный компонент: Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г"
+   ]
+  },
+  {
+   "persona": "B5-vegetarian",
+   "variant": "established",
+   "date": "2026-12-15",
+   "meal": "snack",
+   "items": [
+    "Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г — 40 г",
+    "Помидоры черри оранжевые медовые, 200 г — около 5 помидоров черри, ≈70 г"
+   ],
+   "kcal": 162,
+   "flags": [
+    "возможен животный компонент: Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г"
+   ]
+  },
+  {
+   "persona": "B5-vegetarian",
+   "variant": "established",
+   "date": "2026-12-16",
+   "meal": "snack",
+   "items": [
+    "Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г — 40 г",
+    "Груши «Конференс», 500 г — 1 груша, ≈150 г"
+   ],
+   "kcal": 217,
+   "flags": [
+    "возможен животный компонент: Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г"
+   ]
+  }
+ ]
+}

@@ -16,7 +16,9 @@ export function plausibleNutrition(p: Product): boolean {
 const safeNum = (x: number) => (Number.isFinite(x) && x > 0 ? x : 0);
 
 export function nutrientsFor(p: Product, grams: number): Nutrients {
-  const f = safeNum(grams) / 100;
+  // 1.44.0: вес с костью (брутто) → КБЖУ по съедобной части; калорийность неизвестна — не ноль, а «неизвестно»
+  const edible = p.weightBasis === 'bone_in' && p.edibleShare && p.edibleShare.share > 0 && p.edibleShare.share <= 1 ? p.edibleShare.share : 1;
+  const f = (safeNum(grams) * edible) / 100;
   const v = (x: number | null) => (x == null ? null : safeNum(x) * f);
   const n: Nutrients = {
     kcal: safeNum(p.per100.kcal ?? 0) * f,
@@ -26,6 +28,7 @@ export function nutrientsFor(p: Product, grams: number): Nutrients {
     fiber: v(p.per100.fiber),
   };
   if (p.per100.protein == null) n.proteinUnknown = true;
+  if (p.per100.kcal == null) n.kcalUnknown = true;
   return n;
 }
 

@@ -134,24 +134,33 @@ export interface WeekSummary {
   avgProtein: number;
   daysOnPlan: number;
   daysProteinOk: number;
+  /** 1.44.0: дней с известной калорийностью (среднее — по ним) */
+  daysKcalKnown?: number;
 }
 
 /** Итоги последних 7 дней (не считая сегодняшнего, он ещё не закончился). Учитываются только дни с записями. */
 export function weekSummary(profile: Profile, diary: DiaryEntry[], today: string): WeekSummary {
-  const days: { kcal: number; protein: number }[] = [];
+  const days: { kcal: number; protein: number; kcalKnown: boolean; proteinKnown: boolean }[] = [];
   for (let i = 1; i <= 7; i++) {
     const d = addDays(today, -i);
     const es = diary.filter((e) => e.date === d && e.source !== 'skip');
     if (!es.length) continue;
-    days.push({ kcal: es.reduce((s, e) => s + e.nutrients.kcal, 0), protein: es.reduce((s, e) => s + e.nutrients.protein, 0) });
+    days.push({
+      kcal: es.reduce((s, e) => s + (e.nutrients.kcalUnknown ? 0 : e.nutrients.kcal), 0), protein: es.reduce((s, e) => s + e.nutrients.protein, 0),
+      kcalKnown: !es.some((e) => e.nutrients.kcalUnknown), proteinKnown: !es.some((e) => e.nutrients.proteinUnknown),
+    });
   }
-  const n = days.length || 1;
+  // 1.44.0: день с неизвестной калорийностью — не «низкий»: в среднее и в «в рамках плана» идут только дни с известным итогом
+  const kd = days.filter((d) => d.kcalKnown);
+  const pd = days.filter((d) => d.proteinKnown);
   return {
     daysLogged: days.length,
-    avgKcal: days.reduce((s, d) => s + d.kcal, 0) / n,
-    avgProtein: days.reduce((s, d) => s + d.protein, 0) / n,
-    daysOnPlan: days.filter((d) => d.kcal <= profile.calorieTarget * 1.1).length,
+    avgKcal: kd.reduce((s, d) => s + d.kcal, 0) / (kd.length || 1),
+    avgProtein: pd.reduce((s, d) => s + d.protein, 0) / (pd.length || 1),
+    daysOnPlan: kd.filter((d) => d.kcal <= profile.calorieTarget * 1.1).length,
+    // неизвестный белок — нижняя граница: если и так хватает, день засчитывается
     daysProteinOk: days.filter((d) => d.protein >= profile.proteinMin * 0.9).length,
+    daysKcalKnown: kd.length,
   };
 }
 
@@ -176,7 +185,7 @@ export function goalReview(profile: Profile, w: WeightEntry[], settings: Setting
   if (profile.mode === 'maintain') {
     const drop = base.weight - avg;
     if (since < 14 || drop < Math.max(2, base.weight * 0.03)) return null;
-    // 1.46: сравниваем по той формуле, по которой настроены цели; без автоматических цифр — без подсказки
+    // 1.45: сравниваем по той формуле, по которой настроены цели; без автоматических цифр — без подсказки
     const keep = suggestForProfile({ ...profile, currentWeight: base.weight });
     if (!keep) return null;
     return { reason: 'maintainDrop', weight: avg, suggested: keep, text: `Цель сейчас — поддерживать вес, а он снизился примерно на ${drop.toFixed(1).replace('.', ',')} кг. Если снижение не задумано, можно есть немного больше: для веса ${base.weight} кг рекомендуется ${keep.calorieTarget} ккал, сейчас ${profile.calorieTarget} ккал. Если вес уходит без понятной причины, стоит обсудить это с врачом.` };

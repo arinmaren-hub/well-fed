@@ -15,9 +15,9 @@ const settingsFull: Required<Settings> = {
 };
 const nutrientsFull: Required<Nutrients> = { kcal: 396.5, kcalUnknown: false, protein: 25.2, proteinUnknown: false, fat: 18.1, carbs: 31.4, fiber: 0.9 };
 const diaryFull: Required<DiaryEntry> = { id: 'd1', date: '2026-12-09', time: '09:12', meal: 'breakfast', productId: 'av-279012', name: 'Сырники', grams: 180, unit: 'g',
-  nutrients: nutrientsFull, approximate: false, source: 'catalog', txId: 'tx-1' };
+  nutrients: nutrientsFull, approximate: false, source: 'catalog', txId: 'tx-1', origin: 'independent' };
 const fridgeFull: Required<FridgeItem> = { id: 'f1', productId: 'av-249780', name: 'Котлеты', packageWeight: 400, remainingGrams: 240, purchasedAt: '2026-12-08', expiresAt: '2026-12-12',
-  expiresApprox: false, opened: true, openedAt: '2026-12-09', expiresOriginal: '2026-12-15', checkedAt: '2026-12-10', txId: 'tx-2', pantry: true };
+  expiresApprox: false, opened: true, openedAt: '2026-12-09', expiresOriginal: '2026-12-15', checkedAt: '2026-12-10', expiryCheckedAt: '2026-12-10', txId: 'tx-2', pantry: true };
 const prefsFull: Required<Preferences> = {
   scores: { 'av-279012': 4.5, 'av-370770': -2, 'user-borsch-mamin': 3 }, scoreAt: { 'av-279012': '2026-12-09', 'av-370770': '2026-11-30' },
   favorites: ['av-279012', 'user-borsch-mamin'], disliked: ['av-566068'], hotPreference: 0.4,

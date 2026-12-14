@@ -35,6 +35,36 @@ export interface DayBudget {
   incomplete: boolean;
   /** Приёмы с записями сегодня */
   logged?: MealType[];
+  /**
+   * 1.44.0: у части сегодняшних записей калорийность (или белок) неизвестна. Это не ноль: такой приём считается
+   * не меньше обычной доли дня — остаток не растёт («доедать» за неизвестное не предлагаем) и не урезается.
+   */
+  kcalUncertain?: boolean;
+  /** Сколько ккал (и белка) условно отнесено на приёмы с неизвестной калорийностью сверх известной части */
+  unknownAllowance?: { kcal: number; protein: number };
+}
+
+/** Обычная доля дня для приёма (как в mealBudget) */
+function normalShare(profile: Profile, meal: MealType): number {
+  const all = mealSlots(profile.mealsPerDay, profile.snacks);
+  const allShare = all.reduce((s, m) => s + MEAL_SHARE[m], 0) || 1;
+  return MEAL_SHARE[meal] / allShare;
+}
+
+/**
+ * Неизвестное — не ноль: для каждого сегодняшнего приёма с неизвестной калорийностью (белком) — сколько не хватает
+ * известной части до обычной доли дня. Известная часть больше доли — ничего не добавляем.
+ */
+export function unknownAllowance(profile: Profile, diary: DiaryEntry[], date: string): { kcal: number; protein: number } {
+  let kcal = 0, protein = 0;
+  const by = new Map<MealType, DiaryEntry[]>();
+  for (const e of entriesFor(diary, date)) if (e.source !== 'skip') by.set(e.meal, [...(by.get(e.meal) ?? []), e]);
+  for (const [m, es] of by) {
+    const share = normalShare(profile, m);
+    if (es.some((e) => e.nutrients.kcalUnknown)) kcal += Math.max(0, profile.calorieTarget * share - es.reduce((s, e) => s + (e.nutrients.kcalUnknown ? 0 : e.nutrients.kcal), 0));
+    if (es.some((e) => e.nutrients.proteinUnknown)) protein += Math.max(0, profile.proteinMin * share - es.reduce((s, e) => s + (e.nutrients.proteinUnknown ? 0 : e.nutrients.protein), 0));
+  }
+  return { kcal, protein };
 }
 
 export function dayBudget(profile: Profile, diary: DiaryEntry[], date: string, hour: number): DayBudget {
@@ -46,15 +76,18 @@ export function dayBudget(profile: Profile, diary: DiaryEntry[], date: string, h
   const end = learnWindows(diary, date).end;
   const remainingSlots = slots.filter((m) => !logged.has(m) && !(dayHour(hour) >= end[m] && m !== 'snack'));
   const proteinMid = (profile.proteinMin + profile.proteinMax) / 2;
+  const allowance = unknownAllowance(profile, diary, date);
   return {
     target: profile.calorieTarget,
     eaten,
-    kcalLeft: profile.calorieTarget - eaten.kcal,
-    proteinLeft: Math.max(0, proteinMid - eaten.protein),
+    kcalLeft: profile.calorieTarget - eaten.kcal - allowance.kcal,
+    proteinLeft: Math.max(0, proteinMid - eaten.protein - allowance.protein),
     remainingSlots,
     over: eaten.kcal > profile.calorieTarget,
     incomplete: unrecorded.length > 0,
     logged: [...logged],
+    kcalUncertain: eaten.kcalPartial,
+    unknownAllowance: allowance,
   };
 }
 
@@ -77,11 +110,12 @@ export function mealBudget(profile: Profile, b: DayBudget, meal: MealType): { kc
   const share = MEAL_SHARE[meal] / shareSum;
   const normal = profile.calorieTarget * MEAL_SHARE[meal] / allShare;
   // Сколько дня реально «свободно»: цель минус записанное и минус обычные доли прошедших незаписанных приёмов
-  const free = profile.calorieTarget - b.eaten.kcal - unknownKcal;
+  // 1.44.0: приёмы с неизвестной калорийностью — не меньше обычной доли (не ноль): остаток за них не растёт
+  const free = profile.calorieTarget - b.eaten.kcal - (b.unknownAllowance?.kcal ?? 0) - unknownKcal;
   const kcal = Math.min(normal * 1.2, Math.max(normal * 0.8, free * share));
   const proteinNormal = profile.proteinMin * MEAL_SHARE[meal] / allShare;
   const unknownProtein = profile.proteinMin * unknown.reduce((s, m) => s + MEAL_SHARE[m], 0) / allShare;
-  const proteinFree = Math.max(0, profile.proteinMin - b.eaten.protein - unknownProtein);
+  const proteinFree = Math.max(0, profile.proteinMin - b.eaten.protein - (b.unknownAllowance?.protein ?? 0) - unknownProtein);
   let protein = Math.min(proteinNormal * 1.2, Math.max(proteinNormal * 0.7, proteinFree * share));
   protein = Math.min(protein, (kcal * 0.4) / 4);
   protein = Math.max(meal === 'snack' ? 8 : 20, protein);

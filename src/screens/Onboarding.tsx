@@ -20,7 +20,7 @@ export function Onboarding() {
     const e = step === 1 ? profileErrors(p, 'body') : step === 2 ? profileErrors(p, 'targets') : null;
     if (e) return setError(e);
     setError(null);
-    // 1.46: если после автоматического расчёта отмечено особое питание или возраст младше 19 — подставленные цифры убираем
+    // 1.45: если после автоматического расчёта отмечено особое питание или возраст младше 19 — подставленные цифры убираем
     if (step === 1 && targetsBlock(p) && p.targetsFormula === 2) set({ calorieTarget: 0, proteinMin: 0, proteinMax: 0, targetsFormula: undefined });
     if (step < STEPS.length - 1) { setStep(step + 1); window.scrollTo(0, 0); return; }
     const fp = finalizeProfile(p);

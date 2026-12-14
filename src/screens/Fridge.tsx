@@ -3,7 +3,7 @@ import { addToShopping } from '../domain/shopping';
 import { currentMeal, logCombo } from '../app/actions';
 import { useStore } from '../app/store';
 import { humanDate, todayISO } from '../domain/dates';
-import { expiryState, isExpired, needsExpiryCheck, removeExpired, removeFromFridge, setRemaining, sortFridge } from '../domain/fridge';
+import { expiryState, isExpired, lotSafety, needsExpiryCheck, removeExpired, removeFromFridge, setRemaining, sortFridge } from '../domain/fridge';
 import { SwipeRow } from '../ui/SwipeRow';
 import { nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
 import { fmtCount, isFreshProduce, produceAmount, produceModel } from '../domain/naturalUnits';
@@ -73,6 +73,8 @@ export function Fridge({ goShop }: { goShop: () => void }) {
             const p = product(f.productId);
             const st = expiryState(f, today);
             const check = g.items.some((x) => needsExpiryCheck(x, today));
+            // 1.44.0: скоропортящееся с неизвестным сроком после вскрытия в подсказки не попадает, пока срок не подтвердят
+            const safety = st === 'expired' ? 'expired' : g.items.some((x) => lotSafety(x, p, today) === 'uncertain') ? 'uncertain' : g.items.every((x) => lotSafety(x, p, today) === 'expired') ? 'openedOver' : 'ok';
             const label = p ? shortName(p) : f.name;
             const many = g.items.length > 1;
             const units = many ? groupUnits(g, product) : null;
@@ -98,7 +100,8 @@ export function Fridge({ goShop }: { goShop: () => void }) {
                     {st === 'ok' && <span className="badge">{f.expiresApprox ? 'примерно до' : 'годен до'} {humanDate(f.expiresAt!, today)}</span>}
                     {st === 'soon' && <span className="badge soon">съесть до {humanDate(f.expiresAt!, today)}{f.expiresApprox ? ' (примерно)' : ''}</span>}
                     {st === 'expired' && <span className="badge soon">{f.expiresApprox ? 'примерный срок прошёл, не рекомендую' : 'срок истёк, не рекомендую'}</span>}
-                    {check && <span className="badge">Проверь срок годности</span>}
+                    {safety === 'openedOver' && <span className="badge soon">срок после вскрытия прошёл, не рекомендую</span>}
+                    {safety === 'uncertain' ? <span className="badge">Проверь срок: пока не предлагаю в подсказках</span> : check && <span className="badge">Проверь срок годности</span>}
                     {!fresh && (p?.heating === 'none' ? <span className="badge">без разогрева</span> : <span className="badge">лучше тёплым</span>)}
                   </div>
                   <div className="row wrap" style={{ marginTop: 10, gap: 6 }}>
@@ -331,7 +334,7 @@ function StockSheet({ item, onClose }: { item: FridgeItem; onClose: () => void }
           <input autoComplete="off" className="input" type="date" name="wf-expiry" value={date} onChange={(e) => setDate(e.target.value)} />
         </label>
         <p className="tiny muted" style={{ margin: 0 }}>Посмотри дату на упаковке. Если не знаешь, оставь пустым, я ничего не буду выдумывать.</p>
-        <button className="btn block" onClick={() => { commit((d) => ({ ...d, fridge: d.fridge.map((f) => (f.id === item.id ? { ...f, expiresAt: date || null, expiresApprox: false } : f)) }), 'Сохранила срок'); onClose(); }}>Сохранить срок</button>
+        <button className="btn block" onClick={() => { commit((d) => ({ ...d, fridge: d.fridge.map((f) => (f.id === item.id ? { ...f, expiresAt: date || null, expiresApprox: false, ...(date ? { expiryCheckedAt: today } : {}) } : f)) }), 'Сохранила срок'); onClose(); }}>Сохранить срок</button>
       </div>
       {pair && <CompleteSheet anchors={pair} onClose={() => setPair(null)} />}
     </Sheet>

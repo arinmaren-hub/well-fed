@@ -39,7 +39,7 @@ export function Macros({ n, partial }: { n: Nutrients; partial?: { fat?: boolean
  */
 export function FiberLine({ fiber, partial, estimated }: { fiber: number | null; partial?: boolean; estimated?: boolean }) {
   if (fiber == null || partial) return null;
-  // 1.46: подпись различает данные производителя и справочную оценку; неизвестная или неполная — не показывается вовсе
+  // 1.45: подпись различает данные производителя и справочную оценку; неизвестная или неполная — не показывается вовсе
   return (
     <p className="tiny muted" style={{ margin: '6px 0 0' }}>
       {estimated ? <>Клетчатка: около {fmtG(fiber)} (оценка по справочным таблицам)</> : <>Клетчатка: {fmtG(fiber)} (по данным производителя)</>}

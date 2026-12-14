@@ -79,7 +79,7 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
   };
 
   const switchMode = (mode: 'lose' | 'maintain') => {
-    // 1.46: цель снижения не подставляется автоматически, если расчёт её не предлагает (недовес, 65+ без лишнего веса и т. п.)
+    // 1.45: цель снижения не подставляется автоматически, если расчёт её не предлагает (недовес, 65+ без лишнего веса и т. п.)
     // или автоматические цифры отключены; калорийность тогда остаётся прежней
     const p0 = data.profile!;
     const blocked = mode === 'lose' ? loseBlock(p0) : null;
@@ -168,10 +168,10 @@ export function Progress({ openSettings }: { openSettings: () => void }) {
           <section className="card">
             <h3>Итоги недели</h3>
             <div className="grid2" style={{ marginTop: 8 }}>
-              <div className="stat"><b style={{ fontSize: 20 }}>{Math.round(w.avgKcal)}</b><span>ккал в среднем за день (план {profile.calorieTarget})</span></div>
+              <div className="stat"><b style={{ fontSize: 20 }}>{w.daysKcalKnown ? Math.round(w.avgKcal) : '—'}</b><span>ккал в среднем за день (план {profile.calorieTarget})</span></div>
               <div className="stat"><b style={{ fontSize: 20 }}>{Math.round(w.avgProtein)} г</b><span>белка в среднем (цель от {profile.proteinMin} г)</span></div>
             </div>
-            <p className="tiny muted" style={{ margin: '4px 0 0' }}>Считаются последние 7 дней без сегодняшнего и только дни с записями. Отдельный день на картину почти не влияет: важнее среднее.</p>
+            <p className="tiny muted" style={{ margin: '4px 0 0' }}>Считаются последние 7 дней без сегодняшнего и только дни с записями{w.daysKcalKnown != null && w.daysKcalKnown < w.daysLogged ? `; калории — по ${w.daysKcalKnown} из ${w.daysLogged} дней, где калорийность всех записей известна` : ''}. Отдельный день на картину почти не влияет: важнее среднее.</p>
           </section>
         );
       })()}
