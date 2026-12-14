@@ -1,6 +1,6 @@
 import { restorePantry } from '../domain/pantry';
 // Общие действия с данными: съел, купил, оставил на потом и т. д.
-import { addProduce, addToFridge, consumeFromFridge, diaryEntryFor } from '../domain/fridge';
+import { addProduce, addToFridge, consumeFromFridge, diaryEntryFor, lotSafety } from '../domain/fridge';
 import { produceModel } from '../domain/naturalUnits';
 import { addDays, expiryRef, nowTime, todayISO, uid } from '../domain/dates';
 import { hotLearning, learnEaten, type LearnSource } from '../domain/prefs';
@@ -29,12 +29,17 @@ export function logEaten(d: AppData, p: Product, grams: number, meal: MealType, 
   return { ...d, diary: [...d.diary, entry], prefs: source === 'usual' ? d.prefs : hotLearning(learnEaten(d.prefs, [p.id], source, date), p.serve === 'hot') };
 }
 
-/** Партия для списания: непросроченная, с ближайшим сроком (FIFO по сроку годности). */
-export function pickLot(fridge: AppData['fridge'], productId: string, today: string) {
+/**
+ * Партия для списания: непросроченная, с ближайшим сроком (FIFO по сроку годности).
+ * 1.44.0: если известен продукт — сначала партии, которые можно предлагать (lotSafety 'ok'): записанное «по подсказке»
+ * не списывается со скоропортящегося, срок которого после вскрытия не подтверждён, пока есть другая партия.
+ */
+export function pickLot(fridge: AppData['fridge'], productId: string, today: string, p?: Product) {
   const ref = expiryRef(today);
+  const rank = (x: AppData['fridge'][number]) => (p && lotSafety(x, p, today) !== 'ok' ? 1 : 0);
   return fridge
     .filter((x) => x.productId === productId && x.remainingGrams > 0 && !(x.expiresAt && x.expiresAt < ref))
-    .sort((a, b) => (a.expiresAt ?? '9999').localeCompare(b.expiresAt ?? '9999') || a.purchasedAt.localeCompare(b.purchasedAt))[0];
+    .sort((a, b) => rank(a) - rank(b) || (a.expiresAt ?? '9999').localeCompare(b.expiresAt ?? '9999') || a.purchasedAt.localeCompare(b.purchasedAt))[0];
 }
 
 /** source: откуда выбор (сам выбрал / предложило приложение); доедание открытой упаковки учится слабее в любом случае */
@@ -59,7 +64,7 @@ export function logCombo(d: AppData, items: ComboItem[], meal: MealType, find: (
       }
     }
     for (let guard = 0; rest > 1 && guard < 20; guard++) {
-      const f = pickLot(next.fridge, p.id, today);
+      const f = pickLot(next.fridge, p.id, today, p);
       if (!f) break;
       const r = consumeFromFridge(next.fridge, f.id, rest, p, today, meal);
       next = { ...next, fridge: r.fridge, diary: [...next.diary, r.entry], prefs: learn(next.prefs, p.id, source !== 'usual' && f.opened ? 'leftover' : source, today) };

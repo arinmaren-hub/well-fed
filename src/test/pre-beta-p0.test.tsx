@@ -5,7 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { useEffect } from 'react';
 import { StoreProvider, useStore } from '../app/store';
 import { Today } from '../screens/Today';
-import { logCombo, logUsual } from '../app/actions';
+import { logCombo, logUsual, pickLot } from '../app/actions';
 import { record } from '../ui/QuickEntry';
 import { diaryEntryFor, lotSafety, recommendableStock } from '../domain/fridge';
 import { addDays } from '../domain/dates';
@@ -213,6 +213,12 @@ describe('Безопасность запасов в подсказках', () =
     expect(lotSafety(lot({ productId: apple.id, opened: true }), apple, TODAY)).toBe('ok');
     expect(lotSafety(lot({ pantry: true }), kefir, TODAY)).toBe('ok');
     expect(lotSafety(lot({ opened: false, expiresAt: addDays(TODAY, -1) }), kefir, TODAY)).toBe('expired');
+  });
+  it('запись съеденного списывает сначала с подтверждённой партии, а не с сомнительной открытой', () => {
+    const fresh = lot({ id: 'fresh', opened: false, purchasedAt: TODAY, expiresAt: addDays(TODAY, 7), expiresApprox: false });
+    const old = lot({ id: 'old', expiresAt: addDays(TODAY, 1) });
+    expect(pickLot([old, fresh], kefir.id, TODAY, kefir)!.id).toBe('fresh');
+    expect(pickLot([old], kefir.id, TODAY, kefir)!.id).toBe('old');
   });
   it('в подсказки идут только безопасные партии', () => {
     const ok = lot({ id: 'ok', opened: false, expiresAt: addDays(TODAY, 5), expiresApprox: false });

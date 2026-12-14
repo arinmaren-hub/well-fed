@@ -252,7 +252,10 @@ it('Pre-beta audit simulation', () => {
           for (const it of eaten) {
             const p = find(it.productId)!;
             if (p.venue) { purchases.push({ id: p.id, name: p.name, packs: 1, cost: p.price ?? null, venue: true }); spent += p.price ?? 0; continue; }
-            const have = homeStock(d, find, today).filter((f) => f.productId === p.id && !isExpired(f, today)).reduce((s, f) => s + f.remainingGrams, 0);
+            // По подсказке приложения персона покупает то, что подсказка велит купить (запасы — как их видит подсказка);
+            // свою еду берёт из любых запасов дома
+            const viaApp = source === 'app' || source === 'venue-app' || source === 'assembly';
+            const have = (viaApp ? recommendationStock(d, find, today) : homeStock(d, find, today)).filter((f) => f.productId === p.id && !isExpired(f, today)).reduce((s, f) => s + f.remainingGrams, 0);
             if (have + 1 >= it.grams) continue;
             const missing = it.grams - have;
             if (p.store === 'reference') { d = { ...d, fridge: addToFridge(d.fridge, p, 1, today, addDays(today, 3), Math.ceil(missing)) }; purchases.push({ id: p.id, name: p.name, grams: Math.ceil(missing), cost: null, store: 'own-shop' }); continue; }
@@ -267,7 +270,9 @@ it('Pre-beta audit simulation', () => {
           const lotInfo: unknown[] = [];
           for (const it of eaten) {
             const lots = d.fridge.filter((f) => f.productId === it.productId && f.remainingGrams > 0 && !isExpired(f, today)).sort((a, b) => (a.expiresAt ?? '9999').localeCompare(b.expiresAt ?? '9999') || a.purchasedAt.localeCompare(b.purchasedAt));
-            const f = lots[0]; const p = find(it.productId)!;
+            const p = find(it.productId)!;
+            lots.sort((a, b) => (lotSafety(a, p, today) === 'ok' ? 0 : 1) - (lotSafety(b, p, today) === 'ok' ? 0 : 1));
+            const f = lots[0];
             if (f && !p.venue) lotInfo.push({ safety: lotSafety(f, p, today), id: p.id, name: p.name, role: p.role, store: p.store, purchasedAt: f.purchasedAt, ageDays: daysBetween(f.purchasedAt, today), opened: f.opened, openedAt: f.openedAt ?? null, openedDays: f.openedAt ? daysBetween(f.openedAt, today) : null, expiresAt: f.expiresAt, expiresApprox: !!f.expiresApprox, expiry: expiryState(f, today), prepared: !!p.prepared });
           }
           row.lots = lotInfo;

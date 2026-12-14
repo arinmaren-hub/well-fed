@@ -201,6 +201,7 @@ for pid in PERS:
     fridge_end = dd[-1]['fridgeEnd'] if dd else []
     azb_first = mean([1 if any(i['store'] == 'azbuka' and i['id'] in e['v']['toBuy'] for i in e['v']['items']) else 0 for e in firsts])
     uses_home_first = mean([1 if e['v']['fromFridge'] else 0 for e in firsts])
+    unsafe_app = [l for m in meals if m['source'] in ('app', 'venue-app', 'assembly', 'usual') for l in (m.get('lots') or []) if (l['role'] == 'dairy' and l['opened'] and (l['openedDays'] or 0) > 5 and not l['expiresAt']) or (l['role'] in ('meal', 'main', 'salad', 'soup', 'side', 'sandwich') and (l['ageDays'] or 0) > 4 and l['expiresApprox'])]
     unsafe = [l for m in meals for l in (m.get('lots') or []) if (l['role'] == 'dairy' and l['opened'] and (l['openedDays'] or 0) > 5 and not l['expiresAt']) or (l['role'] in ('meal', 'main', 'salad', 'soup', 'side', 'sandwich') and (l['ageDays'] or 0) > 4 and l['expiresApprox'])]
     usual = [m['usualOffer'] for m in meals if m.get('usualOffer')]
     usual_weak = [u for u in usual if u['daysSeen30'] < 3 or all(p in ('app', 'usual-copy') for p in u['provenance'])]
@@ -223,7 +224,7 @@ for pid in PERS:
       kcal_mean=round(mean(kc)) if kc else None, kcal_need_oracle=nd['kcal'], app_kcal_target=None, protein_mean=round(mean(pr)) if pr else None, protein_need_oracle=f"{nd['protLo']}–{nd['protHi']}",
       fiber_known_mean=mean(fib_known), purchases=len(purchases), spend_rub_known=round(cost), purchases_price_unknown=cost_unknown,
       waste_items=len(waste), waste_g=sum(w['grams'] for w in waste), waste_rub_known=sum(w['cost'] or 0 for w in waste), fridge_end_items=len(fridge_end),
-      first_needs_azbuka=azb_first, first_uses_home=uses_home_first, unsafe_lots_eaten=len(unsafe), usual_offers=len(usual), usual_offers_weak_evidence=len(usual_weak), usual_offers_forgotten=len(usual_forgot),
+      first_needs_azbuka=azb_first, first_uses_home=uses_home_first, unsafe_lots_eaten=len(unsafe), unsafe_lots_eaten_via_app=len(unsafe_app), usual_offers=len(usual), usual_offers_weak_evidence=len(usual_weak), usual_offers_forgotten=len(usual_forgot),
       usual_taken=sum(1 for m in meals if m['kind'] == 'usual'), veg_violations_shown=len(veg_viol),
       usual_offers_app_only=len(usual_app_only), usual_offers_lt3_days=len(usual_lt3), usual_taken_not_deducted=len(usual_not_deducted), unsafe_lots_by_app_rule_eaten=len(app_unsafe), funnel=funnel,
       denominators=dict(acceptance=frac(len(accepted_engine), len(engine_meals)), first_liked=frac(sum(1 for e in firsts if any(re.search(likes, low(i['name'])) for i in e['v']['items'])), len(firsts)),
