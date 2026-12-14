@@ -6,7 +6,8 @@ import { dayBudget, mealBudget } from '../domain/day';
 import { allergyVerdict } from '../domain/allergens';
 import { generateVariants, productIndex, safety, type Ctx, type Variant as EngineVariant } from './engine';
 
-export type ChainStatus = 'secondary' | 'conflict' | 'estimate' | 'review' | 'missing';
+/** guess — ресторан не публикует ни КБЖУ, ни вес: всё оценено по типичному рецепту */
+export type ChainStatus = 'secondary' | 'conflict' | 'estimate' | 'guess' | 'review' | 'missing';
 export interface ChainNut { kcal: number; protein: number | null; fat: number | null; carbs: number | null }
 export interface ChainVariant {
   label: string | null; milk: string | null; size: number | null; unit: 'g' | 'ml' | null; price: number | null;

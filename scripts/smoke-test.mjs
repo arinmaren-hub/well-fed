@@ -316,6 +316,16 @@ log('М2, обед: вариантов', await page.locator('.sheet article.card
 await shot('18-m2-lunch-light');
 await page.goto(URL);
 
+// Senti Menti: меню с оценками по рецепту
+await page.getByRole('button', { name: /Я в кафе/ }).click();
+await page.getByRole('button', { name: /^Senti Menti/ }).click();
+await page.getByText('Кростини с цыплёнком и трюфелем').first().waitFor();
+await shot('19-sentimenti-menu-light');
+await page.getByText('Кростини с цыплёнком и трюфелем').first().click();
+await page.getByText(/Оценка по типичному рецепту/).first().waitFor();
+await shot('20-sentimenti-dish-light');
+await page.goto(URL);
+
 // Блюд заведений нет в «Магазине»
 await page.goto(URL + '#/shop');
 await page.getByRole('searchbox').first().fill('Биг Спешиал');

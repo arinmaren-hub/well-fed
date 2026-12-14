@@ -1,0 +1,952 @@
+{
+ "id": "sentimenti",
+ "name": "Senti Menti",
+ "city": "Москва",
+ "source": "Названия блюд — меню ресторана (2ГИС, «Москвич Mag»); вес и КБЖУ — оценка Well Fed",
+ "about": "Ресторан не публикует КБЖУ и вес блюд, поэтому калории — наша оценка по типичному рецепту, всё записывается как примерное. Меню могло обновиться.",
+ "officialMenu": "https://2gis.ru/moscow/firm/70000001093401978/tab/prices",
+ "retrieved": "2026-12-14",
+ "items": [
+  {
+   "id": "sm-g1",
+   "name": "Кростини с цыплёнком и трюфелем",
+   "group": "Закуски",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 120,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-001",
+     "nutrition": {
+      "kcal": 283.0,
+      "protein": 12.0,
+      "fat": 14.0,
+      "carbs": 26.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 120 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g2",
+   "name": "Пончетти из сыра",
+   "group": "Закуски",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 150,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-002",
+     "nutrition": {
+      "kcal": 483.0,
+      "protein": 18.0,
+      "fat": 27.0,
+      "carbs": 42.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Сырные пончики",
+      "Вес ≈ 150 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g3",
+   "name": "Аранчини",
+   "group": "Закуски",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 180,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-003",
+     "nutrition": {
+      "kcal": 468.0,
+      "protein": 14.0,
+      "fat": 22.0,
+      "carbs": 54.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Жареные рисовые шарики",
+      "Вес ≈ 180 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g4",
+   "name": "Чикетти с хрустящим баклажаном и пармезаном",
+   "group": "Закуски",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 90,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-004",
+     "nutrition": {
+      "kcal": 212.0,
+      "protein": 6.0,
+      "fat": 11.0,
+      "carbs": 22.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Венецианский мини-бутерброд",
+      "Вес ≈ 90 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g5",
+   "name": "Чикетти с грушей и муссом из горгонзолы",
+   "group": "Закуски",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 90,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-005",
+     "nutrition": {
+      "kcal": 247.0,
+      "protein": 6.0,
+      "fat": 13.0,
+      "carbs": 27.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Венецианский мини-бутерброд",
+      "Вес ≈ 90 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g6",
+   "name": "Вителло тоннато",
+   "group": "Закуски",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 150,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-006",
+     "nutrition": {
+      "kcal": 309.0,
+      "protein": 27.0,
+      "fat": 21.0,
+      "carbs": 3.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Телятина с соусом из тунца",
+      "Вес ≈ 150 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g7",
+   "name": "Перцы с тунцом",
+   "group": "Закуски",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 150,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-007",
+     "nutrition": {
+      "kcal": 273.0,
+      "protein": 12.0,
+      "fat": 21.0,
+      "carbs": 9.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Перцы со сливочной начинкой и стружкой тунца",
+      "Вес ≈ 150 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g8",
+   "name": "Карпаччо из говядины",
+   "group": "Закуски",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 120,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-008",
+     "nutrition": {
+      "kcal": 209.0,
+      "protein": 24.0,
+      "fat": 12.0,
+      "carbs": 1.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 120 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g9",
+   "name": "Мортаделла, страчателла и фисташки",
+   "group": "Закуски",
+   "role": "snack",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 180,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-009",
+     "nutrition": {
+      "kcal": 518.0,
+      "protein": 23.0,
+      "fat": 43.0,
+      "carbs": 9.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 180 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g10",
+   "name": "Салат Панцанелла с бурратой",
+   "group": "Салаты",
+   "role": "salad",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 280,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-010",
+     "nutrition": {
+      "kcal": 456.0,
+      "protein": 17.0,
+      "fat": 31.0,
+      "carbs": 28.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Томаты, хлеб, буррата",
+      "Вес ≈ 280 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g11",
+   "name": "Пряный крем-суп из тыквы с креветками",
+   "group": "Супы",
+   "role": "soup",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-011",
+     "nutrition": {
+      "kcal": 267.0,
+      "protein": 12.0,
+      "fat": 15.0,
+      "carbs": 21.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 300 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g12",
+   "name": "Пицца Страчателла и трюфель",
+   "group": "Пицца",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 420,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-012",
+     "nutrition": {
+      "kcal": 1105.0,
+      "protein": 46.0,
+      "fat": 46.0,
+      "carbs": 126.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Неаполитанская, целая",
+      "Вес ≈ 420 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g13",
+   "name": "Пицца с креветками, цукини и песто",
+   "group": "Пицца",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 430,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-013",
+     "nutrition": {
+      "kcal": 1036.0,
+      "protein": 47.0,
+      "fat": 39.0,
+      "carbs": 125.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Неаполитанская, целая",
+      "Вес ≈ 430 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g14",
+   "name": "Пицца с форелью и страчателлой",
+   "group": "Пицца",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 430,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-014",
+     "nutrition": {
+      "kcal": 1092.0,
+      "protein": 52.0,
+      "fat": 43.0,
+      "carbs": 125.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Неаполитанская, целая",
+      "Вес ≈ 430 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g15",
+   "name": "Лазанья",
+   "group": "Паста",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 350,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-015",
+     "nutrition": {
+      "kcal": 637.0,
+      "protein": 32.0,
+      "fat": 35.0,
+      "carbs": 49.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 350 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g16",
+   "name": "Феттучини со страчателлой и трюфелем",
+   "group": "Паста",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-016",
+     "nutrition": {
+      "kcal": 744.0,
+      "protein": 27.0,
+      "fat": 36.0,
+      "carbs": 78.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 300 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g17",
+   "name": "Паккери аррабиата с бурратой",
+   "group": "Паста",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 320,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-017",
+     "nutrition": {
+      "kcal": 653.0,
+      "protein": 26.0,
+      "fat": 26.0,
+      "carbs": 80.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 320 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g18",
+   "name": "Лимонные феттучини с креветками",
+   "group": "Паста",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-018",
+     "nutrition": {
+      "kcal": 612.0,
+      "protein": 27.0,
+      "fat": 24.0,
+      "carbs": 72.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 300 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g19",
+   "name": "Равиоли с креветками",
+   "group": "Паста",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 250,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-019",
+     "nutrition": {
+      "kcal": 565.0,
+      "protein": 25.0,
+      "fat": 25.0,
+      "carbs": 60.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 250 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g20",
+   "name": "Феттучини с белыми грибами и вёшенками",
+   "group": "Паста",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-020",
+     "nutrition": {
+      "kcal": 654.0,
+      "protein": 21.0,
+      "fat": 30.0,
+      "carbs": 75.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 300 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g21",
+   "name": "Мафальдине с креветками и вонголе",
+   "group": "Паста",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-021",
+     "nutrition": {
+      "kcal": 597.0,
+      "protein": 30.0,
+      "fat": 21.0,
+      "carbs": 72.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 300 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g22",
+   "name": "Шпинатные феттучини с форелью",
+   "group": "Паста",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 300,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-022",
+     "nutrition": {
+      "kcal": 639.0,
+      "protein": 30.0,
+      "fat": 27.0,
+      "carbs": 69.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 300 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g23",
+   "name": "Форель со спагетти из цукини и цитрусовым соусом",
+   "group": "Горячее",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 280,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-023",
+     "nutrition": {
+      "kcal": 417.0,
+      "protein": 36.0,
+      "fat": 25.0,
+      "carbs": 11.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 280 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g24",
+   "name": "Стейк Денвер с картофелем фри",
+   "group": "Горячее",
+   "role": "meal",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 400,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-024",
+     "nutrition": {
+      "kcal": 968.0,
+      "protein": 60.0,
+      "fat": 56.0,
+      "carbs": 56.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 400 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g25",
+   "name": "Цыплёнок по-милански с соусом тартар",
+   "group": "Горячее",
+   "role": "main",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 280,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-025",
+     "nutrition": {
+      "kcal": 680.0,
+      "protein": 42.0,
+      "fat": 42.0,
+      "carbs": 34.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Отбивная в панировке",
+      "Вес ≈ 280 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g26",
+   "name": "Тирамису",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 150,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-026",
+     "nutrition": {
+      "kcal": 474.0,
+      "protein": 9.0,
+      "fat": 30.0,
+      "carbs": 42.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 150 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g27",
+   "name": "Шоколадный баскский чизкейк",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 140,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-027",
+     "nutrition": {
+      "kcal": 487.0,
+      "protein": 10.0,
+      "fat": 34.0,
+      "carbs": 36.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 140 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g28",
+   "name": "Меренговый торт с малиной",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 140,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-028",
+     "nutrition": {
+      "kcal": 435.0,
+      "protein": 6.0,
+      "fat": 21.0,
+      "carbs": 56.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 140 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g29",
+   "name": "Семифредо с фисташками",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 120,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-029",
+     "nutrition": {
+      "kcal": 338.0,
+      "protein": 6.0,
+      "fat": 22.0,
+      "carbs": 30.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 120 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g30",
+   "name": "Аффогато",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 120,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-030",
+     "nutrition": {
+      "kcal": 202.0,
+      "protein": 5.0,
+      "fat": 10.0,
+      "carbs": 24.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Мороженое с эспрессо",
+      "Вес ≈ 120 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g31",
+   "name": "Равиоли с муссом ананас-базилик",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 120,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-031",
+     "nutrition": {
+      "kcal": 271.0,
+      "protein": 5.0,
+      "fat": 12.0,
+      "carbs": 36.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Десерт",
+      "Вес ≈ 120 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sm-g32",
+   "name": "Гречишный медовик с молочным шоколадом",
+   "group": "Десерты",
+   "role": "dessert",
+   "kind": "food",
+   "variants": [
+    {
+     "label": null,
+     "milk": null,
+     "size": 130,
+     "unit": "g",
+     "price": null,
+     "status": "guess",
+     "productId": "sm-032",
+     "nutrition": {
+      "kcal": 471.0,
+      "protein": 6.0,
+      "fat": 23.0,
+      "carbs": 58.0
+     },
+     "alt": null,
+     "kcalRange": null,
+     "notes": [
+      "Вес ≈ 130 г и КБЖУ — оценка Well Fed по типичному рецепту"
+     ]
+    }
+   ]
+  }
+ ]
+}
