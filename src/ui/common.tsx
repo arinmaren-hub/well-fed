@@ -37,11 +37,12 @@ export function Macros({ n, partial }: { n: Nutrients; partial?: { fat?: boolean
  * 1.21.1: клетчатку показываем только когда она известна для всего, что в сумме. Неполная сумма («не менее 1 г»)
  * выглядит как нехватка, хотя у части продуктов клетчатка просто не указана: такую не показываем вовсе.
  */
-export function FiberLine({ fiber, partial }: { fiber: number | null; partial?: boolean }) {
+export function FiberLine({ fiber, partial, estimated }: { fiber: number | null; partial?: boolean; estimated?: boolean }) {
   if (fiber == null || partial) return null;
+  // 1.46: подпись различает данные производителя и справочную оценку; неизвестная или неполная — не показывается вовсе
   return (
     <p className="tiny muted" style={{ margin: '6px 0 0' }}>
-      Клетчатка: около {fmtG(fiber)}
+      {estimated ? <>Клетчатка: около {fmtG(fiber)} (оценка по справочным таблицам)</> : <>Клетчатка: {fmtG(fiber)} (по данным производителя)</>}
     </p>
   );
 }

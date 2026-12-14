@@ -203,6 +203,14 @@ export function fiberFor(p: Product, grams: number) {
   return { value: f.per100 == null ? null : f.per100 * k, low: f.low * k, high: f.high * k, provenance: f.provenance };
 }
 
+/**
+ * 1.46: откуда известна клетчатка набора, когда она известна для всего. true — хотя бы одно значение справочное
+ * (оценка), false — всё с упаковки/карточки. Используется только для подписи на экране.
+ */
+export function fiberEstimated(products: Product[]): boolean {
+  return products.some((p) => foodProfile(p).fiber.provenance !== 'label');
+}
+
 /** Оценка «скорее всего» внутри диапазона: ближе к нижней границе (осторожно). */
 export const fiberLikely = (low: number, high: number) => low * 0.7 + high * 0.3;
 

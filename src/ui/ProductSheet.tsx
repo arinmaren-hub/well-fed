@@ -1,3 +1,4 @@
+import { fiberEstimated } from '../domain/foodGroups';
 import { useState } from 'react';
 import { buy, buyAndEat, buyNatural, currentMeal, logCombo, logEaten } from '../app/actions';
 import { useStore } from '../app/store';
@@ -181,7 +182,7 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
             </div>
             <p className="small" style={{ margin: 0 }}>{p.name}</p>
             {mode === 'eat' && <Macros n={n} />}
-            {mode === 'eat' && <FiberLine fiber={n.fiber} />}
+            {mode === 'eat' && <FiberLine fiber={n.fiber} estimated={fiberEstimated([p])} />}
             <p className="tiny muted" style={{ margin: 0 }}>
               На 100 г: {p.per100.kcal ?? '—'} ккал · Б {p.per100.protein ?? '—'} · Ж {p.per100.fat ?? 'нет данных'} · У {p.per100.carbs ?? 'нет данных'}
             </p>

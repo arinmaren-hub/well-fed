@@ -10,6 +10,7 @@ import { TIER_LABEL, type Combo, type Tier } from '../recommend/engine';
 import { alternativesFor } from '../recommend/planner';
 import { markUnavailable, portionChoices, replaceComponent } from '../recommend/complete';
 import { FiberLine, Macros, shortName } from './common';
+import { fiberEstimated } from '../domain/foodGroups';
 import { Icon } from './Icon';
 import { HeatingInfo } from './ProductSheet';
 import { Sheet } from './Sheet';
@@ -96,7 +97,7 @@ export function VariantCard({ combo, tier, meal, onAnother, onChange }: {
       {details && (
         <div className="stack" style={{ marginTop: 10 }}>
           <Macros n={{ kcal: combo.kcal, protein: combo.protein, fat: combo.fat, carbs: combo.carbs, fiber: combo.fiber }} />
-          <FiberLine fiber={combo.fiber} partial={combo.fiberPartial} />
+          <FiberLine fiber={combo.fiber} partial={combo.fiberPartial} estimated={fiberEstimated(items.map((x) => x.p))} />
           {hot.map(({ p }) => <HeatingInfo key={p.id} p={p} />)}
         </div>
       )}

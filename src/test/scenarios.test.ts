@@ -250,9 +250,9 @@ describe('14. Восстанавливает данные из резервно�
 describe('15. Достигает целевого веса и переходит к поддержанию', () => {
   it('поддержание повышает калорийность до расхода', () => {
     const d = testData();
-    const lose = suggestTargets(d.profile!);
-    const keep = suggestTargets({ ...d.profile!, mode: 'maintain', goalWeight: 80, currentWeight: 80 });
-    const loseAt80 = suggestTargets({ ...d.profile!, currentWeight: 80 });
+    const lose = suggestTargets(d.profile!)!;
+    const keep = suggestTargets({ ...d.profile!, mode: 'maintain', goalWeight: 80, currentWeight: 80 })!;
+    const loseAt80 = suggestTargets({ ...d.profile!, currentWeight: 80 })!;
     expect(keep.calorieTarget).toBeGreaterThan(loseAt80.calorieTarget);
     expect(lose.calorieTarget).toBeGreaterThan(0);
   });

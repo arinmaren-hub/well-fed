@@ -4,6 +4,7 @@ import { THEME_LABEL } from '../app/theme';
 import { todayISO, uid } from '../domain/dates';
 import type { Profile, ThemeMode } from '../domain/types';
 import { requestPersistence } from '../db/storage';
+import { targetsBlock } from '../domain/targets';
 import { BodyFields, emptyProfile, finalizeProfile, HabitFields, profileErrors, RestrictionFields, TargetFields } from './ProfileForm';
 
 const STEPS = ['Привет', 'О тебе', 'Цели', 'Быт', 'Ограничения'];
@@ -19,6 +20,8 @@ export function Onboarding() {
     const e = step === 1 ? profileErrors(p, 'body') : step === 2 ? profileErrors(p, 'targets') : null;
     if (e) return setError(e);
     setError(null);
+    // 1.46: если после автоматического расчёта отмечено особое питание или возраст младше 19 — подставленные цифры убираем
+    if (step === 1 && targetsBlock(p) && p.targetsFormula === 2) set({ calorieTarget: 0, proteinMin: 0, proteinMax: 0, targetsFormula: undefined });
     if (step < STEPS.length - 1) { setStep(step + 1); window.scrollTo(0, 0); return; }
     const fp = finalizeProfile(p);
     update((d) => ({
@@ -54,7 +57,7 @@ export function Onboarding() {
           </>
         )}
         {step === 1 && (<><h1>Расскажи о себе</h1><p className="muted" style={{ margin: 0 }}>Нужно, чтобы оценить расход энергии. Всё можно поменять позже.</p><BodyFields p={p} set={set} /></>)}
-        {step === 2 && (<><h1>Ориентиры</h1><p className="muted" style={{ margin: 0 }}>Я рассчитала их по твоим данным. Если всё устраивает, просто нажми «Дальше».</p><TargetFields p={p} set={set} /></>)}
+        {step === 2 && (<><h1>Ориентиры</h1><p className="muted" style={{ margin: 0 }}>{targetsBlock(p) ? 'Впиши цифры, которые назвал врач или диетолог.' : 'Я рассчитала их по твоим данным. Если всё устраивает, просто нажми «Дальше».'}</p><TargetFields p={p} set={set} /></>)}
         {step === 3 && (<><h1>Как ты ешь</h1><p className="muted" style={{ margin: 0 }}>Есть строго по часам не нужно, это просто помогает распределить день.</p><HabitFields p={p} set={set} /></>)}
         {step === 4 && (<><h1>Что учесть</h1><p className="muted" style={{ margin: 0 }}>Если ничего, просто нажми «Готово».</p><RestrictionFields p={p} set={set} /></>)}
         {error && <p className="note" role="alert" style={{ margin: 0 }}>{error}</p>}

@@ -70,14 +70,14 @@ describe('аллергены', () => {
 
 describe('цели', () => {
   it('предлагает умеренный дефицит и белок в разумном диапазоне', () => {
-    const t = suggestTargets(testProfile());
+    const t = suggestTargets(testProfile())!;
     expect(t.calorieTarget).toBeGreaterThanOrEqual(1600);
     expect(t.calorieTarget).toBeLessThan(t.tdee);
     expect(t.proteinMin).toBeGreaterThan(100);
     expect(t.proteinMax).toBeGreaterThan(t.proteinMin);
   });
   it('поддержание = расход', () => {
-    const t = suggestTargets(testProfile({ mode: 'maintain' }));
+    const t = suggestTargets(testProfile({ mode: "maintain" }))!;
     expect(Math.abs(t.calorieTarget - t.tdee)).toBeLessThanOrEqual(25);
   });
   it('промежуточные цели каждые 5 кг', () => {

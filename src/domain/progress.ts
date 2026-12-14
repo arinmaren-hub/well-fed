@@ -1,6 +1,6 @@
 import { addDays, daysBetween } from './dates';
 import type { DiaryEntry, Profile, Settings, WaistEntry, WeightEntry } from './types';
-import { suggestTargets } from './targets';
+import { suggestForProfile, type TargetSuggestion } from './targets';
 
 /** 1.39.0: допустимые замеры талии, см */
 export const WAIST_MIN = 40;
@@ -159,7 +159,7 @@ export interface GoalReview {
   reason: 'kg5' | 'plateau' | 'fast' | 'maintainDrop';
   text: string;
   weight: number;
-  suggested: ReturnType<typeof suggestTargets>;
+  suggested: Pick<TargetSuggestion, 'calorieTarget' | 'proteinMin' | 'proteinMax' | 'fatTarget' | 'fiberTarget' | 'tdee'>;
 }
 
 /**
@@ -176,11 +176,15 @@ export function goalReview(profile: Profile, w: WeightEntry[], settings: Setting
   if (profile.mode === 'maintain') {
     const drop = base.weight - avg;
     if (since < 14 || drop < Math.max(2, base.weight * 0.03)) return null;
-    const keep = suggestTargets({ ...profile, currentWeight: base.weight });
+    // 1.46: сравниваем по той формуле, по которой настроены цели; без автоматических цифр — без подсказки
+    const keep = suggestForProfile({ ...profile, currentWeight: base.weight });
+    if (!keep) return null;
     return { reason: 'maintainDrop', weight: avg, suggested: keep, text: `Цель сейчас — поддерживать вес, а он снизился примерно на ${drop.toFixed(1).replace('.', ',')} кг. Если снижение не задумано, можно есть немного больше: для веса ${base.weight} кг рекомендуется ${keep.calorieTarget} ккал, сейчас ${profile.calorieTarget} ккал. Если вес уходит без понятной причины, стоит обсудить это с врачом.` };
   }
   if (profile.mode !== 'lose') return null;
-  const suggested = suggestTargets({ ...profile, currentWeight: Math.round(avg * 10) / 10 });
+  const suggested = suggestForProfile({ ...profile, currentWeight: Math.round(avg * 10) / 10 });
+  // Нет автоматических цифр или снижение по расчёту не предлагается — подсказку с цифрами не показываем
+  if (!suggested || suggested.mode !== 'lose') return null;
   const diff = suggested.calorieTarget - profile.calorieTarget;
   const tail = diff !== 0
     ? ` По текущему весу (≈ ${avg.toFixed(1).replace('.', ',')} кг) рекомендуется ${suggested.calorieTarget} ккал и ${suggested.proteinMin}–${suggested.proteinMax} г белка, сейчас ${profile.calorieTarget} ккал.`
