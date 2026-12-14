@@ -35,8 +35,24 @@ const RAW_ANIMAL = new Set<ReferenceGroup>(['meat', 'poultry', 'offal', 'fish', 
 
 /** 1.46.0: каша (сваренная крупа или хлопья) — завтрак, а не гарнир */
 const PORRIDGE = /каш/i;
+/**
+ * 1.46.0: группа «готовое» в справочнике широкая. Роль — по смыслу блюда, как у товаров каталога:
+ * суп, салат, гарнир, перекус, сэндвич; блюдо без гарнира внутри (тефтели в соусе, бефстроганов) — основное к гарниру;
+ * блюдо с гарниром внутри (голубцы с рисом, лазанья, плов) — блюдо целиком.
+ */
+function preparedRole(f: ReferenceFood): Role {
+  const n = `${f.name} ${f.variant ?? ''}`;
+  if (/суп|борщ|(^|\s)щи|минестроне|солянк|(^|\s)уха/i.test(n)) return 'soup';
+  if (/салат/i.test(f.name)) return 'salad';
+  if (/чипс|попкорн|начос/i.test(n)) return 'snack';
+  if (/бургер|шаурм|гирос|сэндвич|бутерброд/i.test(n)) return 'sandwich';
+  if (/^(картофельное пюре|картофель фри|клёцки|галушки)/i.test(f.name)) return 'side';
+  if (/без гарнира|тефтел|котлет|наггетс|фалафел/i.test(n) && !/рис|греч|картоф|макарон|паст[аы]|лапш/i.test(n)) return 'main';
+  return 'meal';
+}
 function roleOf(f: ReferenceFood): Role {
   if ((f.group === 'cereal' || f.group === 'grain') && PORRIDGE.test(f.name) && f.state !== 'dry') return 'breakfast';
+  if (f.group === 'prepared') return preparedRole(f);
   return ROLE[f.group];
 }
 

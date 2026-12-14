@@ -82,6 +82,16 @@ export function portionLabel(p: Product, grams: number): string {
   // Обычные продукты без упаковки (огурцы, помидоры, банан) — штуками, а не «упаковка»
   const pc0 = p.store === 'generic' ? pieceOf(p) : null;
   if (pc0) { const n = Math.round((grams / pc0.grams) * 2) / 2; if (n > 0 && Math.abs(n * pc0.grams - grams) <= pc0.grams * 0.1) return `${piecesLabel(n, pc0.unit)}, ${amt}`; }
+  // 1.46.0: продукт общего справочника — без выдуманной упаковки: «3 голубца», «2 порции», иначе просто вес
+  if (p.store === 'reference') {
+    const units = p.refUnits ?? [];
+    for (const ru of [units.find((x) => x.id === 'piece'), units.find((x) => x.default)]) {
+      if (!ru || ru.grams <= 0) continue;
+      const n = grams / ru.grams, k = Math.round(n);
+      if (k >= 1 && Math.abs(n - k) <= 0.1) return `${k} ${ruForm(k, ru.forms)}, ${amt}`;
+    }
+    return amt;
+  }
   if (Math.abs(ratio - 1) < 0.02) return `${whole}, ${p.packageWeight} ${u}`;
   if (Math.abs(ratio - 0.5) < 0.02) return `${p.venue ? 'половина порции' : 'половина упаковки'}, ${amt}`;
   if (Math.abs(ratio - 2) < 0.02) return `${p.venue ? '2 порции' : '2 упаковки'}, ${amt}`;
@@ -89,6 +99,11 @@ export function portionLabel(p: Product, grams: number): string {
   const pc = pieceOf(p);
   if (pc) { const n = Math.round((grams / pc.grams) * 2) / 2; if (n > 0 && Math.abs(n * pc.grams - grams) <= pc.grams * 0.1) return `${piecesLabel(n, pc.unit)}, ${amt}`; }
   return amt;
+}
+
+function ruForm(n: number, forms: string[]): string {
+  const m10 = n % 10, m100 = n % 100;
+  return m10 === 1 && m100 !== 11 ? forms[0] : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? (forms[1] ?? forms[0]) : (forms[2] ?? forms[1] ?? forms[0]);
 }
 
 /** Сколько весит одна штука: из каталога или из названия («4 шт в наборе, 300 г»). Ягоды — горстями. */

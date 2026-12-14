@@ -98,3 +98,22 @@ describe('Блюдо из справочника: порция — нескол�
     }
   });
 });
+
+import { portionLabel } from '../domain/nutrition';
+describe('Справочник: честные подписи порций и роли блюд', () => {
+  it('без «упаковок»: «3 голубца», «2 порции», иначе вес', () => {
+    expect(portionLabel(ref('ref-dish-cabbage-rolls'), 360)).toBe('3 голубца, 360 г');
+    expect(portionLabel(ref('ref-dish-meatballs-sauce'), 258)).toBe('2 порции, 258 г');
+    expect(portionLabel(ref('ref-buckwheat-boiled'), 200)).toBe('200 г');
+    for (const g of [120, 240, 258, 500]) expect(portionLabel(ref('ref-dish-meatballs-sauce'), g)).not.toMatch(/упаков/);
+  });
+  it('тефтели в соусе — основное к гарниру; голубцы с рисом — блюдо целиком; суп, салат, чипсы — по смыслу', () => {
+    expect(ref('ref-dish-meatballs-sauce').role).toBe('main');
+    expect(ref('ref-dish-cabbage-rolls').role).toBe('meal');
+    const byName = (n: string) => referenceProducts().find((p) => p.name.startsWith(n))!;
+    expect(byName('Борщ постный').role).toBe('soup');
+    expect(byName('Греческий салат').role).toBe('salad');
+    expect(byName('Чипсы картофельные').role).toBe('snack');
+    expect(byName('Картофельное пюре').role).toBe('side');
+  });
+});
