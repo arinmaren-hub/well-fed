@@ -154,8 +154,10 @@ M = collections.OrderedDict()
 by = collections.defaultdict(list)
 for e in evals: by[(e['persona'], e['variant'])].append(e)
 persona_summary = []
+VARS = sorted({x['variant'] for x in D}, key=lambda v: ['new', 'established', 'legacy'].index(v) if v in ('new', 'established', 'legacy') else 9)
+def frac(a, b): return f"{a}/{b}"
 for pid in PERS:
-  for var in ('new', 'established'):
+  for var in VARS:
     dd = [x for x in D if x['persona'] == pid and x['variant'] == var]
     meals = [m for x in dd for m in x['meals'] if m['kind'] != 'skipped']
     ev = by[(pid, var)]
@@ -203,6 +205,15 @@ for pid in PERS:
     usual = [m['usualOffer'] for m in meals if m.get('usualOffer')]
     usual_weak = [u for u in usual if u['daysSeen30'] < 3 or all(p in ('app', 'usual-copy') for p in u['provenance'])]
     usual_forgot = [u for u in usual if u['forgotten']]
+    usual_app_only = [u for u in usual if u['provenance'] and all(p in ('app', 'usual-copy') for p in u['provenance'])]
+    usual_lt3 = [u for u in usual if u['daysSeen30'] < 3]
+    usual_not_deducted = [m for m in meals if m.get('usualNotDeducted')]
+    app_unsafe = [l for m in meals for l in (m.get('lots') or []) if l.get('safety') not in (None, 'ok') and m['source'] in ('app', 'venue-app', 'assembly')]
+    # Воронка: сгенерировано (все варианты) → показано первым → принято → записано
+    gen = len(ev); shown_first = len(firsts)
+    logged_rec = [m for m in meals if m['source'] in ('app', 'venue-app', 'assembly') and m.get('eaten')]
+    funnel = dict(generated_variants=gen, displayed_first=shown_first, requests=len(engine_meals), accepted=len(accepted_engine), logged_meals_from_recommendations=len(logged_rec),
+                  logged_entries_origin=dict(collections.Counter((i.get('origin') or 'none') for m in meals for i in (m.get('eaten') or []))))
     veg_viol = [e for e in ev if any(c == 'veg-violation' for c, _, _ in e['flags'])]
     s = dict(persona=pid, variant=var, days=len(dd), meals_eaten=len(meals), engine_or_venue_requests=len(engine_meals), accepted_from_suggestions=len(accepted_engine),
       acceptance_rate=round(len(accepted_engine) / len(engine_meals), 2) if engine_meals else None, rejection_reasons=dict(rej),
@@ -213,7 +224,11 @@ for pid in PERS:
       fiber_known_mean=mean(fib_known), purchases=len(purchases), spend_rub_known=round(cost), purchases_price_unknown=cost_unknown,
       waste_items=len(waste), waste_g=sum(w['grams'] for w in waste), waste_rub_known=sum(w['cost'] or 0 for w in waste), fridge_end_items=len(fridge_end),
       first_needs_azbuka=azb_first, first_uses_home=uses_home_first, unsafe_lots_eaten=len(unsafe), usual_offers=len(usual), usual_offers_weak_evidence=len(usual_weak), usual_offers_forgotten=len(usual_forgot),
-      usual_taken=sum(1 for m in meals if m['kind'] == 'usual'), veg_violations_shown=len(veg_viol))
+      usual_taken=sum(1 for m in meals if m['kind'] == 'usual'), veg_violations_shown=len(veg_viol),
+      usual_offers_app_only=len(usual_app_only), usual_offers_lt3_days=len(usual_lt3), usual_taken_not_deducted=len(usual_not_deducted), unsafe_lots_by_app_rule_eaten=len(app_unsafe), funnel=funnel,
+      denominators=dict(acceptance=frac(len(accepted_engine), len(engine_meals)), first_liked=frac(sum(1 for e in firsts if any(re.search(likes, low(i['name'])) for i in e['v']['items'])), len(firsts)),
+        first_flagged=frac(sum(1 for e in firsts if e['w'] >= 2), len(firsts)), first_needs_azbuka=frac(sum(1 for e in firsts if any(i['store'] == 'azbuka' and i['id'] in e['v']['toBuy'] for i in e['v']['items'])), len(firsts)),
+        first_uses_home=frac(sum(1 for e in firsts if e['v']['fromFridge']), len(firsts)), usual_weak=frac(len(usual_weak), len(usual))))
     persona_summary.append(s)
 
 # цели приложения
@@ -233,8 +248,10 @@ M['shown_variants'] = len(evals); M['first_variants'] = len(allfirst)
 M['flag_counts_all_shown'] = dict(collections.Counter(c for e in evals for c, _, _ in e['flags']).most_common())
 M['flag_counts_first'] = dict(collections.Counter(c for e in allfirst for c, _, _ in e['flags']).most_common())
 M['first_flagged_w2_share'] = mean([1 if e['w'] >= 2 else 0 for e in allfirst])
-M['first_flagged_w2_new'] = mean([1 if e['w'] >= 2 else 0 for e in allfirst if e['variant'] == 'new'])
-M['first_flagged_w2_established'] = mean([1 if e['w'] >= 2 else 0 for e in allfirst if e['variant'] == 'established'])
+for v_ in VARS:
+  xs = [1 if e['w'] >= 2 else 0 for e in allfirst if e['variant'] == v_]
+  M[f'first_flagged_w2_{v_}'] = mean(xs); M[f'first_flagged_w2_{v_}_n'] = frac(sum(xs), len(xs))
+M['first_flagged_w2_n'] = frac(sum(1 for e in allfirst if e['w'] >= 2), len(allfirst))
 M['items_per_first_variant'] = dict(collections.Counter(len(e['v']['items']) for e in allfirst))
 M['first_day1_new_flagged'] = mean([1 if e['w'] >= 2 else 0 for e in allfirst if e['variant'] == 'new' and e['day'] == 1])
 json.dump(M, open(f'{out}/metrics.json', 'w'), ensure_ascii=False, indent=1)

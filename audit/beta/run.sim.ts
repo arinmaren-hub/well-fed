@@ -1,24 +1,27 @@
-// Pre-Beta Intelligence Audit (2026-12-14). Реальный код подбора 1.42.0, без изменений.
-// 8 персон × 2 состояния (новый пользователь / 30 дней истории) × 7 дней. Пишет всё, что показано и что съедено.
-// Запуск: SIM=1 TZ=Europe/Moscow OUT=docs/audit/pre-beta/raw npx vitest run audit/beta
+// Pre-Beta Intelligence Audit (2026-12-14). Реальный код подбора приложения (1.42.0 — базовый замер; с 1.44.0 — после исправлений).
+// 8 персон × состояния (new — новый пользователь; established — 30 дней истории; legacy — та же история, но записанная
+// до 1.44.0, без отметок происхождения) × 7 дней. Пишет всё, что показано и что съедено.
+// Запуск: SIM=1 TZ=Europe/Moscow OUT=docs/audit/pre-beta/raw SEED=1 [PERSONAS=B1,B2] [VARIANTS=new,established,legacy] npx vitest run audit/beta/run
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { it, vi } from 'vitest';
-import { buy, buyNatural, logCombo } from '../../src/app/actions';
+import { buy, buyNatural, logCombo, logUsual } from '../../src/app/actions';
 import { catalogProducts } from '../../src/data/catalog';
 import { cafeProducts } from '../../src/data/cafeProducts';
 import { referenceProducts } from '../../src/data/reference';
 import { emptyData } from '../../src/domain/data';
 import { addDays, daysBetween, uid } from '../../src/domain/dates';
 import { saveDish } from '../../src/domain/dishes';
-import { addToFridge, expiryState, isExpired } from '../../src/domain/fridge';
+import { addToFridge, expiryState, isExpired, lotSafety } from '../../src/domain/fridge';
 import { fiberFor, fiberLikely } from '../../src/domain/foodGroups';
 import { learnWindows, setActiveWindows } from '../../src/domain/mealTiming';
 import { produceModel } from '../../src/domain/naturalUnits';
 import { nutrientsFor, portionLabel } from '../../src/domain/nutrition';
-import { homeStock } from '../../src/domain/pantry';
+import { homeStock, recommendationStock } from '../../src/domain/pantry';
 import { dislike, emptyPrefs, markShown, toggleFavorite } from '../../src/domain/prefs';
 import type { AppData, ComboItem, DiaryEntry, MealType, Product } from '../../src/domain/types';
-import { usualMealEntries } from '../../src/domain/usualMeal';
+import { usualMeal } from '../../src/domain/usualMeal';
+import { APP_VERSION } from '../../src/app/about';
+import pkg from '../../package.json';
 import { assemblyIdeas, dishIdea } from '../../src/recommend/assembly';
 import { firstShownIndex, generateVariants, productIndex, safety, situationMeal, type Ctx, type Situation, type Variant } from '../../src/recommend/engine';
 import { comboHabits, entryKey, habits } from '../../src/recommend/habits';
@@ -33,6 +36,8 @@ const START = '2026-12-14'; // понедельник
 const HISTORY = 30;
 const SEED = Number(process.env.SEED ?? 1);
 const ONLY = process.env.PERSONAS?.split(',');
+const VARIANTS = (process.env.VARIANTS ?? 'new,established').split(',') as ('new' | 'established' | 'legacy')[];
+void APP_VERSION;
 
 function rng(seed: number) { let s = seed >>> 0; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 2 ** 32; }; }
 const hashStr = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
@@ -53,7 +58,7 @@ it('Pre-beta audit simulation', () => {
   const plans: unknown[] = [];
   const histories: unknown[] = [];
 
-  for (const persona of PERSONAS.filter((p) => !ONLY || ONLY.some((o) => p.id.startsWith(o)))) for (const variant of ['new', 'established'] as const) {
+  for (const persona of PERSONAS.filter((p) => !ONLY || ONLY.some((o) => p.id.startsWith(o)))) for (const variant of VARIANTS) {
     const rand = rng(hashStr(`${persona.id}:${variant}:${SEED}`));
     const first = variant === 'new' ? 0 : -HISTORY;
     let d: AppData = { ...emptyData(), profile: persona.profile, settings: { theme: 'system', onboarded: true, dayStartHour: 5, startedAt: addDays(START, first) } } as AppData;
@@ -70,7 +75,8 @@ it('Pre-beta audit simulation', () => {
     };
     setClock(addDays(START, first), 7, 0);
     stockAdd(persona.startStock, addDays(START, first));
-    const ctxOf = (today: string, hour: number): Ctx => ({ products, profile: d.profile!, prefs: d.prefs, diary: d.diary, fridge: homeStock(d, find, today), habitsOff: d.habitsOff, today, hour });
+    // Как store.tsx: подсказки видят только безопасные запасы (1.44.0: recommendationStock)
+    const ctxOf = (today: string, hour: number): Ctx => ({ products, profile: d.profile!, prefs: d.prefs, diary: d.diary, fridge: recommendationStock(d, find, today), habitsOff: d.habitsOff, today, hour });
 
     let historyStats = { app: 0, own: 0, usual: 0, venueApp: 0, venueOwn: 0, assembly: 0, skipped: 0 };
     const forgotten: { date: string; keys: string[] }[] = [];
@@ -80,6 +86,8 @@ it('Pre-beta audit simulation', () => {
       const dow = new Date(`${today}T12:00:00`).getDay();
       const rec = day >= 0;
       const dayRec: Record<string, unknown> = { persona: persona.id, variant, day: day + 1, date: today, dow, meals: [] as unknown[] };
+      // legacy: история записана старой версией — без отметок происхождения (их не придумываем)
+      if (variant === 'legacy' && day === 0) d = { ...d, diary: d.diary.map(({ origin: _o, ...e }) => { void _o; return e; }) };
       // Утро: выбросить просроченное (персона следит за сроками), записать как отходы
       setClock(today, 7, 0);
       const waste: unknown[] = [];
@@ -90,7 +98,7 @@ it('Pre-beta audit simulation', () => {
       d = { ...d, fridge: d.fridge.filter((f) => !isExpired(f, today)) };
       if (persona.restock && (day - first) % persona.restock.every === 0 && day !== first) stockAdd(persona.restock.items, today);
       // Опытный пользователь: явные действия в истории
-      if (variant === 'established') {
+      if (variant !== 'new') {
         if (day === -20) { const fav = persona.own.lunch?.[0]?.[0]?.[0]; if (fav && idx.has(fav)) d = { ...d, prefs: toggleFavorite(d.prefs, fav) }; }
         if (day === -15 && persona.assembles) { const b = persona.own.breakfast![0]; d = saveDish(d, 'Мой завтрак', b.map(([id, g]) => ({ productId: id, optId: 'g', count: g, grams: g })), `${today}T08:00:00Z`); }
         // «Забыть» привычки в «Памяти» (как кнопка «Забыть»): все сочетания и продукты обеда, которые приложение считает привычкой
@@ -114,7 +122,7 @@ it('Pre-beta audit simulation', () => {
         const ctx = ctxOf(today, hh);
         // ---- «Как обычно» на главном (Today.tsx): приём по времени, если сегодня его ещё нет ----
         const nextMeal = situationMeal('surprise', hh);
-        const usualRaw = nextMeal === meal ? usualMealEntries(d.diary, meal, today, persona.profile.calorieTarget) : [];
+        const usualRaw = nextMeal === meal ? usualMeal(d.diary, meal, today, persona.profile.calorieTarget, d.habitsOff)?.entries ?? [] : [];
         const usual = usualRaw.every((e) => { const p = e.productId ? idx.get(e.productId) : undefined; return !e.productId || (p && safety(p, ctx.profile, ctx.prefs).ok); }) ? usualRaw : [];
         let usualOffer: Record<string, unknown> | null = null;
         if (usual.length) {
@@ -125,6 +133,7 @@ it('Pre-beta audit simulation', () => {
           for (const e of d.diary) if (e.meal === meal && e.source !== 'skip' && e.date < today && daysBetween(e.date, today) < 30) byDay.set(e.date, [...(byDay.get(e.date) ?? []), e]);
           const occ = [...byDay.entries()].filter(([, es]) => [...new Set(es.map(entryKey))].sort().join('|') === sig);
           const provs = occ.map(([, es]) => es.map((e) => prov.get(e.id) ?? 'unknown')).map((ps) => (ps.includes('own') || ps.includes('venue-own') || ps.includes('dish') ? 'independent' : ps.includes('usual') ? 'usual-copy' : ps.includes('app') || ps.includes('venue-app') || ps.includes('assembly') ? 'app' : ps[0]));
+          const appOrigins = occ.map(([, es]) => es.map((e) => e.origin ?? 'unknown'));
           const off = d.habitsOff ?? {};
           const forgottenHit = keys.some((k) => off[`p:${k}`]) || !!off[`c:${sig}`];
           const savedDish = (d.dishes ?? []).some((x) => [...new Set(x.items.map((i) => i.productId))].sort().join('|') === sig);
@@ -132,7 +141,8 @@ it('Pre-beta audit simulation', () => {
           const hc = homeCard({ ctx, home: d.home, nowMin: hh * 60 + mm, nowISO: new Date().toISOString(), hasFridgeCombo: todayInsights(ctx).some((x) => x.id === 'fridge'), hasRepeat: true, hasCombo: true });
           usualOffer = {
             items: usual.map((e) => ({ id: e.productId, name: e.name, grams: e.grams, kcal: r1(e.nutrients.kcal), kcalUnknown: !!e.nutrients.kcalUnknown })),
-            kcal: Math.round(usual.reduce((s, e) => s + e.nutrients.kcal, 0)), sourceDate: usual[0].date, ageDays: daysBetween(usual[0].date, today),
+            appOrigins, kcalUnknown: usual.some((e) => e.nutrients.kcalUnknown),
+            kcal: Math.round(usual.reduce((s, e) => s + (e.nutrients.kcalUnknown ? 0 : e.nutrients.kcal), 0)), sourceDate: usual[0].date, ageDays: daysBetween(usual[0].date, today),
             daysSeen30: occ.length, provenance: provs, forgotten: forgottenHit, savedDish, personaOwnMeal: ownMeal, homeCardKind: hc?.kind ?? null,
           };
         }
@@ -145,12 +155,15 @@ it('Pre-beta audit simulation', () => {
         // 1) «Как обычно»: персона нажимает, только если это действительно её привычная еда
         if (usualOffer && usualOffer.personaOwnMeal && usualOffer.homeCardKind === 'repeat' && rand() < 0.6) {
           kind = 'usual'; source = 'usual';
-          // Today.tsx: копия записей, без списания из холодильника
-          const home = homeStock(d, find, today);
-          usualConsumedMismatch = usual.filter((e) => e.productId && home.some((f) => f.productId === e.productId && f.remainingGrams >= (e.grams ?? 0))).map((e) => ({ id: e.productId, name: e.name, grams: e.grams }));
-          const copies = usual.map((e) => ({ ...e, id: uid(), date: today, time: `${pad(hh)}:${pad(mm)}`, txId: undefined, source: e.source === 'fridge' ? 'catalog' as const : e.source }));
+          // Today.tsx 1.44.0: logUsual — запись со списанием из холодильника. Проверяем: что было дома до и осталось ли столько же после
+          const homeBefore = homeStock(d, find, today);
+          const prevIds = new Set(d.diary.map((e) => e.id));
+          d = logUsual(d, usual, meal, find, today);
+          const homeAfter = homeStock(d, find, today);
+          const grams = (st: typeof homeBefore, id: string | null) => st.filter((f) => f.productId === id && !f.pantry).reduce((s2, f) => s2 + f.remainingGrams, 0);
+          usualConsumedMismatch = usual.filter((e) => e.productId && grams(homeBefore, e.productId) >= (e.grams ?? 0) && grams(homeAfter, e.productId) >= grams(homeBefore, e.productId)).map((e) => ({ id: e.productId, name: e.name, grams: e.grams }));
+          const copies = d.diary.filter((e) => !prevIds.has(e.id));
           copies.forEach((c) => prov.set(c.id, 'usual'));
-          d = { ...d, diary: [...d.diary, ...copies] };
           decision.action = 'usual';
           row.eaten = copies.map((e) => ({ id: e.productId, name: e.name, grams: e.grams, kcal: r1(e.nutrients.kcal), protein: r1(e.nutrients.protein), fat: r1(e.nutrients.fat), carbs: r1(e.nutrients.carbs), fiber: r1(e.nutrients.fiber) }));
         } else {
@@ -198,7 +211,7 @@ it('Pre-beta audit simulation', () => {
               if (pick) { eaten = [{ productId: pick.id, grams: pick.packageWeight }]; source = 'venue-own'; }
             }
           } else {
-            const stock = homeStock(d, find, today);
+            const stock = ctx.fridge;
             const ideas = persona.assembles ? assemblyIdeas(stock, find, meal, today, d.tastePairs) : [];
             const dish = persona.assembles ? dishIdea(stock, d.dishes, today) : null;
             if (ideas.length || dish) row.assemblyShown = { ideas: ideas.map((x) => ({ template: x.tpl.name, base: x.base.map((b) => ({ id: b.p.id, name: b.p.name, grams: b.slot.grams })), adds: x.adds.map((a) => a.add.label), soon: x.soon })), dish: dish ? { name: dish.name, items: dish.items.map((i) => ({ id: i.productId, grams: i.grams })) } : null };
@@ -255,14 +268,14 @@ it('Pre-beta audit simulation', () => {
           for (const it of eaten) {
             const lots = d.fridge.filter((f) => f.productId === it.productId && f.remainingGrams > 0 && !isExpired(f, today)).sort((a, b) => (a.expiresAt ?? '9999').localeCompare(b.expiresAt ?? '9999') || a.purchasedAt.localeCompare(b.purchasedAt));
             const f = lots[0]; const p = find(it.productId)!;
-            if (f && !p.venue) lotInfo.push({ id: p.id, name: p.name, role: p.role, store: p.store, purchasedAt: f.purchasedAt, ageDays: daysBetween(f.purchasedAt, today), opened: f.opened, openedAt: f.openedAt ?? null, openedDays: f.openedAt ? daysBetween(f.openedAt, today) : null, expiresAt: f.expiresAt, expiresApprox: !!f.expiresApprox, expiry: expiryState(f, today), prepared: !!p.prepared });
+            if (f && !p.venue) lotInfo.push({ safety: lotSafety(f, p, today), id: p.id, name: p.name, role: p.role, store: p.store, purchasedAt: f.purchasedAt, ageDays: daysBetween(f.purchasedAt, today), opened: f.opened, openedAt: f.openedAt ?? null, openedDays: f.openedAt ? daysBetween(f.openedAt, today) : null, expiresAt: f.expiresAt, expiresApprox: !!f.expiresApprox, expiry: expiryState(f, today), prepared: !!p.prepared });
           }
           row.lots = lotInfo;
           const before = new Set(d.diary.map((e) => e.id));
-          d = logCombo(d, eaten, meal, find, today, source === 'app' || source === 'venue-app' || source === 'assembly' ? 'accepted' : 'independent');
+          d = logCombo(d, eaten, meal, find, today, source === 'app' || source === 'venue-app' || source === 'assembly' ? 'accepted' : 'independent', source === 'dish' ? 'saved' : undefined);
           const added = d.diary.filter((e) => !before.has(e.id));
           added.forEach((e) => prov.set(e.id, source));
-          row.eaten = added.map((e) => ({ id: e.productId, name: e.name, grams: e.grams, kcal: r1(e.nutrients.kcal), protein: r1(e.nutrients.protein), fat: r1(e.nutrients.fat), carbs: r1(e.nutrients.carbs), fiber: r1(e.nutrients.fiber), source: e.source }));
+          row.eaten = added.map((e) => ({ origin: e.origin ?? null, kcalUnknown: !!e.nutrients.kcalUnknown, id: e.productId, name: e.name, grams: e.grams, kcal: r1(e.nutrients.kcal), protein: r1(e.nutrients.protein), fat: r1(e.nutrients.fat), carbs: r1(e.nutrients.carbs), fiber: r1(e.nutrients.fiber), source: e.source }));
           if (accepted) decision.acceptedTier = accepted.tier;
         }
         row.kind = kind; row.source = source; row.decision = decision; row.purchases = purchases; row.usualOffer = usualOffer;
@@ -276,7 +289,7 @@ it('Pre-beta audit simulation', () => {
         setClock(today, 23, 30);
         dayRec.fridgeEnd = d.fridge.filter((f) => f.remainingGrams > 0).map((f) => ({ id: f.productId, name: find(f.productId)?.name ?? f.name, grams: Math.round(f.remainingGrams), expiresAt: f.expiresAt, approx: !!f.expiresApprox, opened: f.opened, purchasedAt: f.purchasedAt }));
         const es = d.diary.filter((e) => e.date === today && e.source !== 'skip');
-        dayRec.totals = { kcal: Math.round(es.reduce((s, e) => s + e.nutrients.kcal, 0)), protein: Math.round(es.reduce((s, e) => s + e.nutrients.protein, 0)), fiberKnown: r1(es.reduce((s, e) => s + (e.nutrients.fiber ?? 0), 0)), fiberUnknownEntries: es.filter((e) => e.nutrients.fiber == null).length };
+        dayRec.totals = { kcalPartial: es.some((e) => e.nutrients.kcalUnknown), kcal: Math.round(es.reduce((s, e) => s + (e.nutrients.kcalUnknown ? 0 : e.nutrients.kcal), 0)), protein: Math.round(es.reduce((s, e) => s + e.nutrients.protein, 0)), fiberKnown: r1(es.reduce((s, e) => s + (e.nutrients.fiber ?? 0), 0)), fiberUnknownEntries: es.filter((e) => e.nutrients.fiber == null).length };
         out.push(dayRec);
       }
       if (day === -1 || (variant === 'new' && day === 0 && false)) { histories.push({ persona: persona.id, variant, stats: historyStats, forgotten, habitsAtStart: comboHabits(d.diary, addDays(START, 0), undefined, undefined, undefined, d.habitsOff).map((h) => ({ keys: h.keys.map((k) => find(k)?.name ?? k), days: h.days, meal: h.meal })), favorites: d.prefs.favorites.map((id) => find(id)?.name), disliked: d.prefs.disliked.map((id) => find(id)?.name), dishes: (d.dishes ?? []).map((x) => x.name) }); historyStats = { app: 0, own: 0, usual: 0, venueApp: 0, venueOwn: 0, assembly: 0, skipped: 0 }; }
@@ -295,6 +308,7 @@ it('Pre-beta audit simulation', () => {
     }
     console.log(`${persona.id} ${variant}: done`);
   }
+  for (const r of out as Record<string, unknown>[]) r.appVersion = pkg.version;
   writeFileSync(`${OUT}/days-seed${SEED}.json`, JSON.stringify(out));
   writeFileSync(`${OUT}/plans-seed${SEED}.json`, JSON.stringify(plans));
   writeFileSync(`${OUT}/history-seed${SEED}.json`, JSON.stringify(histories, null, 1));
