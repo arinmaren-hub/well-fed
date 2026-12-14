@@ -775,7 +775,9 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   const halfPack = products.find((p, k) => (p.role === 'main' || p.role === 'meal') && !p.venue && !fridgeIds.has(p.id) && items[k].grams < p.packageWeight * 0.7 && items[k].grams >= p.packageWeight * 0.3);
   const wholePack = products.find((p, k) => MAIN_LIKE.has(p.role) && !p.venue && !fridgeIds.has(p.id) && items[k].grams >= p.packageWeight * 0.95);
   if (halfPack && !noStore) practical.push('Часть упаковки, остальное останется на потом');
-  else if (wholePack && !(products.length === 1 && (wholePack.role === 'meal' || wholePack.role === 'soup'))) practical.push('Упаковка как раз на один раз');
+  // Этап 3: «упаковка как раз на один раз» — только если и остальное не оставляет начатых упаковок (иначе неправда для варианта)
+  else if (wholePack && !(products.length === 1 && (wholePack.role === 'meal' || wholePack.role === 'soup'))
+    && products.every((p, k) => p === wholePack || p.venue || fridgeIds.has(p.id) || p.piece || produceUnit(p) || items[k].grams >= p.packageWeight * 0.95)) practical.push('Упаковка как раз на один раз');
   if (!fromFridge.length && ctx.diary.some((e) => daysBetween(e.date, ctx.today) <= 7) && products.every((p) => recent.get(p.id) == null) && products.some((p) => p.role !== 'veg' && p.role !== 'fruit'))
     practical.push('Не то, что было в последние дни');
   reasons.push(...practical);
