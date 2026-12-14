@@ -435,5 +435,29 @@ export function coherencePenalty(products: Product[], opts: { fixed?: Set<string
   // Простая добавка к самостоятельному блюду — то, что нужно (лосось с овощами + зелёный салат)
   if (comps.some((c) => c.standalone) && comps.some((c, k) => c.simple && !c.starch && !fixed.has(products[k].id))) penalty -= 4;
   if (opts.hungry) penalty = penalty > 0 ? penalty * 0.5 : penalty;
+  // Pre-Beta Remediation, этап 3 (разбор CSV): эти повторы не смягчаются голодом — голод увеличивает порции,
+  // а не добавляет второе овощное блюдо или второй обед.
+  const free = (k: number) => fixed.has(products[k].id);
+  const cookedVeg = comps.map((c, k) => food(k) && isCookedVegDish(products[k], c));
+  const vegSide = comps.map((c, k) => food(k) && c.course !== 'soup' && c.starch && c.veg && !c.standalone && products[k].role === 'side');
+  // Гарнир уже с овощами (гречка с овощами, чечевица с овощами) + ещё готовое овощное блюдо (печёные овощи, баклажаны с моцареллой, рагу);
+  // или два готовых овощных блюда. Свежие овощи и простой салат — можно.
+  {
+    const idx = comps.map((_, k) => k).filter((k) => cookedVeg[k] || vegSide[k]);
+    if (idx.length >= 2 && idx.some((k) => !free(k))) { penalty += 30; reasons.push('cooked-veg-redundant'); }
+  }
+  // Суп с белком + полноценная тарелка (белок и гарнир внутри: салат с форелью, бататом и киноа) — два обеда, а не обед
+  {
+    const soup = comps.findIndex((c) => c.course === 'soup' && c.protein);
+    const plate = comps.findIndex((c, k) => k !== soup && food(k) && c.course !== 'soup' && c.course !== 'bread' && c.protein && c.starch);
+    if (soup >= 0 && plate >= 0 && !(free(soup) && free(plate))) { penalty += 30; reasons.push('soup+full-plate'); }
+  }
   return { penalty, reasons };
+}
+
+/** Готовое (приготовленное) овощное блюдо: печёные/тушёные/гриль овощи, рагу, овощи с сыром. Не свежие овощи и не простой салат. */
+function isCookedVegDish(p: Product, c: DishComposition): boolean {
+  if (c.course === 'soup' || c.protein || c.starch) return false;
+  if (p.role !== 'veg' && p.role !== 'side' && p.role !== 'salad') return false;
+  return c.composedVeg || /печ[её]н|запеч|туш[её]н|рагу|гриль|жарен|соте|рататуй|на пару/i.test(dishName(p.name));
 }

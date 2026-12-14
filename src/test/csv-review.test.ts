@@ -38,3 +38,40 @@ describe('«Собрать самому»: та же логика недавне
     expect(ideas.map((i) => i.tpl.id)).toContain('sandwich');
   });
 });
+
+// Этап 3: составы, которые оракул пропустил с нулевым весом. Не запрет продуктов, а штраф за повтор в одном приёме.
+import { allStores, catalogProducts } from '../data/catalog';
+import { coherencePenalty } from '../recommend/courses';
+import type { Product } from '../domain/types';
+
+const ALL = (): Product[] => [...catalogProducts(), ...allStores().flatMap((s) => s.products ?? [])];
+const byId = (id: string) => ALL().find((p) => p.id === id)!;
+
+describe('Кулинарная связность: регрессии из разбора CSV', () => {
+  const cases: [string, string[], string][] = [
+    ['лакедра терияки + чечевица с овощами + баклажаны с моцареллой', ['av-561569', 'av-279295', 'av-255327'], 'cooked-veg-redundant'],
+    ['кордон блю + гречка с овощами + печёные овощи', ['kar-031', 'kar-019', 'kar-072'], 'cooked-veg-redundant'],
+    ['суп из маша с креветками + салат с форелью, бататом и киноа', ['av-324472', 'av-565384'], 'soup+full-plate'],
+  ];
+  for (const [name, ids, reason] of cases) {
+    it(`${name}: штраф, и голод его не смягчает`, () => {
+      const ps = ids.map(byId);
+      for (const hungry of [false, true]) {
+        const r = coherencePenalty(ps, { hungry });
+        expect(r.reasons).toContain(reason);
+        expect(r.penalty).toBeGreaterThanOrEqual(30);
+      }
+    });
+  }
+  it('без лишнего блюда всё нормально: лакедра + чечевица с овощами; кордон блю + гречка с овощами; суп + свежий салат', () => {
+    for (const ids of [['av-561569', 'av-279295'], ['kar-031', 'kar-019'], ['kar-031', 'kar-072']]) {
+      const r = coherencePenalty(ids.map(byId));
+      expect(r.reasons).not.toContain('cooked-veg-redundant');
+      expect(r.reasons).not.toContain('soup+full-plate');
+    }
+  });
+  it('выбранное человеком не штрафуется', () => {
+    const ps = ['av-324472', 'av-565384'].map(byId);
+    expect(coherencePenalty(ps, { fixed: new Set(ps.map((p) => p.id)) }).reasons).not.toContain('soup+full-plate');
+  });
+});
