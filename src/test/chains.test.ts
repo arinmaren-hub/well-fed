@@ -10,6 +10,7 @@ import type { MealType } from '../domain/types';
 const vit = chains().find((c) => c.id === 'vkusnoitochka')!;
 const kar = chains().find((c) => c.id === 'karavaevy')!;
 const m2 = chains().find((c) => c.id === 'm2')!;
+const sm = chains().find((c) => c.id === 'sentimenti')!;
 
 describe('Заведения: данные', () => {
   it('все категории и варианты сохранены', () => {
@@ -46,13 +47,13 @@ describe('Заведения: данные', () => {
 });
 
 describe('Заведения: подбор и подсказки', () => {
-  for (const [venue, meals] of [[vit, ['breakfast', 'lunch', 'dinner', 'snack']], [kar, ['breakfast', 'lunch', 'dinner']], [m2, ['breakfast', 'lunch', 'dinner']]] as const) {
+  for (const [venue, meals] of [[vit, ['breakfast', 'lunch', 'dinner', 'snack']], [kar, ['breakfast', 'lunch', 'dinner']], [m2, ['breakfast', 'lunch', 'dinner']], [sm, ['lunch', 'dinner']]] as const) {
     for (const meal of meals as readonly MealType[]) {
       it(`${venue.name}: подбор на «${meal}» только из этого заведения`, () => {
         const ctx = testCtx(testData(), meal === 'breakfast' ? 9 : 14);
         const r = suggestOrders(ctx, venue, meal);
         expect(r.orders.length).toBeGreaterThan(0);
-        for (const o of r.orders) for (const i of o.variant.items) expect(i.productId.startsWith(venue.id === 'vkusnoitochka' ? 'vit-' : venue.id === 'm2' ? 'm2-' : 'kar-')).toBe(true);
+        for (const o of r.orders) for (const i of o.variant.items) expect(i.productId.startsWith(venue.id === 'vkusnoitochka' ? 'vit-' : venue.id === 'm2' ? 'm2-' : venue.id === 'sentimenti' ? 'sm-' : 'kar-')).toBe(true);
       });
     }
   }
@@ -114,5 +115,17 @@ describe('М2 Органик Клуб', () => {
     const ps = catalogProducts().filter((p) => p.store === 'm2');
     expect(ps.length).toBe(28);
     expect(ps.every((p) => isVenueProduct(p) && p.price == null)).toBe(true);
+  });
+});
+
+describe('Senti Menti', () => {
+  it('32 блюда, без цен, все — оценка по рецепту, КБЖУ сходятся с калориями', () => {
+    expect(sm.items.length).toBe(32);
+    for (const i of sm.items) for (const v of i.variants) {
+      expect(v.price).toBeNull();
+      expect(v.status).toBe('guess');
+      const n = v.nutrition!;
+      expect(Math.abs(4 * n.protein! + 9 * n.fat! + 4 * n.carbs! - n.kcal)).toBeLessThan(15);
+    }
   });
 });
