@@ -2,7 +2,7 @@ import { purchasable } from '../data/catalogIntegrity';
 import { referenceProducts } from '../data/reference';
 import { produceUnit } from '../domain/naturalUnits';
 import { comboHabits, comboKey } from './habits';
-import { coherencePenalty, flavorOf, learnedPortions, mealCompatibility, servingOptions, venueOversized, wholeFishPiece } from './courses';
+import { coherencePenalty, courseOf, flavorOf, learnedPortions, mealCompatibility, servingOptions, venueOversized, wholeFishPiece } from './courses';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
 // Локальный алгоритм рекомендаций Well Fed.
 // Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
@@ -893,6 +893,11 @@ export function generateCombos(ctx: Ctx, opts: GenerateOptions): Combo[] {
     const opts0 = servingOptions(p, learnedG, opts.situation === 'hungry', opts.meal === 'snack' && opts.intent !== 'meal');
     if (p.store !== 'reference') return opts0;
     const cap = homeGrams.get(p.id) ?? 0;
+    // Этап 2: у блюда из справочника «упаковка» — одна единица (1 голубец 120 г, 1 порция тефтелей 129 г). Для приёма пищи
+    // предлагаем 1–N единиц в пределах обычной порции и того, что есть дома, а не только одну единицу.
+    const c = courseOf(p);
+    const maxG = !p.piece && opts.meal !== 'snack' ? (c === 'main' ? (opts.situation === 'hungry' ? 400 : 330) : c === 'side' || c === 'salad' ? 250 : 0) : 0;
+    if (maxG) for (let k = 2; k <= 6 && p.packageWeight * k <= maxG; k++) opts0.push(p.packageWeight * k);
     const fit = opts0.filter((g) => g <= cap + 1);
     return fit.length ? fit : cap >= Math.min(...opts0) * 0.5 ? [Math.round(cap)] : [];
   };

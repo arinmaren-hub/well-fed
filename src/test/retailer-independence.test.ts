@@ -84,3 +84,17 @@ describe('Список покупок: справочник без выдума�
     expect(line.natural).toMatch(/в своём магазине/);
   });
 });
+
+describe('Блюдо из справочника: порция — несколько единиц, а не одна', () => {
+  it('голубцы и тефтели дома: в подсказке больше одной единицы, но не больше, чем есть', () => {
+    const fr = homeStock([['ref-dish-cabbage-rolls', 600], ['ref-dish-meatballs-sauce', 500]]);
+    const r = generateVariants(ctxWith(fr, 13, []), { situation: 'lunch', meal: 'lunch' });
+    const items = r.variants.flatMap((v) => v.items).filter((i) => i.productId === 'ref-dish-cabbage-rolls' || i.productId === 'ref-dish-meatballs-sauce');
+    expect(items.length).toBeGreaterThan(0);
+    for (const it of items) {
+      const unit = ref(it.productId).packageWeight;
+      expect(it.grams).toBeGreaterThan(unit);
+      expect(it.grams).toBeLessThanOrEqual(unit === 120 ? 600 : 500);
+    }
+  });
+});
