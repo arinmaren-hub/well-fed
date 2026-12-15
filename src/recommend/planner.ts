@@ -8,6 +8,7 @@ import { MEAL_SHARE, mealSlots } from '../domain/targets';
 import type { ComboItem, FridgeItem, MealType, Plan, PlanDay, PlannedMeal, Product } from '../domain/types';
 import { fastingProteinFactor, generateCombos, nameStem, type Ctx } from './engine';
 import type { HistoryEntry } from '../domain/foodGroups';
+import { homeReadyReferenceIds, referenceProducts } from '../data/reference';
 
 /** Запланированные приёмы как «уже съеденное» для баланса дня и недели (клетчатка, типы блюд, источники белка). */
 function planHistory(ctx: Ctx, date: string, meals: PlannedMeal[]): HistoryEntry[] {
@@ -40,7 +41,7 @@ type Leftovers = Map<string, { grams: number; day: number }>;
 const INTERCHANGEABLE = new Set(['Сыры', 'Молочные продукты', 'Фрукты и ягоды', 'Орехи', 'Хумус', 'Чипсы и снеки']);
 export const shopFamily = (p: Product) => (INTERCHANGEABLE.has(p.category) ? `${p.category}:${p.role}` : nameStem(p.name));
 
-function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, usedCount: Map<string, number>, exclude: Set<string>, seed: number, history?: HistoryEntry[], leftovers?: Leftovers, day = 0): PlannedMeal | null {
+function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, usedCount: Map<string, number>, exclude: Set<string>, seed: number, history?: HistoryEntry[], leftovers?: Leftovers, day = 0, homeOnly?: Map<string, number>): PlannedMeal | null {
   const combos = generateCombos(ctx, {
     history,
     situation: meal,
@@ -56,9 +57,13 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
   const openFamilies = new Map<string, string>();
   for (const [id, lo] of leftovers ?? []) { const p = idx.get(id); if (p && lo.grams > 0 && day - lo.day <= 2) openFamilies.set(shopFamily(p), id); }
   // Разнообразие внутри плана
-  let best = combos[0];
+  const overHome = (c: (typeof combos)[number]) => !!homeOnly && c.items.some((i) => homeOnly.has(i.productId) && i.grams > (homeOnly.get(i.productId) ?? 0) + 1);
+  let best = combos.find((c) => !overHome(c));
+  if (!best) return null;
   let bestScore = -Infinity;
   for (const c of combos) {
+    // 1.46.0: товар магазина, где человек не покупает, — только сколько осталось дома (докупать там нельзя)
+    if (overHome(c)) continue;
     // Повтор продукта в плане — минус (разнообразие), но доесть открытую упаковку в ближайшие 2 дня — плюс (компактная корзина)
     let rep = 0, reuse = 0, twin = 0;
     for (const i of c.items) {
@@ -74,13 +79,28 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
       }
     }
     // Аудит 02: недобор белка в приёме плана штрафуется явно — иначе к концу дня белка не хватает (пост с рыбой)
-    const s = c.score - rep * 14 + reuse * 12 - twin * 10 - Math.max(0, protein - c.protein) * 1.5;
+    // 1.46.0: план «из своего магазина» — блюда кафе только изредка, а не основа недели
+    const venueN = ctx.planReference ? c.items.filter((i) => idx.get(i.productId)?.venue).length : 0;
+    const s = c.score - venueN * 15 - rep * 14 + reuse * 12 - twin * 10 - Math.max(0, protein - c.protein) * 1.5;
     if (s > bestScore) { bestScore = s; best = c; }
   }
   return { meal, items: best.items };
 }
 
-export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problems: string[] } {
+/**
+ * 1.46.0: человек не покупает ни в одном магазине каталога (Settings.shopStores пуст) — план строится из того, что дома,
+ * и из обычной готовой еды справочника «в своём магазине», а не из блюд кафе на всю неделю.
+ */
+function planCtx(ctx: Ctx): Ctx {
+  if (!ctx.shopStores || ctx.shopStores.length) return ctx;
+  const have = new Set(ctx.products.map((p) => p.id));
+  const ready = homeReadyReferenceIds();
+  const extra = referenceProducts().filter((p) => ready.has(p.id) && !have.has(p.id));
+  return { ...ctx, products: [...ctx.products, ...extra], planReference: true };
+}
+
+export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; problems: string[] } {
+  const ctx = planCtx(ctx0);
   const slots = mealSlots(opts.mealsPerDay ?? ctx.profile.mealsPerDay, opts.snacks ?? ctx.profile.snacks);
   const usedCount = new Map<string, number>();
   const problems: string[] = [];
@@ -88,6 +108,14 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
   /** Уже запланированное в этом рационе: следующий приём дополняет его, а не повторяет */
   let history: HistoryEntry[] = [];
   const leftovers: Leftovers = new Map();
+  // 1.46.0: остаток дома по товарам магазинов, где человек не покупает
+  const pidx0 = productIndex(ctx.products);
+  const homeOnly = ctx.shopStores ? new Map<string, number>() : undefined;
+  if (homeOnly) for (const f of ctx.fridge) {
+    const p = pidx0.get(f.productId);
+    if (p && !p.venue && !['user', 'reference', 'generic'].includes(p.store) && !ctx.shopStores!.includes(p.store)) homeOnly.set(p.id, (homeOnly.get(p.id) ?? 0) + (f.pantry ? Infinity : f.remainingGrams));
+  }
+  const spendHome = (pm: PlannedMeal) => { if (homeOnly) for (const i of pm.items) if (homeOnly.has(i.productId)) homeOnly.set(i.productId, Math.max(0, homeOnly.get(i.productId)! - i.grams)); };
   for (let d = 0; d < opts.days; d++) {
     const date = addDays(opts.startDate, d);
     const dayCtx: Ctx = { ...ctx, today: date, hour: d === 0 && opts.respectEaten ? ctx.hour : 7, diary: d === 0 && opts.respectEaten ? ctx.diary : ctx.diary.filter((e) => e.date < opts.startDate) };
@@ -110,9 +138,10 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
       const shareSum = rest.reduce((s, x) => s + MEAL_SHARE[x], 0);
       const kcal = Math.max(ctx.profile.calorieTarget * MEAL_SHARE[m] * 0.65, kcalLeft * (MEAL_SHARE[m] / shareSum));
       const prot = Math.max(m === 'snack' ? 8 : 20, protLeft * (MEAL_SHARE[m] / shareSum));
-      const pm = buildMeal(dayCtx, m, kcal, prot, usedCount, new Set(), d * 31 + k + 1, history, leftovers, d);
+      const pm = buildMeal(dayCtx, m, kcal, prot, usedCount, new Set(), d * 31 + k + 1, history, leftovers, d, homeOnly);
       if (!pm) { problems.push(`Не удалось подобрать ${m === 'snack' ? 'перекус' : 'приём пищи'} на ${date} с учётом ограничений.`); continue; }
       meals.push(pm);
+      spendHome(pm);
       history = [...history, ...planHistory(ctx, date, [pm])];
       for (const i of pm.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
       for (const i of pm.items) {
@@ -134,11 +163,12 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
       let t = mealsTotals(ctx, meals);
       for (let tries = 0; tries < 3 && (t.kcal < target * 0.9 || t.protein < protMin); tries++) {
         const used = new Set(meals.flatMap((m) => m.items.map((i) => i.productId)));
-        const extra = buildMeal(dayCtx, 'snack', Math.max(120, target - t.kcal), Math.max(8, protMin - t.protein), usedCount, used, d * 31 + 17 + tries, history, leftovers, d);
+        const extra = buildMeal(dayCtx, 'snack', Math.max(120, target - t.kcal), Math.max(8, protMin - t.protein), usedCount, used, d * 31 + 17 + tries, history, leftovers, d, homeOnly);
         if (!extra) break;
         const et = mealsTotals(ctx, [extra]);
         if (t.kcal + et.kcal > target * 1.08) break;
         meals.push(extra);
+        spendHome(extra);
         history = [...history, ...planHistory(ctx, date, [extra])];
         for (const i of extra.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
         t = mealsTotals(ctx, meals);
@@ -150,11 +180,12 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
           .filter(({ m }) => m.meal !== 'snack' && !m.locked)
           .sort((a, b) => a.t.protein / Math.max(1, a.t.kcal) - b.t.protein / Math.max(1, b.t.kcal))[0];
         if (!cand) break;
-        const better = buildMeal(dayCtx, cand.m.meal, cand.t.kcal, cand.t.protein + (protMin - t.protein), usedCount, new Set(cand.m.items.map((i) => i.productId)), d * 31 + 41 + tries, history.filter((h) => !(h.date === date && h.meal === cand.m.meal)));
+        const better = buildMeal(dayCtx, cand.m.meal, cand.t.kcal, cand.t.protein + (protMin - t.protein), usedCount, new Set(cand.m.items.map((i) => i.productId)), d * 31 + 41 + tries, history.filter((h) => !(h.date === date && h.meal === cand.m.meal)), undefined, d, homeOnly);
         if (!better) break;
         const bt = mealsTotals(ctx, [better]);
         if (bt.protein <= cand.t.protein || t.kcal - cand.t.kcal + bt.kcal > target * 1.12) break;
         meals[cand.k] = better;
+        spendHome(better);
         history = [...history.filter((h) => !(h.date === date && h.meal === cand.m.meal)), ...planHistory(ctx, date, [better])];
         for (const i of better.items) usedCount.set(i.productId, (usedCount.get(i.productId) ?? 0) + 1);
         t = mealsTotals(ctx, meals);
@@ -168,7 +199,8 @@ export function generatePlan(ctx: Ctx, opts: PlanOptions): { plan: Plan; problem
 }
 
 /** Заменить приём пищи и перестроить следующие незакреплённые приёмы этого дня. */
-export function replaceMeal(ctx: Ctx, plan: Plan, dayIndex: number, mealIndex: number, seed: number, forceChange = true): Plan {
+export function replaceMeal(ctx0: Ctx, plan: Plan, dayIndex: number, mealIndex: number, seed: number, forceChange = true): Plan {
+  const ctx = planCtx(ctx0);
   const day = plan.days[dayIndex];
   const proteinMid = ctx.profile.proteinMin; // 1.21.0: от нижней границы, как в generatePlan
   const usedCount = new Map<string, number>();
@@ -263,13 +295,16 @@ export function shoppingList(products: Product[], plan: Plan, fridge: FridgeItem
   // Прошедшие дни плана не покупаем (у «дополнительного» дня даты нет)
   for (const d of plan.days) if (!d.date || d.date >= today) for (const m of d.meals) if (!m.away) for (const i of m.items) need.set(i.productId, (need.get(i.productId) ?? 0) + i.grams);
   const out: ShoppingLine[] = [];
+  const pidx = productIndex(products); // включает общий справочник (план «из своего магазина»)
   for (const [id, g] of need) {
-    const p = products.find((x) => x.id === id);
+    const p = pidx.get(id);
     if (!p || p.venue) continue; // блюда кафе не покупают в магазине
     if (p.availability === 'discontinued') continue; // 1.19.5: снятое с продажи не покупаем (дома может остаться)
     const have = fridge.filter((f) => f.productId === id && !(f.expiresAt && f.expiresAt < expiryRef(today))).reduce((s, f) => s + f.remainingGrams, 0);
     const missing = Math.max(0, g - have);
-    out.push({ productId: id, name: displayName(p), neededGrams: g, haveGrams: have, packs: Math.ceil(missing / p.packageWeight - 1e-6), price: p.price, natural: missing > 0 ? naturalPurchase(p, missing) : null });
+    // 1.46.0: общий справочник — без упаковки, цены и магазина: только сколько примерно нужно
+    const generic = p.store === 'reference' && missing > 0 ? `около ${Math.max(10, Math.round(missing / 10) * 10)} ${p.unit === 'ml' ? 'мл' : 'г'}, в своём магазине` : null;
+    out.push({ productId: id, name: displayName(p), neededGrams: g, haveGrams: have, packs: Math.ceil(missing / p.packageWeight - 1e-6), price: p.store === 'reference' ? null : p.price, natural: generic ?? (missing > 0 ? naturalPurchase(p, missing) : null) });
   }
   return out.sort((a, b) => b.packs - a.packs || a.name.localeCompare(b.name));
 }

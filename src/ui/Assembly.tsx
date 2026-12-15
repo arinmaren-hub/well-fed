@@ -18,7 +18,7 @@ export function AssemblySection({ meal }: { meal: MealType }) {
   const { data, product, ctx } = useStore();
   const today = todayISO();
   const stock = useMemo(() => ctx().fridge, [data.fridge, data.pantry]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ideas = useMemo(() => assemblyIdeas(stock, product, meal, today, data.tastePairs), [stock, meal, today, data.tastePairs, product]);
+  const ideas = useMemo(() => assemblyIdeas(stock, product, meal, today, data.tastePairs, 2, { diary: data.diary, prefs: data.prefs }), [stock, meal, today, data.tastePairs, product, data.diary, data.prefs]);
   const dish = useMemo(() => dishIdea(stock, data.dishes, today), [stock, data.dishes, today]);
   const [open, setOpen] = useState<{ items: DraftItem[]; taste?: string[]; origin?: EntryOrigin } | null>(null);
   if (!ideas.length && !dish) return null;

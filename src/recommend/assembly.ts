@@ -7,7 +7,8 @@
 import { amountOpts, type DraftItem, type ResolveCtx } from '../domain/quickResolve';
 import { norm } from '../domain/search';
 import { expiryState, isExpired } from '../domain/fridge';
-import type { AppData, FridgeItem, MealType, Product, SavedDish } from '../domain/types';
+import type { AppData, DiaryEntry, FridgeItem, MealType, Preferences, Product, SavedDish } from '../domain/types';
+import { exposurePenalty } from './engine';
 
 type Match = (p: Product, n: string) => boolean;
 export interface Slot { match: Match; units: string[]; count: number; grams: number }
@@ -192,7 +193,9 @@ const hash = (x: string) => { let h = 0; for (const c of x) h = (h * 31 + c.char
  * Что можно собрать сейчас: шаблоны для этого приёма пищи, где все обязательные продукты есть дома.
  * Порядок: скоро испортится → выбранное раньше в этом контексте → ежедневная ротация. Добавки — только те, что есть дома.
  */
-export function assemblyIdeas(stock: FridgeItem[], find: (id: string) => Product | undefined, meal: MealType, today: string, taste: AppData['tastePairs'] = {}, max = 2): AssemblyIdea[] {
+export interface AssemblyExposure { diary: DiaryEntry[]; prefs: Preferences }
+
+export function assemblyIdeas(stock: FridgeItem[], find: (id: string) => Product | undefined, meal: MealType, today: string, taste: AppData['tastePairs'] = {}, max = 2, exposure?: AssemblyExposure): AssemblyIdea[] {
   const lots = homeLots(stock, today);
   const out: (AssemblyIdea & { r: number })[] = [];
   for (const tpl of ASSEMBLIES) {
@@ -218,7 +221,16 @@ export function assemblyIdeas(stock: FridgeItem[], find: (id: string) => Product
     adds.sort((a, b) => (taste[`${tpl.id}|${b.add.id}`]?.n ?? 0) - (taste[`${tpl.id}|${a.add.id}`]?.n ?? 0));
     const soon = base.some((b) => expiryState(b.lot, today) === 'soon');
     const liked = Object.keys(taste).some((k) => k.startsWith(`${tpl.id}|`));
-    out.push({ tpl, base, adds, soon, r: (soon ? 100 : 0) + (liked ? 10 : 0) + (hash(tpl.id + today) % 10) });
+    // Разбор CSV перед бетой: та же логика недавнего, что в основном подборе. Сборка, которую сегодня уже ели
+    // (все обязательные продукты были сегодня), не повторяется в другом приёме: бутерброд с гаудой не на завтрак, обед и перекус.
+    let pen = 0;
+    if (exposure) {
+      const ps = base.map((b) => b.p);
+      const eatenToday = new Set(exposure.diary.filter((e) => e.date === today && e.productId && e.source !== 'skip').map((e) => e.productId!));
+      if (ps.every((p) => eatenToday.has(p.id)) && !soon) continue;
+      pen = exposurePenalty(ps, { diary: exposure.diary, prefs: exposure.prefs, today, opened: (id) => base.some((b) => b.p.id === id && b.lot.opened) });
+    }
+    out.push({ tpl, base, adds, soon, r: (soon ? 100 : 0) + (liked ? 10 : 0) + (hash(tpl.id + today) % 10) - pen });
   }
   return out.sort((a, b) => b.r - a.r).slice(0, max).map(({ r: _r, ...x }) => x);
 }

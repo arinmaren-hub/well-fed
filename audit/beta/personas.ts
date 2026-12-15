@@ -1,7 +1,7 @@
 // Pre-Beta Intelligence Audit (2026-12-14): восемь синтетических персон. Все данные вымышленные.
 // «Скрытый вкус» (likes/dislikes) знает только персона: приложение его не видит и учится только по действиям.
 import type { Equipment, MealType, Profile } from '../../src/domain/types';
-import { suggestTargets } from '../../src/domain/targets';
+import { suggestTargetsV1 } from '../../src/domain/targets';
 
 export type Meal = [string, number][]; // [productId, grams]
 export interface BetaPersona {
@@ -35,7 +35,8 @@ export interface BetaPersona {
 const EQ = (o: Partial<Equipment> = {}): Equipment => ({ fridge: true, airfryer: false, microwave: true, stove: false, oven: false, freezer: false, ...o });
 
 function prof(o: Partial<Profile> & Pick<Profile, 'sex' | 'age' | 'heightCm' | 'currentWeight' | 'goalWeight' | 'activity' | 'mode'>): Profile {
-  const t = suggestTargets({ ...o, whoopAvgKcal: null });
+  // Персоны — уже настроенные пользователи: цели по формуле до 1.45 (её не меняют сами), чтобы прогоны были сравнимы с аудитом 1.42.0
+  const t = suggestTargetsV1(o);
   return {
     name: '', startWeight: o.currentWeight, calorieTarget: t.calorieTarget, proteinMin: t.proteinMin, proteinMax: t.proteinMax,
     fatTarget: t.fatTarget, fiberTarget: t.fiberTarget, mealsPerDay: 3, snacks: true, allergies: [], dislikes: [], diet: [], milestones: [],
