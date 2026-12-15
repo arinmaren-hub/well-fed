@@ -526,7 +526,9 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // 1.22.1: кулинарная уместность — мягкие минусы к порядку, не запреты (разбор Арины к 1.21.2)
   if (!fixed?.size) {
     // Завтрак: тушёные или запечённые овощи большой порцией (рагу 250 г, овощи на пару) — непривычно для обычного завтрака
-    if (meal === 'breakfast') for (const [k, p] of products.entries()) if (p.role === 'veg' && !simpleFresh(p)) score -= p.meals.includes('breakfast') ? 5 + (items[k].grams > 150 ? 6 : 0) : 12 + (items[k].grams > 150 ? 8 : 0);
+    // 1.47.0: печёные/тушёные овощи и овощной салат большой порцией на завтрак — заметно ниже, даже если в карточке кафе «на завтрак»
+    // (глазунья + печёные овощи 200 г). Контекст, не запрет: небольшая порция остаётся возможной.
+    if (meal === 'breakfast') for (const [k, p] of products.entries()) if ((p.role === 'veg' || p.role === 'salad') && !simpleFresh(p)) score -= (p.meals.includes('breakfast') && !p.venue ? 5 : 12) + (items[k].grams > 150 ? 10 : 0);
     // Перекус: крупный сырой овощ целиком (перец 150 г) к закуске — реже; мелкие (черри, мини-огурцы, морковные палочки) — как обычно
     if (meal === 'snack') for (const [k, p] of products.entries()) if (p.role === 'veg' && items[k].grams > 120) score -= 8;
     // Два блюда из бобовых в одном приёме (суп из чечевицы + салат с фасолью) — однообразно
@@ -737,7 +739,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // 10. Удобство: меньше позиций — проще купить
   score -= (products.length - 1) * 2;
   // 1.19.0: клетчатку добираем заменой гарнира и порциями, а не третьей покупкой: три позиции — только если заметно лучше
-  if (products.length >= 3 && situation !== 'hungry' && !fixed?.size) score -= 9;
+  // Этап 3: при голоде тоже — голод увеличивает порции, а не добавляет обязательное третье блюдо
+  if (products.length >= 3 && !fixed?.size) score -= 9;
 
   // Неопределённость данных
   const approximate = products.some((p) => p.reliability !== 'verified');
@@ -751,7 +754,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // В режиме заведения (выбрано кафе) это не применяется. Крупный размер напитка не берём только потому, что он «влезает» в калории.
   if (!input.venueMode) {
     const venueItems = products.filter((p) => p.venue && !fixed?.has(p.id));
-    if (venueItems.length) score -= situation === 'sweet' ? 12 : 6;
+    // 1.47.0: дома есть из чего собрать приём — блюдо кафе заметно ниже (B8: 52 из 52 первых завтраков были из кафе)
+    if (venueItems.length) score -= situation === 'sweet' ? 12 : fridgeIds.size >= 3 ? 16 : 6;
   }
   for (const p of products) if (p.venue && p.role === 'drink' && !fixed?.has(p.id) && /больш|(?<![а-яё])L(?![а-яё])|гранде/i.test(p.name)) score -= 6;
 
@@ -774,7 +778,9 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   const halfPack = products.find((p, k) => (p.role === 'main' || p.role === 'meal') && !p.venue && !fridgeIds.has(p.id) && items[k].grams < p.packageWeight * 0.7 && items[k].grams >= p.packageWeight * 0.3);
   const wholePack = products.find((p, k) => MAIN_LIKE.has(p.role) && !p.venue && !fridgeIds.has(p.id) && items[k].grams >= p.packageWeight * 0.95);
   if (halfPack && !noStore) practical.push('Часть упаковки, остальное останется на потом');
-  else if (wholePack && !(products.length === 1 && (wholePack.role === 'meal' || wholePack.role === 'soup'))) practical.push('Упаковка как раз на один раз');
+  // Этап 3: «упаковка как раз на один раз» — только если и остальное не оставляет начатых упаковок (иначе неправда для варианта)
+  else if (wholePack && !(products.length === 1 && (wholePack.role === 'meal' || wholePack.role === 'soup'))
+    && products.every((p, k) => p === wholePack || p.venue || fridgeIds.has(p.id) || p.piece || produceUnit(p) || items[k].grams >= p.packageWeight * 0.95)) practical.push('Упаковка как раз на один раз');
   if (!fromFridge.length && ctx.diary.some((e) => daysBetween(e.date, ctx.today) <= 7) && products.every((p) => recent.get(p.id) == null) && products.some((p) => p.role !== 'veg' && p.role !== 'fruit'))
     practical.push('Не то, что было в последние дни');
   reasons.push(...practical);
