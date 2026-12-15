@@ -6,7 +6,7 @@ import { addDays, expiryRef } from '../domain/dates';
 import { displayName, nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { MEAL_SHARE, mealSlots } from '../domain/targets';
 import type { ComboItem, FridgeItem, MealType, Plan, PlanDay, PlannedMeal, Product } from '../domain/types';
-import { fastingProteinFactor, generateCombos, nameStem, type Ctx } from './engine';
+import { fastingProteinFactor, generateCombos, nameStem, stemRepeatPenalty, type Ctx } from './engine';
 import type { HistoryEntry } from '../domain/foodGroups';
 import { homeReadyReferenceIds, referenceProducts } from '../data/reference';
 
@@ -38,6 +38,20 @@ function mealsTotals(ctx: Ctx, meals: PlannedMeal[]) {
 type Leftovers = Map<string, { grams: number; day: number }>;
 /** Этап 4: в какие дни плана продукт уже стоит (для «не больше 2 раз за 3 дня» у блюд) */
 type Served = Map<string, number[]>;
+/** После этапа 4: семейства блюд в плане по дням — тот же недельный штраф за повтор семейства, что в подсказках на день (там он считается по дневнику) */
+type PlanStems = { day: number; meal: MealType; stem: string }[];
+function planStemCounts(stems: PlanStems | undefined, day: number): Map<string, number> {
+  const m = new Map<string, number>();
+  const seen = new Set<string>();
+  for (const x of stems ?? []) {
+    if (day - x.day > 7 || x.day > day) continue;
+    const k = `${x.day}|${x.meal}|${x.stem}`;
+    if (seen.has(k)) continue;
+    seen.add(k);
+    m.set(x.stem, (m.get(x.stem) ?? 0) + 1);
+  }
+  return m;
+}
 const DISH_ROLES = new Set<string>(['main', 'meal', 'soup', 'breakfast', 'sandwich', 'salad']);
 /** Этап 4: повтор гарнира, овощей и фруктов незаметен — их можно доедать дольше и повторять дешевле; молочное и белковые перекусы — нет (творог 11 раз за неделю) */
 const LIGHT_ROLES = new Set<string>(['side', 'veg', 'fruit']);
@@ -46,7 +60,21 @@ const LIGHT_ROLES = new Set<string>(['side', 'veg', 'fruit']);
 const INTERCHANGEABLE = new Set(['Сыры', 'Молочные продукты', 'Фрукты и ягоды', 'Орехи', 'Хумус', 'Чипсы и снеки']);
 export const shopFamily = (p: Product) => (INTERCHANGEABLE.has(p.category) ? `${p.category}:${p.role}` : nameStem(p.name));
 
-function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, usedCount: Map<string, number>, exclude: Set<string>, seed: number, history?: HistoryEntry[], leftovers?: Leftovers, day = 0, homeOnly?: Map<string, number>, served?: Served): PlannedMeal | null {
+/**
+ * После этапа 4: белок приёма в плане — по тем же правилам, что в подсказках на день (mealBudget):
+ * не больше 1,2 обычной доли нижней границы белка и не больше ~40 % калорий приёма. Раньше последний перекус дня получал
+ * весь «недобранный» белок, и план ставил на перекус тартар из тунца. Недобор белка за день добирают основные приёмы (ниже).
+ */
+export function planMealProtein(profile: Ctx['profile'], meal: MealType, protein: number, kcal: number): number {
+  const all = mealSlots(profile.mealsPerDay, profile.snacks);
+  const allShare = all.reduce((s, m) => s + MEAL_SHARE[m], 0) || 1;
+  const normal = (profile.proteinMin * fastingProteinFactor(profile) * MEAL_SHARE[meal]) / allShare;
+  return Math.max(meal === 'snack' ? 8 : 20, Math.min(protein, normal * 1.2, (kcal * 0.4) / 4));
+}
+
+function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, usedCount: Map<string, number>, exclude: Set<string>, seed: number, history?: HistoryEntry[], leftovers?: Leftovers, day = 0, homeOnly?: Map<string, number>, served?: Served, planStems?: PlanStems): PlannedMeal | null {
+  // Перекус — строго как в подсказках на день; основные приёмы могут добирать дневной белок (цель дня в плане важнее)
+  if (meal === 'snack') protein = planMealProtein(ctx.profile, meal, protein, kcal);
   const combos = generateCombos(ctx, {
     history,
     situation: meal,
@@ -67,6 +95,7 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
   let best = combos.find((c) => !overHome(c));
   if (!best) return null;
   let bestScore = -Infinity;
+  const stemCounts = planStemCounts(planStems, day);
   for (const c of combos) {
     // 1.46.0: товар магазина, где человек не покупает, — только сколько осталось дома (докупать там нельзя)
     if (overHome(c)) continue;
@@ -102,7 +131,8 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
     // Этап 3: в плане «из своего магазина» — сначала привычное: справочный продукт, которого человек ни разу не ел и которого нет дома
     // (тофу, эдамаме, козье молоко у того, кто ест голубцы и тефтели), — небольшой минус, не запрет
     const unfamiliar = ctx.planReference ? c.items.filter((i) => idx.get(i.productId)?.store === 'reference' && !eatenIds.has(i.productId) && !ctx.fridge.some((f) => f.productId === i.productId)).length : 0;
-    const s = c.score - venueN * 15 - unfamiliar * 6 - rep * 14 + reuse * 12 - twin * 10 - monotony * 30 - bigPack * 8 - fresh * 4 - Math.max(0, protein - c.protein) * 1.5;
+    const famRep = stemRepeatPenalty(c.items.map((i) => idx.get(i.productId)).filter((p): p is Product => !!p), stemCounts, meal);
+    const s = c.score - famRep - venueN * 15 - unfamiliar * 6 - rep * 14 + reuse * 12 - twin * 10 - monotony * 30 - bigPack * 8 - fresh * 4 - Math.max(0, protein - c.protein) * 1.5;
     if (s > bestScore) { bestScore = s; best = c; }
   }
   return { meal, items: best.items };
@@ -138,7 +168,14 @@ export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; proble
   }
   const spendHome = (pm: PlannedMeal) => { if (homeOnly) for (const i of pm.items) if (homeOnly.has(i.productId)) homeOnly.set(i.productId, Math.max(0, homeOnly.get(i.productId)! - i.grams)); };
   const served: Served = new Map();
-  const markServed = (pm: PlannedMeal, d: number) => { for (const i of pm.items) served.set(i.productId, [...(served.get(i.productId) ?? []), d]); };
+  const planStems: PlanStems = [];
+  const markServed = (pm: PlannedMeal, d: number) => {
+    for (const i of pm.items) {
+      served.set(i.productId, [...(served.get(i.productId) ?? []), d]);
+      const p = productIndex(ctx.products).get(i.productId);
+      if (p) planStems.push({ day: d, meal: pm.meal, stem: nameStem(p.name) });
+    }
+  };
   for (let d = 0; d < opts.days; d++) {
     const date = addDays(opts.startDate, d);
     const dayCtx: Ctx = { ...ctx, today: date, hour: d === 0 && opts.respectEaten ? ctx.hour : 7, diary: d === 0 && opts.respectEaten ? ctx.diary : ctx.diary.filter((e) => e.date < opts.startDate) };
@@ -161,7 +198,7 @@ export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; proble
       const shareSum = rest.reduce((s, x) => s + MEAL_SHARE[x], 0);
       const kcal = Math.max(ctx.profile.calorieTarget * MEAL_SHARE[m] * 0.65, kcalLeft * (MEAL_SHARE[m] / shareSum));
       const prot = Math.max(m === 'snack' ? 8 : 20, protLeft * (MEAL_SHARE[m] / shareSum));
-      const pm = buildMeal(dayCtx, m, kcal, prot, usedCount, new Set(), d * 31 + k + 1, history, leftovers, d, homeOnly, served);
+      const pm = buildMeal(dayCtx, m, kcal, prot, usedCount, new Set(), d * 31 + k + 1, history, leftovers, d, homeOnly, served, planStems);
       if (!pm) { problems.push(`Не удалось подобрать ${m === 'snack' ? 'перекус' : 'приём пищи'} на ${date} с учётом ограничений.`); continue; }
       meals.push(pm);
       spendHome(pm);
@@ -187,7 +224,7 @@ export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; proble
       let t = mealsTotals(ctx, meals);
       for (let tries = 0; tries < 3 && (t.kcal < target * 0.9 || t.protein < protMin); tries++) {
         const used = new Set(meals.flatMap((m) => m.items.map((i) => i.productId)));
-        const extra = buildMeal(dayCtx, 'snack', Math.max(120, target - t.kcal), Math.max(8, protMin - t.protein), usedCount, used, d * 31 + 17 + tries, history, leftovers, d, homeOnly, served);
+        const extra = buildMeal(dayCtx, 'snack', Math.max(120, target - t.kcal), Math.max(8, protMin - t.protein), usedCount, used, d * 31 + 17 + tries, history, leftovers, d, homeOnly, served, planStems);
         if (!extra) break;
         const et = mealsTotals(ctx, [extra]);
         if (t.kcal + et.kcal > target * 1.08) break;
@@ -205,7 +242,7 @@ export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; proble
           .filter(({ m }) => m.meal !== 'snack' && !m.locked)
           .sort((a, b) => a.t.protein / Math.max(1, a.t.kcal) - b.t.protein / Math.max(1, b.t.kcal))[0];
         if (!cand) break;
-        const better = buildMeal(dayCtx, cand.m.meal, cand.t.kcal, cand.t.protein + (protMin - t.protein), usedCount, new Set(cand.m.items.map((i) => i.productId)), d * 31 + 41 + tries, history.filter((h) => !(h.date === date && h.meal === cand.m.meal)), undefined, d, homeOnly, served);
+        const better = buildMeal(dayCtx, cand.m.meal, cand.t.kcal, cand.t.protein + (protMin - t.protein), usedCount, new Set(cand.m.items.map((i) => i.productId)), d * 31 + 41 + tries, history.filter((h) => !(h.date === date && h.meal === cand.m.meal)), undefined, d, homeOnly, served, planStems);
         if (!better) break;
         const bt = mealsTotals(ctx, [better]);
         if (bt.protein <= cand.t.protein || t.kcal - cand.t.kcal + bt.kcal > target * 1.12) break;

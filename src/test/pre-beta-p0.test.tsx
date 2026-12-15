@@ -59,8 +59,16 @@ describe('«Как обычно» — только привычка (3 свои�
     expect(u.lastDate).toBe(addDays(TODAY, -2));
     expect(u.entries.map((x) => x.productId).sort()).toEqual([A.id, B.id].sort());
   });
-  it('старые записи без отметки происхождения считаются как раньше (3 дня — привычка)', () => {
-    expect(usualMeal([...dinnerOn(9), ...dinnerOn(5), ...dinnerOn(2)], 'dinner', TODAY, TARGET)).not.toBeNull();
+  it('старые записи без отметки происхождения — за половину своего дня: 3 дня ещё не привычка, 6 дней — привычка', () => {
+    expect(usualMeal([...dinnerOn(9), ...dinnerOn(5), ...dinnerOn(2)], 'dinner', TODAY, TARGET)).toBeNull();
+    expect(usualMeal([13, 11, 9, 7, 5, 2].flatMap((n) => dinnerOn(n)), 'dinner', TODAY, TARGET)).not.toBeNull();
+  });
+  it('старые записи вместе со своими: 2 своих дня + 2 старых — привычка; история не меняется', () => {
+    const diary = [...dinnerOn(12), ...dinnerOn(9), ...dinnerOn(5, 'independent'), ...dinnerOn(2, 'independent')];
+    const copy = JSON.parse(JSON.stringify(diary));
+    expect(usualMeal(diary, 'dinner', TODAY, TARGET)).not.toBeNull();
+    expect(diary).toEqual(copy);
+    expect(diary.filter((e) => e.origin == null)).toHaveLength(dinnerOn(12).length * 2);
   });
   it('принятые подсказки приложения привычку не создают, даже 4 раза', () => {
     const diary = [9, 7, 5, 2].flatMap((n) => dinnerOn(n, 'recommended'));

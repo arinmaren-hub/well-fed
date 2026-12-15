@@ -32,7 +32,7 @@ describe('«Как обычно» — только обычный приём', (
     expect(isOrdinaryMeal(dinner(TODAY, 2, true), 5000)).toBe(false);
   });
   it('если вчерашний ужин огромный, берётся привычный обычный (3 своих дня), последний из них', () => {
-    const ok = [5, 4, 3].map((n) => dinner(addDays(TODAY, -n), 1));
+    const ok = [5, 4, 3].map((n) => dinner(addDays(TODAY, -n), 1).map((e) => ({ ...e, origin: 'independent' as const })));
     const got = usualMealEntries([...ok.flat(), ...dinner(addDays(TODAY, -1), 15)], 'dinner', TODAY, 2000);
     expect(got.map((e) => e.id)).toEqual(ok[2].map((e) => e.id));
   });
