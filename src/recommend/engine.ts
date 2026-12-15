@@ -112,6 +112,19 @@ function recentMainFamilies(diary: DiaryEntry[], today: string, idx: Map<string,
 }
 const stemCache = new WeakMap<object, { key: string; m: Map<string, number> }>();
 /** Сколько раз за 7 дней ели продукты с тем же началом названия (по записям дневника). */
+/**
+ * Повтор семейства блюда за неделю (общая логика подсказок на день и плана на неделю): тартар из лосося и из тунца — одно и то же.
+ * Для перекусов сильнее. stems — сколько раз семейство было за 7 дней (разные приёмы).
+ */
+export function stemRepeatPenalty(products: Product[], stems: Map<string, number>, meal: MealType, fixed?: Set<string>): number {
+  let pen = 0;
+  for (const p of products) {
+    if (fixed?.has(p.id) || p.role === 'veg' || p.role === 'fruit' || p.role === 'salad') continue;
+    const n = stems.get(nameStem(p.name)) ?? 0;
+    if (n) pen += Math.min(meal === 'snack' ? 16 : 6, n * (meal === 'snack' ? 8 : 2));
+  }
+  return pen;
+}
 function recentStems(diary: DiaryEntry[], today: string, idx: Map<string, Product>): Map<string, number> {
   const c = stemCache.get(diary);
   if (c && c.key === today) return c.m;
@@ -686,14 +699,7 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   score -= exposurePenalty(products, { diary: ctx.diary, prefs: ctx.prefs, today: ctx.today, recent, idx, opened: (id) => !!input.fridgeIds.get(id)?.opened, fixed });
   // 1.21.0: семейство блюда за неделю (тартар из лосося трёх разных упаковок — одно и то же для человека).
   // Для перекусов сильнее: там выбор шире (фрукты, ягоды, йогурт, орехи, хумус), и повтор заметнее. Выбранное человеком не трогаем.
-  {
-    const stems = recentStems(ctx.diary, ctx.today, idx);
-    for (const p of products) {
-      if (fixed?.has(p.id) || p.role === 'veg' || p.role === 'fruit' || p.role === 'salad') continue;
-      const n = stems.get(nameStem(p.name)) ?? 0;
-      if (n) score -= Math.min(input.meal === 'snack' ? 16 : 6, n * (input.meal === 'snack' ? 8 : 2));
-    }
-  }
+  score -= stemRepeatPenalty(products, recentStems(ctx.diary, ctx.today, idx), input.meal, fixed);
   // Перекус: молочное не по умолчанию. Лёгкий штраф всегда и сильнее, если сегодня молочное уже было; выбранное человеком не штрафуем
   if (input.meal === 'snack' && products.some((p) => p.role === 'dairy' && !fixed?.has(p.id))) {
     const dairyToday = ctx.diary.filter((e) => e.date === ctx.today && e.productId && idx.get(e.productId)?.role === 'dairy').length;
