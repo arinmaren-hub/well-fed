@@ -4,8 +4,8 @@ import { THEME_LABEL } from '../app/theme';
 import { todayISO, uid } from '../domain/dates';
 import type { Profile, ThemeMode } from '../domain/types';
 import { requestPersistence } from '../db/storage';
-import { targetsBlock } from '../domain/targets';
-import { BodyFields, emptyProfile, finalizeProfile, HabitFields, profileErrors, RestrictionFields, TargetFields } from './ProfileForm';
+import { suggestTargets, targetsBlock } from '../domain/targets';
+import { applyValues, BodyFields, emptyProfile, finalizeProfile, HabitFields, profileErrors, RestrictionFields, TargetFields } from './ProfileForm';
 
 const STEPS = ['Привет', 'О тебе', 'Цели', 'Быт', 'Ограничения'];
 
@@ -22,6 +22,9 @@ export function Onboarding() {
     setError(null);
     // 1.45: если после автоматического расчёта отмечено особое питание или возраст младше 19 — подставленные цифры убираем
     if (step === 1 && targetsBlock(p) && p.targetsFormula === 2) set({ calorieTarget: 0, proteinMin: 0, proteinMax: 0, targetsFormula: undefined });
+    // Рассчитанные цели подставляем сразу при переходе на шаг «Ориентиры», а не эффектом после показа шага:
+    // иначе ввод в первые миллисекунды склеивался с подстановкой («29002000») и «Дальше» не срабатывало
+    else if (step === 1 && !targetsBlock(p) && !p.calorieTarget) { const s = suggestTargets(p); if (s) set(applyValues(s)); }
     if (step < STEPS.length - 1) { setStep(step + 1); window.scrollTo(0, 0); return; }
     const fp = finalizeProfile(p);
     update((d) => ({

@@ -58,7 +58,7 @@ export function BodyFields({ p, set }: { p: Profile; set: (p: Partial<Profile>) 
   );
 }
 
-const applyValues = (s: TargetSuggestion) => ({ calorieTarget: s.calorieTarget, proteinMin: s.proteinMin, proteinMax: s.proteinMax, fatTarget: s.fatTarget, fiberTarget: s.fiberTarget, targetsFormula: s.formula });
+export const applyValues = (s: TargetSuggestion) => ({ calorieTarget: s.calorieTarget, proteinMin: s.proteinMin, proteinMax: s.proteinMax, fatTarget: s.fatTarget, fiberTarget: s.fiberTarget, targetsFormula: s.formula });
 
 export function TargetFields({ p, set }: { p: Profile; set: (p: Partial<Profile>) => void }) {
   const ready = p.age > 0 && p.heightCm > 0 && p.currentWeight > 0 && p.goalWeight > 0;
@@ -168,7 +168,7 @@ export function profileErrors(p: Profile, step: 'body' | 'targets'): string | nu
     if (!(p.goalWeight >= 35 && p.goalWeight <= 350)) return 'Укажи целевой вес.';
   }
   if (step === 'targets') {
-    if (!(p.calorieTarget >= 1000 && p.calorieTarget <= 6000)) return 'Укажи калорийность или нажми «Подставить».';
+    if (!(p.calorieTarget >= 1000 && p.calorieTarget <= 6000)) return 'Укажи калорийность от 1000 до 6000 ккал в сутки.';
     if (!(p.proteinMin > 0 && p.proteinMax >= p.proteinMin)) return 'Проверь диапазон белка.';
   }
   return null;
