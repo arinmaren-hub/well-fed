@@ -1,0 +1,970 @@
+[
+ {
+  "persona": "B1-ready-lose",
+  "variant": "new",
+  "problems": [],
+  "kcal_per_day": [
+   1952,
+   2108,
+   2055,
+   2095,
+   2132,
+   2004,
+   2107
+  ],
+  "app_target": 2050,
+  "oracle_need": 2685,
+  "protein_per_day": [
+   146,
+   153,
+   157,
+   149,
+   145,
+   150,
+   150
+  ],
+  "app_protein": "145–175",
+  "oracle_protein": "83–116",
+  "distinct_items": 51,
+  "repeated_3plus": {
+   "Груши «Конференс», 500 г": 3,
+   "Омлет с индейкой и соусом песто, «МК», 185 г": 3
+  },
+  "shopping_lines": 51,
+  "packs": 54,
+  "cost_known_rub": 18638.6,
+  "lines_price_unknown": 10,
+  "azbuka_lines": 49,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B1-ready-lose",
+  "variant": "established",
+  "problems": [],
+  "kcal_per_day": [
+   2110,
+   1967,
+   2022,
+   2160,
+   2025,
+   1962,
+   2153
+  ],
+  "app_target": 2050,
+  "oracle_need": 2685,
+  "protein_per_day": [
+   156,
+   149,
+   145,
+   141,
+   154,
+   148,
+   149
+  ],
+  "app_protein": "145–175",
+  "oracle_protein": "83–116",
+  "distinct_items": 51,
+  "repeated_3plus": {
+   "Груши «Конференс», 500 г": 3,
+   "Помидоры черри оранжевые медовые, 200 г": 3,
+   "Голубика, «Просто Азбука», 300 г": 3
+  },
+  "shopping_lines": 51,
+  "packs": 57,
+  "cost_known_rub": 15507.449999999999,
+  "lines_price_unknown": 11,
+  "azbuka_lines": 49,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B1-ready-lose",
+  "variant": "legacy",
+  "problems": [],
+  "kcal_per_day": [
+   1974,
+   1935,
+   1979,
+   2061,
+   2088,
+   2121,
+   1964
+  ],
+  "app_target": 2050,
+  "oracle_need": 2685,
+  "protein_per_day": [
+   152,
+   149,
+   149,
+   146,
+   142,
+   146,
+   142
+  ],
+  "app_protein": "145–175",
+  "oracle_protein": "83–116",
+  "distinct_items": 49,
+  "repeated_3plus": {},
+  "shopping_lines": 49,
+  "packs": 50,
+  "cost_known_rub": 13417.9,
+  "lines_price_unknown": 8,
+  "azbuka_lines": 49,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B2-female-maintain",
+  "variant": "new",
+  "problems": [],
+  "kcal_per_day": [
+   1712,
+   1693,
+   1701,
+   1730,
+   1692,
+   1736,
+   1734
+  ],
+  "app_target": 1800,
+  "oracle_need": 2198,
+  "protein_per_day": [
+   117,
+   105,
+   105,
+   108,
+   127,
+   146,
+   106
+  ],
+  "app_protein": "95–115",
+  "oracle_protein": "48–72",
+  "distinct_items": 47,
+  "repeated_3plus": {
+   "Виноград белый без косточки, «Артфрут», 500 г": 3,
+   "Студень мясной, «Уже Готово», 1000 г": 3
+  },
+  "shopping_lines": 47,
+  "packs": 49,
+  "cost_known_rub": 17526.5,
+  "lines_price_unknown": 5,
+  "azbuka_lines": 44,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B2-female-maintain",
+  "variant": "established",
+  "problems": [],
+  "kcal_per_day": [
+   1722,
+   1666,
+   1756,
+   1781,
+   1771,
+   1726,
+   1783
+  ],
+  "app_target": 1800,
+  "oracle_need": 2198,
+  "protein_per_day": [
+   107,
+   112,
+   114,
+   109,
+   103,
+   120,
+   103
+  ],
+  "app_protein": "95–115",
+  "oracle_protein": "48–72",
+  "distinct_items": 43,
+  "repeated_3plus": {
+   "Мандарины, 500 г": 3,
+   "Семечки тыквенные очищенные, Ter Mer, 140 г, Россия": 3,
+   "Груши «Конференс», 500 г": 3
+  },
+  "shopping_lines": 43,
+  "packs": 43,
+  "cost_known_rub": 14067.4,
+  "lines_price_unknown": 4,
+  "azbuka_lines": 41,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B2-female-maintain",
+  "variant": "legacy",
+  "problems": [],
+  "kcal_per_day": [
+   1673,
+   1769,
+   1717,
+   1871,
+   1751,
+   1707,
+   1656
+  ],
+  "app_target": 1800,
+  "oracle_need": 2198,
+  "protein_per_day": [
+   120,
+   124,
+   98,
+   100,
+   123,
+   102,
+   116
+  ],
+  "app_protein": "95–115",
+  "oracle_protein": "48–72",
+  "distinct_items": 45,
+  "repeated_3plus": {
+   "Груши форелл, 500 г": 4,
+   "Семечки тыквенные очищенные, Ter Mer, 140 г, Россия": 3
+  },
+  "shopping_lines": 45,
+  "packs": 44,
+  "cost_known_rub": 10801.5,
+  "lines_price_unknown": 10,
+  "azbuka_lines": 43,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B3-active-maintain",
+  "variant": "new",
+  "problems": [],
+  "kcal_per_day": [
+   3058,
+   2986,
+   3046,
+   2856,
+   2963,
+   2999,
+   2997
+  ],
+  "app_target": 3050,
+  "oracle_need": 3493,
+  "protein_per_day": [
+   199,
+   176,
+   238,
+   159,
+   178,
+   154,
+   148
+  ],
+  "app_protein": "125–150",
+  "oracle_protein": "109–140",
+  "distinct_items": 60,
+  "repeated_3plus": {
+   "Киви золотое, 500 г": 3,
+   "Мортаделла, страчателла и фисташки": 3,
+   "Груши «Конференс», 500 г": 3
+  },
+  "shopping_lines": 58,
+  "packs": 59,
+  "cost_known_rub": 19716.4,
+  "lines_price_unknown": 10,
+  "azbuka_lines": 55,
+  "venue_items_in_plan": 4,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B3-active-maintain",
+  "variant": "established",
+  "problems": [
+   "2026-12-14: в плане ≈ 2578 ккал и 185 г белка, меньше нормы (3050 ккал, от 125 г белка). Можно добавить перекус или заменить блюдо."
+  ],
+  "kcal_per_day": [
+   2578,
+   2877,
+   3027,
+   2956,
+   2875,
+   3045,
+   2900
+  ],
+  "app_target": 3050,
+  "oracle_need": 3493,
+  "protein_per_day": [
+   185,
+   143,
+   162,
+   128,
+   150,
+   175,
+   155
+  ],
+  "app_protein": "125–150",
+  "oracle_protein": "109–140",
+  "distinct_items": 58,
+  "repeated_3plus": {
+   "Киви золотое, 500 г": 3,
+   "Семечки подсолнечника жареные, «Просто Азбука», 200 г, Россия": 3,
+   "Мандарины (около 3 шт.)": 3,
+   "Груши «Конференс», 500 г": 3
+  },
+  "shopping_lines": 56,
+  "packs": 57,
+  "cost_known_rub": 19819.4,
+  "lines_price_unknown": 7,
+  "azbuka_lines": 51,
+  "venue_items_in_plan": 2,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B3-active-maintain",
+  "variant": "legacy",
+  "problems": [],
+  "kcal_per_day": [
+   3009,
+   2784,
+   2908,
+   3036,
+   2764,
+   3020,
+   2798
+  ],
+  "app_target": 3050,
+  "oracle_need": 3493,
+  "protein_per_day": [
+   177,
+   135,
+   169,
+   143,
+   176,
+   183,
+   138
+  ],
+  "app_protein": "125–150",
+  "oracle_protein": "109–140",
+  "distinct_items": 63,
+  "repeated_3plus": {
+   "Яблоки сезонные, 500 г": 3,
+   "Мортаделла, страчателла и фисташки": 3
+  },
+  "shopping_lines": 61,
+  "packs": 60,
+  "cost_known_rub": 20264.4,
+  "lines_price_unknown": 10,
+  "azbuka_lines": 57,
+  "venue_items_in_plan": 4,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B4-low-activity",
+  "variant": "new",
+  "problems": [],
+  "kcal_per_day": [
+   1385,
+   1394,
+   1508,
+   1441,
+   1453,
+   1484,
+   1494
+  ],
+  "app_target": 1450,
+  "oracle_need": 1821,
+  "protein_per_day": [
+   119,
+   116,
+   113,
+   130,
+   116,
+   109,
+   123
+  ],
+  "app_protein": "110–135",
+  "oracle_protein": "70–84",
+  "distinct_items": 46,
+  "repeated_3plus": {
+   "Груши «Конференс», 500 г": 3
+  },
+  "shopping_lines": 46,
+  "packs": 49,
+  "cost_known_rub": 13285.2,
+  "lines_price_unknown": 7,
+  "azbuka_lines": 44,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B4-low-activity",
+  "variant": "established",
+  "problems": [],
+  "kcal_per_day": [
+   1509,
+   1390,
+   1508,
+   1442,
+   1512,
+   1444,
+   1478
+  ],
+  "app_target": 1450,
+  "oracle_need": 1821,
+  "protein_per_day": [
+   120,
+   111,
+   111,
+   117,
+   120,
+   115,
+   119
+  ],
+  "app_protein": "110–135",
+  "oracle_protein": "70–84",
+  "distinct_items": 45,
+  "repeated_3plus": {
+   "Сыр полутвёрдый Сливочный 50%, нарезка, «Тысяча Озер», 150 г": 3,
+   "Груши «Конференс», 500 г": 3
+  },
+  "shopping_lines": 45,
+  "packs": 47,
+  "cost_known_rub": 13084.4,
+  "lines_price_unknown": 8,
+  "azbuka_lines": 41,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B4-low-activity",
+  "variant": "legacy",
+  "problems": [],
+  "kcal_per_day": [
+   1399,
+   1434,
+   1509,
+   1419,
+   1503,
+   1438,
+   1413
+  ],
+  "app_target": 1450,
+  "oracle_need": 1821,
+  "protein_per_day": [
+   115,
+   118,
+   124,
+   113,
+   134,
+   113,
+   112
+  ],
+  "app_protein": "110–135",
+  "oracle_protein": "70–84",
+  "distinct_items": 49,
+  "repeated_3plus": {
+   "Киви золотое, 500 г": 3
+  },
+  "shopping_lines": 49,
+  "packs": 49,
+  "cost_known_rub": 14943.199999999999,
+  "lines_price_unknown": 9,
+  "azbuka_lines": 45,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B5-vegetarian",
+  "variant": "new",
+  "problems": [],
+  "kcal_per_day": [
+   2043,
+   1964,
+   1989,
+   1960,
+   2045,
+   2039,
+   1841
+  ],
+  "app_target": 1900,
+  "oracle_need": 2263,
+  "protein_per_day": [
+   100,
+   95,
+   101,
+   89,
+   111,
+   103,
+   105
+  ],
+  "app_protein": "100–120",
+  "oracle_protein": "51–77",
+  "distinct_items": 46,
+  "repeated_3plus": {
+   "Суп из чечевицы, «Уже Готово», 300 г": 3,
+   "Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г": 3
+  },
+  "shopping_lines": 44,
+  "packs": 48,
+  "cost_known_rub": 9479.8,
+  "lines_price_unknown": 11,
+  "azbuka_lines": 41,
+  "venue_items_in_plan": 2,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B5-vegetarian",
+  "variant": "established",
+  "problems": [],
+  "kcal_per_day": [
+   2025,
+   2062,
+   1967,
+   1973,
+   2044,
+   1979,
+   1982
+  ],
+  "app_target": 1900,
+  "oracle_need": 2263,
+  "protein_per_day": [
+   103,
+   116,
+   93,
+   98,
+   96,
+   95,
+   96
+  ],
+  "app_protein": "100–120",
+  "oracle_protein": "51–77",
+  "distinct_items": 42,
+  "repeated_3plus": {
+   "Лазанья со шпинатом «Уже Готово», 400 г": 4,
+   "Сыр полутвёрдый Сливочный 45%, нарезка, «Arla Natura», 300 г": 3,
+   "Помело очищенный дольки, 250 г": 3,
+   "Голубика, 125 г": 3,
+   "Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г": 3
+  },
+  "shopping_lines": 42,
+  "packs": 46,
+  "cost_known_rub": 10375.7,
+  "lines_price_unknown": 11,
+  "azbuka_lines": 39,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B5-vegetarian",
+  "variant": "legacy",
+  "problems": [
+   "2026-12-19: в плане ≈ 2021 ккал и 84 г белка, меньше нормы (1900 ккал, от 100 г белка). Можно добавить перекус или заменить блюдо."
+  ],
+  "kcal_per_day": [
+   1688,
+   1939,
+   1850,
+   1976,
+   2043,
+   2021,
+   1918
+  ],
+  "app_target": 1900,
+  "oracle_need": 2263,
+  "protein_per_day": [
+   95,
+   92,
+   95,
+   94,
+   100,
+   85,
+   87
+  ],
+  "app_protein": "100–120",
+  "oracle_protein": "51–77",
+  "distinct_items": 46,
+  "repeated_3plus": {
+   "Семечки тыквенные очищенные, Ter Mer, 140 г, Россия": 3
+  },
+  "shopping_lines": 46,
+  "packs": 46,
+  "cost_known_rub": 11494.5,
+  "lines_price_unknown": 8,
+  "azbuka_lines": 42,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B6-cafe-goer",
+  "variant": "new",
+  "problems": [],
+  "kcal_per_day": [
+   2067,
+   1916,
+   2070,
+   1964,
+   1933,
+   2049,
+   2110
+  ],
+  "app_target": 2000,
+  "oracle_need": 2538,
+  "protein_per_day": [
+   139,
+   137,
+   130,
+   133,
+   138,
+   138,
+   136
+  ],
+  "app_protein": "130–155",
+  "oracle_protein": "88–123",
+  "distinct_items": 59,
+  "repeated_3plus": {
+   "Груши «Конференс», 500 г": 3
+  },
+  "shopping_lines": 59,
+  "packs": 61,
+  "cost_known_rub": 20315.7,
+  "lines_price_unknown": 7,
+  "azbuka_lines": 58,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B6-cafe-goer",
+  "variant": "established",
+  "problems": [],
+  "kcal_per_day": [
+   1907,
+   1859,
+   1975,
+   2042,
+   1930,
+   1874,
+   2038
+  ],
+  "app_target": 2000,
+  "oracle_need": 2538,
+  "protein_per_day": [
+   138,
+   148,
+   131,
+   138,
+   131,
+   143,
+   125
+  ],
+  "app_protein": "130–155",
+  "oracle_protein": "88–123",
+  "distinct_items": 49,
+  "repeated_3plus": {
+   "Семечки подсолнечника жареные, «Просто Азбука», 200 г, Россия": 3,
+   "Голубика, «Просто Азбука», 300 г": 3
+  },
+  "shopping_lines": 49,
+  "packs": 48,
+  "cost_known_rub": 13405.9,
+  "lines_price_unknown": 8,
+  "azbuka_lines": 47,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B6-cafe-goer",
+  "variant": "legacy",
+  "problems": [],
+  "kcal_per_day": [
+   1922,
+   1888,
+   2070,
+   1927,
+   1909,
+   2030,
+   2065
+  ],
+  "app_target": 2000,
+  "oracle_need": 2538,
+  "protein_per_day": [
+   133,
+   148,
+   143,
+   134,
+   144,
+   140,
+   140
+  ],
+  "app_protein": "130–155",
+  "oracle_protein": "88–123",
+  "distinct_items": 48,
+  "repeated_3plus": {
+   "Мандарины, 500 г": 4,
+   "Семечки тыквенные очищенные, Ter Mer, 140 г, Россия": 3,
+   "Голубика, «Просто Азбука», 300 г": 3,
+   "Груши «Конференс», 500 г": 3,
+   "Сыр твёрдый Пармезан 43%, нарезка, «Schonfeld», 150 г": 3
+  },
+  "shopping_lines": 48,
+  "packs": 49,
+  "cost_known_rub": 15900.9,
+  "lines_price_unknown": 5,
+  "azbuka_lines": 47,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 0,
+  "reference_lines": 0
+ },
+ {
+  "persona": "B7-home-assembly",
+  "variant": "new",
+  "problems": [],
+  "kcal_per_day": [
+   1558,
+   1608,
+   1611,
+   1541,
+   1660,
+   1508,
+   1521
+  ],
+  "app_target": 1600,
+  "oracle_need": 1986,
+  "protein_per_day": [
+   115,
+   115,
+   117,
+   110,
+   125,
+   126,
+   111
+  ],
+  "app_protein": "105–125",
+  "oracle_protein": "72–101",
+  "distinct_items": 46,
+  "repeated_3plus": {
+   "Яйцо варёное, вкрутую": 3,
+   "Киви золотое, 500 г": 3,
+   "Чечевица с овощами, «Уже Готово», 400 г": 3
+  },
+  "shopping_lines": 46,
+  "packs": 52,
+  "cost_known_rub": 14347.3,
+  "lines_price_unknown": 10,
+  "azbuka_lines": 40,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 10,
+  "reference_lines": 6
+ },
+ {
+  "persona": "B7-home-assembly",
+  "variant": "established",
+  "problems": [],
+  "kcal_per_day": [
+   1638,
+   1592,
+   1616,
+   1520,
+   1595,
+   1624,
+   1644
+  ],
+  "app_target": 1600,
+  "oracle_need": 1986,
+  "protein_per_day": [
+   114,
+   106,
+   124,
+   108,
+   112,
+   111,
+   117
+  ],
+  "app_protein": "105–125",
+  "oracle_protein": "72–101",
+  "distinct_items": 49,
+  "repeated_3plus": {
+   "Груши «Конференс», 500 г": 3
+  },
+  "shopping_lines": 49,
+  "packs": 42,
+  "cost_known_rub": 11456.199999999999,
+  "lines_price_unknown": 6,
+  "azbuka_lines": 39,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 8,
+  "reference_lines": 7
+ },
+ {
+  "persona": "B7-home-assembly",
+  "variant": "legacy",
+  "problems": [],
+  "kcal_per_day": [
+   1548,
+   1510,
+   1535,
+   1622,
+   1570,
+   1725,
+   1490
+  ],
+  "app_target": 1600,
+  "oracle_need": 1986,
+  "protein_per_day": [
+   114,
+   112,
+   110,
+   111,
+   112,
+   115,
+   115
+  ],
+  "app_protein": "105–125",
+  "oracle_protein": "72–101",
+  "distinct_items": 50,
+  "repeated_3plus": {
+   "Груши «Конференс», 500 г": 3,
+   "Сыр твёрдый Эдам 45%, нарезка, «Золото Европы», 125 г": 3
+  },
+  "shopping_lines": 50,
+  "packs": 49,
+  "cost_known_rub": 11019.199999999999,
+  "lines_price_unknown": 6,
+  "azbuka_lines": 44,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 6,
+  "reference_lines": 5
+ },
+ {
+  "persona": "B8-no-azbuka",
+  "variant": "new",
+  "problems": [],
+  "kcal_per_day": [
+   2321,
+   2489,
+   2439,
+   2287,
+   2193,
+   2313,
+   2272
+  ],
+  "app_target": 2350,
+  "oracle_need": 2856,
+  "protein_per_day": [
+   153,
+   142,
+   145,
+   159,
+   152,
+   176,
+   158
+  ],
+  "app_protein": "140–165",
+  "oracle_protein": "69–103",
+  "distinct_items": 53,
+  "repeated_3plus": {
+   "Банан": 3
+  },
+  "shopping_lines": 52,
+  "packs": 107,
+  "cost_known_rub": 0,
+  "lines_price_unknown": 47,
+  "azbuka_lines": 0,
+  "venue_items_in_plan": 1,
+  "reference_items_in_plan": 54,
+  "reference_lines": 46
+ },
+ {
+  "persona": "B8-no-azbuka",
+  "variant": "established",
+  "problems": [],
+  "kcal_per_day": [
+   2470,
+   2237,
+   2208,
+   2218,
+   2346,
+   2116,
+   2204
+  ],
+  "app_target": 2350,
+  "oracle_need": 2856,
+  "protein_per_day": [
+   147,
+   163,
+   157,
+   142,
+   152,
+   165,
+   141
+  ],
+  "app_protein": "140–165",
+  "oracle_protein": "69–103",
+  "distinct_items": 46,
+  "repeated_3plus": {
+   "Банан": 3,
+   "Голубцы, с говядиной и рисом": 3
+  },
+  "shopping_lines": 46,
+  "packs": 103,
+  "cost_known_rub": 0,
+  "lines_price_unknown": 39,
+  "azbuka_lines": 0,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 47,
+  "reference_lines": 38
+ },
+ {
+  "persona": "B8-no-azbuka",
+  "variant": "legacy",
+  "problems": [],
+  "kcal_per_day": [
+   2310,
+   2464,
+   2220,
+   2214,
+   2364,
+   2180,
+   2276
+  ],
+  "app_target": 2350,
+  "oracle_need": 2856,
+  "protein_per_day": [
+   157,
+   141,
+   159,
+   142,
+   151,
+   163,
+   146
+  ],
+  "app_protein": "140–165",
+  "oracle_protein": "69–103",
+  "distinct_items": 44,
+  "repeated_3plus": {
+   "Гречка варёная, на воде, без масла": 3,
+   "Банан": 3,
+   "Голубцы, с говядиной и рисом": 3
+  },
+  "shopping_lines": 44,
+  "packs": 106,
+  "cost_known_rub": 0,
+  "lines_price_unknown": 38,
+  "azbuka_lines": 0,
+  "venue_items_in_plan": 0,
+  "reference_items_in_plan": 48,
+  "reference_lines": 36
+ }
+]
