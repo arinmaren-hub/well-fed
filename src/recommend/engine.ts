@@ -526,7 +526,9 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // 1.22.1: кулинарная уместность — мягкие минусы к порядку, не запреты (разбор Арины к 1.21.2)
   if (!fixed?.size) {
     // Завтрак: тушёные или запечённые овощи большой порцией (рагу 250 г, овощи на пару) — непривычно для обычного завтрака
-    if (meal === 'breakfast') for (const [k, p] of products.entries()) if (p.role === 'veg' && !simpleFresh(p)) score -= p.meals.includes('breakfast') ? 5 + (items[k].grams > 150 ? 6 : 0) : 12 + (items[k].grams > 150 ? 8 : 0);
+    // 1.47.0: печёные/тушёные овощи и овощной салат большой порцией на завтрак — заметно ниже, даже если в карточке кафе «на завтрак»
+    // (глазунья + печёные овощи 200 г). Контекст, не запрет: небольшая порция остаётся возможной.
+    if (meal === 'breakfast') for (const [k, p] of products.entries()) if ((p.role === 'veg' || p.role === 'salad') && !simpleFresh(p)) score -= (p.meals.includes('breakfast') && !p.venue ? 5 : 12) + (items[k].grams > 150 ? 10 : 0);
     // Перекус: крупный сырой овощ целиком (перец 150 г) к закуске — реже; мелкие (черри, мини-огурцы, морковные палочки) — как обычно
     if (meal === 'snack') for (const [k, p] of products.entries()) if (p.role === 'veg' && items[k].grams > 120) score -= 8;
     // Два блюда из бобовых в одном приёме (суп из чечевицы + салат с фасолью) — однообразно
