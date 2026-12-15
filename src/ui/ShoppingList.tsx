@@ -14,9 +14,11 @@ function useFullShoppingList() {
   const today = todayISO();
   const extra = { date: '', meals: [{ meal: 'snack' as const, items: data.shoppingExtra }] };
   const plan = data.plan;
+  // Этап 4: «есть дома» — тот же подтверждённый запас, что в подборе и плане (не просроченное и не сомнительное открытое)
+  const c = ctx();
   return plan
-    ? shoppingList([...data.userProducts, ...ctx().products], { ...plan, days: [...plan.days, extra] }, data.fridge, today)
-    : shoppingList([...data.userProducts, ...ctx().products], { createdAt: '', days: [extra] }, data.fridge, today);
+    ? shoppingList([...data.userProducts, ...c.products], { ...plan, days: [...plan.days, extra] }, c.fridge, today)
+    : shoppingList([...data.userProducts, ...c.products], { createdAt: '', days: [extra] }, c.fridge, today);
 }
 
 /** Список покупок: рацион + то, что добавлено из рекомендаций, минус то, что уже есть дома и что убрано вручную. */
