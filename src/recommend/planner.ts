@@ -39,6 +39,8 @@ type Leftovers = Map<string, { grams: number; day: number }>;
 /** Этап 4: в какие дни плана продукт уже стоит (для «не больше 2 раз за 3 дня» у блюд) */
 type Served = Map<string, number[]>;
 const DISH_ROLES = new Set<string>(['main', 'meal', 'soup', 'breakfast', 'sandwich', 'salad']);
+/** Этап 4: повтор гарнира, овощей и фруктов незаметен — их можно доедать дольше и повторять дешевле; молочное и белковые перекусы — нет (творог 11 раз за неделю) */
+const LIGHT_ROLES = new Set<string>(['side', 'veg', 'fruit']);
 
 // 1.21.2: почти взаимозаменяемые покупки (второй сыр, второй йогурт, третий вид фруктов при уже купленных) — одно «семейство»
 const INTERCHANGEABLE = new Set(['Сыры', 'Молочные продукты', 'Фрукты и ягоды', 'Орехи', 'Хумус', 'Чипсы и снеки']);
@@ -80,15 +82,15 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
       // 1.22.1: доедание — плюс только там, где это блюдо обычно едят (овощи на пару к обеду и ужину, а не к завтраку)
       const fits = (pp?: Product) => !pp?.meals?.length || pp.meals.includes(meal);
       // Этап 4: гарниры, овощи, фрукты и крупы доедаются и на 3-й день (заметного повтора нет); блюда — до 2 дней
-      const window = p0 && !DISH_ROLES.has(p0.role) ? 3 : 2;
-      if (lo && lo.grams >= i.grams * 0.8 && day - lo.day <= window) { if (fits(p0)) reuse += p0 && DISH_ROLES.has(p0.role) ? 1 : 1.5; }
+      const window = p0 && LIGHT_ROLES.has(p0.role) ? 3 : 2;
+      if (lo && lo.grams >= i.grams * 0.8 && day - lo.day <= window) { if (fits(p0)) reuse += p0 && LIGHT_ROLES.has(p0.role) ? 1.5 : 1; }
       else {
         // Этап 4: каждая новая покупка — небольшой минус: при прочих равных лучше доесть то, что уже куплено
         if (p0 && !p0.venue && !(usedCount.get(i.productId))) fresh++;
         // Этап 4: новая покупка, после которой остаётся больше двух таких же порций скоропортящегося — упаковка не по размеру
         if (p0 && !p0.venue && p0.store !== 'reference' && !p0.piece && i.grams > 0 && p0.packageWeight - i.grams > i.grams * 2 && !/Крупы|Макароны|Орехи|Чай|Кофе|Специи|Соусы/.test(p0.category)) bigPack++;
         // Этап 4: повтор блюда заметен, повтор огурцов, гречки или яблок — нет: за них штраф втрое меньше
-        rep += (usedCount.get(i.productId) ?? 0) * (p0 && DISH_ROLES.has(p0.role) ? 1 : 0.35);
+        rep += (usedCount.get(i.productId) ?? 0) * (p0 && LIGHT_ROLES.has(p0.role) ? 0.35 : 1);
         // Дома уже есть открытая упаковка того же семейства — новый почти такой же товар не покупаем без нужды
         const p = idx.get(i.productId);
         if (p && openFamilies.has(shopFamily(p)) && openFamilies.get(shopFamily(p)) !== p.id) twin++;
@@ -170,7 +172,7 @@ export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; proble
         const p = productIndex(ctx.products).get(i.productId);
         if (!p || p.venue) continue;
         const lo = leftovers.get(i.productId);
-        if (lo && lo.grams >= i.grams * 0.8 && d - lo.day <= (DISH_ROLES.has(p.role) ? 2 : 3)) { lo.grams = Math.max(0, lo.grams - i.grams); continue; }
+        if (lo && lo.grams >= i.grams * 0.8 && d - lo.day <= (LIGHT_ROLES.has(p.role) ? 3 : 2)) { lo.grams = Math.max(0, lo.grams - i.grams); continue; }
         const packs = Math.max(1, Math.ceil(i.grams / p.packageWeight - 1e-6));
         leftovers.set(i.productId, { grams: packs * p.packageWeight - i.grams, day: d });
       }
