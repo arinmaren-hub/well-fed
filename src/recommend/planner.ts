@@ -46,7 +46,21 @@ const LIGHT_ROLES = new Set<string>(['side', 'veg', 'fruit']);
 const INTERCHANGEABLE = new Set(['Сыры', 'Молочные продукты', 'Фрукты и ягоды', 'Орехи', 'Хумус', 'Чипсы и снеки']);
 export const shopFamily = (p: Product) => (INTERCHANGEABLE.has(p.category) ? `${p.category}:${p.role}` : nameStem(p.name));
 
+/**
+ * После этапа 4: белок приёма в плане — по тем же правилам, что в подсказках на день (mealBudget):
+ * не больше 1,2 обычной доли нижней границы белка и не больше ~40 % калорий приёма. Раньше последний перекус дня получал
+ * весь «недобранный» белок, и план ставил на перекус тартар из тунца. Недобор белка за день добирают основные приёмы (ниже).
+ */
+export function planMealProtein(profile: Ctx['profile'], meal: MealType, protein: number, kcal: number): number {
+  const all = mealSlots(profile.mealsPerDay, profile.snacks);
+  const allShare = all.reduce((s, m) => s + MEAL_SHARE[m], 0) || 1;
+  const normal = (profile.proteinMin * fastingProteinFactor(profile) * MEAL_SHARE[meal]) / allShare;
+  return Math.max(meal === 'snack' ? 8 : 20, Math.min(protein, normal * 1.2, (kcal * 0.4) / 4));
+}
+
 function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, usedCount: Map<string, number>, exclude: Set<string>, seed: number, history?: HistoryEntry[], leftovers?: Leftovers, day = 0, homeOnly?: Map<string, number>, served?: Served): PlannedMeal | null {
+  // Перекус — строго как в подсказках на день; основные приёмы могут добирать дневной белок (цель дня в плане важнее)
+  if (meal === 'snack') protein = planMealProtein(ctx.profile, meal, protein, kcal);
   const combos = generateCombos(ctx, {
     history,
     situation: meal,

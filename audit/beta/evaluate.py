@@ -17,6 +17,16 @@ ROLE = {}
 for f in ('azbuka', 'generic', 'karavaevy', 'm2', 'vkusnoitochka'):
   for pr in json.load(open(os.path.join(os.path.dirname(__file__), '../../src/data/stores', f + '.json')))['products']: ROLE[pr['id']] = pr['role']
 D = json.load(open(days_f)); P = json.load(open(plans_f)); H = json.load(open(hist_f)); PR = json.load(open(probes_f))
+# После этапа 4: у продуктов общего справочника (reference) и своих продуктов нет записи в файлах магазинов — раньше оценщик
+# считал их «блюдом» (role 'meal'), и «кефир + банан» засчитывался как «два основных». Роль берём из того, что вывело приложение.
+def _collect_roles(obj):
+  if isinstance(obj, dict):
+    if 'id' in obj and obj.get('role') and obj['id'] not in ROLE: ROLE[obj['id']] = obj['role']
+    for v in obj.values(): _collect_roles(v)
+  elif isinstance(obj, list):
+    for v in obj: _collect_roles(v)
+_collect_roles(D); _collect_roles(P)
+ROLE_MISSING = set()
 
 PERS = {
   'B1-ready-lose': dict(sex='m', age=41, h=182, w=114, act='low', mode='lose', veg=False, likes=r'котлет|куриц|плов|бефстроган|паст|борщ|суп|гуляш|пельмен|сырник|омлет|говяд|язык|картоф', dislikes=r'тофу|киноа|хумус|чиа|смузи|авокадо|спарж|рукол|кус-кус|кускус|булгур|полб'),
@@ -311,8 +321,10 @@ plan_flags = collections.Counter(); plan_examples = []
 for pl in P:
   for d in pl['days']:
     for m in d['meals']:
-      fl = meal_flags([{**i, 'role': ROLE.get(i['id'], 'meal'), 'fat': None} for i in m['items']], m['meal'], pl['persona'])
+      for i in m['items']:
+        if i['id'] not in ROLE: ROLE_MISSING.add(i['id'])
+      fl = meal_flags([{**i, 'role': i.get('role') or ROLE.get(i['id'], 'meal'), 'fat': None} for i in m['items']], m['meal'], pl['persona'])
       for c, _, _ in fl: plan_flags[c] += 1
       if weight(fl) >= 3: plan_examples.append(dict(persona=pl['persona'], variant=pl['variant'], date=d['date'], meal=m['meal'], items=[f"{i['name']} — {i['portion']}" for i in m['items']], kcal=round(sum(i['kcal'] or 0 for i in m['items'])), flags=[t for _, _, t in fl]))
-json.dump(dict(flags=dict(plan_flags.most_common()), meals=sum(len(d['meals']) for pl in P for d in pl['days']), examples=plan_examples), open(f'{out}/plan-flags.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(dict(flags=dict(plan_flags.most_common()), role_unknown_items=len(ROLE_MISSING), meals=sum(len(d['meals']) for pl in P for d in pl['days']), examples=plan_examples), open(f'{out}/plan-flags.json', 'w'), ensure_ascii=False, indent=1)
 print('PLAN FLAGS', dict(plan_flags.most_common()), len(plan_examples))

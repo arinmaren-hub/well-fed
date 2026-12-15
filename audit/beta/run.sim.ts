@@ -313,7 +313,7 @@ it('Pre-beta audit simulation', () => {
         const { plan, problems } = generatePlan(ctx, { startDate: today, days: 7 });
         const list = shoppingList(ctx.products, plan, ctx.fridge, today);
         plans.push({ persona: persona.id, variant, ms: Date.now() - before, problems,
-          days: plan.days.map((pd) => ({ date: pd.date, meals: pd.meals.map((m) => ({ meal: m.meal, items: m.items.map((i) => { const p = find(i.productId)!; const n = nutrientsFor(p, i.grams); return { id: p.id, name: p.name, store: p.store, grams: i.grams, portion: portionLabel(p, i.grams), kcal: r1(n.kcal), protein: r1(n.protein), fiber: r1(n.fiber) }; }) })) })),
+          days: plan.days.map((pd) => ({ date: pd.date, meals: pd.meals.map((m) => ({ meal: m.meal, items: m.items.map((i) => { const p = find(i.productId)!; const n = nutrientsFor(p, i.grams); return { id: p.id, name: p.name, store: p.store, role: p.role, category: p.category, grams: i.grams, portion: portionLabel(p, i.grams), kcal: r1(n.kcal), protein: r1(n.protein), fiber: r1(n.fiber) }; }) })) })),
           shopping: list.map((l) => ({ id: l.productId, name: l.name, neededGrams: Math.round(l.neededGrams), haveGrams: Math.round(l.haveGrams), packs: l.packs, price: l.price, cost: l.price != null ? l.price * l.packs : null, natural: l.natural, store: find(l.productId)?.store })),
         });
       }

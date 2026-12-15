@@ -16,6 +16,12 @@ export const USUAL_MIN_DAYS = 3;
 export const USUAL_WINDOW_DAYS = 30;
 /** Последний раз — не давнее этого: давно не повторявшееся уже не «обычно» */
 export const USUAL_RECENT_DAYS = 14;
+/**
+ * После этапа 4: запись без отметки происхождения (сделана до 1.44.0) могла быть и своим выбором, и принятой подсказкой —
+ * это неизвестно, и мы этого не придумываем. Такой день считается за половину своего: «Как обычно» только из старых записей
+ * появляется при 6 днях из 30, а один свой день вместе со старыми — как раньше. История не меняется.
+ */
+export const USUAL_UNKNOWN_WEIGHT = 0.5;
 
 const keyOf = (e: DiaryEntry) => e.productId ?? e.name.trim().toLowerCase();
 
@@ -56,21 +62,22 @@ export function usualMeal(diary: DiaryEntry[], meal: MealType, today: string, ca
   if (diary.some((e) => e.date === today && e.meal === meal)) return null;
   const from = addDays(today, -(USUAL_WINDOW_DAYS - 1));
   const recent = diary.filter((e) => e.meal === meal && e.source !== 'skip' && e.date < today && e.date >= from);
-  const by = new Map<string, { dates: Set<string>; last: DiaryEntry[]; lastDate: string }>();
+  const by = new Map<string, { dates: Set<string>; own: Set<string>; last: DiaryEntry[]; lastDate: string }>();
   for (const occ of occasions(recent)) {
     if (!occ.every(isHabitEvidence) || !isOrdinaryMeal(occ, calorieTarget)) continue;
     const keys = [...new Set(occ.map(entryKey))].sort();
     const date = occ[0].date;
     if (forgotten(keys, date, off)) continue;
     const ck = comboKey(keys);
-    const x = by.get(ck) ?? { dates: new Set<string>(), last: occ, lastDate: date };
+    const x = by.get(ck) ?? { dates: new Set<string>(), own: new Set<string>(), last: occ, lastDate: date };
     x.dates.add(date);
+    if (occ.every((e) => e.origin != null)) x.own.add(date);
     if (date >= x.lastDate) { x.last = occ; x.lastDate = date; }
     by.set(ck, x);
   }
   const recentFrom = addDays(today, -USUAL_RECENT_DAYS);
   const best = [...by.values()]
-    .filter((x) => x.dates.size >= USUAL_MIN_DAYS && x.lastDate >= recentFrom)
+    .filter((x) => x.own.size + (x.dates.size - x.own.size) * USUAL_UNKNOWN_WEIGHT >= USUAL_MIN_DAYS && x.lastDate >= recentFrom)
     .sort((a, b) => b.dates.size - a.dates.size || (a.lastDate < b.lastDate ? 1 : -1))[0];
   if (!best) return null;
   const entries = [...best.last].sort((a, b) => (a.time ?? '').localeCompare(b.time ?? ''));

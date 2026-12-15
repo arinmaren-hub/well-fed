@@ -23,7 +23,7 @@ const meals = catalogProducts().filter((p) => p.role === 'meal' && !p.venue && !
 describe('Главная по контексту', () => {
   it('привычный завтрак (3 своих дня за 30) предлагается «Как обычно» и записывается одним нажатием', async () => {
     const p = catalogProducts().find((x) => x.role === 'breakfast' && !x.venue)!;
-    mount(testData({ diary: [3, 5, 8].map((n) => ({ ...diaryEntryFor(p, p.packageWeight, addDays(TODAY, -n), 'breakfast'), time: '08:00' })) }));
+    mount(testData({ diary: [3, 5, 8].map((n) => ({ ...diaryEntryFor(p, p.packageWeight, addDays(TODAY, -n), 'breakfast'), time: '08:00', origin: 'independent' as const })) }));
     const btn = await screen.findByRole('button', { name: 'Как обычно' });
     fireEvent.click(btn);
     await waitFor(() => expect(store.data.diary.filter((e) => e.date === TODAY)).toHaveLength(1));

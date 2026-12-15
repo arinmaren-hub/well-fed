@@ -1,8 +1,8 @@
 // Pre-Beta Remediation, этап 4: план на неделю — повтор блюд и размер упаковок (без произвольного лимита на число товаров).
 import { describe, expect, it } from 'vitest';
-import { generatePlan, shoppingList } from '../recommend/planner';
+import { generatePlan, planMealProtein, shoppingList } from '../recommend/planner';
 import { productIndex } from '../recommend/engine';
-import { testCtx, testData, TODAY } from './fixtures';
+import { testCtx, testData, testProfile, TODAY } from './fixtures';
 
 const DISH = new Set(['main', 'meal', 'soup', 'breakfast', 'sandwich', 'salad']);
 
@@ -28,5 +28,22 @@ describe('План на 7 дней', () => {
     const ratio = uses.length / Math.max(1, lines.length);
     console.log(`plan7: ${lines.length} lines, ${uses.length} uses, ratio ${ratio.toFixed(2)}`);
     expect(ratio).toBeGreaterThanOrEqual(1.3);
+  });
+}, 180_000);
+
+describe('Перекус в плане — по правилам подсказок на день (75 из 899 перекусов плана с тартаром в 1.48.0)', () => {
+  it('белок перекуса — обычная доля нижней границы белка и не больше 40 % калорий, а не весь недобор дня', () => {
+    const prof = testProfile({ proteinMin: 170, proteinMax: 200, calorieTarget: 2800, snacks: true });
+    expect(planMealProtein(prof, 'snack', 60, 400)).toBeLessThanOrEqual(25);
+    expect(planMealProtein(prof, 'snack', 60, 150)).toBeLessThanOrEqual(15);
+    expect(planMealProtein(prof, 'snack', 5, 200)).toBe(8);
+  });
+  it('7 дней при высокой цели по белку: тартар на перекус не чаще одного раза', () => {
+    const d = testData();
+    const ctx = testCtx({ ...d, profile: { ...d.profile!, proteinMin: 170, proteinMax: 200, calorieTarget: 2800, snacks: true } }, 9);
+    const idx = productIndex(ctx.products);
+    const { plan } = generatePlan(ctx, { startDate: TODAY, days: 7 });
+    const snacks = plan.days.flatMap((x) => x.meals.filter((m) => m.meal === 'snack'));
+    expect(snacks.filter((m) => m.items.some((i) => /тартар|карпаччо|севиче/i.test(idx.get(i.productId)?.name ?? ''))).length).toBeLessThanOrEqual(1);
   });
 }, 180_000);
