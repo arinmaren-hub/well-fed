@@ -1,7 +1,8 @@
 // Pre-Beta Remediation, этап 4: план на неделю — повтор блюд и размер упаковок (без произвольного лимита на число товаров).
 import { describe, expect, it } from 'vitest';
 import { generatePlan, planMealProtein, shoppingList } from '../recommend/planner';
-import { productIndex } from '../recommend/engine';
+import { generateVariants, productIndex } from '../recommend/engine';
+import { isRawStarter } from '../recommend/courses';
 import { testCtx, testData, testProfile, TODAY } from './fixtures';
 
 const DISH = new Set(['main', 'meal', 'soup', 'breakfast', 'sandwich', 'salad']);
@@ -47,3 +48,15 @@ describe('Перекус в плане — по правилам подсказ�
     expect(snacks.filter((m) => m.items.some((i) => /тартар|карпаччо|севиче/i.test(idx.get(i.productId)?.name ?? ''))).length).toBeLessThanOrEqual(1);
   });
 }, 180_000);
+
+describe('Сырая закуска к столу на перекус — одно контекстное правило для подсказок и плана', () => {
+  it('подсказка на перекус: тартар, карпаччо, севиче не первым вариантом, если их нет дома', () => {
+    for (const proteinMin of [90, 145, 170]) {
+      const d = testData();
+      const ctx = testCtx({ ...d, profile: { ...d.profile!, proteinMin, proteinMax: proteinMin + 30, snacks: true } }, 16);
+      const idx = productIndex(ctx.products);
+      const { variants } = generateVariants(ctx, { situation: 'snack', meal: 'snack' });
+      expect(variants[0]?.items.some((i) => isRawStarter(idx.get(i.productId)!))).toBeFalsy();
+    }
+  });
+});

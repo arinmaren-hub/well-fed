@@ -2,7 +2,7 @@ import { purchasable } from '../data/catalogIntegrity';
 import { referenceProducts } from '../data/reference';
 import { produceUnit } from '../domain/naturalUnits';
 import { comboHabits, comboKey } from './habits';
-import { coherencePenalty, courseOf, flavorOf, learnedPortions, mealCompatibility, servingOptions, venueOversized, wholeFishPiece } from './courses';
+import { coherencePenalty, courseOf, flavorOf, isRawStarter, learnedPortions, mealCompatibility, servingOptions, venueOversized, wholeFishPiece } from './courses';
 import { gateTemplates, situationIntent, sweetsAllowed, SWEET_NAME, type Intent } from './intent';
 // Локальный алгоритм рекомендаций Well Fed.
 // Порядок приоритетов: безопасность → бытовые возможности → достаточное питание → калорийность →
@@ -544,6 +544,9 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
     if (meal === 'breakfast') for (const [k, p] of products.entries()) if ((p.role === 'veg' || p.role === 'salad') && !simpleFresh(p)) score -= (p.meals.includes('breakfast') && !p.venue ? 5 : 12) + (items[k].grams > 150 ? 10 : 0);
     // Перекус: крупный сырой овощ целиком (перец 150 г) к закуске — реже; мелкие (черри, мини-огурцы, морковные палочки) — как обычно
     if (meal === 'snack') for (const [k, p] of products.entries()) if (p.role === 'veg' && items[k].grams > 120) score -= 8;
+    // После этапа 4 (75 из 899 перекусов плана с тартаром): сырая закуска к столу на перекус — ниже; если она уже дома — почти как обычно.
+    // Одно правило для подсказок на день и плана на неделю (оба считают через этот же scoreCombo)
+    if (meal === 'snack') for (const p of products) if (isRawStarter(p)) score -= input.fridgeIds.has(p.id) ? 3 : 10;
     // Два блюда из бобовых в одном приёме (суп из чечевицы + салат с фасолью) — однообразно
     if (products.filter((p) => foodProfile(p).plants.includes('legume')).length >= 2) score -= 8;
   }

@@ -225,6 +225,8 @@ const roundTo = (g: number, step = 10) => Math.max(step, Math.round(g / step) * 
 /** Сколько ккал разумно для перекуса одним продуктом: больше — это уже приём пищи (Аудит 03: нэмы 160 г, творог 300 г, тартар). */
 export const SNACK_ITEM_KCAL = 300;
 const RAW_STARTER = /тартар|карпаччо|севиче/i;
+/** Сырая закуска к столу (тартар, карпаччо, севиче) — обычно часть обеда или ужина, а не перекус */
+export const isRawStarter = (p: Product) => RAW_STARTER.test(p.name);
 
 export function servingOptions(p: Product, learned?: number, hungry = false, snack = false): number[] {
   const base = servingOptionsMeal(p, learned, hungry);
