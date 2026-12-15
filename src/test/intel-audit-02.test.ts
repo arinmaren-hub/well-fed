@@ -83,11 +83,13 @@ describe('P1: реалистичные порции независимо от у
     expect(servingOptions(prod({ name: 'Горбуша балык холодного копчения, 500 г', role: 'snack', packageWeight: 500 }))).toEqual([80]);
     expect(servingOptions(prod({ name: 'Сыр гауда, нарезка, 150 г', role: 'snack', packageWeight: 150 }))).toEqual([40]);
   });
-  it('большая упаковка основного — порция, а не вся пачка; при «очень голоден» можно целиком', () => {
+  it('большая упаковка основного — порция, а не вся пачка; при «очень голоден» больше, но не вся пачка (1.47.0)', () => {
     const big = prod({ name: 'Курица в соусе, 700 г', role: 'main', packageWeight: 700, portionable: true });
     // 1.21.0: курица без гарнира — «чистый» белок, порция 120–200 г, а не половина пачки 350 г
     expect(servingOptions(big)).toEqual([200, 120]);
-    expect(servingOptions(big, undefined, true)).toContain(700);
+    // 1.47.0 (Pre-Beta Remediation, этап 3): голод увеличивает порцию до верхней границы обычной (400 г), а не 700 г целиком
+    expect(servingOptions(big, undefined, true)).toContain(400);
+    expect(Math.max(...servingOptions(big, undefined, true))).toBeLessThan(700);
   });
   it('«очень голоден»: гарнир и салат — до 300 г, а не вся пачка 500 г', () => {
     expect(servingOptions(prod({ name: 'Винегрет, 500 г', role: 'salad', packageWeight: 500 }), undefined, true)).toEqual([250, 150, 300]);

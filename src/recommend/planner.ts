@@ -54,6 +54,7 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
   });
   if (!combos.length) return null;
   const idx = productIndex(ctx.products);
+  const eatenIds = new Set(ctx.diary.map((e) => e.productId).filter(Boolean) as string[]);
   const openFamilies = new Map<string, string>();
   for (const [id, lo] of leftovers ?? []) { const p = idx.get(id); if (p && lo.grams > 0 && day - lo.day <= 2) openFamilies.set(shopFamily(p), id); }
   // Разнообразие внутри плана
@@ -81,7 +82,10 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
     // Аудит 02: недобор белка в приёме плана штрафуется явно — иначе к концу дня белка не хватает (пост с рыбой)
     // 1.46.0: план «из своего магазина» — блюда кафе только изредка, а не основа недели
     const venueN = ctx.planReference ? c.items.filter((i) => idx.get(i.productId)?.venue).length : 0;
-    const s = c.score - venueN * 15 - rep * 14 + reuse * 12 - twin * 10 - Math.max(0, protein - c.protein) * 1.5;
+    // Этап 3: в плане «из своего магазина» — сначала привычное: справочный продукт, которого человек ни разу не ел и которого нет дома
+    // (тофу, эдамаме, козье молоко у того, кто ест голубцы и тефтели), — небольшой минус, не запрет
+    const unfamiliar = ctx.planReference ? c.items.filter((i) => idx.get(i.productId)?.store === 'reference' && !eatenIds.has(i.productId) && !ctx.fridge.some((f) => f.productId === i.productId)).length : 0;
+    const s = c.score - venueN * 15 - unfamiliar * 6 - rep * 14 + reuse * 12 - twin * 10 - Math.max(0, protein - c.protein) * 1.5;
     if (s > bestScore) { bestScore = s; best = c; }
   }
   return { meal, items: best.items };
