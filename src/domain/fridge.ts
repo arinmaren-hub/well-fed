@@ -186,6 +186,9 @@ export function lotSafety(f: FridgeItem, p: Product | undefined, today: string):
   if (f.expiresAt && f.expiresAt < ref) return 'expired';
   if (!p || !highRiskPerishable(p)) return 'ok';
   const userDate = !!f.expiresAt && !f.expiresApprox;
+  // 1.47.0: еда без заводской упаковки (общий справочник: сваренная каша, запечённая курица, голубцы) — «вскрытие» ничего
+  // не меняет: срок считается от приготовления или покупки, и дата на партии и есть этот срок
+  if (f.opened && p.homeCooked) return f.expiresAt ? 'ok' : f.purchasedAt && daysBetween(f.purchasedAt, today) <= UNDATED_FRESH_DAYS ? 'ok' : 'uncertain';
   if (f.opened) {
     const h = p.shelfLife?.openedHours;
     // Срок после вскрытия от производителя (сайт, приложение, этикетка): считаем от даты вскрытия

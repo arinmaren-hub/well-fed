@@ -226,3 +226,20 @@ describe('Безопасность запасов в подсказках', () =
     expect(recommendableStock([ok, bad], find, TODAY).map((f) => f.id)).toEqual(['ok']);
   });
 });
+
+import { referenceProducts as refProducts } from '../data/reference';
+describe('1.47.0: приготовленная еда без заводской упаковки', () => {
+  const porridge = refProducts().find((p) => p.id === 'ref-oatmeal-water')!;
+  const refKefir = refProducts().find((p) => p.id === 'ref-kefir-1')!;
+  const lot = (productId: string, over: Partial<FridgeItem>): FridgeItem => ({ id: 'y', productId, name: '', packageWeight: 250, remainingGrams: 200, purchasedAt: addDays(TODAY, -1), expiresAt: addDays(TODAY, 1), expiresApprox: true, opened: true, openedAt: addDays(TODAY, -1), ...over });
+  it('сваренная каша с датой: «начата» — не повод не предлагать; без даты — 2 дня', () => {
+    expect(porridge.homeCooked).toBe(true);
+    expect(lotSafety(lot(porridge.id, {}), porridge, TODAY)).toBe('ok');
+    expect(lotSafety(lot(porridge.id, { expiresAt: null, purchasedAt: addDays(TODAY, -4) }), porridge, TODAY)).toBe('uncertain');
+    expect(lotSafety(lot(porridge.id, { expiresAt: addDays(TODAY, -1) }), porridge, TODAY)).toBe('expired');
+  });
+  it('кефир из справочника — упакованный продукт: открытый без подтверждённого срока по-прежнему не предлагается', () => {
+    expect(refKefir.homeCooked).toBeFalsy();
+    expect(lotSafety(lot(refKefir.id, {}), refKefir, TODAY)).toBe('uncertain');
+  });
+});

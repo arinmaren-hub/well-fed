@@ -50,6 +50,8 @@ function mealsOf(f: ReferenceFood, role: Role): MealType[] {
 /** Свежее, что считают штуками (хурма, авокадо, помидор): учёт как у фруктов и овощей россыпью. */
 const PIECE_GROUPS = new Set<ReferenceGroup>(['fruit', 'berry', 'vegetable', 'mushroom']);
 const NEEDS_COOKING = new Set(['raw']);
+/** 1.47.0: приготовленное (дома или как в столовой) — без заводской упаковки и срока «после вскрытия» */
+const COOKED_STATES = new Set(['boiled', 'baked', 'fried', 'prepared', 'roasted', 'steamed', 'stewed', 'grilled']);
 const RAW_ANIMAL = new Set<ReferenceGroup>(['meat', 'poultry', 'offal', 'fish', 'seafood', 'egg']);
 
 /** 1.46.0: каша (сваренная крупа или хлопья) — завтрак, а не гарнир */
@@ -125,6 +127,7 @@ export function referenceProduct(f: ReferenceFood, datasetVersion = ''): Product
     weightBasis: 'variable',
     synonyms: f.synonyms,
     ...(fresh ? {} : { refUnits: f.units }),
+    ...(COOKED_STATES.has(f.state) ? { homeCooked: true } : {}),
   };
 }
 

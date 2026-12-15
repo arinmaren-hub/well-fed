@@ -754,7 +754,8 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   // В режиме заведения (выбрано кафе) это не применяется. Крупный размер напитка не берём только потому, что он «влезает» в калории.
   if (!input.venueMode) {
     const venueItems = products.filter((p) => p.venue && !fixed?.has(p.id));
-    if (venueItems.length) score -= situation === 'sweet' ? 12 : 6;
+    // 1.47.0: дома есть из чего собрать приём — блюдо кафе заметно ниже (B8: 52 из 52 первых завтраков были из кафе)
+    if (venueItems.length) score -= situation === 'sweet' ? 12 : fridgeIds.size >= 3 ? 16 : 6;
   }
   for (const p of products) if (p.venue && p.role === 'drink' && !fixed?.has(p.id) && /больш|(?<![а-яё])L(?![а-яё])|гранде/i.test(p.name)) score -= 6;
 
