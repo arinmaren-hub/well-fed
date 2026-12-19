@@ -116,6 +116,37 @@ export function pieceOf(p: Product): { unit: string; grams: number } | null {
   return null;
 }
 
+/**
+ * 1.48.3: штучная мера для записи и правки съеденного: как pieceOf, плюс «штука» общего справочника
+ * (яйцо, котлета, голубец — у них штука лежит в refUnits). Граммы остаются источником правды.
+ */
+export function eatPieceOf(p: Product): { unit: string; grams: number; forms?: [string, string, string] } | null {
+  const pc = pieceOf(p);
+  if (pc) return pc;
+  const ru = p.refUnits?.find((x) => x.id === 'piece');
+  return ru && ru.grams > 0 ? { unit: ru.forms[0], grams: ru.grams, forms: ru.forms } : null;
+}
+
+/** «2 яйца», «1 котлета»; дробное — «1,5 шт.» (формы слова для дробей не нужны). */
+export function pieceCountLabel(n: number, pc: { unit: string; forms?: [string, string, string] }): string {
+  return pc.forms && Number.isInteger(n) ? `${n} ${ruForm(n, pc.forms)}` : piecesLabel(n, pc.unit);
+}
+
+/** Сколько штук в этих граммах, если вес близок к целой или половинной штуке (±10 %); иначе null. */
+export function piecesIn(grams: number, pc: { grams: number }): number | null {
+  const n = Math.round((grams / pc.grams) * 2) / 2;
+  return n > 0 && Math.abs(n * pc.grams - grams) <= pc.grams * 0.1 ? n : null;
+}
+
+/** Количество в строке дневника: «2 яйца · 100 г» для штучного, иначе «100 г». */
+export function entryAmountLabel(e: { name: string; grams: number | null; unit?: 'g' | 'ml' }, p?: Product | null): string {
+  if (!e.grams) return '';
+  const amt = `${Math.round(e.grams)} ${unitLabel(e)}`;
+  const pc = p ? eatPieceOf(p) : null;
+  const n = pc ? piecesIn(e.grams, pc) : null;
+  return pc && n ? `${pieceCountLabel(n, pc)} · ${amt}` : amt;
+}
+
 export function piecesLabel(n: number, unit: string): string {
   const v = Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
   return unit === 'горсть' ? `${v} ${n === 1 ? 'горсть' : n > 1 && n < 5 ? 'горсти' : 'горстей'}` : `${v} шт.`;
