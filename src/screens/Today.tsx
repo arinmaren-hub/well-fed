@@ -9,7 +9,7 @@ import { addDays, daysBetween, dayHour, todayISO } from '../domain/dates';
 import { PHRASES } from '../domain/personal';
 import { usualMeal } from '../domain/usualMeal';
 import { backupDue, backupOutcomeText, backupSaved, isIOS, isStandalone, saveBackup } from '../domain/backup';
-import { fmtG, nutrientsFor, portionLabel, unitLabel } from '../domain/nutrition';
+import { entryAmountLabel, fmtG, nutrientsFor, portionLabel } from '../domain/nutrition';
 import { candidates } from '../domain/quickResolve';
 import { referenceProducts } from '../data/reference';
 import { diaryEntryFor } from '../domain/fridge';
@@ -237,7 +237,7 @@ export function Today({ openEat, go }: { openEat: (s?: Situation) => void; go: (
               <div key={e.id} className="list-row">
                 <div className="grow">
                   <div style={{ fontWeight: 600, fontSize: 15 }}>{entryName(e)}</div>
-                  <div className="small muted">{MEAL_LABEL[e.meal]}{fixing && e.time ? ` · ${e.time}` : ''} · {e.grams ? `${Math.round(e.grams)} ${unitLabel(e)} · ` : ''}{e.nutrients.kcalUnknown ? 'калорийность неизвестна' : `${Math.round(e.nutrients.kcal)} ккал · ${e.nutrients.proteinUnknown ? 'белок неизвестен' : `${fmtG(e.nutrients.protein)} белка`}`}{e.approximate && !e.nutrients.kcalUnknown ? ' · примерно' : ''}</div>
+                  <div className="small muted">{MEAL_LABEL[e.meal]}{fixing && e.time ? ` · ${e.time}` : ''} · {e.grams ? `${entryAmountLabel(e, e.productId ? product(e.productId) : null)} · ` : ''}{e.nutrients.kcalUnknown ? 'калорийность неизвестна' : `${Math.round(e.nutrients.kcal)} ккал · ${e.nutrients.proteinUnknown ? 'белок неизвестен' : `${fmtG(e.nutrients.protein)} белка`}`}{e.approximate && !e.nutrients.kcalUnknown ? ' · примерно' : ''}</div>
                 </div>
                 {fixing && <button className="icon-btn" aria-label="Изменить" onClick={() => setEdit(e)}><Icon name="edit" /></button>}
                 {fixing && <button className="icon-btn" aria-label="Удалить" onClick={() => removeEntry(e)}><Icon name="trash" /></button>}
@@ -310,7 +310,7 @@ export function EditEntrySheet({ entry, onClose }: { entry: DiaryEntry; onClose:
           </div>
         )}
         {entry.grams || swap ? (
-          <AmountInput p={swap ?? (entry.productId ? product(entry.productId) : null)} grams={grams} setGrams={setGrams} />
+          <AmountInput p={swap ?? (entry.productId ? product(entry.productId) : null)} grams={grams} setGrams={setGrams} refPieces />
         ) : (
           <label className="field">Калорийность, ккал<input autoComplete="off" className="input" inputMode="numeric" value={kcal} onChange={(e) => setKcal(e.target.value.replace(/\D/g, ''))} /></label>
         )}

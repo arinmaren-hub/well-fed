@@ -7,6 +7,13 @@ export interface Release { version: string; date: string; items: string[] }
 
 export const CHANGELOG: Release[] = [
   {
+    version: '1.48.3',
+    date: '2026-12-19',
+    items: [
+      'Яйца, котлеты и другое штучное из общего справочника: в дневнике видно «2 яйца · 100 г», а в «Изменить запись» количество меняется штуками (точный вес — по кнопке «Знаю точный вес в граммах»)',
+    ],
+  },
+  {
     version: '1.48.2',
     date: '2026-12-15',
     items: [

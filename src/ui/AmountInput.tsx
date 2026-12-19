@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { pieceOf, piecesLabel, unitLabel } from '../domain/nutrition';
+import { eatPieceOf, pieceCountLabel, pieceOf, piecesIn, unitLabel } from '../domain/nutrition';
 import type { Product } from '../domain/types';
 
 /**
  * Ввод количества. Для фруктов, овощей и штучных блюд — штуками (или горстями),
  * граммы — по желанию. Источник правды — граммы (строкой, как в обычном поле).
  */
-export function AmountInput({ p, grams, setGrams, label = 'Сколько' }: { p?: Product | null; grams: string; setGrams: (g: string) => void; label?: string }) {
-  const piece = p ? pieceOf(p) : null;
-  const [mode, setMode] = useState<'pieces' | 'grams'>(piece ? 'pieces' : 'grams');
+export function AmountInput({ p, grams, setGrams, label = 'Сколько', refPieces = false }: { p?: Product | null; grams: string; setGrams: (g: string) => void; label?: string; /** 1.48.3: штуки и у продуктов справочника (яйцо) — в правке записи */ refPieces?: boolean }) {
+  const piece = p ? (refPieces ? eatPieceOf(p) : pieceOf(p)) : null;
+  // Вес, который не ложится в целые или половинные штуки (взвешивали), показываем граммами, чтобы не округлить
+  const [mode, setMode] = useState<'pieces' | 'grams'>(piece && (!(Number(grams) > 0) || piecesIn(Number(grams), piece) != null) ? 'pieces' : 'grams');
   if (!piece || mode === 'grams') {
     return (
       <div className="stack" style={{ gap: 6 }}>
@@ -27,7 +28,7 @@ export function AmountInput({ p, grams, setGrams, label = 'Сколько' }: { 
       <div className="row" style={{ gap: 12, alignItems: 'center' }}>
         <div className="qty" aria-label="Количество">
           <button aria-label="Меньше" onClick={() => setN(n - (n <= 1 ? 0.5 : 1))}>−</button>
-          <span>{piecesLabel(n, piece.unit)}</span>
+          <span>{pieceCountLabel(n, piece)}</span>
           <button aria-label="Больше" onClick={() => setN(n + 1)}>+</button>
         </div>
         <span className="small muted">≈ {Math.round(n * piece.grams)} г</span>
