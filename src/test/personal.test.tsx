@@ -11,6 +11,7 @@ import { ProductSheet } from '../ui/ProductSheet';
 import { App } from '../App';
 import { useStore } from '../app/store';
 import { testData } from './fixtures';
+import type { AppData } from '../domain/types';
 
 afterEach(() => cleanup());
 const NOW = new Date('2026-03-10T14:00:00');
@@ -69,37 +70,51 @@ describe('Пасхалка от Арины', () => {
 });
 
 describe('Разовая пасхалка в назначенный день', () => {
-  const DAY = ARINA_DAYS[ARINA_DAYS.length - 1];
-  const before = new Date(Date.parse(DAY) - 86400e3).toISOString().slice(0, 10);
-  const after = new Date(Date.parse(DAY) + 2 * 86400e3).toISOString().slice(0, 10);
-  it('появляется в этот день даже во время перерыва и без сладкого, ровно один раз', () => {
-    const shown = thankArina(arinaNote(testData(), NOW, always)!.next, new Date(Date.parse(DAY) - 86400e3));
+  const DAY = '2026-12-22';
+  const before = '2026-12-21';
+  const after = '2026-12-24';
+  const VREDNOST = ARINA.findIndex((t) => /вредность/.test(t));
+  it('появляется в этот день даже во время перерыва и без сладкого, ровно один раз; фраза про вредность с именем', () => {
+    const shown = thankArina(arinaNote(testData(), NOW, () => 0)!.next, new Date(DAY + 'T00:00:00'));
     expect(arinaScheduled(shown, before)).toBeNull();
     const d = arinaScheduled(shown, DAY, new Date(DAY + 'T10:00:00'), always)!;
-    expect(arinaPending(d)).toBeTruthy();
-    expect(ARINA[d.personal!.arina!.last!]).not.toBe(ARINA[shown.personal!.arina!.last!]);
+    expect(arinaPending(d)).toBe(ARINA[VREDNOST]);
+    expect(arinaPending(d)).toMatch(/Арин/);
     const thanked = thankArina(d, new Date(DAY + 'T11:00:00'));
     expect(arinaScheduled(thanked, DAY)).toBeNull();
     expect(arinaScheduled(migrate(JSON.parse(JSON.stringify(thanked))), after)).toBeNull();
     // следующие 8 дней считаются от этого «Спасибо»
     expect(arinaNote(thanked, new Date(Date.parse(DAY + 'T11:00:00') + ARINA_COOLDOWN_MS - 60_000), always)).toBeNull();
   });
-  it('если не открывал в тот день — покажется при следующем открытии', () => {
-    expect(arinaPending(arinaScheduled(testData(), after, NOW, always)!)).toBeTruthy();
-  });
-  it('если фраза уже висит, вторая не добавляется', () => {
-    const r = arinaNote(testData(), NOW, always)!;
-    const d = arinaScheduled(r.next, DAY)!;
-    expect(arinaPending(d)).toBe(r.text);
+  it('телефон, где утренний показ уже был и закрыт «Спасибо», получает пасхалку ещё раз', () => {
+    const base = testData();
+    const morning = thankArina({ ...base, personal: { arina: { at: DAY + 'T08:00:00Z', last: 2, pending: true, forced: '2026-12-22' } } }, new Date(DAY + 'T09:00:00'));
+    const d = arinaScheduled(morning, DAY, new Date(DAY + 'T15:00:00'), always)!;
+    expect(arinaPending(d)).toBe(ARINA[VREDNOST]);
     expect(arinaScheduled(thankArina(d), DAY)).toBeNull();
+  });
+  it('если утренняя ещё висит, она заменяется нужной фразой, вторая не добавляется', () => {
+    const r = arinaNote(testData(), NOW, () => 0)!;
+    const d = arinaScheduled(r.next, DAY)!;
+    expect(arinaPending(d)).toBe(ARINA[VREDNOST]);
+    expect(arinaScheduled(thankArina(d), DAY)).toBeNull();
+  });
+  it('если не открывал в тот день — покажется при следующем открытии', () => {
+    expect(arinaPending(arinaScheduled(testData(), after, NOW, always)!)).toBe(ARINA[VREDNOST]);
+  });
+  it('ARINA_DAYS: id растут, иначе следующий показ не сработает', () => {
+    const ids = ARINA_DAYS.map((x) => x.id);
+    expect([...ids].sort()).toEqual(ids);
   });
 });
 
 describe('Пасхалка на экране', () => {
   it('видна с кнопкой «Спасибо» и пропадает только после нажатия', () => {
     const base = testData();
-    const r = arinaNote({ ...base, settings: { ...base.settings, theme: 'light' } }, NOW, always)!;
-    let latest = r.next;
+    const r0 = arinaNote({ ...base, settings: { ...base.settings, theme: 'light' } }, NOW, always)!;
+    // разовые показы уже отработали — иначе в назначенный день App подменит фразу
+    const r = { ...r0, next: { ...r0.next, personal: { ...r0.next.personal, arina: { ...r0.next.personal!.arina!, forced: ARINA_DAYS[ARINA_DAYS.length - 1].id } } } };
+    let latest: AppData = r.next;
     function Spy() { latest = useStore().data; return null; }
     render(createElement(StoreProvider, { initial: r.next, children: [createElement(App, { key: 'a' }), createElement(Spy, { key: 's' })] }));
     expect(screen.getByText(r.text)).toBeTruthy();

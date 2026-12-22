@@ -54,6 +54,7 @@ export function App() {
   const [listOpen, setListOpen] = useState(false);
   useClockTick();
   const appDay = todayISO();
+  const arinaText = arinaPending(data);
   // Разовая пасхалка в назначенный день (см. ARINA_DAYS); после онбординга, чтобы не перекрывать первое знакомство.
   useEffect(() => { if (data.settings.onboarded && data.profile && arinaScheduled(data, appDay)) update((d) => arinaScheduled(d, appDay) ?? d); }, [appDay, data.settings.onboarded, !!data.profile]); // eslint-disable-line react-hooks/exhaustive-deps
   useKeyboardLayout();
@@ -99,6 +100,13 @@ export function App() {
             </div>
           </div>
         )}
+        {/* Пасхалка от Арины — наверху экрана, в потоке (ничего не загораживает), висит до «Спасибо» */}
+        {arinaText && (
+          <div className="toast arina-note arina-top" role="status">
+            <span className="grow">{arinaText}</span>
+            <button onClick={() => update((d) => thankArina(d))}>Спасибо</button>
+          </div>
+        )}
         {screen}
       </main>
       <nav className="nav" aria-label="Разделы">
@@ -122,15 +130,8 @@ export function App() {
   );
 
   function Toasts() {
-    const arina = arinaPending(data);
     return (
       <div className="toasts" aria-live="polite">
-        {arina && (
-          <div className="toast arina-note sheet-hide">
-            <span className="grow">{arina}</span>
-            <button onClick={() => update((d) => thankArina(d))}>Спасибо</button>
-          </div>
-        )}
         {toasts.map((t) => (
           <div key={t.id} className="toast">
             <span className="grow">{t.text}</span>
