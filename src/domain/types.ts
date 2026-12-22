@@ -390,7 +390,7 @@ export interface AppData {
   writtenBy?: string;
 }
 
-export interface Personal { hints?: Record<string, string>; said?: Record<string, string>; arina?: { at: string; last?: number; /** Висит до «Спасибо» */ pending?: boolean; thanked?: string }; /** День приложения, когда его последний раз открывали */ seenAt?: string }
+export interface Personal { hints?: Record<string, string>; said?: Record<string, string>; arina?: { at: string; last?: number; /** Висит до «Спасибо» */ pending?: boolean; thanked?: string; /** Последний отработанный день из ARINA_DAYS */ forced?: string }; /** День приложения, когда его последний раз открывали */ seenAt?: string }
 
 export interface DrinkConfig { size: number | null; milk: string | null; addons: string[]; at: string }
 
