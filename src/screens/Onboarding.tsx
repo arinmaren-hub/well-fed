@@ -14,6 +14,8 @@ export function Onboarding() {
   const [step, setStep] = useState(0);
   const [p, setP] = useState<Profile>(data.profile ?? emptyProfile());
   const [error, setError] = useState<string | null>(null);
+  // 1.48.4: где человек покупает — сразу при настройке (раньше только в «Настройках», и всем по умолчанию предлагалась «Азбука вкуса»)
+  const [azbuka, setAzbuka] = useState(!data.settings.shopStores || data.settings.shopStores.includes('azbuka'));
   const set = (x: Partial<Profile>) => setP((o) => ({ ...o, ...x }));
 
   const next = () => {
@@ -31,7 +33,7 @@ export function Onboarding() {
       ...d,
       profile: fp,
       weights: d.weights.length ? d.weights : [{ id: uid(), date: todayISO(), kg: fp.currentWeight }],
-      settings: { ...d.settings, onboarded: true, startedAt: d.settings.startedAt ?? todayISO(), targetsReview: { date: todayISO(), weight: fp.currentWeight } },
+      settings: { ...d.settings, shopStores: azbuka ? ['azbuka'] : [], onboarded: true, startedAt: d.settings.startedAt ?? todayISO(), targetsReview: { date: todayISO(), weight: fp.currentWeight } },
     }));
     void requestPersistence();
   };
@@ -61,7 +63,15 @@ export function Onboarding() {
         )}
         {step === 1 && (<><h1>Расскажи о себе</h1><p className="muted" style={{ margin: 0 }}>Нужно, чтобы оценить расход энергии. Всё можно поменять позже.</p><BodyFields p={p} set={set} /></>)}
         {step === 2 && (<><h1>Ориентиры</h1><p className="muted" style={{ margin: 0 }}>{targetsBlock(p) ? 'Впиши цифры, которые назвал врач или диетолог.' : 'Я рассчитала их по твоим данным. Если всё устраивает, просто нажми «Дальше».'}</p><TargetFields p={p} set={set} /></>)}
-        {step === 3 && (<><h1>Как ты ешь</h1><p className="muted" style={{ margin: 0 }}>Есть строго по часам не нужно, это просто помогает распределить день.</p><HabitFields p={p} set={set} /></>)}
+        {step === 3 && (<><h1>Как ты ешь</h1><p className="muted" style={{ margin: 0 }}>Есть строго по часам не нужно, это просто помогает распределить день.</p><HabitFields p={p} set={set} />
+          <div className="stack">
+            <div className="small muted">Где обычно покупаешь еду?</div>
+            <div className="segmented" role="group" aria-label="Где покупаешь">
+              <button aria-pressed={azbuka} onClick={() => setAzbuka(true)}>Бываю в «Азбуке вкуса»</button>
+              <button aria-pressed={!azbuka} onClick={() => setAzbuka(false)}>В других магазинах</button>
+            </div>
+            <span className="tiny muted">Готовую еду из «Азбуки вкуса» я знаю по составу и упаковкам. Если покупаешь в другом месте, буду предлагать обычную еду из любого магазина и то, что уже есть дома. Можно поменять в настройках.</span>
+          </div></>)}
         {step === 4 && (<><h1>Что учесть</h1><p className="muted" style={{ margin: 0 }}>Если ничего, просто нажми «Готово».</p><RestrictionFields p={p} set={set} /></>)}
         {error && <p className="note" role="alert" style={{ margin: 0 }}>{error}</p>}
         <div className="row">

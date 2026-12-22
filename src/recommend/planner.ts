@@ -6,9 +6,8 @@ import { addDays, expiryRef } from '../domain/dates';
 import { displayName, nutrientsFor, sumNutrients } from '../domain/nutrition';
 import { MEAL_SHARE, mealSlots } from '../domain/targets';
 import type { ComboItem, FridgeItem, MealType, Plan, PlanDay, PlannedMeal, Product } from '../domain/types';
-import { fastingProteinFactor, generateCombos, nameStem, stemRepeatPenalty, type Ctx } from './engine';
+import { fastingProteinFactor, generateCombos, nameStem, ownShopCtx, stemRepeatPenalty, type Ctx } from './engine';
 import type { HistoryEntry } from '../domain/foodGroups';
-import { homeReadyReferenceIds, referenceProducts } from '../data/reference';
 
 /** Запланированные приёмы как «уже съеденное» для баланса дня и недели (клетчатка, типы блюд, источники белка). */
 function planHistory(ctx: Ctx, date: string, meals: PlannedMeal[]): HistoryEntry[] {
@@ -142,13 +141,7 @@ function buildMeal(ctx: Ctx, meal: MealType, kcal: number, protein: number, used
  * 1.46.0: человек не покупает ни в одном магазине каталога (Settings.shopStores пуст) — план строится из того, что дома,
  * и из обычной готовой еды справочника «в своём магазине», а не из блюд кафе на всю неделю.
  */
-function planCtx(ctx: Ctx): Ctx {
-  if (!ctx.shopStores || ctx.shopStores.length) return ctx;
-  const have = new Set(ctx.products.map((p) => p.id));
-  const ready = homeReadyReferenceIds();
-  const extra = referenceProducts().filter((p) => ready.has(p.id) && !have.has(p.id));
-  return { ...ctx, products: [...ctx.products, ...extra], planReference: true };
-}
+const planCtx = (ctx: Ctx): Ctx => ownShopCtx(ctx);
 
 export function generatePlan(ctx0: Ctx, opts: PlanOptions): { plan: Plan; problems: string[] } {
   const ctx = planCtx(ctx0);
