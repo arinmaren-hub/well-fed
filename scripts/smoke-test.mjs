@@ -12,6 +12,8 @@ const log = (...a) => console.log('•', ...a);
 const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark', locale: 'ru-RU', hasTouch: true, isMobile: true });
 const page = await ctx.newPage();
+// Пасхалка от Арины висит до «Спасибо» (в назначенные дни — без сладкого): нажимаем, как человек, если она загородила кнопки.
+await page.addLocatorHandler(page.locator('.arina-note'), async (n) => { await n.getByRole('button', { name: 'Спасибо' }).click(); });
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
 const shot = async (n) => { await page.waitForTimeout(450); await page.screenshot({ path: `${OUT}/${n}.png`, fullPage: false }); };
