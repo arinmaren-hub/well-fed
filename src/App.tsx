@@ -18,7 +18,7 @@ import { UpdatePrompt } from './ui/UpdatePrompt';
 import { QuickAddButton, QuickEntrySheet } from './ui/QuickEntry';
 import { ProductSearchSheet } from './ui/ProductSearch';
 import { useKeyboardLayout } from './ui/keyboard';
-import { arinaPending, thankArina } from './domain/personal';
+import { arinaPending, arinaScheduled, thankArina } from './domain/personal';
 import { useWinterTheme } from './winter/useWinterTheme';
 import { chooseWinterGuest } from './winter/winterGuest';
 import './winter/winter.css';
@@ -53,6 +53,9 @@ export function App() {
   const [quickOpen, setQuickOpen] = useState(false);
   const [listOpen, setListOpen] = useState(false);
   useClockTick();
+  const appDay = todayISO();
+  // Разовая пасхалка в назначенный день (см. ARINA_DAYS); после онбординга, чтобы не перекрывать первое знакомство.
+  useEffect(() => { if (data.settings.onboarded && data.profile && arinaScheduled(data, appDay)) update((d) => arinaScheduled(d, appDay) ?? d); }, [appDay, data.settings.onboarded, !!data.profile]); // eslint-disable-line react-hooks/exhaustive-deps
   useKeyboardLayout();
 
   const winter = useWinterTheme();

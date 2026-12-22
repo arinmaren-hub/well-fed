@@ -49,7 +49,8 @@ export function markPhrase(d: AppData, id: PhraseId, now = new Date()): AppData 
 }
 
 // ——— Пасхалка от Арины ———
-// Только когда человек сам выбрал или записал сладкое. Не чаще раза в 10 дней, считая от нажатия «Спасибо».
+// Когда человек сам выбрал или записал сладкое. Не чаще раза в 8 дней, считая от нажатия «Спасибо».
+// Плюс разовые показы по просьбе Арины (ARINA_DAYS): в первый запуск в этот день или позже, без сладкого и без перерыва.
 // Фраза висит, пока он сам не нажмёт «Спасибо» (переживает перезагрузку), без уведомлений.
 // Никогда не связана с весом, дефицитом калорий, пропусками записей или «соблюдением» плана.
 
@@ -60,7 +61,9 @@ export const ARINA: readonly string[] = [
   'Арина на твоей стороне. Я, кстати, тоже.',
   'Арина передаёт: маленькая вредность иногда — это нормально и даже приятно.',
 ];
-export const ARINA_COOLDOWN_MS = 10 * 86400e3;
+export const ARINA_COOLDOWN_MS = 8 * 86400e3;
+/** Дни приложения, когда Арина попросила показать пасхалку. Каждый срабатывает один раз. */
+export const ARINA_DAYS: readonly string[] = ['2026-12-22'];
 
 export const isSweet = (p: Product | undefined) => !!p && (p.role === 'dessert' || p.role === 'treat' || SWEET_NAME.test(p.name));
 
@@ -80,12 +83,30 @@ export function arinaNote(d: AppData, now = new Date(), rnd: () => number = Math
   if (last?.pending) return null;
   const since = last?.thanked ?? last?.at;
   if (since && now.getTime() - Date.parse(since) < ARINA_COOLDOWN_MS) return null;
-  const pool = ARINA.map((_, i) => i).filter((i) => i !== last?.last);
-  const idx = pool[Math.min(pool.length - 1, Math.floor(rnd() * pool.length))];
-  return { next: { ...d, personal: { ...p, arina: { at: now.toISOString(), last: idx, pending: true } } }, text: ARINA[idx] };
+  const idx = pickArina(last?.last, rnd);
+  return { next: { ...d, personal: { ...p, arina: { at: now.toISOString(), last: idx, pending: true, forced: last?.forced } } }, text: ARINA[idx] };
 }
 
-/** «Спасибо»: фраза убирается, следующие 10 дней считаются от этого момента. */
+function pickArina(last: number | undefined, rnd: () => number): number {
+  const pool = ARINA.map((_, i) => i).filter((i) => i !== last);
+  return pool[Math.min(pool.length - 1, Math.floor(rnd() * pool.length))];
+}
+
+/**
+ * Разовый показ из ARINA_DAYS: при первом открытии в этот день или позже. Если фраза уже висит, новая не добавляется.
+ * Возвращает новые данные или null, если показывать нечего.
+ */
+export function arinaScheduled(d: AppData, today: string, now = new Date(), rnd: () => number = Math.random): AppData | null {
+  const p = personal(d);
+  const a = p.arina;
+  const due = [...ARINA_DAYS].reverse().find((day) => day <= today && (!a?.forced || a.forced < day));
+  if (!due) return null;
+  if (a?.pending) return { ...d, personal: { ...p, arina: { ...a, forced: due } } };
+  const idx = pickArina(a?.last, rnd);
+  return { ...d, personal: { ...p, arina: { at: now.toISOString(), last: idx, pending: true, thanked: a?.thanked, forced: due } } };
+}
+
+/** «Спасибо»: фраза убирается, следующие 8 дней считаются от этого момента. */
 export function thankArina(d: AppData, now = new Date()): AppData {
   const p = personal(d);
   if (!p.arina?.pending) return d;
@@ -97,13 +118,13 @@ export function sanitizePersonal(v: unknown): Personal | undefined {
   if (!v || typeof v !== 'object') return undefined;
   const o = v as Record<string, unknown>;
   const strMap = (x: unknown) => (x && typeof x === 'object' ? Object.fromEntries(Object.entries(x as Record<string, unknown>).filter(([, t]) => typeof t === 'string')) as Record<string, string> : undefined);
-  const a = o.arina as { at?: unknown; last?: unknown; pending?: unknown; thanked?: unknown } | undefined;
+  const a = o.arina as { at?: unknown; last?: unknown; pending?: unknown; thanked?: unknown; forced?: unknown } | undefined;
   return {
     // Поля из более новой версии приложения сохраняем как есть (старая версия не должна их терять при сохранении)
     ...o,
     hints: strMap(o.hints),
     said: strMap(o.said),
     seenAt: typeof o.seenAt === 'string' ? o.seenAt : undefined,
-    arina: a && typeof a === 'object' && typeof a.at === 'string' ? { at: a.at, last: typeof a.last === 'number' ? a.last : undefined, pending: a.pending === true ? true : undefined, thanked: typeof a.thanked === 'string' ? a.thanked : undefined } : undefined,
+    arina: a && typeof a === 'object' && typeof a.at === 'string' ? { at: a.at, last: typeof a.last === 'number' ? a.last : undefined, pending: a.pending === true ? true : undefined, thanked: typeof a.thanked === 'string' ? a.thanked : undefined, forced: typeof a.forced === 'string' ? a.forced : undefined } : undefined,
   };
 }
