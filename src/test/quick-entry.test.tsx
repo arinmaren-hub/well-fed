@@ -113,6 +113,33 @@ describe('Окно «Что съедено?»', () => {
     expect(sumNutrients(store.data.diary.map((e) => e.nutrients)).kcalPartial).toBe(true);
     expect(itemGrams).toBeTypeOf('function');
   });
+  it('1.49.0: на старте мало кнопок; «Какой?» и редкие действия — только по касанию', async () => {
+    const e = (n: number, productId: string, name: string) => ({ id: `d${n}`, txId: `t${n}`, date: '2026-12-10', time: '12:00', meal: 'lunch' as const, productId, name, grams: 100,
+      nutrients: { kcal: 100, protein: 5, fat: 1, carbs: 10, fiber: null }, approximate: false, source: 'catalog' as const });
+    const ids = referenceProducts().slice(0, 6);
+    const dishes = ['Мой салат', 'Мой завтрак', 'Мой ужин'].map((name, i) => ({ id: `x${i}`, name, createdAt: '2026-12-10', updatedAt: '2026-12-10', items: [{ productId: ids[i].id, optId: 'g', count: 50, grams: 50 }, { productId: ids[5].id, optId: 'g', count: 50, grams: 50 }] }));
+    render(<StoreProvider initial={{ ...testData(), dishes, diary: ids.map((p, i) => e(i, p.id, p.name)) }}><Probe /><QuickEntrySheet onClose={() => undefined} onList={() => undefined} /></StoreProvider>);
+    expect(within(screen.getByTestId('quick-recent')).getAllByRole('button')).toHaveLength(4);
+    expect(screen.getByRole('button', { name: 'Мой салат' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Дальше' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Обычный' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Не помню точно' }));
+    expect(screen.getByRole('button', { name: 'Обычный' })).toBeTruthy();
+    fireEvent.change(screen.getByTestId('quick-text'), { target: { value: '2 ломтика хлеба, сыр' } });
+    expect(screen.queryByTestId('quick-recent')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Дальше' }));
+    expect(screen.queryByRole('group', { name: 'Уточни' })).toBeNull();
+    expect(screen.queryByTestId('dish-name-link')).toBeNull();
+    const bread = screen.getAllByTestId('quick-item')[0];
+    expect(within(bread).getByTestId('quick-others').textContent).toMatch(/белый/);
+    fireEvent.click(within(bread).getByRole('button', { name: /^Изменить/ }));
+    fireEvent.click(within(bread).getByRole('button', { name: 'белый' }));
+    expect(bread.textContent).toContain('Хлеб белый');
+    fireEvent.change(screen.getByRole('combobox', { name: 'Приём пищи' }), { target: { value: 'dinner' } });
+    const n = store.data.diary.length;
+    fireEvent.click(screen.getByTestId('quick-record'));
+    expect(store.data.diary.slice(n).map((x) => x.meal)).toEqual(['dinner', 'dinner']);
+  });
   it('без микрофона и диктовки', () => {
     render(<StoreProvider initial={testData()}><QuickEntrySheet onClose={() => undefined} /></StoreProvider>);
     expect(document.body.innerHTML).not.toMatch(/микрофон|голос|диктов|speech|microphone/i);

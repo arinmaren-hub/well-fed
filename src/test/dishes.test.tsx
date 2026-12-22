@@ -132,6 +132,7 @@ describe('Интерфейс', () => {
     render(<StoreProvider initial={testData()}><Probe /><QuickEntrySheet onClose={() => undefined} /></StoreProvider>);
     fireEvent.change(screen.getByTestId('quick-text'), { target: { value: 'хурма и ложка мёда' } });
     fireEvent.click(screen.getByRole('button', { name: 'Дальше' }));
+    fireEvent.click(screen.getByTestId('dish-more'));
     fireEvent.click(screen.getByTestId('dish-name-link'));
     fireEvent.change(screen.getByLabelText('Название блюда'), { target: { value: 'Мой перекус' } });
     fireEvent.click(screen.getByTestId('quick-record'));
@@ -158,6 +159,7 @@ describe('Интерфейс', () => {
     render(<StoreProvider initial={testData()}><Probe /><QuickEntrySheet onClose={() => undefined} /></StoreProvider>);
     fireEvent.change(screen.getByTestId('quick-text'), { target: { value: 'хурма и ложка мёда' } });
     fireEvent.click(screen.getByRole('button', { name: 'Дальше' }));
+    fireEvent.click(screen.getByTestId('dish-more'));
     fireEvent.click(screen.getByTestId('dish-name-link'));
     fireEvent.change(screen.getByLabelText('Название блюда'), { target: { value: 'Мой перекус' } });
     fireEvent.click(screen.getByTestId('quick-record'));

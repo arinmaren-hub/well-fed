@@ -286,6 +286,18 @@ body:has(.bottom-bar) .quick-add { bottom: calc(var(--wf-nav-h) + env(safe-area-
 .qs-row .q-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .qs-row svg { flex: none; width: 18px; height: 18px; color: var(--wf-text-2); }
 .qs-row:active { background: var(--wf-surface-raised); }
+/* 1.49.0: проверка перед записью — вся строка нажимается; итог, приём пищи и «Записать» всегда видны внизу окна */
+.qi-row { width: 100%; background: none; border: 0; color: inherit; text-align: left; font: inherit; cursor: pointer; min-height: 52px; }
+.qi-row .q-name, .qi-row .q-meta { display: block; }
+.qi-row .q-meta.one { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.qi-row svg { flex: none; width: 18px; height: 18px; color: var(--wf-text-2); transition: transform var(--wf-dur); }
+.qi-row[aria-expanded='true'] svg { transform: rotate(90deg); }
+.quick-foot { position: sticky; bottom: 0; z-index: 1; gap: 10px; background: var(--wf-bg); border-top: 1px solid var(--wf-divider);
+  margin: 0 -16px; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); }
+/* Клавиатура открыта: место нужнее полям, низ прокручивается вместе с содержимым */
+.sheet[data-kb] .quick-foot { position: static; padding-bottom: 10px; }
+.sheet .sheet-body:has(.quick-foot) { padding-bottom: 0; }
+.input.quick-meal { width: auto; flex: none; min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
 .chip.long { white-space: normal; height: auto; min-height: 38px; padding: 8px 14px; text-align: left; max-width: 100%; line-height: 1.25; }
 
 /* 1.27.0: «Всегда дома» */

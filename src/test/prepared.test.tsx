@@ -86,6 +86,7 @@ describe('Интерфейс «Что съедено?»', () => {
     fireEvent.change(screen.getByTestId('quick-text'), { target: { value: 'курица 200 г, помидоры 240 г, пармезан 30 г' } });
     fireEvent.click(screen.getByRole('button', { name: 'Дальше' }));
     expect(screen.queryByTestId('share')).toBeNull();
+    fireEvent.click(screen.getByTestId('dish-more'));
     fireEvent.click(screen.getByTestId('share-link'));
     fireEvent.click(screen.getByRole('button', { name: '½' }));
     fireEvent.change(screen.getByLabelText('Как назвать остаток'), { target: { value: 'Салат' } });
@@ -106,6 +107,7 @@ describe('Интерфейс «Что съедено?»', () => {
     render(<StoreProvider initial={home()}><Probe /><QuickEntrySheet onClose={() => undefined} /></StoreProvider>);
     fireEvent.change(screen.getByTestId('quick-text'), { target: { value: 'курица 200 г, помидоры 240 г, пармезан 30 г' } });
     fireEvent.click(screen.getByRole('button', { name: 'Дальше' }));
+    fireEvent.click(screen.getByTestId('dish-more'));
     fireEvent.click(screen.getByTestId('share-link'));
     expect(screen.getByText('из ≈ 470 г')).toBeTruthy();
     fireEvent.change(screen.getByTestId('share-grams'), { target: { value: '141 г' } });

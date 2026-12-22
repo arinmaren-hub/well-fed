@@ -340,6 +340,7 @@ if (shopHits) errors.push('блюда заведения попали в «Ма�
 await page.getByRole('button', { name: 'Сегодня', exact: true }).click();
 const beforeUndo = await diaryCount();
 await page.getByTestId('quick-add').click();
+await page.getByRole('dialog', { name: 'Что съедено?' }).getByRole('button', { name: 'Не помню точно' }).click();
 await page.getByRole('dialog', { name: 'Что съедено?' }).getByRole('button', { name: 'Обычный', exact: true }).click();
 await page.getByText('Записала примерно').waitFor({ timeout: 5000 }).catch(() => errors.push('нет сообщения «Записала примерно»'));
 const afterLog = await diaryCount();

@@ -169,7 +169,8 @@ function PackagedProductSheet({ p, onClose, onAddToCart, mode: initialMode }: { 
             {!ref && portion === 'custom' && piece && <AmountInput p={p} grams={custom} setGrams={setCustom} />}
             <p className="small muted" style={{ margin: 0 }}>{hUnit ? '≈ ' : ''}{grams} {unit} · ≈ {Math.round(n.kcal)} ккал · {Math.round(n.protein)} г белка{hUnit ? ' · вес меры примерный' : ''}</p>
             <button className="btn block" onClick={eaten}><Icon name="check" />{drink ? 'Выпито' : 'Съедено'}{hUnit || ref ? '' : frac?.suffix ?? ''}</button>
-            <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setMode('buy')}>Купить</button>
+            {/* Пришли записать съеденное («+») — покупка здесь лишняя */}
+            {initialMode !== 'eat' && <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setMode('buy')}>Купить</button>}
           </>
         )}
         <details>
