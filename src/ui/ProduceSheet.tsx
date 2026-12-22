@@ -100,7 +100,8 @@ export function ProduceSheet({ p, m, onClose, onAddToCart, mode: initialMode, lo
             </div>
             {m.kind === 'piece' && m.step < 1 && <p className="tiny muted" style={{ margin: 0 }}>Можно половинку: остаток останется дома.</p>}
             <button className="btn block" onClick={eaten}><Icon name="check" />Съедено</button>
-            <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setMode('buy')}>Купить</button>
+            {/* Пришли записать съеденное («+») — покупка здесь лишняя */}
+            {initialMode !== 'eat' && <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setMode('buy')}>Купить</button>}
           </>
         )}
         <details>

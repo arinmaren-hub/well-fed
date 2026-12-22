@@ -144,6 +144,7 @@ describe('Экран «Что есть дома»', () => {
     await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
     expect(screen.queryByTestId('multi-eat-record')).toBeNull();
     expect(screen.getByTestId('quick-record')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('dish-more'));
     fireEvent.click(screen.getByTestId('dish-name-link'));
     fireEvent.change(screen.getByLabelText('Название блюда'), { target: { value: 'Йогурт с мандарином' } });
     fireEvent.click(screen.getByTestId('quick-record'));

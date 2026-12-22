@@ -57,6 +57,7 @@ log('Быстрый ввод без сети: строки —', JSON.stringify(
 if (rows.length !== 3 || !/Хурма/.test(rows[0]) || !/Мёд/.test(rows[1]) || !/не нашлось/.test(rows[2])) errors.push('офлайн: быстрый ввод разобрал фразу неверно');
 const beforeQ = await page.evaluate(() => new Promise((res) => { const r = indexedDB.open('well-fed'); r.onsuccess = () => { const g = r.result.transaction('kv').objectStore('kv').get('appdata'); g.onsuccess = () => res(g.result?.diary?.length ?? 0); }; }));
 // 1.29.0: своё блюдо без сети — дать название при записи, затем вызвать по названию
+await page.getByTestId('dish-more').click();
 await page.getByTestId('dish-name-link').click();
 await page.getByLabel('Название блюда').fill('Мой перекус');
 await page.getByTestId('quick-record').click();

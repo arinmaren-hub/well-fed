@@ -88,7 +88,16 @@ export function QuickEntrySheet({ onClose, onList, initial }: { onClose: () => v
     return () => clearTimeout(t);
   }, [text, draft, meal]); // eslint-disable-line react-hooks/exhaustive-deps
   const clearDraft = () => { setText(''); setDraft(null); setRestored(false); update((d) => ({ ...d, quickDraft: undefined })); };
-  const recents = useMemo(() => recentMeals(data.diary), [data.diary]);
+  const [roughly, setRoughly] = useState(false);
+  // 1.49.0: на старте — один короткий список «Недавнее» (вместе с твоими блюдами), не больше четырёх строк.
+  // Остальные блюда находятся по названию: подсказка под полем.
+  const quick = useMemo(() => {
+    const dishes = data.dishes ?? [];
+    const sig = (items: { productId: string }[]) => items.map((i) => i.productId).sort().join('+');
+    const recent = recentMeals(data.diary).map((r) => ({ ...r, dish: dishes.find((x) => sig(x.items) === sig(r.items)) }));
+    const rest = dishes.filter((x) => !recent.some((r) => r.dish?.id === x.id)).map((x) => ({ label: x.name, items: x.items, dish: x as SavedDish | undefined }));
+    return [...recent.slice(0, rest.length ? 3 : 4), ...rest].slice(0, 4);
+  }, [data.diary, data.dishes]);
   // 1.40.0: одно название — сразу подходящие продукты под полем (как раньше в поиске); фраза с количеством — «Дальше»
   const typed = useDeferredValue(text);
   const hints = useMemo(() => (draft ? null : suggest(typed, ctx)), [typed, ctx, draft]);
@@ -132,34 +141,35 @@ export function QuickEntrySheet({ onClose, onList, initial }: { onClose: () => v
             </div>
           )}
           <label className="field">
-            {/* Пока пишешь, подсказка над полем уступает место списку продуктов (маленький экран с клавиатурой) */}
-            {!text.trim() && <span className="small muted">Напиши, как обычно говоришь: что и сколько</span>}
             <textarea ref={inputRef} className="input" data-testid="quick-text" rows={hints ? 1 : 2} aria-label="Что съедено: что и сколько" autoComplete="off" autoCorrect="on" enterKeyHint="go" value={text}
               placeholder="Например: 2 хурмы, творог с ложкой мёда"
               onChange={(e) => { pickedAt.current = null; setText(e.target.value); }}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); next(); } }} />
           </label>
           {hints && <Suggestions s={hints} onProduct={pick} onDish={(x) => setDraft(expandDish(x, product, { data }))} />}
-          {/* Нажатие не снимает фокус с поля до разбора: иначе клавиатура закрывается, окно меняет высоту и касание «теряется» */}
-          <button className="btn block" disabled={!text.trim()} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={next}>Дальше</button>
-          {!hints && (data.dishes ?? []).length > 0 && (
-            <>
-              <div className="small muted">Твои блюда</div>
-              <div className="chips wrap" data-testid="dish-chips">
-                {(data.dishes ?? []).slice(0, 8).map((x) => <button key={x.id} className="chip long" onClick={() => setDraft(expandDish(x, product, { data }))}>{x.name}</button>)}
-              </div>
-            </>
-          )}
-          {!hints && recents.length > 0 && (
+          {/* Нажатие не снимает фокус с поля до разбора: иначе клавиатура закрывается, окно меняет высоту и касание «теряется».
+              Пустое поле — кнопки нет; есть подсказки — главное касание по продукту, «Дальше» второстепенная */}
+          {!!text.trim() && <button className={`btn block${hints ? ' secondary' : ''}`} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={next}>Дальше</button>}
+          {!text.trim() && quick.length > 0 && (
             <>
               <div className="small muted">Недавнее</div>
-              <div className="chips wrap">
-                {recents.map((r) => <button key={r.label} className="chip long" onClick={() => fromRecent(r.items)}>{r.label}</button>)}
+              <div className="card" style={{ padding: 0 }} data-testid="quick-recent">
+                {quick.map((r) => (
+                  <button key={r.dish?.id ?? r.label} className="quick-row qs-row" onClick={() => (r.dish ? setDraft(expandDish(r.dish, product, { data })) : fromRecent(r.items))}>
+                    <span className="grow">{r.dish?.name ?? r.label}</span>
+                    <Icon name="chevron" />
+                  </button>
+                ))}
               </div>
             </>
           )}
-          {!hints && <div className="row wrap small muted" style={{ gap: 6, alignItems: 'center' }}>
-            <span>Не помню точно:</span>
+          <div className="row wrap" style={{ gap: '4px 20px' }}>
+            {onList && <button className="link-btn" onClick={onList}>Выбрать из списка</button>}
+            {!text.trim() && <button className="link-btn" aria-expanded={roughly} onClick={() => setRoughly(!roughly)}>Не помню точно</button>}
+          </div>
+          {!text.trim() && roughly && <div className="stack" style={{ gap: 6 }} data-testid="quick-roughly">
+            <span className="small muted">Запишу примерно. Какой был приём пищи?</span>
+            <div className="chips wrap">
             {([['Лёгкий', 0.7], ['Обычный', 1], ['Плотный', 1.4]] as const).map(([l, k]) => (
               <button key={l} className="chip" onClick={() => {
                 const m = currentMeal();
@@ -168,8 +178,8 @@ export function QuickEntrySheet({ onClose, onList, initial }: { onClose: () => v
                 onClose();
               }}>{l}</button>
             ))}
+            </div>
           </div>}
-          {onList && <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={onList}>Выбрать из списка</button>}
         </div>
       )}
       {picked && <ProductSheet p={picked} mode="eat" onClose={() => setPicked(null)} />}
@@ -272,6 +282,8 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
   // Одна строка раскрыта для правки; остальные — компактные: название, порция, ккал, «Изменить»
   const [open, setOpen] = useState<string | null>(null);
   const [own, setOwn] = useState<string | null>(null);
+  // Редкое (назвать блюдо, съедена часть) — за одной ссылкой
+  const [extras, setExtras] = useState(false);
   const [more, setMore] = useState('');
   const set = (k: string, f: (d: DraftItem) => DraftItem | null) => setDraft(draft.map((d) => (d.key === k ? f(d) : d)).filter((d): d is DraftItem => !!d));
   const total = draft.reduce((s, d) => s + (d.product ? nutrientsFor(d.product, itemGrams(d)).kcal : 0), 0);
@@ -284,17 +296,19 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
       <div className="card" style={{ padding: 0 }}>
         {draft.map((d, idx) => (
           <div key={d.key} className="quick-item" data-testid="quick-item" style={{ borderTop: idx ? '1px solid var(--wf-divider)' : 0 }}>
-            <div className="quick-row">
-              <div className="grow" style={{ minWidth: 0 }}>
-                <div className="q-name">{d.product ? rowName(d.product) : (d.missing ?? d.raw)}</div>
-                <div className="q-meta">{d.product
-                  ? `${amountText(d)} · ≈ ${Math.round(nutrientsFor(d.product, itemGrams(d)).kcal)} ккал${d.product.store === 'reference' ? ' · справочник' : d.product.venue && d.product.manufacturer ? ` · ${d.product.manufacturer}` : ''}`
-                  : 'не нашлось · запишу без калорий'}</div>
-                {d.approx && d.product && <div className="small" style={{ color: 'var(--wf-warn, inherit)' }}>Проверь: «{d.raw}» нашлось не точно</div>}
-              </div>
-              <button className="btn ghost small" aria-expanded={open === d.key} aria-label={`Изменить: ${d.product ? shortLabel(displayName(d.product)) : d.raw}`} onClick={() => setOpen(open === d.key ? null : d.key)}>{open === d.key ? 'Готово' : 'Изменить'}</button>
-            </div>
-            {d.choose && d.choose.length > 1 && open !== d.key && (
+            {/* 1.49.0: строка целиком — кнопка правки; «Какой?», порция, замена и «Убрать» — внутри, по касанию */}
+            <button className="quick-row qi-row" aria-expanded={open === d.key} aria-label={`Изменить: ${d.product ? `${rowName(d.product)}, ${amountText(d)}` : (d.missing ?? d.raw)}`} onClick={() => setOpen(open === d.key ? null : d.key)}>
+              <span className="grow" style={{ minWidth: 0 }}>
+                <span className="q-name">{d.product ? rowName(d.product) : (d.missing ?? d.raw)}</span>
+                <span className="q-meta">{d.product
+                  ? `${amountText(d)} · ≈ ${Math.round(nutrientsFor(d.product, itemGrams(d)).kcal)} ккал${d.product.store === 'reference' ? '' : d.product.venue && d.product.manufacturer ? ` · ${d.product.manufacturer}` : ''}`
+                  : 'не нашлось · запишу без калорий'}</span>
+                {d.approx && d.product && <span className="q-meta" style={{ color: 'var(--wf-warn, inherit)' }}>Проверь: «{d.raw}» нашлось не точно</span>}
+                {d.choose && d.choose.length > 1 && open !== d.key && <span className="q-meta one" data-testid="quick-others">Есть ещё: {d.choose.filter((c) => c.id !== d.product?.id).map((c) => chooseLabel(c, d.choose!)).join(', ')}</span>}
+              </span>
+              <Icon name="chevron" />
+            </button>
+            {open === d.key && d.choose && d.choose.length > 1 && (
               <div className="chips wrap" style={{ padding: '0 12px 10px' }} role="group" aria-label="Уточни">
                 <span className="small muted" style={{ alignSelf: 'center' }}>Какой?</span>
                 {d.choose.map((c) => (
@@ -315,9 +329,9 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
         ))}
       </div>
       <div className="row" style={{ gap: 8 }}>
-        <input className="input" style={{ flex: 1 }} autoComplete="off" aria-label="Добавить ещё" placeholder="Добавить ещё: огурец, ложка мёда…" value={more}
+        <input className="input" style={{ flex: 1 }} autoComplete="off" aria-label="Добавить ещё" placeholder="Добавить ещё" value={more}
           onChange={(e) => setMore(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addMore(); } }} />
-        <button className="btn secondary" disabled={!more.trim()} onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={addMore}><Icon name="plus" />Ещё</button>
+        {!!more.trim() && <button className="btn secondary" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={addMore}>Добавить</button>}
       </div>
       {fromDish && (
         <div className="small muted" data-testid="dish-note">
@@ -335,10 +349,10 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
             <button className="link-btn" onPointerDown={(e) => e.preventDefault()} onMouseDown={(e) => e.preventDefault()} onClick={() => { setNaming(null); if (offer) setDeclined(true); }}>{offer ? 'Не надо' : 'Отмена'}</button>
           </div>
         </div>
-      ) : (
+      ) : extras && (
         <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setNaming('')} data-testid="dish-name-link">Дать название этому блюду</button>
       ))}
-      {products >= 2 && (share == null ? (
+      {products >= 2 && (share == null ? extras && (
         <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setShare(0.5)} data-testid="share-link">Приготовлено больше — съедено не всё</button>
       ) : (
         <div className="card stack" style={{ gap: 8 }} data-testid="share">
@@ -374,14 +388,20 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
           )}
         </div>
       ))}
-      <div className="segmented" role="group" aria-label="Приём пищи">
-        {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <button key={m} aria-pressed={meal === m} onClick={() => setMeal(m)}>{MEAL_LABEL[m]}</button>)}
-      </div>
+      {products >= 2 && !extras && (
+        <button className="link-btn" style={{ alignSelf: 'flex-start' }} onClick={() => setExtras(true)} data-testid="dish-more">{fromDish ? 'Съедено не всё' : 'Назвать блюдо или съедено не всё'}</button>
+      )}
+      <div className="quick-foot stack">
+      <div className="row between" style={{ gap: 12 }}>
       {draft.length > 0 && (
-        <p className="small muted" style={{ margin: 0 }} data-testid="quick-total">
+        <p className="small grow" style={{ margin: 0 }} data-testid="quick-total">
           {share != null && share < 1 ? `Съедено ≈ ${Math.round(total * share)} ккал из ≈ ${Math.round(total)} на всё блюдо` : `Итого ≈ ${Math.round(total)} ккал`}{unknown.length ? `, без учёта: ${unknown.map((u) => u.missing ?? u.raw).join(', ')}` : ''}
         </p>
       )}
+        <select className="input quick-meal" aria-label="Приём пищи" value={meal} onChange={(e) => setMeal(e.target.value as MealType)}>
+          {(Object.keys(MEAL_LABEL) as MealType[]).map((m) => <option key={m} value={m}>{MEAL_LABEL[m]}</option>)}
+        </select>
+      </div>
       <div className="grid2">
         <button className="btn secondary" onClick={onBack}>Назад</button>
         <button className="btn" data-testid="quick-record" disabled={!draft.length}
@@ -390,6 +410,7 @@ function Review({ draft, setDraft, meal, setMeal, ctx, onBack, onDone }: {
           ...(naming?.trim() ? { name: naming } : {}), ...(fromDish && changed && keep ? { updateDish: fromDish.id } : {}), ...(declined ? { decline: true } : {}),
           ...(share != null && share < 1 ? { fraction: share, ...(keepLeft ? { keep: { name: leftName.trim() || naming?.trim() || fromDish?.name || 'Приготовленное блюдо' } } : {}) } : {}),
         })}><Icon name="check" />Записать</button>
+      </div>
       </div>
       {own && <AddProductSheet onClose={() => setOwn(null)} onSaved={(p) => { set(own, (x) => switchProduct({ ...x, raw: x.missing ?? x.raw }, p, ctx)); setOwn(null); }} />}
     </div>
