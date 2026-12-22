@@ -2,6 +2,7 @@
 // 1) npm run build с BASE_PATH=/well-fed/  2) раздать dist как /well-fed/ на порту 4173  3) node scripts/smoke-test.mjs
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
+import { thankArina } from './arina-note.mjs';
 
 const URL = process.env.URL ?? 'http://localhost:4173/well-fed/';
 const OUT = process.env.OUT ?? 'smoke-screens';
@@ -12,8 +13,7 @@ const log = (...a) => console.log('•', ...a);
 const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark', locale: 'ru-RU', hasTouch: true, isMobile: true });
 const page = await ctx.newPage();
-// Пасхалка от Арины висит до «Спасибо» (в назначенные дни — без сладкого): нажимаем, как человек, если она загородила кнопки.
-await page.addLocatorHandler(page.locator('.arina-note'), async (n) => { await n.getByRole('button', { name: 'Спасибо' }).click(); });
+await thankArina(page);
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
 const shot = async (n) => { await page.waitForTimeout(450); await page.screenshot({ path: `${OUT}/${n}.png`, fullPage: false }); };

@@ -1,10 +1,12 @@
 // Офлайн-проверка: сборка с BASE_PATH=/well-fed/ раздаётся на :4173 (как для smoke-test), затем node scripts/offline-check.mjs
 import { chromium } from 'playwright-core';
+import { thankArina } from './arina-note.mjs';
 const URL = process.env.URL ?? 'http://localhost:4173/well-fed/';
 const errors = []; const log = (...a) => console.log('•', ...a);
 const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', hasTouch: true, isMobile: true });
 const page = await ctx.newPage();
+await thankArina(page);
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 await page.goto(URL);
 await page.getByRole('button', { name: 'Дальше' }).click();

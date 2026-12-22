@@ -2,6 +2,7 @@
 // Сборка с BASE_PATH=/well-fed/ раздаётся на :4173 (vite preview), затем: node scripts/quick-suggest-check.mjs
 // SHOTS=папка — сохранить снимки (светлая и тёмная тема).
 import { chromium } from 'playwright-core';
+import { thankArina } from './arina-note.mjs';
 
 const URL = process.env.URL ?? 'http://localhost:4173/well-fed/';
 const SHOTS = process.env.SHOTS;
@@ -18,6 +19,7 @@ async function run({ W, H, KB, theme }) {
     window.__kb = (h, top = 0) => { vv.height = innerHeight - h; vv.offsetTop = top; vv.dispatchEvent(new Event('resize')); vv.dispatchEvent(new Event('scroll')); };
   });
   const page = await ctx.newPage();
+  await thankArina(page);
   page.setDefaultTimeout(15000);
   const tag = `${W}×${H} ${theme}`;
   page.on('pageerror', (e) => errors.push(`${tag} pageerror: ${e.message}`));

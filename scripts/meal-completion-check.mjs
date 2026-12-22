@@ -1,6 +1,7 @@
 // Браузерная проверка дополнения блюд и замен (после сборки, сервер как у smoke-test.mjs).
 // «Нет в магазине» меняет только один продукт; «А с чем сочетать?» из карточки товара; «Собрать трапезу» в корзине.
 import { chromium } from 'playwright-core';
+import { thankArina } from './arina-note.mjs';
 
 const URL = process.env.URL ?? 'http://localhost:4173/well-fed/';
 const errors = [];
@@ -8,6 +9,7 @@ const log = (...a) => console.log('•', ...a);
 const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ timezoneId: 'Europe/Moscow', viewport: { width: 390, height: 844 }, locale: 'ru-RU', hasTouch: true, isMobile: true });
 const page = await ctx.newPage();
+await thankArina(page);
 // Ориентир на приём зависит от часа (сколько приёмов осталось), поэтому время фиксировано: 13:00 по Москве.
 // Только дата и время (setFixedTime), без подмены таймеров: с clock.install в CI (Chrome) анкета не проходила
 // шаг «Ориентиры» (публикации 1.21.4, 1.21.6, 1.21.8), а у smoke-test и offline-check без подмены всё проходило.

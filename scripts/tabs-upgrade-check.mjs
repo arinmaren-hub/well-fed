@@ -6,6 +6,7 @@ import { chromium } from 'playwright-core';
 import { rmSync, symlinkSync, mkdirSync, realpathSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { resolve } from 'node:path';
+import { thankArina } from './arina-note.mjs';
 
 const NEW = resolve(process.env.NEW ?? 'dist');
 const OLD = resolve(process.env.OLD ?? '/tmp/old-dist');
@@ -57,6 +58,7 @@ const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', serviceWorkers: 'block' });
 const watch = (p, name) => { p.on('pageerror', (e) => errors.push(`${name} pageerror: ${e.message}`)); };
 const page = await ctx.newPage(); watch(page, 'A');
+await thankArina(page);
 
 const opened = async (p) => {
   try { await p.getByRole('button', { name: 'Прогресс', exact: true }).waitFor({ timeout: 6000 }); } catch { await p.screenshot({ path: '/tmp/upg-fail.png' }); console.log(await p.locator('body').innerText()); }
@@ -125,6 +127,7 @@ if (w3 !== '98.8') errors.push(`После повторного обновлен
 
 // 5. Две вкладки текущей версии
 const page2 = await ctx.newPage(); watch(page2, 'B');
+await thankArina(page2);
 await page2.goto(URL);
 await opened(page2);
 await page.getByRole('button', { name: 'Прогресс', exact: true }).click();
