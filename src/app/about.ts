@@ -16,6 +16,11 @@ export const CHANGELOG: Release[] = [
     ],
   },
   {
+    version: '1.48.4',
+    date: '2026-12-22',
+    items: ['Мелкие улучшения подсказок'],
+  },
+  {
     version: '1.48.3',
     date: '2026-12-19',
     items: [

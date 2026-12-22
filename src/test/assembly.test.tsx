@@ -1,5 +1,5 @@
 // 1.32.0: «Собрать самому» (раздел 15–16; сценарии M-подбор, R). Только из того, что подтверждённо дома; добавки по желанию.
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
 import { useEffect } from 'react';
 import { StoreProvider, useStore } from '../app/store';
@@ -20,8 +20,7 @@ const all: Product[] = [...catalogProducts(), ...referenceProducts()];
 const find = (id: string) => all.find((p) => p.id === id);
 const R = (id: string) => find(id)!;
 const TODAY = '2026-12-11';
-// Срок далёкий: проверка интерфейса идёт по настоящей дате и не должна «протухать»
-const lot = (fr: AppData['fridge'], id: string, g: number, exp = '2099-12-31') => addToFridge(fr, { ...R(id), packageWeight: g }, 1, '2026-12-10', exp);
+const lot = (fr: AppData['fridge'], id: string, g: number, exp = '2026-12-20') => addToFridge(fr, { ...R(id), packageWeight: g }, 1, '2026-12-10', exp);
 const have = (d: AppData, ids: string[]) => ids.reduce((x, id) => setPantryStatus(addToPantry(x, id, TODAY), id, 'have', find), d);
 const kitchen = () => have(testData({ fridge: ['ref-chicken-roasted', 'ref-tomato-raw', 'ref-parmesan', 'ref-croutons-plain'].reduce((fr, id) => lot(fr, id, 300), [] as AppData['fridge']) }), ['ref-mustard-smooth', 'ref-olive-oil', 'ref-honey', 'ref-soy-sauce']);
 const ideasOf = (d: AppData, meal: 'lunch' | 'breakfast' | 'snack' | 'dinner' = 'lunch') => assemblyIdeas(homeStock(d, find, TODAY), find, meal, TODAY, d.tastePairs);
@@ -78,7 +77,11 @@ describe('Твоё блюдо из того, что дома', () => {
 });
 
 describe('Интерфейс', () => {
+  // Остатки в холодильнике датированы TODAY: без фиксированных часов они «портятся», когда настоящая дата уходит вперёд.
+  afterEach(() => vi.useRealTimers());
   it('выбрать «заправка» → «Съедено» → проверка → запись: списание из холодильника, вкус в контексте; отмена убирает и вкус', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(`${TODAY}T13:00:00`));
     render(<StoreProvider initial={kitchen()}><Probe /><AssemblySection meal="lunch" /></StoreProvider>);
     const card = screen.getAllByTestId('assembly-idea').find((c) => /Салат с курицей/.test(c.textContent ?? ''))!;
     fireEvent.click(within(card).getByRole('button', { name: 'заправка: горчица и масло' }));
