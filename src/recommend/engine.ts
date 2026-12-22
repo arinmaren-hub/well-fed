@@ -1,5 +1,5 @@
 import { purchasable } from '../data/catalogIntegrity';
-import { referenceProducts } from '../data/reference';
+import { homeReadyReferenceIds, referenceProducts } from '../data/reference';
 import { produceUnit } from '../domain/naturalUnits';
 import { comboHabits, comboKey } from './habits';
 import { coherencePenalty, courseOf, flavorOf, isRawStarter, learnedPortions, mealCompatibility, servingOptions, venueOversized, wholeFishPiece } from './courses';
@@ -784,8 +784,9 @@ export function scoreCombo(items: ComboItem[], input: ScoreInput): Combo | null 
   const partial = products.filter((p, k) => !p.venue && !fridgeIds.has(p.id) && PERISHABLE_ROLES.has(p.role) && p.portionable !== false && items[k].grams < p.packageWeight * 0.85);
   if (noStore) score -= 8 * partial.length;
   if (input.eatNow && products.some((p) => !p.venue && p.heating === 'required')) score -= 20;
-  const halfPack = products.find((p, k) => (p.role === 'main' || p.role === 'meal') && !p.venue && !fridgeIds.has(p.id) && items[k].grams < p.packageWeight * 0.7 && items[k].grams >= p.packageWeight * 0.3);
-  const wholePack = products.find((p, k) => MAIN_LIKE.has(p.role) && !p.venue && !fridgeIds.has(p.id) && items[k].grams >= p.packageWeight * 0.95);
+  const halfPack = products.find((p, k) => (p.role === 'main' || p.role === 'meal') && !p.venue && p.store !== 'reference' && !fridgeIds.has(p.id) && items[k].grams < p.packageWeight * 0.7 && items[k].grams >= p.packageWeight * 0.3);
+  // 1.48.4: у еды из справочника нет настоящей упаковки (её «упаковка» — одна единица, например одно яйцо)
+  const wholePack = products.find((p, k) => MAIN_LIKE.has(p.role) && !p.venue && p.store !== 'reference' && !fridgeIds.has(p.id) && items[k].grams >= p.packageWeight * 0.95);
   if (halfPack && !noStore) practical.push('Часть упаковки, остальное останется на потом');
   // Этап 3: «упаковка как раз на один раз» — только если и остальное не оставляет начатых упаковок (иначе неправда для варианта)
   else if (wholePack && !(products.length === 1 && (wholePack.role === 'meal' || wholePack.role === 'soup'))
@@ -1007,7 +1008,27 @@ function pseudo(s: string, seed: number): number {
 /** На сколько баллов готовое блюдо целиком может уступать лучшему набору, чтобы стать лёгким вариантом */
 const STANDALONE_SLACK = 14;
 
+/**
+ * 1.48.4: человек не покупает в магазинах каталога (Settings.shopStores пуст). Обычная готовая еда справочника, которую можно
+ * купить в любом магазине (гречка, курица, яйца, кефир), — с тем же правилом, что в плане на неделю (planReference).
+ */
+export function ownShopCtx(ctx: Ctx): Ctx {
+  if (!ctx.shopStores || ctx.shopStores.length || ctx.planReference) return ctx;
+  const have = new Set(ctx.products.map((p) => p.id));
+  const ready = homeReadyReferenceIds();
+  return { ...ctx, products: [...ctx.products, ...referenceProducts().filter((p) => ready.has(p.id) && !have.has(p.id))], planReference: true };
+}
+
 export function generateVariants(ctx: Ctx, opts: GenerateOptions): { variants: Variant[]; note: string | null } {
+  const r = generateVariantsIn(ctx, opts);
+  // 1.48.4 (обзор перед бетой): без магазина каталога и без еды дома остаются только блюда кафе, а при аллергии их состав
+  // не подтверждён — подбор был пустым. Тогда предлагаем обычную еду «в своём магазине»; её состав по справочнику известен
+  if (r.variants.length || opts.fridgeOnly || opts.onlyStores) return r;
+  const own = ownShopCtx(ctx);
+  return own === ctx ? r : generateVariantsIn(own, opts);
+}
+
+function generateVariantsIn(ctx: Ctx, opts: GenerateOptions): { variants: Variant[]; note: string | null } {
   const meal = opts.meal ?? situationMeal(opts.situation, ctx.hour);
   const budget = dayBudget(ctx.profile, ctx.diary, ctx.today, ctx.hour);
   const mb = mealBudget(ctx.profile, budget, meal);

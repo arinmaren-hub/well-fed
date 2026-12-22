@@ -20,7 +20,7 @@ const all: Product[] = [...catalogProducts(), ...referenceProducts()];
 const find = (id: string) => all.find((p) => p.id === id);
 const R = (id: string) => find(id)!;
 const TODAY = '2026-12-11';
-const lot = (fr: AppData['fridge'], id: string, g: number, exp = '2026-12-20') => addToFridge(fr, { ...R(id), packageWeight: g }, 1, '2026-12-10', exp);
+const lot = (fr: AppData['fridge'], id: string, g: number, exp = '2027-12-20') => addToFridge(fr, { ...R(id), packageWeight: g }, 1, '2026-12-10', exp);
 const have = (d: AppData, ids: string[]) => ids.reduce((x, id) => setPantryStatus(addToPantry(x, id, TODAY), id, 'have', find), d);
 const kitchen = () => have(testData({ fridge: ['ref-chicken-roasted', 'ref-tomato-raw', 'ref-parmesan', 'ref-croutons-plain'].reduce((fr, id) => lot(fr, id, 300), [] as AppData['fridge']) }), ['ref-mustard-smooth', 'ref-olive-oil', 'ref-honey', 'ref-soy-sauce']);
 const ideasOf = (d: AppData, meal: 'lunch' | 'breakfast' | 'snack' | 'dinner' = 'lunch') => assemblyIdeas(homeStock(d, find, TODAY), find, meal, TODAY, d.tastePairs);
