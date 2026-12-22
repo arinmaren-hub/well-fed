@@ -2,6 +2,7 @@
 // 1) без сети: «Нет в магазине» и «Хочу другое» меняют один продукт, варианты без сети строятся;
 // 2) без сети: «В список покупок» → свайп справа налево убирает строку, после перезагрузки строки нет.
 import { chromium } from 'playwright-core';
+import { thankArina } from './arina-note.mjs';
 
 const URL = process.env.URL ?? 'http://localhost:4173/well-fed/';
 const errors = [];
@@ -9,6 +10,7 @@ const log = (...a) => console.log('•', ...a);
 const browser = await chromium.launch({ channel: 'chrome' });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'ru-RU', hasTouch: true, isMobile: true });
 const page = await ctx.newPage();
+await thankArina(page);
 page.setDefaultTimeout(15000);
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 

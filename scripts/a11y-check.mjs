@@ -2,6 +2,7 @@
 // Запуск: собрать и раздать как для smoke-test.mjs, затем node scripts/a11y-check.mjs
 import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
+import { thankArina } from './arina-note.mjs';
 
 const APP = process.env.URL ?? 'http://localhost:4173/well-fed/';
 const axe = readFileSync(new URL('../node_modules/axe-core/axe.min.js', import.meta.url), 'utf8');
@@ -28,8 +29,7 @@ for (const scheme of ['dark', 'light']) {
   const browser = await chromium.launch({ channel: 'chrome' });
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, colorScheme: scheme, locale: 'ru-RU', hasTouch: true, isMobile: true, bypassCSP: true });
   const page = await ctx.newPage();
-  // Пасхалка от Арины висит до «Спасибо» (в назначенные дни — без сладкого): нажимаем, как человек, если она загородила кнопки.
-  await page.addLocatorHandler(page.locator('.arina-note'), async (n) => { await n.getByRole('button', { name: 'Спасибо' }).click(); });
+  await thankArina(page);
   // 16:30 без записей: на главном появляется вопрос «Сегодня уже была еда?» — проверяем и его
   await page.clock.setFixedTime(new Date('2026-12-08T16:30:00'));
   await page.goto(APP);

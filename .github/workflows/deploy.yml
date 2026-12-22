@@ -73,7 +73,9 @@ jobs:
             ln -s "$PWD/node_modules" "/tmp/old-$c/node_modules"
             (cd "/tmp/old-$c" && BASE_PATH=/well-fed/ npm run build > "/tmp/old-$c.log" 2>&1) || { tail -30 "/tmp/old-$c.log"; exit 1; }
           done
-          FIXTURE=/tmp/fixture.json OUT=/tmp/backup-check OLD="prev=/tmp/old-$PREV/dist,1.21.0=/tmp/old-fb565ba/dist" node scripts/old-version-backup-check.mjs
+          # ALLOW .personal.arina.forced: 1.21.0 не знает это поле (день разовой пасхалки, 1.48.4) и отбрасывает его.
+          # Последствие отката на 1.21.0 — пасхалка может показаться ещё раз; данные питания не затронуты.
+          ALLOW=.personal.arina.forced FIXTURE=/tmp/fixture.json OUT=/tmp/backup-check OLD="prev=/tmp/old-$PREV/dist,1.21.0=/tmp/old-fb565ba/dist" node scripts/old-version-backup-check.mjs
       - uses: actions/configure-pages@v6
         if: github.event_name != 'pull_request'
       - uses: actions/upload-pages-artifact@v5
