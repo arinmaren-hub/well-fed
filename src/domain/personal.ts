@@ -54,17 +54,25 @@ export function markPhrase(d: AppData, id: PhraseId, now = new Date()): AppData 
 // Фраза висит, пока он сам не нажмёт «Спасибо» (переживает перезагрузку), без уведомлений.
 // Никогда не связана с весом, дефицитом калорий, пропусками записей или «соблюдением» плана.
 
-// 1.48.4: без имени — фразы увидят и бета-тестеры. Порядок тот же: ожидающая «Спасибо» фраза хранится по номеру
+// Фразы Арины (её формулировки от 2026-12-09, пятая — «вредность» — разрешена ею только здесь). Имя вернули по её просьбе 2026-12-22.
+// Порядок не менять: ожидающая «Спасибо» фраза хранится по номеру.
 export const ARINA: readonly string[] = [
-  'Иногда можно побаловать себя чем-нибудь вкусным.',
-  'Напоминаю: иногда себя нужно баловать.',
-  'Еда должна приносить удовольствие. Это тоже важно.',
-  'Я на твоей стороне.',
-  'Маленькая вредность иногда — это нормально и даже приятно.',
+  'Арина разрешила побаловать себя чем-нибудь вкусным.',
+  'У меня тут особое распоряжение от Арины: иногда себя нужно баловать.',
+  'Арина просила напомнить, что еда должна приносить удовольствие.',
+  'Арина на твоей стороне. Я, кстати, тоже.',
+  'Арина передаёт: маленькая вредность иногда — это нормально и даже приятно.',
 ];
 export const ARINA_COOLDOWN_MS = 8 * 86400e3;
-/** Дни приложения, когда Арина попросила показать пасхалку. Каждый срабатывает один раз. */
-export const ARINA_DAYS: readonly string[] = ['2026-12-22'];
+/**
+ * Разовые показы по просьбе Арины. id — уникальный и растёт (сравнивается как строка), from — день приложения,
+ * начиная с которого показать, text — номер фразы (по умолчанию случайная). Каждый срабатывает один раз.
+ * '2026-12-22.2': утренний показ ушёл без имени и внизу — показываем ещё раз, с именем и наверху.
+ */
+export const ARINA_DAYS: readonly { id: string; from: string; text?: number }[] = [
+  { id: '2026-12-22', from: '2026-12-22' },
+  { id: '2026-12-22.2', from: '2026-12-22', text: 4 },
+];
 
 export const isSweet = (p: Product | undefined) => !!p && (p.role === 'dessert' || p.role === 'treat' || SWEET_NAME.test(p.name));
 
@@ -100,11 +108,11 @@ function pickArina(last: number | undefined, rnd: () => number): number {
 export function arinaScheduled(d: AppData, today: string, now = new Date(), rnd: () => number = Math.random): AppData | null {
   const p = personal(d);
   const a = p.arina;
-  const due = [...ARINA_DAYS].reverse().find((day) => day <= today && (!a?.forced || a.forced < day));
+  const due = [...ARINA_DAYS].reverse().find((x) => x.from <= today && (!a?.forced || a.forced < x.id));
   if (!due) return null;
-  if (a?.pending) return { ...d, personal: { ...p, arina: { ...a, forced: due } } };
-  const idx = pickArina(a?.last, rnd);
-  return { ...d, personal: { ...p, arina: { at: now.toISOString(), last: idx, pending: true, thanked: a?.thanked, forced: due } } };
+  if (a?.pending) return { ...d, personal: { ...p, arina: { ...a, last: due.text ?? a.last, forced: due.id } } };
+  const idx = due.text ?? pickArina(a?.last, rnd);
+  return { ...d, personal: { ...p, arina: { at: now.toISOString(), last: idx, pending: true, thanked: a?.thanked, forced: due.id } } };
 }
 
 /** «Спасибо»: фраза убирается, следующие 8 дней считаются от этого момента. */
