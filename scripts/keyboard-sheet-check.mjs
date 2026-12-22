@@ -4,6 +4,7 @@
 // Здесь visualViewport подменяется так, как его видит Safari с клавиатурой 336 px, и проверяется,
 // что поле поиска и первые результаты окна «Отметить съеденное» видны над клавиатурой.
 import { chromium } from 'playwright-core';
+import { thankArina } from './arina-note.mjs';
 
 const URL = process.env.URL ?? 'http://localhost:4173/well-fed/';
 const W = 390, H = 844, KB = 336;
@@ -19,6 +20,7 @@ await ctx.addInitScript(() => {
   window.__kb = (h, top = 0) => { vv.height = innerHeight - h; vv.offsetTop = top; vv.dispatchEvent(new Event('resize')); vv.dispatchEvent(new Event('scroll')); };
 });
 const page = await ctx.newPage();
+await thankArina(page);
 page.setDefaultTimeout(15000);
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
 
