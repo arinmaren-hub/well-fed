@@ -126,7 +126,7 @@ export function App() {
     return (
       <div className="toasts" aria-live="polite">
         {arina && (
-          <div className="toast arina-note">
+          <div className="toast arina-note sheet-hide">
             <span className="grow">{arina}</span>
             <button onClick={() => update((d) => thankArina(d))}>Спасибо</button>
           </div>
